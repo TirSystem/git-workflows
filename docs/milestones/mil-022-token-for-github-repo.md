@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-20 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-113), accepted by S01 in chat on 2026-11-20 | pending |
+| 2026-11-20 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-113), accepted by S01 in chat on 2026-11-20 | [4def421] |
 
 ---
 
@@ -92,3 +92,4 @@ organization secret exists under the new name before the change reaches `main`.
 [BC-001]: ../business-case.md
 [US-001]: ../user-stories.md
 [MIL-021]: ./mil-021-ci-and-cd-scoped-workflows.md
+[4def421]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4def421a449501efc3456832510feb0283f7e25a

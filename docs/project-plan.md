@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-19 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-021 added (CI and CD as two scoped workflows, with a credential scan first); reviewed (RC-112), accepted by the author in chat on 2026-11-19 as stand-in for S01, not independent | [019d1ca] |
-| 2026-11-20 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-022 added (the GitHub token of the metadata workflow is TOKEN_FOR_GITHUB_REPO); reviewed (RC-113), accepted by S01 in chat on 2026-11-20 | pending |
+| 2026-11-20 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-022 added (the GitHub token of the metadata workflow is TOKEN_FOR_GITHUB_REPO); reviewed (RC-113), accepted by S01 in chat on 2026-11-20 | [4def421] |
 
 ---
 
@@ -382,3 +382,4 @@ no tests, no release process.
 [d4901e0]: https://git.tirsystem.com/TirSystem/git-workflows/commit/d4901e026d9fdf0c3a9fb86f46a59bf1f73dc53b
 [4b2740b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4b2740be3c5e85626bda44e1dd1e66d390133c01
 [019d1ca]: https://git.tirsystem.com/TirSystem/git-workflows/commit/019d1ca6476726b42f16b8a07918d2f791d37cf5
+[4def421]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4def421a449501efc3456832510feb0283f7e25a
