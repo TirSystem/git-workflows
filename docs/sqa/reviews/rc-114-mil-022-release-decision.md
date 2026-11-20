@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-21 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; accepted by S01 in chat on 2026-11-21 | pending |
+| 2026-11-21 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; accepted by S01 in chat on 2026-11-21 | [75fbeb1] |
 
 ---
 
@@ -56,3 +56,4 @@ Go. The three criteria that the change touches pass and nothing is a blocking fi
 [MIL-021]: ../../milestones/mil-021-ci-and-cd-scoped-workflows.md
 [RC-113]: ./rc-113-mil-022-pp-001.md
 [QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md
+[75fbeb1]: https://git.tirsystem.com/TirSystem/git-workflows/commit/75fbeb1b583a076ee4cf617188b97267f1a2092e
