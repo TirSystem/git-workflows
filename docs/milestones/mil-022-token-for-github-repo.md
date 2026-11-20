@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-20 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-113), accepted by S01 in chat on 2026-11-20 | [4def421] |
-| 2026-11-20 | Proposed | Jens Tirsvad Nielsen | S01 | Task 2 decided by S01 in chat: the rename is released together with MIL-021 as 4.0.0 | pending |
+| 2026-11-20 | Proposed | Jens Tirsvad Nielsen | S01 | Task 2 decided by S01 in chat: the rename is released together with MIL-021 as 4.0.0 | [289aa2c] |
 
 ---
 
@@ -94,3 +94,4 @@ organization secret exists under the new name before the change reaches `main`.
 [US-001]: ../user-stories.md
 [MIL-021]: ./mil-021-ci-and-cd-scoped-workflows.md
 [4def421]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4def421a449501efc3456832510feb0283f7e25a
+[289aa2c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/289aa2c9055079a5105a0519e348dac9bc4c2544
