@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 8d047b7785f6 -->
+<!-- translation of Home.md, source sha256 f87485d6096d -->
 
 > Ini ialah terjemahan [`Home`](Home). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -62,7 +62,7 @@ activate Workflow
 Workflow -> Workflow: Read and validate secrets
 note right
 TOKEN_FOR_GITEA_REPO
-PAT_FOR_GITHUB
+TOKEN_FOR_GITHUB_REPO
 end note
 
 alt secret validation failed
@@ -586,7 +586,7 @@ deactivate Workflow
 - Satu push mirror GitHub yang dikonfigurasi pada repositori Gitea (paling banyak satu; repositori tanpa cermin dilangkau dengan jayanya)
 - Rahsia (secret) repositori:
   - `TOKEN_FOR_GITEA_REPO`: token API Gitea (token sahaja, tanpa JSON)
-  - `PAT_FOR_GITHUB`: personal access token GitHub yang dibenarkan mengubah suai repositori cermin (token sahaja, tanpa JSON)
+  - `TOKEN_FOR_GITHUB_REPO`: personal access token GitHub yang dibenarkan mengubah suai repositori cermin (token sahaja, tanpa JSON)
   - `TOKEN_FOR_GITEA_WIKI` (hanya untuk repositori yang menerbitkan wiki, lihat [panduan menyertakan repositori](Onboarding-ms)): token Gitea yang boleh menulis ke wiki, disimpan sebagai secret organisasi repositori; tiada sandaran kepada `TOKEN_FOR_GITEA_REPO`
 
 

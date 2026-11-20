@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 8d047b7785f6 -->
+<!-- translation of Home.md, source sha256 f87485d6096d -->
 
 > Dette er en oversættelse af [`Home`](Home). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -62,7 +62,7 @@ activate Workflow
 Workflow -> Workflow: Read and validate secrets
 note right
 TOKEN_FOR_GITEA_REPO
-PAT_FOR_GITHUB
+TOKEN_FOR_GITHUB_REPO
 end note
 
 alt secret validation failed
@@ -586,7 +586,7 @@ deactivate Workflow
 - Et konfigureret GitHub push-spejl på Gitea-repositoryet (højst ét; repositories uden spejl springes over uden fejl)
 - Repository-secrets:
   - `TOKEN_FOR_GITEA_REPO`: Gitea API-token (kun tokenet, ingen JSON)
-  - `PAT_FOR_GITHUB`: et GitHub personal access token, der må redigere spejl-repositoryet (kun tokenet, ingen JSON)
+  - `TOKEN_FOR_GITHUB_REPO`: et GitHub personal access token, der må redigere spejl-repositoryet (kun tokenet, ingen JSON)
   - `TOKEN_FOR_GITEA_WIKI` (kun for repositories, der publicerer en wiki, se [tilslutningsvejledningen](Onboarding-da)): et Gitea-token, der kan skrive til wikien, gemt som en secret i repositoryets organisation; der er ingen reserve til `TOKEN_FOR_GITEA_REPO`
 
 

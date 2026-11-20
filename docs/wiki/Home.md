@@ -64,7 +64,7 @@ activate Workflow
 Workflow -> Workflow: Read and validate secrets
 note right
 TOKEN_FOR_GITEA_REPO
-PAT_FOR_GITHUB
+TOKEN_FOR_GITHUB_REPO
 end note
 
 alt secret validation failed
@@ -588,7 +588,7 @@ deactivate Workflow
 - A configured GitHub push mirror on the Gitea repository (at most one; repositories without a mirror are skipped successfully)
 - Repository secrets:
   - `TOKEN_FOR_GITEA_REPO`: Gitea API token (the token only, no JSON)
-  - `PAT_FOR_GITHUB`: a GitHub personal access token allowed to edit the mirror repository (the token only, no JSON)
+  - `TOKEN_FOR_GITHUB_REPO`: a GitHub personal access token allowed to edit the mirror repository (the token only, no JSON)
   - `TOKEN_FOR_GITEA_WIKI` (only for repositories that publish a wiki, see the [onboarding guide](Onboarding)): a Gitea token that can write the wiki, stored as a secret of the repository's organization; there is no fallback to `TOKEN_FOR_GITEA_REPO`
 
 

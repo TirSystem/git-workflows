@@ -1,4 +1,4 @@
-<!-- translation of Credentials.md, source sha256 0329264bbb00 -->
+<!-- translation of Credentials.md, source sha256 bf86767da03e -->
 
 > Ini ialah terjemahan [`Credentials`](Credentials). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -11,7 +11,7 @@ Aliran kerja penyegerakan menggunakan dua rahsia (secret). Beri setiap satu keis
 | Secret | Kandungan | Digunakan untuk |
 | --- | --- | --- |
 | `TOKEN_FOR_GITEA_REPO` | Token Gitea, tiada yang lain | Membaca repositori (penerangan, topik) dan push mirror-nya |
-| `PAT_FOR_GITHUB` | Token GitHub, tiada yang lain | Mengubah penerangan dan topik cermin GitHub |
+| `TOKEN_FOR_GITHUB_REPO` | Token GitHub, tiada yang lain | Mengubah penerangan dan topik cermin GitHub |
 
 ## Kebenaran minimum
 
@@ -41,7 +41,9 @@ Panggilan yang dibuat: `GET /repos/{owner}/{repo}`, `PATCH /repos/{owner}/{repo}
 2. Token GitHub hanya menyenaraikan repositori cermin dan `Administration: Read and write` (serta `Metadata: Read` automatik), dan larian berakhir dengan `Preflight passed` dan `Synced description and topics`.
 3. Token sementara yang tidak mempunyai salah satu kebenaran ini menyebabkan larian gagal dengan `[permissions]` (atau HTTP 403 bagi Gitea) dan menamakan kategori tanpa mencetak token.
 
-Format `PAT_FOR_GITHUB`: hanya rentetan token (contohnya `github_pat_...`) sebagai teks biasa. Aliran kerja hanya menyemak bahawa ia tidak kosong; GitHub menolak nilai yang salah (HTTP 401).
+Format `TOKEN_FOR_GITHUB_REPO`: hanya rentetan token (contohnya `github_pat_...`) sebagai teks biasa. Aliran kerja hanya menyemak bahawa ia tidak kosong; GitHub menolak nilai yang salah (HTTP 401).
+
+**Secret dinamakan semula.** Secret GitHub dahulu bernama `PAT_FOR_GITHUB` sebelum keluaran major seterusnya. Aliran kerja tidak lagi membaca nama lama dan tiada fallback. Untuk berhijrah: cipta `TOKEN_FOR_GITHUB_REPO` dengan jenis token yang sama (token baharu disyorkan), kemudian padam `PAT_FOR_GITHUB`.
 
 ## Perkara yang disemak oleh aliran kerja sebelum mengubah apa-apa
 
