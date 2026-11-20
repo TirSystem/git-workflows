@@ -1,4 +1,4 @@
-<!-- translation of Credentials.md, source sha256 0329264bbb00 -->
+<!-- translation of Credentials.md, source sha256 bf86767da03e -->
 
 > Dette er en oversættelse af [`Credentials`](Credentials). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -11,7 +11,7 @@ Synkroniseringsworkflowet bruger to secrets. Giv hver af dem de mindste rettighe
 | Secret | Indhold | Bruges til |
 | --- | --- | --- |
 | `TOKEN_FOR_GITEA_REPO` | Gitea-tokenet, intet andet | At læse repositoryet (beskrivelse, emner) og dets push-spejle |
-| `PAT_FOR_GITHUB` | GitHub-tokenet, intet andet | At ændre beskrivelse og emner på GitHub-spejlet |
+| `TOKEN_FOR_GITHUB_REPO` | GitHub-tokenet, intet andet | At ændre beskrivelse og emner på GitHub-spejlet |
 
 ## Mindste rettigheder
 
@@ -41,7 +41,9 @@ Kald, der foretages: `GET /repos/{owner}/{repo}`, `PATCH /repos/{owner}/{repo}` 
 2. GitHub-tokenet viser kun spejl-repositoryet og `Administration: Read and write` (plus den automatiske `Metadata: Read`), og en kørsel slutter med `Preflight passed` og `Synced description and topics`.
 3. Et midlertidigt token, der mangler én af disse rettigheder, får kørslen til at fejle med `[permissions]` (eller HTTP 403 for Gitea) og navngive kategorien uden at udskrive tokenet.
 
-Format for `PAT_FOR_GITHUB`: kun token-strengen (fx `github_pat_...`) som almindelig tekst. Workflowet tjekker kun, at den ikke er tom; GitHub afviser en forkert værdi (HTTP 401).
+Format for `TOKEN_FOR_GITHUB_REPO`: kun token-strengen (fx `github_pat_...`) som almindelig tekst. Workflowet tjekker kun, at den ikke er tom; GitHub afviser en forkert værdi (HTTP 401).
+
+**Omdøbt secret.** GitHub-secreten hed `PAT_FOR_GITHUB` før den næste større udgivelse. Workflowet læser ikke længere det gamle navn og har ingen fallback. Sådan migrerer du: opret `TOKEN_FOR_GITHUB_REPO` med samme slags token (et nyt token anbefales), og slet derefter `PAT_FOR_GITHUB`.
 
 ## Hvad workflowet kontrollerer, før det ændrer noget
 
