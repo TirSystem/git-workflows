@@ -178,7 +178,7 @@ def environment(monkeypatch):
     monkeypatch.setenv("GITEA_API_URL", "https://git.example.test/api/v1/")
     monkeypatch.setenv("GITEA_CREDENTIALS", "gitea-token")
     monkeypatch.setenv("SOURCE_REPOSITORY", "TirSystem/repo")
-    monkeypatch.setenv("PAT_FOR_GITHUB", "gh-token")
+    monkeypatch.setenv("TOKEN_FOR_GITHUB_REPO", "gh-token")
 
 
 class TestMain:
@@ -237,7 +237,7 @@ class TestMain:
     def test_succeeds_without_changes_when_no_github_mirror_exists(
         self, sync, environment, monkeypatch, capsys, mirrors
     ):
-        monkeypatch.setenv("PAT_FOR_GITHUB", "")
+        monkeypatch.setenv("TOKEN_FOR_GITHUB_REPO", "")
         api = FakeApi(mirrors)
         sync["request_json"] = api
 
@@ -252,12 +252,27 @@ class TestMain:
     def test_fails_before_any_change_when_github_credentials_are_missing(
         self, sync, environment, monkeypatch
     ):
-        monkeypatch.setenv("PAT_FOR_GITHUB", "")
+        monkeypatch.setenv("TOKEN_FOR_GITHUB_REPO", "")
         api = FakeApi([{"remote_address": "git@github.com:Org/repo.git"}])
         sync["request_json"] = api
 
-        with pytest.raises(RuntimeError, match="PAT_FOR_GITHUB"):
+        with pytest.raises(RuntimeError, match="TOKEN_FOR_GITHUB_REPO"):
             sync["main"]()
+        assert all(call[0] == "GET" for call in api.calls)
+
+    def test_the_old_secret_name_is_not_read_as_a_fallback(
+        self, sync, environment, monkeypatch, capsys
+    ):
+        monkeypatch.setenv("TOKEN_FOR_GITHUB_REPO", "")
+        monkeypatch.setenv("PAT_FOR_GITHUB", "old-gh-token")
+        api = FakeApi([{"remote_address": "git@github.com:Org/repo.git"}])
+        sync["request_json"] = api
+
+        with pytest.raises(RuntimeError, match="TOKEN_FOR_GITHUB_REPO") as error:
+            sync["main"]()
+        assert "old-gh-token" not in str(error.value)
+        output = capsys.readouterr()
+        assert "old-gh-token" not in output.out + output.err
         assert all(call[0] == "GET" for call in api.calls)
 
     def test_stops_before_any_change_when_github_token_cannot_administer(
