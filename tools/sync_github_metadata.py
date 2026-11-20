@@ -4,10 +4,10 @@ Run by the scoped workflow sync-github-metadata.yml, which checks out this
 repository and runs this file (MIL-004 task 6). It reads its settings from the
 environment:
 
-    GITEA_API_URL        Gitea API base, for example https://host/api/v1
-    GITEA_CREDENTIALS    the Gitea token, as clear text (TOKEN_FOR_GITEA_REPO)
-    SOURCE_REPOSITORY    owner/repo of the repository whose metadata is synced
-    PAT_FOR_GITHUB       the GitHub token, as clear text
+    GITEA_API_URL          Gitea API base, for example https://host/api/v1
+    GITEA_CREDENTIALS      the Gitea token, as clear text (TOKEN_FOR_GITEA_REPO)
+    SOURCE_REPOSITORY      owner/repo of the repository whose metadata is synced
+    TOKEN_FOR_GITHUB_REPO  the GitHub token, as clear text
 
 Every failure is printed as ``ERROR: [category] message`` with the categories
 configuration, credentials, permissions and api; no secret value is printed.
@@ -83,7 +83,7 @@ def parse_github_token(raw_token):
     token = (raw_token or "").strip()
     if not token:
         raise WorkflowError(
-            "configuration", "PAT_FOR_GITHUB is missing or empty."
+            "configuration", "TOKEN_FOR_GITHUB_REPO is missing or empty."
         )
     return token
 
@@ -173,7 +173,7 @@ def main():
         print("Skipped")
         return 0
 
-    github_token = parse_github_token(os.environ.get("PAT_FOR_GITHUB"))
+    github_token = parse_github_token(os.environ.get("TOKEN_FOR_GITHUB_REPO"))
     github_owner, github_repo = target
     github_api_url = (
         "https://api.github.com/repos/"
