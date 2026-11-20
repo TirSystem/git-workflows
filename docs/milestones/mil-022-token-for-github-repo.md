@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-20 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-113), accepted by S01 in chat on 2026-11-20 | [4def421] |
-| 2026-11-20 | Proposed | Jens Tirsvad Nielsen | S01 | Task 2 decided by S01 in chat: the rename is released together with MIL-021 as 4.0.0 | [289aa2c] |
+| 2026-11-20 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-113), accepted by S01 in chat on 2026-11-20 | [4def421] |
+| 2026-11-20 | Accepted | Jens Tirsvad Nielsen | S01 | Task 2 decided by S01 in chat: the rename is released together with MIL-021 as 4.0.0; reviewed (RC-114), accepted by S01 in chat on 2026-11-21 | [289aa2c] |
 
 ---
 
