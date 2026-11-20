@@ -29,7 +29,7 @@ Delivery is automatic, so a repository needs no copy of the workflow. Secrets ar
    every repository of an organization, so store the secrets once per
    organization; a repository in another organization does not see them:
    - `TOKEN_FOR_GITEA_REPO`
-   - `PAT_FOR_GITHUB` (the GitHub token only)
+   - `TOKEN_FOR_GITHUB_REPO` (the GitHub token only)
 4. **Deliver the workflow:** scoped workflows apply to every repository on
    this instance, so there is nothing to copy. Only where scoped delivery is
    not set up, copy `.gitea/scoped_workflows/sync-github-metadata.yml` from

@@ -22,7 +22,7 @@ never starts, or stops before the step) is a **runner** problem.
 
 | Message (start) | Category | Cause and fix |
 | --- | --- | --- |
-| `PAT_FOR_GITHUB is missing or empty.` | configuration | Add the secret |
+| `TOKEN_FOR_GITHUB_REPO is missing or empty.` | configuration | Add the secret |
 | `TOKEN_FOR_GITEA_REPO is missing or empty.` | configuration | Add the secret |
 | `Could not determine the Gitea source repository.` | configuration | The run has no repository name; report as a defect |
 | `Expected at most one GitHub push mirror ... found N` | configuration | Keep one GitHub push mirror |
@@ -32,7 +32,7 @@ never starts, or stops before the step) is a **runner** problem.
 | `The wiki source directory ... has no Markdown pages` | configuration | Wiki publishing only: the folder has no Markdown pages; nothing was changed |
 | `Could not determine the GitHub owner and repository ...` | configuration | The mirror address must look like `https://github.com/<owner>/<repo>.git` |
 | `Gitea API request failed with HTTP 401` | credentials | Create a new Gitea token and update `TOKEN_FOR_GITEA_REPO` |
-| `GitHub API request failed with HTTP 401` | credentials | Create a new GitHub token and update `PAT_FOR_GITHUB`; the value must be the token only (no name, quotes or JSON) |
+| `GitHub API request failed with HTTP 401` | credentials | Create a new GitHub token and update `TOKEN_FOR_GITHUB_REPO`; the value must be the token only (no name, quotes or JSON) |
 | `... HTTP 403 ...` (Gitea) | permissions | Token needs `read:repository`, and its user needs administrator access to the repository |
 | `... HTTP 403 ...` (GitHub) | permissions | Token needs Administration read and write on the mirror repository |
 | `The GitHub token cannot administer <repo>` | permissions | Same as above; the token can read the repository but not edit it |

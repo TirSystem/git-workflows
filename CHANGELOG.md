@@ -20,6 +20,10 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+### Breaking
+
+- The scoped `sync-github-metadata.yml` reads the GitHub token from the secret `TOKEN_FOR_GITHUB_REPO` instead of `PAT_FOR_GITHUB`, with no fallback; a run without the new secret stops with `[configuration] TOKEN_FOR_GITHUB_REPO is missing or empty.` The name follows the framework template (`framework/templates/.env.example`, v0.25.0), where every token is `TOKEN_FOR_<HOST>_<USE>`. To migrate, create `TOKEN_FOR_GITHUB_REPO` in the organization settings (a new token is advised), run the workflow, then delete `PAT_FOR_GITHUB`.
+
 ## [3.3.6] - 2026-11-20
 
 ### Fixed

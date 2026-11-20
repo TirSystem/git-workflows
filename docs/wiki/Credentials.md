@@ -13,7 +13,7 @@ leaves.
 | Secret | Content | Used for |
 | --- | --- | --- |
 | `TOKEN_FOR_GITEA_REPO` | The Gitea token, nothing else | Reading the repository (description, topics) and its push mirrors |
-| `PAT_FOR_GITHUB` | The GitHub token, nothing else | Changing the description and topics of the GitHub mirror |
+| `TOKEN_FOR_GITHUB_REPO` | The GitHub token, nothing else | Changing the description and topics of the GitHub mirror |
 
 ## Minimum permissions
 
@@ -66,9 +66,14 @@ pages needs only the read scope.
    with `[permissions]` (or HTTP 403 for Gitea) and names the category,
    without printing the token.
 
-Format of `PAT_FOR_GITHUB`: only the token string (for example
+Format of `TOKEN_FOR_GITHUB_REPO`: only the token string (for example
 `github_pat_...`), as clear text. The workflow only checks that it is not empty;
 GitHub rejects a wrong value (HTTP 401).
+
+**Renamed secret.** The GitHub secret was called `PAT_FOR_GITHUB` before the
+next major release. The workflow no longer reads the old name and has no
+fallback. To migrate, create `TOKEN_FOR_GITHUB_REPO` with the same kind of token
+(a new token is advised), then delete `PAT_FOR_GITHUB`.
 
 ## What the workflow checks before it changes anything
 
