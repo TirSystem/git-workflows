@@ -10,6 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-20 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-113), accepted by S01 in chat on 2026-11-20 | [4def421] |
+| 2026-11-20 | Proposed | Jens Tirsvad Nielsen | S01 | Task 2 decided by S01 in chat: the rename is released together with MIL-021 as 4.0.0 | [289aa2c] |
 
 ---
 
@@ -81,7 +82,7 @@ organization secret exists under the new name before the change reaches `main`.
 | # | Task | Summary | Needs its own Use Case/User Story? | Reference |
 | --- | --- | --- | --- | --- |
 | 1 | Move the framework pin to v0.25.0 | Run `bash framework/scripts/update-framework.sh v0.25.0`, which also reinstalls the skills, and commit the pointer; the release already exists, so this is the only step that needs no change of its own. | No | |
-| 2 | Decide the release | S01 decides whether the Breaking entry is released alone as the next major version or together with [MIL-021] as 4.0.0, so that consumers migrate once. Record the decision in this milestone before task 3 starts; the default is to release together with [MIL-021]. | No | [MIL-021] |
+| 2 | Decide the release | S01 decides whether the Breaking entry is released alone as the next major version or together with [MIL-021] as 4.0.0, so that consumers migrate once. Record the decision in this milestone before task 3 starts; the default is to release together with [MIL-021]. **Decided by S01 in chat on 2026-11-20: together with [MIL-021], as 4.0.0.** The Breaking entry stays under `## [Unreleased]` until that release. | No | [MIL-021] |
 | 3 | Rename the secret in the tool and the workflow | `TOKEN_FOR_GITHUB_REPO` in `tools/sync_github_metadata.py` (header, error message and the read of the environment) and in `.gitea/scoped_workflows/sync-github-metadata.yml`, with no fallback; update `tests/test_sync_github_metadata.py` and add the tests of criteria 1 to 3. | No | |
 | 4 | Describe the new name | The README, `guides/credentials.md`, `guides/onboarding.md`, `guides/troubleshooting.md`, the wiki pages `Home`, `Credentials`, `Onboarding` and `Troubleshooting` in three languages (with the translation headers) and the Breaking entry of `CHANGELOG.md`, including the migration steps. Check criteria 5 to 7. | No | |
 | 5 | Create the organization secret | S01 creates `TOKEN_FOR_GITHUB_REPO` in the organization settings before the merge (a new token is advised; the value of an earlier token must not be reused if it was shown anywhere), keeps `PAT_FOR_GITHUB` until the run on `main` is green, then deletes it. Done by S01 on the host; the issue closes when the run on `main` is green. | No | |
@@ -93,3 +94,4 @@ organization secret exists under the new name before the change reaches `main`.
 [US-001]: ../user-stories.md
 [MIL-021]: ./mil-021-ci-and-cd-scoped-workflows.md
 [4def421]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4def421a449501efc3456832510feb0283f7e25a
+[289aa2c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/289aa2c9055079a5105a0519e348dac9bc4c2544
