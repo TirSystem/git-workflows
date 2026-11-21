@@ -1,0 +1,29 @@
+name: Probe CD
+
+# Temporary probe for MIL-021 task 3, removed by the next pull request. It
+# answers: does workflow_run fire for a scoped workflow, and what does it know
+# about the run that started it. It runs only after the Probe CI.
+on:
+  workflow_run:
+    workflows: [ "Probe CI" ]
+    types: [ completed ]
+
+jobs:
+  after:
+    name: after
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Print what the run knows about the CI
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          echo "event=$EVENT ref=$REF sha=$SHA"
+          echo "ci conclusion=$CONCLUSION head=$HEAD_SHA branch=$HEAD_BRANCH"
