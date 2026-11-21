@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-21 | Deprecated | Jens Tirsvad Nielsen | S01 | Added RC-115 (objective O9 of the Business Case); accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [ec840da] |
-| 2026-11-21 | Accepted | Jens Tirsvad Nielsen | S01 | Added RC-116 (user stories US-001.24 to US-001.26); accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [c97a4c4] |
+| 2026-11-21 | Deprecated | Jens Tirsvad Nielsen | S01 | Added RC-116 (user stories US-001.24 to US-001.26); accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [c97a4c4] |
+| 2026-11-21 | Accepted | Jens Tirsvad Nielsen | S01 | Added ADR-0019 and RC-117 (CI and CD as two scoped workflows); accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [fcd8ce2] |
 
 ---
 
@@ -40,6 +40,7 @@ updated whenever an artifact instance is created or reviewed.
 | [ADR-0016] | ADR | [MIL-017], [MIL-018], [ADR-0005], [ADR-0015] | - | [RC-100] |
 | [ADR-0017] | ADR | [MIL-018], [MIL-017], [ADR-0006], [ADR-0007], [ADR-0016] | - | [RC-101] |
 | [ADR-0018] | ADR | [MIL-019], [ADR-0013], [ADR-0005], [MIL-015] | - | [RC-102] |
+| [ADR-0019] | ADR | [MIL-021], [BC-001], [ADR-0013], [ADR-0015], [ADR-0016], [ADR-0017], [ADR-0018] | - | [RC-117] |
 | [RC-001] | RC | [BC-001] | - | - |
 | [RC-002] | RC | [PP-001] | - | - |
 | [RC-003] | RC | [MIL-001] | - | - |
@@ -188,6 +189,7 @@ updated whenever an artifact instance is created or reviewed.
 | [RC-114] | RC | [MIL-022], [RC-113] | - | - |
 | [RC-115] | RC | [BC-001], [RC-089] | - | - |
 | [RC-116] | RC | [US-001], [MIL-021], [PP-001], [RC-106], [RC-112] | - | - |
+| [RC-117] | RC | [ADR-0019], [MIL-021] | - | - |
 
 ## Coverage Notes
 
@@ -223,6 +225,7 @@ updated whenever an artifact instance is created or reviewed.
 [ADR-0016]: ../adr/adr-0016-scoped-validation-workflow.md
 [ADR-0017]: ../adr/adr-0017-scoped-release-workflow.md
 [ADR-0018]: ../adr/adr-0018-scoped-milestone-sync.md
+[ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [MIL-014]: ../milestones/mil-014-wiki-publishing-scoped-again.md
 [RC-086]: ./reviews/rc-086-adr-0013-mil-014-pp-001.md
 [MIL-015]: ../milestones/mil-015-rename-to-git-workflows.md
@@ -261,6 +264,7 @@ updated whenever an artifact instance is created or reviewed.
 [RC-114]: ./reviews/rc-114-mil-022-release-decision.md
 [RC-115]: ./reviews/rc-115-bc-001-o9.md
 [RC-116]: ./reviews/rc-116-us-001-24-26.md
+[RC-117]: ./reviews/rc-117-adr-0019.md
 [RC-001]: ./reviews/rc-001-business-case.md
 [RC-002]: ./reviews/rc-002-project-plan.md
 [RC-003]: ./reviews/rc-003-mil-001.md
@@ -369,5 +373,5 @@ updated whenever an artifact instance is created or reviewed.
 [bc0157e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bc0157ea2a017fe8a9377e8266dfda2878467865
 [6981d08]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6981d08d82d1399b5145a22ea296725f9f5beed6
 [e9b782d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e9b782dc0bc3984c66629047e00012024fd6ff93
-[ec840da]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ec840daffe7205cc22ebcf36189fdac88e642567
 [c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231
+[fcd8ce2]: https://git.tirsystem.com/TirSystem/git-workflows/commit/fcd8ce2550bf64c05d2e02511835e40193bf5651
