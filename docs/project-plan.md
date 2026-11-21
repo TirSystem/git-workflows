@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-19 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-021 added (CI and CD as two scoped workflows, with a credential scan first); reviewed (RC-112), accepted by the author in chat on 2026-11-19 as stand-in for S01, not independent | [019d1ca] |
-| 2026-11-20 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-022 added (the GitHub token of the metadata workflow is TOKEN_FOR_GITHUB_REPO); reviewed (RC-113), accepted by S01 in chat on 2026-11-20 | [4def421] |
+| 2026-11-20 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-022 added (the GitHub token of the metadata workflow is TOKEN_FOR_GITHUB_REPO); reviewed (RC-113), accepted by S01 in chat on 2026-11-20 | [4def421] |
+| 2026-11-21 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-021 row cites the user stories US-001.24 to US-001.26 (RC-112 action item); reviewed (RC-116), accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [c97a4c4] |
 
 ---
 
@@ -61,7 +61,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 | Release any repository with a scoped workflow | [MIL-018] | 2026-10-29 to 2026-11-05 | 2026-11-05 | S05 | None (technical tasks) | Scoped release workflow, general `release.py`, `TOKEN_FOR_GITEA_RELEASE` described, old `release.yml` removed, dry runs in three repositories, released as the next major | Not created yet (the sync runs after acceptance) |
 | Publish accepted milestones with a scoped workflow | [MIL-019] | 2027-02-01 to 2027-02-12 | 2027-02-12 | S05 | None (technical tasks) | Scoped sync-milestones workflow, ADR, guide, copies in the repositories removed, released | [Milestone MIL-019] |
 | Release when the changelog changes | [MIL-020] | 2026-11-06 to 2026-11-13 | 2026-11-13 | S05 | None (technical tasks); US-001.21 to US-001.23 | The release starts on a push that changes `CHANGELOG.md`, waits for the validation of the same commit, and is a green no-op for a version already tagged; ADR-0017 amended; released by merging | Not created yet (the sync runs after acceptance) |
-| CI and CD as two scoped workflows, with a credential scan first | [MIL-021] | 2026-11-19 to 2026-12-11 | 2026-12-11 | S05 | None (technical tasks) | `ci.yml` (credential scan first, then validate, scan and release check) and `cd.yml` (release, milestones, wiki, metadata); the six scoped files removed; ADR-0019; branch rules migrated; released as 4.0.0 | Not created yet (the sync runs after acceptance) |
+| CI and CD as two scoped workflows, with a credential scan first | [MIL-021] | 2026-11-19 to 2026-12-11 | 2026-12-11 | S05 | US-001.24 to US-001.26 | `ci.yml` (credential scan first, then validate, scan and release check) and `cd.yml` (release, milestones, wiki, metadata); the six scoped files removed; ADR-0019; branch rules migrated; released as 4.0.0 | Not created yet (the sync runs after acceptance) |
 | The GitHub token of the metadata workflow is TOKEN_FOR_GITHUB_REPO | [MIL-022] | 2026-11-23 to 2026-11-27 | 2026-11-27 | S05 | None (technical tasks) | `sync-github-metadata` reads the secret `TOKEN_FOR_GITHUB_REPO` and no longer `PAT_FOR_GITHUB`; framework pin v0.25.0; documents and a Breaking changelog entry; the organization secret created by S01 before the merge | Not created yet (the sync runs after acceptance) |
 
 ```plantuml
@@ -381,5 +381,5 @@ no tests, no release process.
 [851b24c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/851b24c63a8cd8a054cb380c1396a20de0686161
 [d4901e0]: https://git.tirsystem.com/TirSystem/git-workflows/commit/d4901e026d9fdf0c3a9fb86f46a59bf1f73dc53b
 [4b2740b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4b2740be3c5e85626bda44e1dd1e66d390133c01
-[019d1ca]: https://git.tirsystem.com/TirSystem/git-workflows/commit/019d1ca6476726b42f16b8a07918d2f791d37cf5
 [4def421]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4def421a449501efc3456832510feb0283f7e25a
+[c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231

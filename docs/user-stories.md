@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | US-001 |
-| CrossReference | [UCD-001], [BC-001], [RC-106], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [UC-001], [UC-002], [UC-003], [UC-004], [UC-005], [UC-006], [UC-007], [MIL-007], [UC-008], [MIL-010], [MIL-020] |
+| CrossReference | [UCD-001], [BC-001], [RC-106], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [UC-001], [UC-002], [UC-003], [UC-004], [UC-005], [UC-006], [UC-007], [MIL-007], [UC-008], [MIL-010], [MIL-020], [MIL-021] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-10-14 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added US-001.18 to US-001.20 (code metrics and coverage badges, MIL-010 task 1); reviewed (RC-070) | [9ca9673] |
-| 2026-11-06 | Accepted | Jens Tirsvad Nielsen | S01 | Added US-001.21 to US-001.23 (release when the changelog changes, MIL-020 task 1); reviewed (RC-106), accepted by the author in chat as stand-in for S01, not independent | [4b2740b] |
+| 2026-11-06 | Deprecated | Jens Tirsvad Nielsen | S01 | Added US-001.21 to US-001.23 (release when the changelog changes, MIL-020 task 1); reviewed (RC-106), accepted by the author in chat as stand-in for S01, not independent | [4b2740b] |
+| 2026-11-21 | Accepted | Jens Tirsvad Nielsen | S01 | Added US-001.24 to US-001.26 (a credential found before anything else, the pipeline shown as CI and CD, a push that concerns only some jobs; MIL-021 task 2); reviewed (RC-116), accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [c97a4c4] |
 
 ---
 
@@ -23,7 +23,8 @@ actors of [UCD-001]. Later stories cover quality checks (US-001.09, US-001.10 an
 C++ and C#, US-001.16 and US-001.17), releases and updates (US-001.11 to
 US-001.15) and the code metrics and coverage badges (US-001.18 to
 US-001.20) and the release when the changelog changes (US-001.21 to
-US-001.23). Stories for the wiki (MIL-005, MIL-006) are not written yet.
+US-001.23) and the credential scan and the CI and CD pipelines (US-001.24 to
+US-001.26). Stories for the wiki (MIL-005, MIL-006) are not written yet.
 
 ## Story List
 
@@ -330,12 +331,53 @@ US-001.23). Stories for the wiki (MIL-005, MIL-006) are not written yet.
 | --- | --- | --- |
 | [UC-006], [MIL-020] | fits one iteration | none |
 
+### US-001.24 — A credential is found before anything else
+
+**As a** Software Engineer, **I want** a change that adds a token, a password or a key to stop the pipeline before its other checks run, **so that** I fix the credential first and it is not copied into the logs of the other jobs.
+
+**Acceptance Criteria**
+
+- Given a pull request that adds a planted fake credential, when the CI runs, then the credential scan is red, the other jobs of the CI are skipped, and the log names the rule, the file and the line without printing the value.
+- Given a change that adds no credential, when the CI runs, then the credential scan is green and the other jobs run.
+- Given a finding that is listed in the baseline file of the repository, when the CI runs, then it is not reported again.
+
+| Traces to | Size | INVEST exceptions |
+| --- | --- | --- |
+| [UC-004], [MIL-021] | fits one iteration | none |
+
+### US-001.25 — The pipeline is shown as CI and CD
+
+**As a** DevOps Professional, **I want** the checks to run as one CI and the release, the milestone sync, the wiki and the metadata sync to run as one CD, **so that** the Actions page shows what depends on what, and what a failed run stopped.
+
+**Acceptance Criteria**
+
+- Given a push to the default branch, when the runs end, then the Actions page shows the CI with its credential scan first and its other jobs after it, and the CD after the CI of the same commit.
+- Given a CI of that commit that is red or does not appear within the limit, when the CD starts, then it releases and publishes nothing, and its message names which of the two happened.
+
+| Traces to | Size | INVEST exceptions |
+| --- | --- | --- |
+| [UC-006], [MIL-021] | fits one iteration | none |
+
+### US-001.26 — A push that concerns only some jobs runs only those
+
+**As a** DevOps Professional, **I want** each job of the CD to run only when its own paths changed, **so that** a change to the wiki does not start a release and every run stays short and quiet.
+
+**Acceptance Criteria**
+
+- Given a push that changes only `docs/wiki/**`, when the CD runs, then only the wiki job runs and the other jobs are shown as skipped.
+- Given the daily schedule or a manual start, when the CD runs, then every job runs, and a manual start of one job still works, with the preview mode of the milestone sync kept.
+
+| Traces to | Size | INVEST exceptions |
+| --- | --- | --- |
+| [UC-006], [MIL-021] | fits one iteration | none |
+
 ## INVEST Check
 
-All twenty-three stories are independent of each other except that US-001.05 and
+All twenty-six stories are independent of each other except that US-001.05 and
 US-001.06 build on US-001.04 (the secrets must exist before a repository can
 run the workflow), and US-001.22 and US-001.23 refine US-001.21 (a release that
-starts on a changelog change). Each states one goal and can be negotiated, delivers value
+starts on a changelog change), and US-001.26 refines US-001.25 (the jobs of the CD).
+Each states one goal and can be negotiated, delivers value
 to the named role, is small enough for one iteration, and has acceptance
 criteria that are checked with a run or a read of the guide. Exception:
 US-001.01 and US-001.02 are already implemented and are written so that their
@@ -360,7 +402,8 @@ behaviour is tested rather than built.
 [UC-008]: ./use-cases/uc-008/uc.md
 [MIL-010]: ./milestones/mil-010-code-metrics-badges.md
 [MIL-020]: ./milestones/mil-020-release-on-changelog-change.md
+[MIL-021]: ./milestones/mil-021-ci-and-cd-scoped-workflows.md
 [RC-106]: ./sqa/reviews/rc-106-us-001-21-23.md
 [1bc56f8]: https://git.tirsystem.com/TirSystem/github-action/commit/1bc56f8b771531f221f218fc00b147ecc73c051e
-[9ca9673]: https://git.tirsystem.com/TirSystem/github-action/commit/9ca9673b00351cf913966f347c4da09890ed3f1f
 [4b2740b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4b2740be3c5e85626bda44e1dd1e66d390133c01
+[c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231

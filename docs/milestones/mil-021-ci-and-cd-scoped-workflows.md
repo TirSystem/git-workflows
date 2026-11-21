@@ -9,7 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-19 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-112), accepted by the author in chat on 2026-11-19 as stand-in for S01, not independent | [019d1ca] |
+| 2026-11-19 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-112), accepted by the author in chat on 2026-11-19 as stand-in for S01, not independent | [019d1ca] |
+| 2026-11-21 | Accepted | Jens Tirsvad Nielsen | S01 | Cites the user stories US-001.24 to US-001.26 (task 2, RC-112 action item); reviewed (RC-116), accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [c97a4c4] |
 
 ---
 
@@ -74,8 +75,8 @@ user stories; and release 4.0.0 made by merging the changelog.
 | O4 (shared quality-check and release workflows, versioned) | [BC-001] |
 | O8 (free static security scan as a scoped workflow) | [BC-001] |
 | O9 (a leaked credential stops the pipeline), added by task 1 | [BC-001] |
-| A pull request is checked for credentials before anything else | [US-001] |
-| The pipeline shows its order as CI and CD | [US-001] |
+| A pull request is checked for credentials before anything else | [US-001] (US-001.24) |
+| The pipeline shows its order as CI and CD | [US-001] (US-001.25, US-001.26) |
 
 ## Ownership
 
@@ -95,7 +96,7 @@ repositories and in a report-only scan first. S01 confirms or moves the date.
 | # | Task | Summary | Needs its own Use Case/User Story? | Reference |
 | --- | --- | --- | --- | --- |
 | 1 | Add objective O9 to the Business Case | A credential committed to any repository stops the pipeline before the other checks run; this is a new objective, not a part of O8 (which finds insecure code patterns in a pull request). Add it with its scope item and risk (false positives blocking work, a finding in old history) and have it reviewed. | No | [BC-001] |
-| 2 | Write the user stories | Stories for a credential found before anything else, for the pipeline shown as CI and CD, and for a push that concerns only some jobs, in `docs/user-stories.md`, with their review record. | No | [US-001] |
+| 2 | Write the user stories | Stories for a credential found before anything else, for the pipeline shown as CI and CD, and for a push that concerns only some jobs, in `docs/user-stories.md` (written: US-001.24 to US-001.26), with their review record. | No | [US-001] |
 | 3 | Find out how the instance loads and orders scoped workflows | Test in a scratch repository, before any design: whether `needs` and a job `if` work in a scoped workflow, whether `workflow_run` is supported, which status names a job gets, whether the scoped files are read live from the default branch of this repository (then a merge changes every repository at once and the switch-over must be staged), and how a skipped job is shown. The result decides the order of `CD` after `CI` in the ADR. | No | |
 | 4 | Decide the layout (ADR-0019) | Record the two files, the job order, the names of the status checks, how `CD` waits for `CI` of the same commit (polling, `workflow_run` or one file), how `CD` decides by path which job runs, the manual starts, and the switch-over order. It supersedes the file layout of ADR-0015 to ADR-0018 and says what stays of each. | No | |
 | 5 | Write the credential scan script and its tests | `tools/secret_scan.py` downloads a pinned Gitleaks release, checks its SHA-256, scans the commits a change adds (a pull request range, a push range, the whole history only on a manual start), redacts every value, reads a baseline file of the repository and prints rule, file and line. The proposed step uses `gitleaks-action` with a GitHub token (`PAT_FOR_GITHUB`); that action is made for GitHub, calls the GitHub API with the token and, as far as known, needs a licence key for organisations there, so it is not used: a Gitea runner has no use for the token, and a GitHub token must not be passed to it. The open source binary needs neither. Offline tests with a planted fake credential, a clean tree, a baseline entry and a redaction check. | No | |
@@ -123,3 +124,4 @@ repositories and in a report-only scan first. S01 confirms or moves the date.
 [ADR-0018]: ../adr/adr-0018-scoped-milestone-sync.md
 [RC-112]: ../sqa/reviews/rc-112-mil-021-pp-001.md
 [019d1ca]: https://git.tirsystem.com/TirSystem/git-workflows/commit/019d1ca6476726b42f16b8a07918d2f791d37cf5
+[c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231

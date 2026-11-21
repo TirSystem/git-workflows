@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-21 | Deprecated | Jens Tirsvad Nielsen | S01 | Added RC-114 (the release decision of MIL-022); accepted by S01 in chat on 2026-11-21 | [75fbeb1] |
-| 2026-11-21 | Accepted | Jens Tirsvad Nielsen | S01 | Added RC-115 (objective O9 of the Business Case); accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [ec840da] |
+| 2026-11-21 | Deprecated | Jens Tirsvad Nielsen | S01 | Added RC-115 (objective O9 of the Business Case); accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [ec840da] |
+| 2026-11-21 | Accepted | Jens Tirsvad Nielsen | S01 | Added RC-116 (user stories US-001.24 to US-001.26); accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [c97a4c4] |
 
 ---
 
@@ -80,7 +80,7 @@ updated whenever an artifact instance is created or reviewed.
 | [RC-017] | RC | [PP-001] | - | - |
 | [RC-018] | RC | [ADR-0004] | - | - |
 | [UCD-001] | UCD | [SA-001], [BC-001] | [US-001], [UC-001], [UC-002], [UC-003], [UC-004], [UC-005], [UC-006], [UC-007], [UC-008] | [RC-019], [RC-035], [RC-040], [RC-045], [RC-071] |
-| [US-001] | US | [UCD-001], [BC-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-007] | [UC-001], [UC-002], [UC-003], [UC-004], [UC-005], [UC-006], [UC-007], [UC-008] | [RC-020], [RC-036], [RC-041], [RC-046], [RC-057], [RC-070] |
+| [US-001] | US | [UCD-001], [BC-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-007] | [UC-001], [UC-002], [UC-003], [UC-004], [UC-005], [UC-006], [UC-007], [UC-008] | [RC-020], [RC-036], [RC-041], [RC-046], [RC-057], [RC-070], [RC-116] |
 | [UC-001] | UC | [UCD-001], [US-001], [SA-001] | - | [RC-021] |
 | [UC-002] | UC | [UCD-001], [US-001], [SA-001] | - | [RC-022] |
 | [UC-003] | UC | [UCD-001], [US-001], [SA-001] | - | [RC-023] |
@@ -187,6 +187,7 @@ updated whenever an artifact instance is created or reviewed.
 | [RC-113] | RC | [MIL-022], [PP-001], [RC-112] | - | - |
 | [RC-114] | RC | [MIL-022], [RC-113] | - | - |
 | [RC-115] | RC | [BC-001], [RC-089] | - | - |
+| [RC-116] | RC | [US-001], [MIL-021], [PP-001], [RC-106], [RC-112] | - | - |
 
 ## Coverage Notes
 
@@ -255,9 +256,11 @@ updated whenever an artifact instance is created or reviewed.
 [RC-111]: ./reviews/rc-111-mil-016-run-time.md
 [RC-105]: ./reviews/rc-105-mil-020-pp-001.md
 [RC-112]: ./reviews/rc-112-mil-021-pp-001.md
+[RC-106]: ./reviews/rc-106-us-001-21-23.md
 [RC-113]: ./reviews/rc-113-mil-022-pp-001.md
 [RC-114]: ./reviews/rc-114-mil-022-release-decision.md
 [RC-115]: ./reviews/rc-115-bc-001-o9.md
+[RC-116]: ./reviews/rc-116-us-001-24-26.md
 [RC-001]: ./reviews/rc-001-business-case.md
 [RC-002]: ./reviews/rc-002-project-plan.md
 [RC-003]: ./reviews/rc-003-mil-001.md
@@ -366,5 +369,5 @@ updated whenever an artifact instance is created or reviewed.
 [bc0157e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bc0157ea2a017fe8a9377e8266dfda2878467865
 [6981d08]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6981d08d82d1399b5145a22ea296725f9f5beed6
 [e9b782d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e9b782dc0bc3984c66629047e00012024fd6ff93
-[75fbeb1]: https://git.tirsystem.com/TirSystem/git-workflows/commit/75fbeb1b583a076ee4cf617188b97267f1a2092e
 [ec840da]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ec840daffe7205cc22ebcf36189fdac88e642567
+[c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231
