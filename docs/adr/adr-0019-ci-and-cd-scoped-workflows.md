@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-21 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-117), accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | pending |
+| 2026-11-21 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-117), accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [fcd8ce2] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -163,3 +163,4 @@ The rules that follow from it:
 [ADR-0013]: ./adr-0013-wiki-publishing-scoped-workflow.md
 [BC-001]: ../business-case.md
 [RC-117]: ../sqa/reviews/rc-117-adr-0019.md
+[fcd8ce2]: https://git.tirsystem.com/TirSystem/git-workflows/commit/fcd8ce2550bf64c05d2e02511835e40193bf5651
