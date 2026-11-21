@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-20 | Accepted | Jens Tirsvad Nielsen | S01 | Task 2 decided by S01 in chat: the rename is released together with MIL-021 as 4.0.0; reviewed (RC-114), accepted by S01 in chat on 2026-11-21 | [289aa2c] |
-| 2026-11-21 | Proposed | Jens Tirsvad Nielsen | S01 | Task 7 added: the scoped workflow passes both `TOKEN_FOR_GITHUB_REPO` and `PAT_FOR_GITHUB` until 4.0.0, because the script it fetches at v3 still reads the old name (run 10081 of Day 92 failed) | pending |
+| 2026-11-21 | Proposed | Jens Tirsvad Nielsen | S01 | Task 7 added: the scoped workflow passes both `TOKEN_FOR_GITHUB_REPO` and `PAT_FOR_GITHUB` until 4.0.0, because the script it fetches at v3 still reads the old name (run 10081 of Day 92 failed) | [45a6325] |
 
 ---
 
@@ -96,3 +96,4 @@ organization secret exists under the new name before the change reaches `main`.
 [MIL-021]: ./mil-021-ci-and-cd-scoped-workflows.md
 [4def421]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4def421a449501efc3456832510feb0283f7e25a
 [289aa2c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/289aa2c9055079a5105a0519e348dac9bc4c2544
+[45a6325]: https://git.tirsystem.com/TirSystem/git-workflows/commit/45a63255312fabf5b511b2327544941cbddd2feb
