@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-10-29 | Deprecated | Jens Tirsvad Nielsen | S01 | Risk for objective O8 (false positives, data leaving the instance); O8 reviewed against QC-BC-001 (RC-089), accepted by the author in chat as stand-in for S01, not independent | [99f72c8] |
-| 2026-10-29 | Accepted | Jens Tirsvad Nielsen | S01 | O8 and its scope item, assumption, constraint and risk name OpenGrep instead of Semgrep (ADR-0015); reviewed (RC-099), accepted by the author in chat as stand-in for S01, not independent | [d4901e0] |
+| 2026-10-29 | Deprecated | Jens Tirsvad Nielsen | S01 | O8 and its scope item, assumption, constraint and risk name OpenGrep instead of Semgrep (ADR-0015); reviewed (RC-099), accepted by the author in chat as stand-in for S01, not independent | [d4901e0] |
+| 2026-11-21 | Accepted | Jens Tirsvad Nielsen | S01 | Objective O9 (a credential committed to a repository stops the pipeline before its other checks) with its scope item, success criterion, risk, assumption and constraint (MIL-021 task 1); reviewed (RC-115), accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | pending |
 
 ---
 
@@ -71,6 +71,10 @@ made once.
 - **O8:** Offer a free static security scan, as a scoped workflow, that finds known
   insecure patterns in the source code of a pull request with community rules
   and shows them to its author.
+- **O9:** Offer a credential scan, as the first check of the CI pipeline of every
+  repository, that stops the pipeline before its other checks run when a change
+  adds a token, a password or a key, and tells its author in which file and on
+  which line, without printing the value.
 
 ## Scope
 
@@ -84,6 +88,7 @@ made once.
 - Shared composite actions that connect a deployment job to a private network through WireGuard or Tailscale (MIL-012).
 - A shared workflow that checks that comments in source code are in English and tells the author (MIL-013).
 - A free static security scan with OpenGrep as a scoped workflow (MIL-016).
+- A credential scan that is the first check of the CI pipeline, and the CI and CD of the scoped workflows as two pipelines (MIL-021).
 
 ### Out of Scope
 
@@ -124,6 +129,7 @@ accepted plans.
 | 6 | VPN actions that connect a deployment job on the instance, with no secret in the run log | 2 (WireGuard and Tailscale) by MIL-012 | Recorded runs of MIL-012 tasks 3 to 5 |
 | 7 | Comments in source code that are not in English and reach the default branch of a repository that calls the check | 0 after MIL-013 | The check's run on the default branch; a throwaway pull request with a finding that cannot be merged |
 | 8 | Findings of the blocking severity that reach the default branch of a repository with scanned source files | 0 after MIL-016 | The scan's run on the default branch; a throwaway pull request with a planted finding that cannot be merged |
+| 9 | Credential values that pass the CI of a repository with the credential scan | 0 after MIL-021 | A throwaway pull request with a planted fake credential: the scan is red, the other jobs of the CI are skipped and the finding is named by file and line |
 
 ## Risks
 
@@ -134,6 +140,7 @@ accepted plans.
 | A breaking change reaches consumers unannounced | Consumer pipelines fail | Version and changelog every release (MIL-004). |
 | Security-relevant change accepted without security review | Credential or permission defect reaches production | S05 reviews every change to credentials, tokens, permissions and workflow code. |
 | The static security scan blocks a pull request on a false positive, or the scan sends source code or usage data out of the instance (O8) | Work is blocked for no reason, or code leaves the organization | No login and no vendor registry (MIL-016 task 2); the licences read before building (task 3); a documented way to silence a finding and a count of false positives in the trial (tasks 6 and 7). |
+| The credential scan blocks work on a false positive or on a finding in old history, or it prints a credential into a log (O9) | Work is blocked for no reason, a repository is red on the day of the release, or a leaked credential is copied into a log | The scan reads only what a change adds, and a baseline file of the repository holds accepted findings; every value is redacted in the output (MIL-021 task 5); a report-only scan of every repository counts the findings before the scan fails anything (task 6). |
 
 ## Assumptions
 
@@ -143,6 +150,7 @@ accepted plans.
 - For the VPN actions (MIL-012), S03 provides a runner whose container has the capability `NET_ADMIN` and the device `/dev/net/tun`, and the test peers; the actions do not configure the runner.
 - For the English-comments check (MIL-013), S03 provides a Gitea token that may comment on pull requests, as an organization secret, and S01 or S03 decide which repositories mark the check as required; the workflow does not change branch protection.
 - For the security scan (MIL-016), the runner is Linux x86_64 and can reach `github.com` (the OpenGrep release and its rules); MIL-016 task 2 verifies it before anything is built.
+- For the credential scan (MIL-021), the runner is Linux x86_64, and the scan tool is a pinned release of an open-source binary that is fetched once and checked against a known checksum; the action built for GitHub is not used.
 
 ## Constraints
 
@@ -151,6 +159,7 @@ accepted plans.
 - A VPN key or token never appears in a log, an artifact or a command line (MIL-012).
 - The English-comments check (MIL-013) runs without sending source text to a service outside the instance, and its token never appears in a log.
 - The security scan (MIL-016) runs without a login and does not send source code to a service outside the instance; MIL-016 task 2 verifies it, and the licences of the engine and the rules are read from their sources before the scan is built (MIL-016 task 3).
+- The credential scan (MIL-021) runs without a login, a licence key or a GitHub token, does not send a change to a service outside the instance, and never prints, passes on a command line or stores a credential value it finds.
 - Nothing is written under `src/` or `tests/` before the matching milestone is accepted.
 
 ## Cost–Benefit Assessment
@@ -176,5 +185,4 @@ Proceed — the first milestone fixes a known defect in the only existing workfl
 ---
 
 [SA-001]: ./stakeholder-analysis.md
-[99f72c8]: https://git.tirsystem.com/TirSystem/git-workflows/commit/99f72c8c54249ee63f124cb7752800c8ff2ade44
 [d4901e0]: https://git.tirsystem.com/TirSystem/git-workflows/commit/d4901e026d9fdf0c3a9fb86f46a59bf1f73dc53b
