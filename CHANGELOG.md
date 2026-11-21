@@ -22,7 +22,11 @@ Each release lists its changes in these groups, in this order:
 
 ### Breaking
 
-- The scoped `sync-github-metadata.yml` reads the GitHub token from the secret `TOKEN_FOR_GITHUB_REPO` instead of `PAT_FOR_GITHUB`, with no fallback; a run without the new secret stops with `[configuration] TOKEN_FOR_GITHUB_REPO is missing or empty.` The name follows the framework template (`framework/templates/.env.example`, v0.25.0), where every token is `TOKEN_FOR_<HOST>_<USE>`. To migrate, create `TOKEN_FOR_GITHUB_REPO` in the organization settings (a new token is advised), run the workflow, then delete `PAT_FOR_GITHUB`.
+- The scoped `sync-github-metadata.yml` reads the GitHub token from the secret `TOKEN_FOR_GITHUB_REPO` instead of `PAT_FOR_GITHUB`, with no fallback; a run without the new secret stops with `[configuration] TOKEN_FOR_GITHUB_REPO is missing or empty.` The name follows the framework template (`framework/templates/.env.example`, v0.25.0), where every token is `TOKEN_FOR_<HOST>_<USE>`. To migrate, create `TOKEN_FOR_GITHUB_REPO` in the organization settings (a new token is advised), run the workflow, then delete `PAT_FOR_GITHUB`. Until this release the workflow on `main` also passes `PAT_FOR_GITHUB`, because the script it fetches at `v3` still reads that name; the release removes that line (MIL-022 task 7).
+
+### Fixed
+
+- The scoped `sync-github-metadata.yml` on `main` passed only `TOKEN_FOR_GITHUB_REPO`, while the script it fetches at `v3` reads `PAT_FOR_GITHUB`, so every metadata run stopped with `[configuration] PAT_FOR_GITHUB is missing or empty.` It passes both organization secrets until 4.0.0 (MIL-022 task 7). Credentials: no token is added, changed or printed; the workflow reads one more existing secret.
 
 ## [3.3.6] - 2026-11-20
 

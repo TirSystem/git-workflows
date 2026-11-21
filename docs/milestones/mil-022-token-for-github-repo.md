@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-20 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-113), accepted by S01 in chat on 2026-11-20 | [4def421] |
 | 2026-11-20 | Accepted | Jens Tirsvad Nielsen | S01 | Task 2 decided by S01 in chat: the rename is released together with MIL-021 as 4.0.0; reviewed (RC-114), accepted by S01 in chat on 2026-11-21 | [289aa2c] |
+| 2026-11-21 | Proposed | Jens Tirsvad Nielsen | S01 | Task 7 added: the scoped workflow passes both `TOKEN_FOR_GITHUB_REPO` and `PAT_FOR_GITHUB` until 4.0.0, because the script it fetches at v3 still reads the old name (run 10081 of Day 92 failed) | pending |
 
 ---
 
@@ -87,6 +87,7 @@ organization secret exists under the new name before the change reaches `main`.
 | 4 | Describe the new name | The README, `guides/credentials.md`, `guides/onboarding.md`, `guides/troubleshooting.md`, the wiki pages `Home`, `Credentials`, `Onboarding` and `Troubleshooting` in three languages (with the translation headers) and the Breaking entry of `CHANGELOG.md`, including the migration steps. Check criteria 5 to 7. | No | |
 | 5 | Create the organization secret | S01 creates `TOKEN_FOR_GITHUB_REPO` in the organization settings before the merge (a new token is advised; the value of an earlier token must not be reused if it was shown anywhere), keeps `PAT_FOR_GITHUB` until the run on `main` is green, then deletes it. Done by S01 on the host; the issue closes when the run on `main` is green. | No | |
 | 6 | Release | Merge the changelog entry as task 2 decides and read the tag, the page and the major tag back (criterion 10). | No | |
+| 7 | Pass both secret names until 4.0.0 | The scoped workflows are delivered from `main`, but `sync-github-metadata.yml` fetches its script at `v3`, which reads `PAT_FOR_GITHUB`, while task 3 made the workflow pass only `TOKEN_FOR_GITHUB_REPO`; every metadata run failed with `PAT_FOR_GITHUB is missing or empty`. Until the 4.0.0 release the workflow passes both names from the organization secrets, with a comment; the 4.0.0 release removes the `PAT_FOR_GITHUB` line, and S01 then deletes that secret (task 5). The tool keeps reading only `TOKEN_FOR_GITHUB_REPO` (criteria 1 and 2 unchanged); the old name in the workflow file is an interim exception to criterion 6 until 4.0.0. | No | |
 
 ---
 

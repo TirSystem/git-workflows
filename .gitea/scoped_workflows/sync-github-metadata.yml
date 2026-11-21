@@ -31,4 +31,9 @@ jobs:
           GITEA_CREDENTIALS: ${{ secrets.TOKEN_FOR_GITEA_REPO }}
           SOURCE_REPOSITORY: ${{ gitea.repository }}
           TOKEN_FOR_GITHUB_REPO: ${{ secrets.TOKEN_FOR_GITHUB_REPO }}
+          # The script is fetched at v3, which still reads PAT_FOR_GITHUB; the
+          # script on main reads TOKEN_FOR_GITHUB_REPO. Both are passed until
+          # 4.0.0, whose release removes this line together with that secret
+          # (MIL-022 task 7).
+          PAT_FOR_GITHUB: ${{ secrets.PAT_FOR_GITHUB }}
         run: python3 shared-scripts/tools/sync_github_metadata.py
