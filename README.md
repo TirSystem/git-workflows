@@ -17,19 +17,20 @@ A collection of reusable Gitea Actions workflows for DevOps professionals and so
 
 This repository is the central collection of reusable automation for TirSystem repositories. The primary repository lives at `git.tirsystem.com` (Gitea) and is push-mirrored to GitHub.
 
-It contains twelve workflows: metadata sync to the GitHub mirror, wiki publishing (scoped, for every repository with a `docs/wiki/` folder), shared quality checks for Python and shell, for C and C++ and for C#, code metrics and coverage badges, a check that comments are in English, a static security scan with OpenGrep (scoped), a validation of the workflow files and shell scripts of every repository (scoped), a release workflow (scoped, started by hand), the publishing of accepted milestones (scoped, for every repository with a `docs/milestones/` folder) and the repository's own validation. They are listed with their purpose and a diagram under [Workflows](#-workflows).
+It contains thirteen workflows: metadata sync to the GitHub mirror, wiki publishing (scoped, for every repository with a `docs/wiki/` folder), shared quality checks for Python and shell, for C and C++ and for C#, code metrics and coverage badges, a check that comments are in English, a static security scan with OpenGrep (scoped), a validation of the workflow files and shell scripts of every repository (scoped), a release workflow (scoped, started by hand), the publishing of accepted milestones (scoped, for every repository with a `docs/milestones/` folder) and the repository's own validation. They are listed with their purpose and a diagram under [Workflows](#-workflows).
 
 ## 🔧 Workflows
 
 When a repository should use each workflow in its SQA and QC is set out in the [adoption rules](guides/adoption-rules.md).
 
-Twelve workflows live in this repository. A **scoped** workflow is delivered by the instance to every repository of the TirSystem organizations and needs nothing in the repository; a **reusable** workflow is called by a repository with `uses:`; the others run only here. The diagrams are PlantUML source.
+Thirteen workflows live in this repository. A **scoped** workflow is delivered by the instance to every repository of the TirSystem organizations and needs nothing in the repository; a **reusable** workflow is called by a repository with `uses:`; the others run only here. The diagrams are PlantUML source.
 
 | Workflow | File | Kind | Starts on | Purpose |
 | --- | --- | --- | --- | --- |
 | Sync GitHub mirror metadata | [`sync-github-metadata.yml`](.gitea/scoped_workflows/sync-github-metadata.yml) | Scoped | push to `main`, manual, daily 03:17 UTC | Copies the description and topics of a Gitea repository to its GitHub push mirror |
 | Publish wiki pages | [`publish-wiki-pages.yml`](.gitea/scoped_workflows/publish-wiki-pages.yml) | Scoped | push to `main` that changes `docs/wiki/**`, manual | Publishes the pages in `docs/wiki/` to the wiki of the repository; skipped where the folder does not exist |
 | OpenGrep | [`opengrep.yml`](.gitea/scoped_workflows/opengrep.yml) | Scoped | pull request, push to `main`, manual | Scans the repository with OpenGrep (LGPL-2.1) and a pinned set of its community rules, without a login; a finding of severity `ERROR` fails the run, the others are listed; skipped where no tracked file is scanned |
+| CI | [`ci.yml`](.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push to `main`, manual | The checking half of the pipeline: `secret-scan` first (Gitleaks, a finding fails the run and skips the rest), then `validate`, `opengrep` and `release-check` side by side; the statuses are `CI / <job> (<event>)`. Added next to the six old files in the staged switch-over of ADR-0019; they replace them in 4.0.0 |
 | Validate | [`validate.yml`](.gitea/scoped_workflows/validate.yml) | Scoped | pull request, push to `main`, manual | Checks the workflow files (`WF-1` to `WF-20` criteria a script can decide) and runs shellcheck and shfmt on the tracked shell scripts; an error fails the run, `WF-5` is a warning; green where there is nothing to validate |
 | Quality checks | [`quality-checks.yml`](.gitea/workflows/quality-checks.yml) | Reusable (`workflow_call`) | a call from another repository | Runs ruff, mypy, shellcheck and shfmt on the tracked files and changes nothing |
 | Quality checks C++ | [`quality-checks-cpp.yml`](.gitea/workflows/quality-checks-cpp.yml) | Reusable (`workflow_call`) | a call from another repository | Runs clang-format and clang-tidy at exact versions on the tracked C and C++ files and changes nothing |
@@ -391,6 +392,40 @@ else only WF-5 warnings
 end
 
 deactivate Workflow
+@enduml
+```
+
+### 🧬 CI
+
+A scoped workflow, the checking half of the pipeline of ADR-0019. The first job, `secret-scan`, reads the commits the change adds (a pull request, a push, or the whole history on a manual start) with a pinned, checksum-verified Gitleaks binary and fails when it finds a credential, naming the rule, the file and the line and never the value. When it is red the three other jobs are skipped; when it is green `validate`, `opengrep` and `release-check` run side by side, each needing only `secret-scan`, and keep the behaviour of the workflows they replace. The statuses are `CI / secret-scan`, `CI / validate`, `CI / opengrep` and `CI / release-check`, each with the event in brackets. Every job has `permissions: contents: read` and a timeout; no job has a secret. During the switch-over the six old scoped workflows still run next to it ([ADR-0019](docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
+
+#### 🔀 Workflow
+
+```plantuml
+@startuml
+title CI (scoped workflow)
+
+autonumber
+
+actor "Pull request or push\nto main" as Event
+participant "Gitea Actions\nsecret-scan" as Scan
+participant "Gitea Actions\nvalidate, opengrep,\nrelease-check" as Checks
+
+Event -> Scan: Start in every repository
+activate Scan
+Scan -> Scan: Install Gitleaks and read the commits of the change
+
+alt a credential is found
+  Scan --> Event: run failed with rule, file and line, no value
+  note right of Checks: the three other jobs are skipped
+else no credential
+  Scan -> Checks: Start the three jobs side by side
+  activate Checks
+  Checks --> Event: one status each, red jobs do not hide each other
+  deactivate Checks
+end
+
+deactivate Scan
 @enduml
 ```
 
