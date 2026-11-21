@@ -17,10 +17,19 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Print what the run knows
+        env:
+          REPOSITORY: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref_name }}
+          WORKFLOW: ${{ github.workflow }}
+          JOB: ${{ github.job }}
+          SHA: ${{ github.sha }}
+          SERVER: ${{ github.server_url }}
+          API: ${{ github.api_url }}
         run: |
-          echo "repository=${{ github.repository }} event=${{ github.event_name }} ref=${{ github.ref_name }}"
-          echo "workflow=${{ github.workflow }} job=${{ github.job }} sha=${{ github.sha }}"
-          echo "server=${{ github.server_url }} api=${{ github.api_url }}"
+          echo "repository=$REPOSITORY event=$EVENT ref=$REF"
+          echo "workflow=$WORKFLOW job=$JOB sha=$SHA"
+          echo "server=$SERVER api=$API"
 
   b:
     name: b needs a
@@ -30,7 +39,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: echo "b ran after a"
+      - name: Say b ran
+        run: echo "b ran after a"
 
   c:
     name: c needs a, runs only if a failed
@@ -41,7 +51,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: echo "c must be skipped"
+      - name: Say c ran
+        run: echo "c must be skipped"
 
   d:
     name: d fails on a branch named fail
@@ -51,8 +62,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: |
-          case "${{ github.ref_name }}" in *fail*) exit 1 ;; esac
+      - name: Fail on a fail branch
+        env:
+          REF: ${{ github.ref_name }}
+        run: |
+          case "$REF" in *fail*) exit 1 ;; esac
           echo "d passed"
 
   e:
@@ -64,7 +78,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: echo "e ran, d result is ${{ needs.d.result }}"
+      - name: Say e ran
+        env:
+          D_RESULT: ${{ needs.d.result }}
+        run: echo "e ran, d result is $D_RESULT"
 
   f:
     name: f needs d, no condition
@@ -74,4 +91,5 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: echo "f ran after d"
+      - name: Say f ran
+        run: echo "f ran after d"

@@ -16,6 +16,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: |
-          echo "event=${{ github.event_name }} ref=${{ github.ref_name }} sha=${{ github.sha }}"
-          echo "ci conclusion=${{ github.event.workflow_run.conclusion }} head=${{ github.event.workflow_run.head_sha }} branch=${{ github.event.workflow_run.head_branch }}"
+      - name: Print what the run knows about the CI
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          echo "event=$EVENT ref=$REF sha=$SHA"
+          echo "ci conclusion=$CONCLUSION head=$HEAD_SHA branch=$HEAD_BRANCH"
