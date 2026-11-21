@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-20 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-022 added (the GitHub token of the metadata workflow is TOKEN_FOR_GITHUB_REPO); reviewed (RC-113), accepted by S01 in chat on 2026-11-20 | [4def421] |
-| 2026-11-21 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-021 row cites the user stories US-001.24 to US-001.26 (RC-112 action item); reviewed (RC-116), accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | pending |
+| 2026-11-21 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-021 row cites the user stories US-001.24 to US-001.26 (RC-112 action item); reviewed (RC-116), accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [c97a4c4] |
 
 ---
 
@@ -382,3 +382,4 @@ no tests, no release process.
 [d4901e0]: https://git.tirsystem.com/TirSystem/git-workflows/commit/d4901e026d9fdf0c3a9fb86f46a59bf1f73dc53b
 [4b2740b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4b2740be3c5e85626bda44e1dd1e66d390133c01
 [4def421]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4def421a449501efc3456832510feb0283f7e25a
+[c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231

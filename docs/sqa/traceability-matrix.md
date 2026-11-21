@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-21 | Deprecated | Jens Tirsvad Nielsen | S01 | Added RC-115 (objective O9 of the Business Case); accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [ec840da] |
-| 2026-11-21 | Accepted | Jens Tirsvad Nielsen | S01 | Added RC-116 (user stories US-001.24 to US-001.26); accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | pending |
+| 2026-11-21 | Accepted | Jens Tirsvad Nielsen | S01 | Added RC-116 (user stories US-001.24 to US-001.26); accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [c97a4c4] |
 
 ---
 
@@ -370,3 +370,4 @@ updated whenever an artifact instance is created or reviewed.
 [6981d08]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6981d08d82d1399b5145a22ea296725f9f5beed6
 [e9b782d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e9b782dc0bc3984c66629047e00012024fd6ff93
 [ec840da]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ec840daffe7205cc22ebcf36189fdac88e642567
+[c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231

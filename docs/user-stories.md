@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-06 | Deprecated | Jens Tirsvad Nielsen | S01 | Added US-001.21 to US-001.23 (release when the changelog changes, MIL-020 task 1); reviewed (RC-106), accepted by the author in chat as stand-in for S01, not independent | [4b2740b] |
-| 2026-11-21 | Accepted | Jens Tirsvad Nielsen | S01 | Added US-001.24 to US-001.26 (a credential found before anything else, the pipeline shown as CI and CD, a push that concerns only some jobs; MIL-021 task 2); reviewed (RC-116), accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | pending |
+| 2026-11-21 | Accepted | Jens Tirsvad Nielsen | S01 | Added US-001.24 to US-001.26 (a credential found before anything else, the pipeline shown as CI and CD, a push that concerns only some jobs; MIL-021 task 2); reviewed (RC-116), accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [c97a4c4] |
 
 ---
 
@@ -406,3 +406,4 @@ behaviour is tested rather than built.
 [RC-106]: ./sqa/reviews/rc-106-us-001-21-23.md
 [1bc56f8]: https://git.tirsystem.com/TirSystem/github-action/commit/1bc56f8b771531f221f218fc00b147ecc73c051e
 [4b2740b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4b2740be3c5e85626bda44e1dd1e66d390133c01
+[c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231

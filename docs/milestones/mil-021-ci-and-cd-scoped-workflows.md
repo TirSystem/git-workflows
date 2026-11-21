@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-19 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-112), accepted by the author in chat on 2026-11-19 as stand-in for S01, not independent | [019d1ca] |
-| 2026-11-21 | Accepted | Jens Tirsvad Nielsen | S01 | Cites the user stories US-001.24 to US-001.26 (task 2, RC-112 action item); reviewed (RC-116), accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | pending |
+| 2026-11-21 | Accepted | Jens Tirsvad Nielsen | S01 | Cites the user stories US-001.24 to US-001.26 (task 2, RC-112 action item); reviewed (RC-116), accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [c97a4c4] |
 
 ---
 
@@ -124,3 +124,4 @@ repositories and in a report-only scan first. S01 confirms or moves the date.
 [ADR-0018]: ../adr/adr-0018-scoped-milestone-sync.md
 [RC-112]: ../sqa/reviews/rc-112-mil-021-pp-001.md
 [019d1ca]: https://git.tirsystem.com/TirSystem/git-workflows/commit/019d1ca6476726b42f16b8a07918d2f791d37cf5
+[c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231
