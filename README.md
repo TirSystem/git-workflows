@@ -17,13 +17,13 @@ A collection of reusable Gitea Actions workflows for DevOps professionals and so
 
 This repository is the central collection of reusable automation for TirSystem repositories. The primary repository lives at `git.tirsystem.com` (Gitea) and is push-mirrored to GitHub.
 
-It contains thirteen workflows: metadata sync to the GitHub mirror, wiki publishing (scoped, for every repository with a `docs/wiki/` folder), shared quality checks for Python and shell, for C and C++ and for C#, code metrics and coverage badges, a check that comments are in English, a static security scan with OpenGrep (scoped), a validation of the workflow files and shell scripts of every repository (scoped), a release workflow (scoped, started by hand), the publishing of accepted milestones (scoped, for every repository with a `docs/milestones/` folder) and the repository's own validation. They are listed with their purpose and a diagram under [Workflows](#-workflows).
+It contains fourteen workflows: metadata sync to the GitHub mirror, wiki publishing (scoped, for every repository with a `docs/wiki/` folder), shared quality checks for Python and shell, for C and C++ and for C#, code metrics and coverage badges, a check that comments are in English, a static security scan with OpenGrep (scoped), a validation of the workflow files and shell scripts of every repository (scoped), a release workflow (scoped, started by hand), the publishing of accepted milestones (scoped, for every repository with a `docs/milestones/` folder) and the repository's own validation. They are listed with their purpose and a diagram under [Workflows](#-workflows).
 
 ## 🔧 Workflows
 
 When a repository should use each workflow in its SQA and QC is set out in the [adoption rules](guides/adoption-rules.md).
 
-Thirteen workflows live in this repository. A **scoped** workflow is delivered by the instance to every repository of the TirSystem organizations and needs nothing in the repository; a **reusable** workflow is called by a repository with `uses:`; the others run only here. The diagrams are PlantUML source.
+Fourteen workflows live in this repository. A **scoped** workflow is delivered by the instance to every repository of the TirSystem organizations and needs nothing in the repository; a **reusable** workflow is called by a repository with `uses:`; the others run only here. The diagrams are PlantUML source.
 
 | Workflow | File | Kind | Starts on | Purpose |
 | --- | --- | --- | --- | --- |
@@ -31,6 +31,7 @@ Thirteen workflows live in this repository. A **scoped** workflow is delivered b
 | Publish wiki pages | [`publish-wiki-pages.yml`](.gitea/scoped_workflows/publish-wiki-pages.yml) | Scoped | push to `main` that changes `docs/wiki/**`, manual | Publishes the pages in `docs/wiki/` to the wiki of the repository; skipped where the folder does not exist |
 | OpenGrep | [`opengrep.yml`](.gitea/scoped_workflows/opengrep.yml) | Scoped | pull request, push to `main`, manual | Scans the repository with OpenGrep (LGPL-2.1) and a pinned set of its community rules, without a login; a finding of severity `ERROR` fails the run, the others are listed; skipped where no tracked file is scanned |
 | CI | [`ci.yml`](.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push to `main`, manual | The checking half of the pipeline: `secret-scan` first (Gitleaks, a finding fails the run and skips the rest), then `validate`, `opengrep` and `release-check` side by side; the statuses are `CI / <job> (<event>)`. Added next to the six old files in the staged switch-over of ADR-0019; they replace them in 4.0.0 |
+| CD | [`cd.yml`](.gitea/scoped_workflows/cd.yml) | Scoped | push to `main`, daily 03:17 UTC, manual (the milestone sync is a dry run by default) | The publishing half of the pipeline: `changes` reads the paths of the push, `wait-for-ci` waits for the four `CI` statuses of the commit, then `release`, `sync-milestones`, `publish-wiki` and `sync-metadata` run for their own paths. The statuses are `CD / <job> (<event>)`. Added next to the six old files in the staged switch-over of ADR-0019; they replace them in 4.0.0 |
 | Validate | [`validate.yml`](.gitea/scoped_workflows/validate.yml) | Scoped | pull request, push to `main`, manual | Checks the workflow files (`WF-1` to `WF-20` criteria a script can decide) and runs shellcheck and shfmt on the tracked shell scripts; an error fails the run, `WF-5` is a warning; green where there is nothing to validate |
 | Quality checks | [`quality-checks.yml`](.gitea/workflows/quality-checks.yml) | Reusable (`workflow_call`) | a call from another repository | Runs ruff, mypy, shellcheck and shfmt on the tracked files and changes nothing |
 | Quality checks C++ | [`quality-checks-cpp.yml`](.gitea/workflows/quality-checks-cpp.yml) | Reusable (`workflow_call`) | a call from another repository | Runs clang-format and clang-tidy at exact versions on the tracked C and C++ files and changes nothing |
@@ -426,6 +427,41 @@ else no credential
 end
 
 deactivate Scan
+@enduml
+```
+
+### 🚀 CD
+
+A scoped workflow, the publishing half of the pipeline of ADR-0019. `changes` reads the paths the push changed; `wait-for-ci` polls the commit status until `CI / secret-scan`, `CI / validate`, `CI / opengrep` and `CI / release-check` of the same commit are green (the instance gives no event that starts a scoped workflow after another one), up to 600 seconds, which a repository may change with the variable `CD_CI_WAIT_SECONDS`. A red status stops the CD at once; a status still pending after the wait stops it, and so does a missing one on a push, while a schedule or a manual start goes on without a missing one. Then `release` (when `CHANGELOG.md` changed), `sync-milestones` (`docs/milestones/**` or `docs/sqa/reviews/**`), `publish-wiki` (`docs/wiki/**`) and `sync-metadata` (every push) run for their own paths, or all of them on the schedule or a manual start. They keep the scripts, the secrets and the opt-ins of the workflows they replace; the milestone sync is a dry run on a manual start unless `dry_run` is turned off. The statuses are `CD / <job> (<event>)`; the `CD` is not a required check. During the switch-over the old scoped workflows still run next to it ([ADR-0019](docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
+
+#### 🔀 Workflow
+
+```plantuml
+@startuml
+title CD (scoped workflow)
+
+autonumber
+
+actor "Push to main,\nschedule or\nmanual start" as Event
+participant "Gitea Actions\nchanges, wait-for-ci" as Gate
+participant "Gitea Actions\nrelease, sync-milestones,\npublish-wiki, sync-metadata" as Jobs
+participant "Gitea commit status" as Status
+
+Event -> Gate: Start in every repository
+activate Gate
+Gate -> Gate: Read the paths of the push
+Gate -> Status: Poll CI / secret-scan, validate, opengrep, release-check
+
+alt a CI status is red, or still pending or missing at the limit
+  Gate --> Event: run failed, nothing is released or published
+else all four are green
+  Gate -> Jobs: Start the jobs whose paths changed
+  activate Jobs
+  Jobs --> Event: one status each
+  deactivate Jobs
+end
+
+deactivate Gate
 @enduml
 ```
 
