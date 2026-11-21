@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 441fa5e35f4b -->
+<!-- translation of Home.md, source sha256 851ed93a1b2a -->
 
 > Ini ialah terjemahan [`Home`](Home). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -13,12 +13,12 @@ Koleksi aliran kerja (workflow) Gitea Actions yang boleh digunakan semula untuk 
 
 Repositori ini ialah koleksi pusat bagi automasi yang boleh digunakan semula untuk repositori TirSystem. Repositori utama berada di `git.tirsystem.com` (Gitea) dan dicerminkan dengan push ke GitHub.
 
-Ia mengandungi tiga belas aliran kerja: penyegerakan metadata ke cermin GitHub, penerbitan wiki (scoped, untuk setiap repositori yang mempunyai folder `docs/wiki/`), semakan kualiti bersama untuk Python dan shell, untuk C dan C++ serta untuk C#, metrik kod dan lencana liputan, semakan bahawa komen ditulis dalam bahasa Inggeris, imbasan keselamatan statik dengan OpenGrep (scoped), pengesahan fail aliran kerja dan skrip shell bagi setiap repositori (scoped), aliran kerja keluaran (scoped, dimulakan secara manual), penerbitan pencapaian (milestone) yang diterima (scoped, untuk setiap repositori yang mempunyai folder `docs/milestones/`) dan pengesahan repositori sendiri. Ia disenaraikan dengan tujuan dan rajah di bawah [Aliran kerja](#aliran-kerja).
+Ia mengandungi empat belas aliran kerja: penyegerakan metadata ke cermin GitHub, penerbitan wiki (scoped, untuk setiap repositori yang mempunyai folder `docs/wiki/`), semakan kualiti bersama untuk Python dan shell, untuk C dan C++ serta untuk C#, metrik kod dan lencana liputan, semakan bahawa komen ditulis dalam bahasa Inggeris, imbasan keselamatan statik dengan OpenGrep (scoped), pengesahan fail aliran kerja dan skrip shell bagi setiap repositori (scoped), aliran kerja keluaran (scoped, dimulakan secara manual), penerbitan pencapaian (milestone) yang diterima (scoped, untuk setiap repositori yang mempunyai folder `docs/milestones/`) dan pengesahan repositori sendiri. Ia disenaraikan dengan tujuan dan rajah di bawah [Aliran kerja](#aliran-kerja).
 
 
 ## Aliran kerja
 
-Terdapat tiga belas aliran kerja dalam repositori ini. Aliran kerja **scoped** dihantar oleh instans ke setiap repositori organisasi TirSystem dan tidak memerlukan apa-apa dalam repositori; aliran kerja **boleh guna semula** dipanggil oleh sebuah repositori dengan `uses:`; yang lain hanya berjalan di sini. Rajah ialah kod sumber PlantUML dan dalam bahasa Inggeris.
+Terdapat empat belas aliran kerja dalam repositori ini. Aliran kerja **scoped** dihantar oleh instans ke setiap repositori organisasi TirSystem dan tidak memerlukan apa-apa dalam repositori; aliran kerja **boleh guna semula** dipanggil oleh sebuah repositori dengan `uses:`; yang lain hanya berjalan di sini. Rajah ialah kod sumber PlantUML dan dalam bahasa Inggeris.
 
 | Aliran kerja | Fail | Jenis | Bermula apabila | Tujuan |
 | --- | --- | --- | --- | --- |
@@ -26,6 +26,7 @@ Terdapat tiga belas aliran kerja dalam repositori ini. Aliran kerja **scoped** d
 | Publish wiki pages | [`publish-wiki-pages.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/publish-wiki-pages.yml) | Scoped | push ke `main` yang mengubah `docs/wiki/**`, manual | Menerbitkan halaman dalam `docs/wiki/` ke wiki repositori; dilangkau jika folder itu tiada |
 | OpenGrep | [`opengrep.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/opengrep.yml) | Scoped | pull request, push ke `main`, manual | Mengimbas repositori dengan OpenGrep (LGPL-2.1) dan set peraturan komunitinya yang dikunci tanpa log masuk; dapatan bertahap `ERROR` menggagalkan larian, yang lain disenaraikan; dilangkau jika tiada fail yang dijejaki diimbas |
 | CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push ke `main`, manual | Separuh semakan daripada saluran paip: `secret-scan` dahulu (Gitleaks; satu dapatan menggagalkan larian dan melangkau yang lain), kemudian `validate`, `opengrep` dan `release-check` serentak; statusnya ialah `CI / <job> (<event>)`. Ditambah di sebelah enam fail lama dalam peralihan berperingkat ADR-0019; ia menggantikannya dalam 4.0.0 |
+| CD | [`cd.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/cd.yml) | Scoped | push ke `main`, setiap hari 03:17 UTC, manual (penyegerakan pencapaian ialah larian percubaan secara lalai) | Separuh penerbitan daripada saluran paip: `changes` membaca laluan push, `wait-for-ci` menunggu empat status `CI` bagi commit itu, kemudian `release`, `sync-milestones`, `publish-wiki` dan `sync-metadata` berjalan untuk laluan masing-masing. Statusnya ialah `CD / <job> (<event>)`. Ditambah di sebelah enam fail lama dalam peralihan berperingkat ADR-0019; ia menggantikannya dalam 4.0.0 |
 | Validate | [`validate.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/validate.yml) | Scoped | pull request, push ke `main`, manual | Menyemak fail aliran kerja (kriteria `WF` yang boleh diputuskan oleh skrip) dan menjalankan shellcheck dan shfmt pada skrip shell yang dijejaki; ralat menggagalkan larian, `WF-5` ialah amaran; hijau jika tiada apa-apa untuk disahkan |
 | Quality checks | [`quality-checks.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks.yml) | Boleh guna semula (`workflow_call`) | panggilan daripada repositori lain | Menjalankan ruff, mypy, shellcheck dan shfmt pada fail yang dijejaki dan tidak mengubah apa-apa |
 | Quality checks C++ | [`quality-checks-cpp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-cpp.yml) | Boleh guna semula (`workflow_call`) | panggilan daripada repositori lain | Menjalankan clang-format dan clang-tidy pada versi tepat pada fail C dan C++ yang dijejaki dan tidak mengubah apa-apa |
@@ -421,6 +422,41 @@ else no credential
 end
 
 deactivate Scan
+@enduml
+```
+
+### CD
+
+Aliran kerja scoped, separuh penerbitan daripada saluran paip ADR-0019. `changes` membaca laluan yang diubah oleh push; `wait-for-ci` membaca status commit sehingga `CI / secret-scan`, `CI / validate`, `CI / opengrep` dan `CI / release-check` bagi commit yang sama hijau (instans tidak memberi peristiwa yang memulakan aliran kerja scoped selepas yang lain), sehingga 600 saat, yang boleh diubah oleh repositori dengan pemboleh ubah `CD_CI_WAIT_SECONDS`. Status merah menghentikan CD serta-merta; status yang masih belum selesai selepas menunggu menghentikannya, begitu juga status yang tiada pada push, manakala jadual atau permulaan manual diteruskan tanpa status yang tiada. Kemudian `release` (apabila `CHANGELOG.md` berubah), `sync-milestones` (`docs/milestones/**` atau `docs/sqa/reviews/**`), `publish-wiki` (`docs/wiki/**`) dan `sync-metadata` (setiap push) berjalan untuk laluan masing-masing, atau semuanya pada jadual atau permulaan manual. Ia mengekalkan skrip, rahsia dan pilihan ikut serta aliran kerja yang digantikannya; penyegerakan pencapaian ialah larian percubaan pada permulaan manual melainkan `dry_run` dimatikan. Statusnya ialah `CD / <job> (<event>)`; `CD` bukan semakan yang diwajibkan. Semasa peralihan, aliran kerja scoped lama masih berjalan di sebelahnya ([ADR-0019](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
+
+#### Aliran kerja
+
+```plantuml
+@startuml
+title CD (scoped workflow)
+
+autonumber
+
+actor "Push to main,\nschedule or\nmanual start" as Event
+participant "Gitea Actions\nchanges, wait-for-ci" as Gate
+participant "Gitea Actions\nrelease, sync-milestones,\npublish-wiki, sync-metadata" as Jobs
+participant "Gitea commit status" as Status
+
+Event -> Gate: Start in every repository
+activate Gate
+Gate -> Gate: Read the paths of the push
+Gate -> Status: Poll CI / secret-scan, validate, opengrep, release-check
+
+alt a CI status is red, or still pending or missing at the limit
+  Gate --> Event: run failed, nothing is released or published
+else all four are green
+  Gate -> Jobs: Start the jobs whose paths changed
+  activate Jobs
+  Jobs --> Event: one status each
+  deactivate Jobs
+end
+
+deactivate Gate
 @enduml
 ```
 

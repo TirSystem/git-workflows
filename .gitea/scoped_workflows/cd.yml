@@ -1,0 +1,227 @@
+name: CD
+
+# Scoped workflow (ADR-0019, MIL-021): it runs in every repository of an organization, so there is
+# no caller. It is the publishing half of the pipeline; ci.yml is the checking half. A push to the
+# default branch, the daily schedule and a manual start run it. `changes` reads the paths of the
+# push; `wait-for-ci` waits until the four statuses CI / secret-scan, CI / validate, CI / opengrep
+# and CI / release-check of the same commit are green (the instance gives no event that starts a
+# scoped workflow after another, so it polls; a repository may set the wait in seconds with the
+# variable CD_CI_WAIT_SECONDS, default 600). Then each job runs only for its own paths, or on the
+# schedule or a manual start, and keeps the behaviour, the script, the secrets and the opt-in of
+# the workflow it replaces:
+#   release          ADR-0017: the changelog is the trigger; needs TOKEN_FOR_GITEA_RELEASE
+#   sync-milestones  ADR-0018: the folder docs/milestones/ is the opt-in; a manual start is a dry run
+#   publish-wiki     ADR-0013: the folder docs/wiki/ is the opt-in
+#   sync-metadata    the description and topics of the GitHub mirror, on every push
+# The statuses are "CD / <job> (<event>)". The scripts are files of TirSystem/git-workflows
+# (tools/), fetched at v3 until the follow-up of the release of 4.0.0. During the switch-over the
+# six old scoped workflows still run next to this one; every job is idempotent, so both are safe.
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Milestone sync: preview only, create nothing"
+        type: boolean
+        default: true
+  schedule:
+    - cron: "17 3 * * *"
+
+# Two runs in a row queue instead of racing.
+concurrency:
+  group: cd
+  cancel-in-progress: false
+
+jobs:
+  changes:
+    name: changes
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      release: ${{ steps.plan.outputs.release }}
+      sync_milestones: ${{ steps.plan.outputs.sync_milestones }}
+      publish_wiki: ${{ steps.plan.outputs.publish_wiki }}
+      sync_metadata: ${{ steps.plan.outputs.sync_metadata }}
+    steps:
+      - name: Check out the repository with its history
+        uses: actions/checkout@v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Fetch the shared script
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: TirSystem/git-workflows
+          ref: v3
+          path: shared-scripts
+
+      - name: Read the paths of the push
+        id: plan
+        run: python3 shared-scripts/tools/cd_pipeline.py changes
+
+  wait-for-ci:
+    name: wait-for-ci
+    needs: changes
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Fetch the shared script
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: TirSystem/git-workflows
+          ref: v3
+          path: shared-scripts
+
+      - name: Wait for the CI of this commit
+        env:
+          GITEA_API_URL: ${{ gitea.api_url }}
+          SOURCE_REPOSITORY: ${{ gitea.repository }}
+          CD_SHA: ${{ gitea.sha }}
+          CD_EVENT: ${{ gitea.event_name }}
+          CD_CI_WAIT_SECONDS: ${{ vars.CD_CI_WAIT_SECONDS }}
+          GITEA_TOKEN: ${{ gitea.token }}
+        run: python3 shared-scripts/tools/cd_pipeline.py wait
+
+  release:
+    name: release
+    needs: [changes, wait-for-ci]
+    if: needs.changes.outputs.release == 'true'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4.2.2
+
+      - name: Fetch the shared script
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: TirSystem/git-workflows
+          ref: v3
+          path: shared-scripts
+
+      - name: Check and publish the release
+        env:
+          GITEA_API_URL: ${{ gitea.api_url }}
+          SOURCE_REPOSITORY: ${{ gitea.repository }}
+          RELEASE_CREDENTIALS: ${{ secrets.TOKEN_FOR_GITEA_RELEASE }}
+          RELEASE_DRY_RUN: "false"
+          RELEASE_EVENT: ${{ gitea.event_name }}
+          RELEASE_SHA: ${{ gitea.sha }}
+          # wait-for-ci has already waited; the release checks the same status once, with no wait.
+          VALIDATION_CONTEXT: CI / validate (push)
+          RELEASE_VALIDATION_WAIT_SECONDS: "0"
+        run: python3 shared-scripts/tools/release.py
+
+  sync-milestones:
+    name: sync-milestones
+    needs: [changes, wait-for-ci]
+    if: needs.changes.outputs.sync_milestones == 'true'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the project
+        uses: actions/checkout@v4.2.2
+        with:
+          token: ${{ secrets.TOKEN_FOR_GITEA_REPO }}
+
+      - name: Fetch the shared script
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: TirSystem/git-workflows
+          ref: v3
+          path: shared-scripts
+
+      - name: Check for milestones and secrets
+        id: source
+        env:
+          TOKEN_FOR_GITEA_REPO: ${{ secrets.TOKEN_FOR_GITEA_REPO }}
+          TOKEN_FOR_GITEA_ISSUES: ${{ secrets.TOKEN_FOR_GITEA_ISSUES }}
+        run: python3 shared-scripts/tools/sync_milestones.py check
+
+      - name: Make the framework available
+        if: steps.source.outputs.found == 'true'
+        env:
+          TOKEN_FOR_GITEA_REPO: ${{ secrets.TOKEN_FOR_GITEA_REPO }}
+        run: python3 shared-scripts/tools/sync_milestones.py framework
+
+      - name: Publish accepted milestones
+        if: steps.source.outputs.found == 'true'
+        env:
+          TOKEN_FOR_GITEA_ISSUES: ${{ secrets.TOKEN_FOR_GITEA_ISSUES }}
+          # Empty on a push and on the schedule (a real run); "true" or "false" on a manual start.
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: python3 shared-scripts/tools/sync_milestones.py publish
+
+  publish-wiki:
+    name: publish-wiki
+    needs: [changes, wait-for-ci]
+    if: needs.changes.outputs.publish_wiki == 'true'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4.2.2
+
+      - name: Look for the wiki folder
+        id: source
+        run: |
+          found=false
+          [ -d docs/wiki ] && found=true
+          echo "found=$found" >> "$GITHUB_OUTPUT"
+          [ "$found" = true ] || echo "No docs/wiki folder in this repository; nothing to publish."
+
+      - name: Fetch the shared script
+        if: steps.source.outputs.found == 'true'
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: TirSystem/git-workflows
+          ref: v3
+          path: shared-scripts
+
+      - name: Publish the pages to the wiki
+        if: steps.source.outputs.found == 'true'
+        env:
+          GITEA_API_URL: ${{ gitea.api_url }}
+          SOURCE_REPOSITORY: ${{ gitea.repository }}
+          WIKI_CREDENTIALS: ${{ secrets.TOKEN_FOR_GITEA_WIKI }}
+          WIKI_DIR: docs/wiki
+          WIKI_PRUNE: "false"
+        run: python3 shared-scripts/tools/publish_wiki.py
+
+  sync-metadata:
+    name: sync-metadata
+    needs: [changes, wait-for-ci]
+    if: needs.changes.outputs.sync_metadata == 'true'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch the shared script
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: TirSystem/git-workflows
+          ref: v3
+          path: shared-scripts
+
+      - name: Sync description and topics
+        env:
+          GITEA_API_URL: ${{ gitea.api_url }}
+          GITEA_CREDENTIALS: ${{ secrets.TOKEN_FOR_GITEA_REPO }}
+          SOURCE_REPOSITORY: ${{ gitea.repository }}
+          TOKEN_FOR_GITHUB_REPO: ${{ secrets.TOKEN_FOR_GITHUB_REPO }}
+          # The script is fetched at v3, which still reads PAT_FOR_GITHUB. Both are passed until
+          # 4.0.0, whose release removes this line together with that secret (MIL-022 task 7).
+          PAT_FOR_GITHUB: ${{ secrets.PAT_FOR_GITHUB }}
+        run: python3 shared-scripts/tools/sync_github_metadata.py
