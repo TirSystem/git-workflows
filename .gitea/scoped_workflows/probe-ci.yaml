@@ -1,0 +1,77 @@
+name: Probe CI
+
+# Temporary probe for MIL-021 task 3, removed by the next pull request. It runs
+# only on a push to a branch named probe/*, which no repository uses, so it does
+# nothing anywhere else. It answers: do needs and a job if work inside one
+# scoped file, what are the status names, and how is a skipped job shown.
+on:
+  push:
+    branches: [ "probe/**" ]
+
+jobs:
+  a:
+    name: a
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Print what the run knows
+        run: |
+          echo "repository=${{ github.repository }} event=${{ github.event_name }} ref=${{ github.ref_name }}"
+          echo "workflow=${{ github.workflow }} job=${{ github.job }} sha=${{ github.sha }}"
+          echo "server=${{ github.server_url }} api=${{ github.api_url }}"
+
+  b:
+    name: b needs a
+    needs: a
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "b ran after a"
+
+  c:
+    name: c needs a, runs only if a failed
+    needs: a
+    if: needs.a.result == 'failure'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "c must be skipped"
+
+  d:
+    name: d fails on a branch named fail
+    needs: a
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          case "${{ github.ref_name }}" in *fail*) exit 1 ;; esac
+          echo "d passed"
+
+  e:
+    name: e needs d, always
+    needs: d
+    if: always()
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "e ran, d result is ${{ needs.d.result }}"
+
+  f:
+    name: f needs d, no condition
+    needs: d
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "f ran after d"
