@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 f87485d6096d -->
+<!-- translation of Home.md, source sha256 441fa5e35f4b -->
 
 > Dette er en oversættelse af [`Home`](Home). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -13,18 +13,19 @@ En samling af genbrugelige Gitea Actions-workflows til DevOps-professionelle og 
 
 Dette repository er den centrale samling af genbrugelig automatisering til TirSystems repositories. Det primære repository ligger på `git.tirsystem.com` (Gitea) og spejles med push til GitHub.
 
-Det indeholder tolv workflows: synkronisering af metadata til GitHub-spejlet, publicering af wiki (scoped, for hvert repository med en `docs/wiki/`-mappe), fælles kvalitetskontrol for Python og shell, for C og C++ og for C#, kodemålinger og dækningsbadges, en kontrol af, at kommentarer er på engelsk, en statisk sikkerhedsskanning med OpenGrep (scoped), en validering af workflowfilerne og shell-scripts i hvert repository (scoped), et udgivelsesworkflow (scoped, startes manuelt), publicering af accepterede milepæle (scoped, for hvert repository med en `docs/milestones/`-mappe) og repositoryets egen validering. De er listet med formål og diagram under [Workflows](#workflows).
+Det indeholder tretten workflows: synkronisering af metadata til GitHub-spejlet, publicering af wiki (scoped, for hvert repository med en `docs/wiki/`-mappe), fælles kvalitetskontrol for Python og shell, for C og C++ og for C#, kodemålinger og dækningsbadges, en kontrol af, at kommentarer er på engelsk, en statisk sikkerhedsskanning med OpenGrep (scoped), en validering af workflowfilerne og shell-scripts i hvert repository (scoped), et udgivelsesworkflow (scoped, startes manuelt), publicering af accepterede milepæle (scoped, for hvert repository med en `docs/milestones/`-mappe) og repositoryets egen validering. De er listet med formål og diagram under [Workflows](#workflows).
 
 
 ## Workflows
 
-Der er tolv workflows i dette repository. Et **scoped** workflow leveres af instansen til alle repositories i TirSystem-organisationerne og kræver intet i repositoryet; et **genbrugeligt** workflow kaldes fra et repository med `uses:`; de øvrige kører kun her. Diagrammerne er PlantUML-kildekode og er på engelsk.
+Der er tretten workflows i dette repository. Et **scoped** workflow leveres af instansen til alle repositories i TirSystem-organisationerne og kræver intet i repositoryet; et **genbrugeligt** workflow kaldes fra et repository med `uses:`; de øvrige kører kun her. Diagrammerne er PlantUML-kildekode og er på engelsk.
 
 | Workflow | Fil | Type | Starter ved | Formål |
 | --- | --- | --- | --- | --- |
 | Sync GitHub mirror metadata | [`sync-github-metadata.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/sync-github-metadata.yml) | Scoped | push til `main`, manuelt, dagligt kl. 03:17 UTC | Kopierer beskrivelsen og emnerne for et Gitea-repository til dets GitHub push-spejl |
 | Publish wiki pages | [`publish-wiki-pages.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/publish-wiki-pages.yml) | Scoped | push til `main`, der ændrer `docs/wiki/**`, manuelt | Publicerer siderne i `docs/wiki/` til repositoryets wiki; springes over, hvor mappen ikke findes |
 | OpenGrep | [`opengrep.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/opengrep.yml) | Scoped | pull request, push til `main`, manual | Skanner repositoryet med OpenGrep (LGPL-2.1) og et fastlåst sæt af dets fællesskabsregler uden login; et fund af alvorlighed `ERROR` får kørslen til at fejle, de øvrige listes; springes over, hvor ingen sporet fil skannes |
+| CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push til `main`, manual | Den kontrollerende halvdel af pipelinen: først `secret-scan` (Gitleaks; et fund får kørslen til at fejle og springer resten over), derefter `validate`, `opengrep` og `release-check` side om side; statussene er `CI / <job> (<event>)`. Tilføjet ved siden af de seks gamle filer i den trinvise overgang i ADR-0019; de erstatter dem i 4.0.0 |
 | Validate | [`validate.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/validate.yml) | Scoped | pull request, push til `main`, manual | Kontrollerer workflowfilerne (de `WF`-kriterier, et script kan afgøre) og kører shellcheck og shfmt på de sporede shell-scripts; en fejl får kørslen til at fejle, `WF-5` er en advarsel; grøn, hvor der intet er at validere |
 | Quality checks | [`quality-checks.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks.yml) | Genbrugeligt (`workflow_call`) | et kald fra et andet repository | Kører ruff, mypy, shellcheck og shfmt på de sporede filer og ændrer intet |
 | Quality checks C++ | [`quality-checks-cpp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-cpp.yml) | Genbrugeligt (`workflow_call`) | et kald fra et andet repository | Kører clang-format og clang-tidy i præcise versioner på de sporede C- og C++-filer og ændrer intet |
@@ -386,6 +387,40 @@ else only WF-5 warnings
 end
 
 deactivate Workflow
+@enduml
+```
+
+### CI
+
+Et scoped workflow, den kontrollerende halvdel af pipelinen i ADR-0019. Det første job, `secret-scan`, læser de commits, ændringen tilføjer (en pull request, et push eller hele historikken ved en manuel start), med en fastlåst Gitleaks-binær, hvis kontrolsum er tjekket, og fejler, når det finder en adgangskode eller nøgle; det nævner reglen, filen og linjen, aldrig værdien. Er det rødt, springes de tre andre job over; er det grønt, kører `validate`, `opengrep` og `release-check` side om side, hver kun med `secret-scan` som forudsætning, og de bevarer opførslen fra de workflows, de afløser. Statussene er `CI / secret-scan`, `CI / validate`, `CI / opengrep` og `CI / release-check`, hver med begivenheden i parentes. Hvert job har `permissions: contents: read` og en tidsgrænse; intet job har en hemmelighed. Under overgangen kører de seks gamle scoped workflows stadig ved siden af det ([ADR-0019](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
+
+#### Workflow
+
+```plantuml
+@startuml
+title CI (scoped workflow)
+
+autonumber
+
+actor "Pull request or push\nto main" as Event
+participant "Gitea Actions\nsecret-scan" as Scan
+participant "Gitea Actions\nvalidate, opengrep,\nrelease-check" as Checks
+
+Event -> Scan: Start in every repository
+activate Scan
+Scan -> Scan: Install Gitleaks and read the commits of the change
+
+alt a credential is found
+  Scan --> Event: run failed with rule, file and line, no value
+  note right of Checks: the three other jobs are skipped
+else no credential
+  Scan -> Checks: Start the three jobs side by side
+  activate Checks
+  Checks --> Event: one status each, red jobs do not hide each other
+  deactivate Checks
+end
+
+deactivate Scan
 @enduml
 ```
 

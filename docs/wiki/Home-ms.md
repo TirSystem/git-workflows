@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 f87485d6096d -->
+<!-- translation of Home.md, source sha256 441fa5e35f4b -->
 
 > Ini ialah terjemahan [`Home`](Home). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -13,18 +13,19 @@ Koleksi aliran kerja (workflow) Gitea Actions yang boleh digunakan semula untuk 
 
 Repositori ini ialah koleksi pusat bagi automasi yang boleh digunakan semula untuk repositori TirSystem. Repositori utama berada di `git.tirsystem.com` (Gitea) dan dicerminkan dengan push ke GitHub.
 
-Ia mengandungi dua belas aliran kerja: penyegerakan metadata ke cermin GitHub, penerbitan wiki (scoped, untuk setiap repositori yang mempunyai folder `docs/wiki/`), semakan kualiti bersama untuk Python dan shell, untuk C dan C++ serta untuk C#, metrik kod dan lencana liputan, semakan bahawa komen ditulis dalam bahasa Inggeris, imbasan keselamatan statik dengan OpenGrep (scoped), pengesahan fail aliran kerja dan skrip shell bagi setiap repositori (scoped), aliran kerja keluaran (scoped, dimulakan secara manual), penerbitan pencapaian (milestone) yang diterima (scoped, untuk setiap repositori yang mempunyai folder `docs/milestones/`) dan pengesahan repositori sendiri. Ia disenaraikan dengan tujuan dan rajah di bawah [Aliran kerja](#aliran-kerja).
+Ia mengandungi tiga belas aliran kerja: penyegerakan metadata ke cermin GitHub, penerbitan wiki (scoped, untuk setiap repositori yang mempunyai folder `docs/wiki/`), semakan kualiti bersama untuk Python dan shell, untuk C dan C++ serta untuk C#, metrik kod dan lencana liputan, semakan bahawa komen ditulis dalam bahasa Inggeris, imbasan keselamatan statik dengan OpenGrep (scoped), pengesahan fail aliran kerja dan skrip shell bagi setiap repositori (scoped), aliran kerja keluaran (scoped, dimulakan secara manual), penerbitan pencapaian (milestone) yang diterima (scoped, untuk setiap repositori yang mempunyai folder `docs/milestones/`) dan pengesahan repositori sendiri. Ia disenaraikan dengan tujuan dan rajah di bawah [Aliran kerja](#aliran-kerja).
 
 
 ## Aliran kerja
 
-Terdapat dua belas aliran kerja dalam repositori ini. Aliran kerja **scoped** dihantar oleh instans ke setiap repositori organisasi TirSystem dan tidak memerlukan apa-apa dalam repositori; aliran kerja **boleh guna semula** dipanggil oleh sebuah repositori dengan `uses:`; yang lain hanya berjalan di sini. Rajah ialah kod sumber PlantUML dan dalam bahasa Inggeris.
+Terdapat tiga belas aliran kerja dalam repositori ini. Aliran kerja **scoped** dihantar oleh instans ke setiap repositori organisasi TirSystem dan tidak memerlukan apa-apa dalam repositori; aliran kerja **boleh guna semula** dipanggil oleh sebuah repositori dengan `uses:`; yang lain hanya berjalan di sini. Rajah ialah kod sumber PlantUML dan dalam bahasa Inggeris.
 
 | Aliran kerja | Fail | Jenis | Bermula apabila | Tujuan |
 | --- | --- | --- | --- | --- |
 | Sync GitHub mirror metadata | [`sync-github-metadata.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/sync-github-metadata.yml) | Scoped | push ke `main`, manual, setiap hari 03:17 UTC | Menyalin penerangan dan topik repositori Gitea ke push mirror GitHub-nya |
 | Publish wiki pages | [`publish-wiki-pages.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/publish-wiki-pages.yml) | Scoped | push ke `main` yang mengubah `docs/wiki/**`, manual | Menerbitkan halaman dalam `docs/wiki/` ke wiki repositori; dilangkau jika folder itu tiada |
 | OpenGrep | [`opengrep.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/opengrep.yml) | Scoped | pull request, push ke `main`, manual | Mengimbas repositori dengan OpenGrep (LGPL-2.1) dan set peraturan komunitinya yang dikunci tanpa log masuk; dapatan bertahap `ERROR` menggagalkan larian, yang lain disenaraikan; dilangkau jika tiada fail yang dijejaki diimbas |
+| CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push ke `main`, manual | Separuh semakan daripada saluran paip: `secret-scan` dahulu (Gitleaks; satu dapatan menggagalkan larian dan melangkau yang lain), kemudian `validate`, `opengrep` dan `release-check` serentak; statusnya ialah `CI / <job> (<event>)`. Ditambah di sebelah enam fail lama dalam peralihan berperingkat ADR-0019; ia menggantikannya dalam 4.0.0 |
 | Validate | [`validate.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/validate.yml) | Scoped | pull request, push ke `main`, manual | Menyemak fail aliran kerja (kriteria `WF` yang boleh diputuskan oleh skrip) dan menjalankan shellcheck dan shfmt pada skrip shell yang dijejaki; ralat menggagalkan larian, `WF-5` ialah amaran; hijau jika tiada apa-apa untuk disahkan |
 | Quality checks | [`quality-checks.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks.yml) | Boleh guna semula (`workflow_call`) | panggilan daripada repositori lain | Menjalankan ruff, mypy, shellcheck dan shfmt pada fail yang dijejaki dan tidak mengubah apa-apa |
 | Quality checks C++ | [`quality-checks-cpp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-cpp.yml) | Boleh guna semula (`workflow_call`) | panggilan daripada repositori lain | Menjalankan clang-format dan clang-tidy pada versi tepat pada fail C dan C++ yang dijejaki dan tidak mengubah apa-apa |
@@ -386,6 +387,40 @@ else only WF-5 warnings
 end
 
 deactivate Workflow
+@enduml
+```
+
+### CI
+
+Aliran kerja scoped, separuh semakan daripada saluran paip ADR-0019. Kerja pertama, `secret-scan`, membaca commit yang ditambah oleh perubahan (pull request, push, atau seluruh sejarah pada permulaan manual) dengan binari Gitleaks tetap yang checksum-nya disemak, dan gagal apabila ia menemui kelayakan; ia menyebut peraturan, fail dan baris, tidak pernah nilainya. Apabila merah, tiga kerja lain dilangkau; apabila hijau, `validate`, `opengrep` dan `release-check` berjalan serentak, setiap satu hanya memerlukan `secret-scan`, dan mengekalkan kelakuan aliran kerja yang digantikannya. Statusnya ialah `CI / secret-scan`, `CI / validate`, `CI / opengrep` dan `CI / release-check`, masing-masing dengan peristiwa dalam kurungan. Setiap kerja mempunyai `permissions: contents: read` dan had masa; tiada kerja mempunyai rahsia. Semasa peralihan, enam aliran kerja scoped lama masih berjalan di sebelahnya ([ADR-0019](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
+
+#### Aliran kerja
+
+```plantuml
+@startuml
+title CI (scoped workflow)
+
+autonumber
+
+actor "Pull request or push\nto main" as Event
+participant "Gitea Actions\nsecret-scan" as Scan
+participant "Gitea Actions\nvalidate, opengrep,\nrelease-check" as Checks
+
+Event -> Scan: Start in every repository
+activate Scan
+Scan -> Scan: Install Gitleaks and read the commits of the change
+
+alt a credential is found
+  Scan --> Event: run failed with rule, file and line, no value
+  note right of Checks: the three other jobs are skipped
+else no credential
+  Scan -> Checks: Start the three jobs side by side
+  activate Checks
+  Checks --> Event: one status each, red jobs do not hide each other
+  deactivate Checks
+end
+
+deactivate Scan
 @enduml
 ```
 

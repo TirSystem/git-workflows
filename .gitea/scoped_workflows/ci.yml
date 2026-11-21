@@ -1,0 +1,115 @@
+name: CI
+
+# Scoped workflow (ADR-0019, MIL-021): it runs in every repository of an organization, so there
+# is no caller and no input. It is the checking half of the pipeline; cd.yml is the other half.
+# The first job, secret-scan, reads what the change adds for a credential (Gitleaks, a pinned and
+# checksum-verified binary) and fails before anything else runs. validate, opengrep and
+# release-check each need only secret-scan, so they run side by side and one red job does not
+# hide another; when secret-scan is red the three are skipped. Each job keeps the behaviour, the
+# scripts and the opt-ins of the workflow it replaces (ADR-0016 validate.yml, ADR-0015
+# opengrep.yml, the pull request check of ADR-0017 release.yml). The statuses are
+# "CI / secret-scan", "CI / validate", "CI / opengrep" and "CI / release-check", each with the
+# event in brackets; cd.yml reads them before it releases or publishes. The scripts are files of
+# TirSystem/git-workflows (tools/), fetched at v3 until the follow-up of the release of 4.0.0.
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  secret-scan:
+    name: secret-scan
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository with its history
+        uses: actions/checkout@v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Fetch the shared script
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: TirSystem/git-workflows
+          ref: v3
+          path: shared-scripts
+
+      - name: Install Gitleaks
+        run: python3 shared-scripts/tools/secret_scan.py install
+
+      - name: Scan the commits of the change for a credential
+        run: python3 shared-scripts/tools/secret_scan.py run
+
+  validate:
+    name: validate
+    needs: secret-scan
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4.2.2
+
+      - name: Fetch the shared script
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: TirSystem/git-workflows
+          ref: v3
+          path: shared-scripts
+
+      - name: Install the validation tools
+        run: python3 shared-scripts/tools/validate_repo.py install
+
+      - name: Check the workflow files and the shell scripts
+        run: .validate-venv/bin/python shared-scripts/tools/validate_repo.py run
+
+  opengrep:
+    name: opengrep
+    needs: secret-scan
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4.2.2
+
+      - name: Fetch the shared script
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: TirSystem/git-workflows
+          ref: v3
+          path: shared-scripts
+
+      - name: Install OpenGrep and its rules
+        run: python3 shared-scripts/tools/opengrep_scan.py install
+
+      - name: Scan the repository
+        run: python3 shared-scripts/tools/opengrep_scan.py run
+
+  release-check:
+    name: release-check
+    needs: secret-scan
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4.2.2
+
+      - name: Fetch the shared script
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: TirSystem/git-workflows
+          ref: v3
+          path: shared-scripts
+
+      - name: Check the changelog
+        run: |
+          [ -f CHANGELOG.md ] || { echo "No CHANGELOG.md in this repository; nothing to check."; exit 0; }
+          python3 shared-scripts/tools/changelog.py check
