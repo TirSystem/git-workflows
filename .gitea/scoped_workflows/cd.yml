@@ -28,9 +28,12 @@ on:
   schedule:
     - cron: "17 3 * * *"
 
-# Two runs in a row queue instead of racing.
+# One group per commit: a run waits only behind a run of the same commit. A single shared group
+# keeps one pending run and cancels the others, so a release in the middle of three quick pushes
+# was lost (task 10 of MIL-021, scratch run 10300). Every job is idempotent, so runs of different
+# commits may overlap.
 concurrency:
-  group: cd
+  group: cd-${{ gitea.sha }}
   cancel-in-progress: false
 
 jobs:

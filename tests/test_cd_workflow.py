@@ -13,7 +13,6 @@ CI_WORKFLOW = REPO_ROOT / ".gitea" / "scoped_workflows" / "ci.yml"
 cd = load_script(SCRIPT, "cd_pipeline")
 
 
-
 def load_workflow(path: Path) -> dict[str, Any]:
     document = yaml.safe_load(path.read_text(encoding="utf-8"))
     assert isinstance(document, dict)
@@ -79,6 +78,14 @@ def test_cd_release_job_checks_the_validation_status_once_without_waiting() -> N
         env.update(step.get("env", {}))
     assert env["VALIDATION_CONTEXT"] == "CI / validate (push)"
     assert env["RELEASE_VALIDATION_WAIT_SECONDS"] == "0"
+
+
+def test_cd_workflow_has_one_concurrency_group_per_commit_and_cancels_nothing() -> None:
+    """A shared group dropped a pending run when two newer pushes came in quick succession."""
+    concurrency = load_workflow(CD_WORKFLOW)["concurrency"]
+    assert isinstance(concurrency, dict)
+    assert "gitea.sha" in concurrency["group"]
+    assert concurrency["cancel-in-progress"] is False
 
 
 def test_cd_wait_step_passes_the_settings_the_script_reads() -> None:
