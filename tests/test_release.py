@@ -431,11 +431,11 @@ def test_release_check_job_has_read_permission_and_a_fixed_name():
 
 
 @pytest.mark.parametrize("job", [release_job, release_check_job], ids=["release", "release-check"])
-def test_jobs_fetch_the_script_at_v3(job):
+def test_jobs_fetch_the_script_at_v4(job):
     steps = job()["steps"]
     fetch = [step for step in steps if "with" in step and "repository" in step["with"]]
     assert [(s["with"]["repository"], s["with"]["ref"], s["with"]["path"]) for s in fetch] == [
-        ("TirSystem/git-workflows", "v3", "shared-scripts")
+        ("TirSystem/git-workflows", "v4", "shared-scripts")
     ]
 
 

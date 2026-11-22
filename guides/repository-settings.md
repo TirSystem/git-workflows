@@ -12,7 +12,7 @@ who wrote it; check the open questions at the end first.
 
 1. Nothing reaches `main` except through a pull request whose checks are green.
 2. Every commit on `main` is signed, and nobody (administrators included) can skip a rule.
-3. The code that runs in every repository is protected at its source: the tag `v3` of
+3. The code that runs in every repository is protected at its source: the tag `v4` of
    `git-workflows` is fetched by all repositories, so whoever can move it controls them all.
 4. Turn off what the repository does not use.
 
@@ -79,11 +79,11 @@ only when the project really maintains old versions, with the same values as `ma
 
 | Field | Value | Why |
 | --- | --- | --- |
-| `name_pattern` | `v*` | Release tags and the moving major tag (`v3`). |
+| `name_pattern` | `v*` | Release tags and the moving major tag (`v4`). |
 | `whitelist_usernames` | the account behind `TOKEN_FOR_GITEA_REPO` and the owner | The `release` job of `CD` creates the tag and moves the major tag, so its account must be allowed. |
 
 This matters most in `TirSystem/git-workflows`, because every repository fetches its scripts at
-`v3`. Test the `CD` release job after turning it on.
+`v4`. Test the `CD` release job after turning it on.
 
 ## 4. Nothing by default
 
