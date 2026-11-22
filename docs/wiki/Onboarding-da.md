@@ -1,4 +1,4 @@
-<!-- translation of Onboarding.md, source sha256 7938124e170a -->
+<!-- translation of Onboarding.md, source sha256 453290b94e6d -->
 
 > Dette er en oversættelse af [`Onboarding`](Onboarding). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -6,15 +6,15 @@
 
 # Tilslutning af et repository
 
-Sådan får en DevOps-professionel et TirSystem-repository til at bruge det fælles workflow **Sync GitHub mirror metadata**, og hvilke runners det kræver. Kun dette workflow findes i dag; workflows til kvalitetskontrol og udgivelse er planlagt (se [projektplanen](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/project-plan.md)).
+Sådan får en DevOps-professionel et TirSystem-repository til at bruge den fælles metadatasynkronisering, jobbet `sync-metadata` i det scopede workflow `CD`, og hvilke runners det kræver. Denne vejledning dækker det job; de øvrige jobs i `CD` og det scopede workflow `CI` har deres egne vejledninger.
 
 ## Hvad er verificeret
 
 | Punkt | Status |
 | --- | --- |
 | Gitea-version | 1.27.3 |
-| `.gitea/scoped_workflows/sync-github-metadata.yml` kører i dette repository | Verificeret: kørsel 16, `workflow_dispatch`, gennemført |
-| Samme workflow gælder automatisk for andre repositories | Verificeret 2026-10-10: det kørte, uden en kopi i repositoryet, i repositories i `TirSystem`, `TirSystem-BashScript`, `vl-staal` og `Tirsvad-Udemy-100-days-of-code` (fx `TirSystem/sqa-qc-checklists` og `TirSystem-BashScript/RepoFoundry`). Scriptet, det kørte, ændrede sig, når dette repositorys script ændrede sig. |
+| Metadatasynkroniseringen kører i dette repository som et scoped workflow | Verificeret med det tidligere workflow `sync-github-metadata.yml`: kørsel 16, `workflow_dispatch`, gennemført. Den fil er erstattet af jobbet `sync-metadata` i `.gitea/scoped_workflows/cd.yml` (ADR-0019); denne tabel registrerer ingen kørsel af det nye job. |
+| Samme workflow gælder automatisk for andre repositories | Verificeret med det tidligere workflow 2026-10-10: det kørte, uden en kopi i repositoryet, i repositories i `TirSystem`, `TirSystem-BashScript`, `vl-staal` og `Tirsvad-Udemy-100-days-of-code` (fx `TirSystem/sqa-qc-checklists` og `TirSystem-BashScript/RepoFoundry`). Scriptet, det kørte, ændrede sig, når dette repositorys script ændrede sig. |
 
 Leveringen er automatisk, så et repository behøver ingen kopi af workflowet. Secrets deles ikke mellem organisationer: hver organisation skal have sine egne (trin 3).
 
@@ -25,14 +25,14 @@ Leveringen er automatisk, så et repository behøver ingen kopi af workflowet. S
 3. **Tilføj de to secrets** i repositoryets (eller organisationens) indstillinger med de scopes, der står i [credentials.md](Credentials-da). Workflowet kører i alle organisationens repositories, så gem secrets én gang pr. organisation; et repository i en anden organisation kan ikke se dem:
    - `TOKEN_FOR_GITEA_REPO`
    - `TOKEN_FOR_GITHUB_REPO` (kun GitHub-tokenet)
-4. **Lever workflowet:** scoped workflows gælder for alle repositories på denne instans, så der er intet at kopiere. Kun hvor scoped levering ikke er sat op, kopieres `.gitea/scoped_workflows/sync-github-metadata.yml` fra dette repository til `.gitea/workflows/` i mål-repositoryet; fastlås kopien til en gennemgået version, og kopier igen, når den ændres.
+4. **Lever workflowet:** scoped workflows gælder for alle repositories på denne instans, så der er intet at kopiere. Kun hvor scoped levering ikke er sat op, kopieres `.gitea/scoped_workflows/cd.yml` (jobbet `sync-metadata` er en del af den) fra `TirSystem/git-workflows` til `.gitea/workflows/` i mål-repositoryet; fastlås kopien til en gennemgået version, og kopier igen, når den ændres.
 5. **Angiv en beskrivelse og emner** på Gitea-repositoryet, så der er noget at synkronisere.
-6. **Kør det én gang manuelt:** Actions, **Sync GitHub mirror metadata**, Run workflow. Loggen skal slutte med `Synced description and topics to <owner>/<repo>.`, og GitHub-repositoryet skal vise samme beskrivelse og emner.
+6. **Kør det én gang manuelt:** Actions, **CD**, Run workflow. En manuel start kører alle jobs i `CD`; milepælssynkroniseringen er en tørkørsel, medmindre inputtet `dry_run` sættes til false. Loggen fra jobbet `sync-metadata` skal slutte med `Synced description and topics to <owner>/<repo>.`, og GitHub-repositoryet skal vise samme beskrivelse og emner.
 7. Hvis det fejler, brug [troubleshooting.md](Troubleshooting-da).
 
 ## Publicér en wiki (valgfrit)
 
-Det scoped workflow **Publish wiki pages** kopierer Markdown-siderne i `docs/wiki/` til repositoryets wiki, når en ændring af `docs/wiki/` flettes til `main`. Instansen leverer det til alle repositories, så der er intet at kalde eller kopiere; et repository uden en `docs/wiki/`-mappe springes over. Sider, der er i wikien men ikke i mappen, beholdes. Wikien findes som minimum på engelsk og på produktejerens sprog.
+Jobbet `publish-wiki` i det scopede workflow `CD` kopierer Markdown-siderne i `docs/wiki/` til repositoryets wiki, når en ændring af `docs/wiki/` flettes til `main`. Instansen leverer det til alle repositories, så der er intet at kalde eller kopiere; et repository uden en `docs/wiki/`-mappe springes over. Sider, der er i wikien men ikke i mappen, beholdes. Wikien findes som minimum på engelsk og på produktejerens sprog.
 
 1. Aktivér wikien i repositoryets indstillinger.
 2. Tilføj Markdown-sider til `docs/wiki/`. Filnavnet er sidens navn: `Home.md` er forsiden. En bindestreg i navnet er et mellemrum i sidens navn: `Home-da.md` er siden "Home da", og et link til den er `[Dansk](Home-da)`.
@@ -43,10 +43,10 @@ Det scoped workflow **Publish wiki pages** kopierer Markdown-siderne i `docs/wik
 
 | Punkt | Værdi |
 | --- | --- |
-| Label, som workflowet bruger | `ubuntu-latest` |
+| Label, som workflowene bruger | `ubuntu-latest` |
 | Labels, som runneren på denne instans tilbyder | `ubuntu-latest`, `ubuntu-24.04`, `ubuntu-22.04` |
-| Værktøjer, workflowet skal bruge | `python3` (kun standardbiblioteket), udgående HTTPS til Gitea API og `api.github.com` |
-| Kræves af `actions/checkout` (bruges af valideringsworkflowet) | `git` og Node.js, normalt i runner-imaget |
+| Værktøjer, jobbet `sync-metadata` skal bruge | `python3` (kun standardbiblioteket), udgående HTTPS til Gitea API og `api.github.com` |
+| Kræves af `actions/checkout` (bruges af workflowene `CI` og `CD`) | `git` og Node.js, normalt i runner-imaget |
 
 **Kontroller, at en passende runner er online** (kræver tilladelse til at se runners):
 

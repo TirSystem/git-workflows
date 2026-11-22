@@ -1,4 +1,4 @@
-<!-- translation of Onboarding.md, source sha256 7938124e170a -->
+<!-- translation of Onboarding.md, source sha256 453290b94e6d -->
 
 > Ini ialah terjemahan [`Onboarding`](Onboarding). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -6,15 +6,15 @@
 
 # Menyertakan sebuah repositori
 
-Cara seorang profesional DevOps menjadikan repositori TirSystem menggunakan aliran kerja bersama **Sync GitHub mirror metadata**, dan runner yang diperlukannya. Hanya aliran kerja ini yang wujud sekarang; aliran kerja semakan kualiti dan keluaran dirancang (lihat [Pelan Projek](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/project-plan.md)).
+Cara seorang profesional DevOps menjadikan repositori TirSystem menggunakan penyegerakan metadata bersama, iaitu job `sync-metadata` bagi aliran kerja scoped `CD`, dan runner yang diperlukannya. Panduan ini merangkumi job itu; job lain dalam `CD` dan aliran kerja scoped `CI` mempunyai panduan masing-masing.
 
 ## Perkara yang telah disahkan
 
 | Perkara | Status |
 | --- | --- |
 | Versi Gitea | 1.27.3 |
-| `.gitea/scoped_workflows/sync-github-metadata.yml` berjalan dalam repositori ini | Disahkan: larian 16, `workflow_dispatch`, berjaya |
-| Aliran kerja yang sama terpakai pada repositori lain secara automatik | Disahkan pada 2026-10-10: ia berjalan, tanpa salinan dalam repositori, dalam repositori `TirSystem`, `TirSystem-BashScript`, `vl-staal` dan `Tirsvad-Udemy-100-days-of-code` (contohnya `TirSystem/sqa-qc-checklists` dan `TirSystem-BashScript/RepoFoundry`). Skrip yang dijalankannya berubah apabila skrip repositori ini berubah. |
+| Penyegerakan metadata berjalan dalam repositori ini sebagai aliran kerja scoped | Disahkan dengan aliran kerja terdahulu `sync-github-metadata.yml`: larian 16, `workflow_dispatch`, berjaya. Fail itu diganti oleh job `sync-metadata` dalam `.gitea/scoped_workflows/cd.yml` (ADR-0019); jadual ini tidak merekodkan larian job yang baharu. |
+| Aliran kerja yang sama terpakai pada repositori lain secara automatik | Disahkan dengan aliran kerja terdahulu pada 2026-10-10: ia berjalan, tanpa salinan dalam repositori, dalam repositori `TirSystem`, `TirSystem-BashScript`, `vl-staal` dan `Tirsvad-Udemy-100-days-of-code` (contohnya `TirSystem/sqa-qc-checklists` dan `TirSystem-BashScript/RepoFoundry`). Skrip yang dijalankannya berubah apabila skrip repositori ini berubah. |
 
 Penghantaran adalah automatik, jadi repositori tidak memerlukan salinan aliran kerja. Rahsia (secret) tidak dikongsi antara organisasi: setiap organisasi memerlukan rahsianya sendiri (langkah 3).
 
@@ -25,14 +25,14 @@ Penghantaran adalah automatik, jadi repositori tidak memerlukan salinan aliran k
 3. **Tambah dua rahsia (secret)** dalam tetapan repositori (atau organisasi), dengan skop yang tertera dalam [credentials.md](Credentials-ms). Aliran kerja berjalan dalam setiap repositori sesebuah organisasi, jadi simpan rahsia sekali bagi setiap organisasi; repositori dalam organisasi lain tidak melihatnya:
    - `TOKEN_FOR_GITEA_REPO`
    - `TOKEN_FOR_GITHUB_REPO` (token GitHub sahaja)
-4. **Hantar aliran kerja:** scoped workflow terpakai pada setiap repositori dalam instans ini, jadi tiada apa yang perlu disalin. Hanya jika penghantaran scoped tidak disediakan, salin `.gitea/scoped_workflows/sync-github-metadata.yml` dari repositori ini ke `.gitea/workflows/` dalam repositori sasaran, sematkan salinan itu pada versi yang telah disemak dan salin semula apabila ia berubah.
+4. **Hantar aliran kerja:** scoped workflow terpakai pada setiap repositori dalam instans ini, jadi tiada apa yang perlu disalin. Hanya jika penghantaran scoped tidak disediakan, salin `.gitea/scoped_workflows/cd.yml` (job `sync-metadata` ialah sebahagian daripadanya) dari `TirSystem/git-workflows` ke `.gitea/workflows/` dalam repositori sasaran, sematkan salinan itu pada versi yang telah disemak dan salin semula apabila ia berubah.
 5. **Tetapkan penerangan dan topik** pada repositori Gitea, supaya ada sesuatu untuk disegerakkan.
-6. **Jalankan sekali secara manual:** Actions, **Sync GitHub mirror metadata**, Run workflow. Log mesti berakhir dengan `Synced description and topics to <owner>/<repo>.` dan repositori GitHub mesti menunjukkan penerangan dan topik yang sama.
+6. **Jalankan sekali secara manual:** Actions, **CD**, Run workflow. Permulaan manual menjalankan setiap job `CD`; penyegerakan milestone ialah larian percubaan melainkan input `dry_run` ditetapkan kepada false. Log job `sync-metadata` mesti berakhir dengan `Synced description and topics to <owner>/<repo>.` dan repositori GitHub mesti menunjukkan penerangan dan topik yang sama.
 7. Jika gagal, gunakan [troubleshooting.md](Troubleshooting-ms).
 
 ## Menerbitkan wiki (pilihan)
 
-Aliran kerja scoped **Publish wiki pages** menyalin halaman Markdown dalam `docs/wiki/` ke wiki repositori apabila perubahan pada `docs/wiki/` digabungkan ke `main`. Instans menghantarnya ke semua repositori, jadi tiada apa-apa untuk dipanggil atau disalin; repositori tanpa folder `docs/wiki/` dilangkau. Halaman yang ada dalam wiki tetapi tiada dalam folder dikekalkan. Wiki ada dalam bahasa Inggeris dan bahasa pemilik produk sekurang-kurangnya.
+Job `publish-wiki` bagi aliran kerja scoped `CD` menyalin halaman Markdown dalam `docs/wiki/` ke wiki repositori apabila perubahan pada `docs/wiki/` digabungkan ke `main`. Instans menghantarnya ke semua repositori, jadi tiada apa-apa untuk dipanggil atau disalin; repositori tanpa folder `docs/wiki/` dilangkau. Halaman yang ada dalam wiki tetapi tiada dalam folder dikekalkan. Wiki ada dalam bahasa Inggeris dan bahasa pemilik produk sekurang-kurangnya.
 
 1. Aktifkan wiki dalam tetapan repositori.
 2. Tambah halaman Markdown ke `docs/wiki/`. Nama fail ialah nama halaman: `Home.md` ialah halaman utama. Tanda sempang dalam nama ialah ruang dalam nama halaman: `Home-da.md` ialah halaman "Home da", dan pautan kepadanya ialah `[Dansk](Home-da)`.
@@ -45,8 +45,8 @@ Aliran kerja scoped **Publish wiki pages** menyalin halaman Markdown dalam `docs
 | --- | --- |
 | Label yang digunakan oleh aliran kerja | `ubuntu-latest` |
 | Label yang ditawarkan oleh runner pada instans ini | `ubuntu-latest`, `ubuntu-24.04`, `ubuntu-22.04` |
-| Alat yang diperlukan oleh aliran kerja | `python3` (pustaka standard sahaja), HTTPS keluar ke API Gitea dan `api.github.com` |
-| Diperlukan untuk `actions/checkout` (digunakan oleh aliran kerja pengesahan) | `git` dan Node.js, biasanya terdapat dalam imej runner |
+| Alat yang diperlukan oleh job `sync-metadata` | `python3` (pustaka standard sahaja), HTTPS keluar ke API Gitea dan `api.github.com` |
+| Diperlukan untuk `actions/checkout` (digunakan oleh aliran kerja `CI` dan `CD`) | `git` dan Node.js, biasanya terdapat dalam imej runner |
 
 **Semak bahawa runner yang sesuai berada dalam talian** (memerlukan kebenaran untuk melihat runner):
 

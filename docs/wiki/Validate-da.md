@@ -1,4 +1,4 @@
-<!-- translation of Validate.md, source sha256 d6ec05a17464 -->
+<!-- translation of Validate.md, source sha256 e2706789dbf7 -->
 
 > Dette er en oversættelse af [`Validate`](Validate). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -6,21 +6,26 @@
 
 # Validering af workflowfiler og shell-scripts
 
-Sådan læser og håndterer en softwareudvikler resultatet af det scopede workflow
-`validate.yml`. Det kontrollerer repositoryets workflowfiler og sporede
+Sådan læser og håndterer en softwareudvikler resultatet af jobbet `validate` i det
+scopede workflow `CI` (`ci.yml`). Det kontrollerer repositoryets workflowfiler og sporede
 shell-scripts mod de kriterier i workflow-tjeklisten (`QC-WF-001`), som et
 script kan afgøre, og kører `shellcheck` og `shfmt` på shell-scripts. Det
 ændrer ingen fil og har ingen hemmelighed. Beslutningen bag er ADR-0016 i dette
 repository; hvornår et repository bruger det, står i
 [reglerne for brug](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/adoption-rules.md#validate).
+Før 4.0.0 var det et scoped workflow for sig, `validate.yml`; kontrollerne,
+kriterierne, scriptet og tilvalget er uændrede, kun stedet og statusnavnet er
+ændret (se [upgrading.md](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/upgrading.md#required-checks-from-the-six-scoped-workflows-to-ci-and-cd)).
 
 ## Intet at tilføje
 
-Workflowet er scoped: instansen kører det i hvert repository i organisationen, på
+Workflowet er scoped: instansen kører `CI` i hvert repository i organisationen, på
 en pull request, på et push til `main` og manuelt. Et repository tilføjer ingen
-fil. Det har `permissions: contents: read` og ingen hemmelighed. Det henter
-repositoryet, henter scriptet `tools/validate_repo.py` fra
-`TirSystem/git-workflows` ved `v2`, installerer værktøjerne i et virtuelt
+fil. Jobbet kører efter jobbet `secret-scan` i samme workflow og springes over,
+hvis den skanning finder en legitimation. Det har `permissions: contents: read`
+og ingen hemmelighed. Det henter repositoryet, henter scriptet
+`tools/validate_repo.py` fra `TirSystem/git-workflows` ved dette repositorys
+major-tag, installerer værktøjerne i et virtuelt
 miljø med `pip` og kører kontrollerne.
 
 - **Workflowfiler** er `*.yml`- og `*.yaml`-filerne direkte i
@@ -66,10 +71,12 @@ efter et fund.
 ## Statusnavnet
 
 Den status, pull requesten og commitet viser, er
-`Validate / validate (<event>)`, hvor eventet er `pull_request` eller `push`.
-Udgivelsesworkflowet kræver den, som push giver på standardgrenen. Den præcise
-tekst, instansen producerer, mangler stadig at blive verificeret (MIL-017,
-opgave 1).
+`CI / validate (<event>)`, hvor eventet er `pull_request` eller `push`, med det
+repository-præfiks, instansen tilføjer, for eksempel
+`TirSystem/git-workflows: CI / validate (pull_request)`. Jobbet `wait-for-ci` i
+`CD` venter på den, som push giver på standardgrenen, før en udgivelse. Det gamle
+navn `Validate / validate` findes ikke mere; se tabellen i
+[upgrading.md](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/upgrading.md#required-checks-from-the-six-scoped-workflows-to-ci-and-cd).
 
 ## At gøre et fund tavst
 
@@ -87,8 +94,10 @@ Et fund, der er ægte, rettes og gøres ikke tavst.
 ## Markér kontrollen som påkrævet
 
 At sætte kontrollen som påkrævet i grenbeskyttelsen er det, der blokerer
-sammenfletningen ved en fejl. Det er en indstilling i grenbeskyttelsen, så
-repositoryets ejer gør det. En advarsel blokerer aldrig.
+sammenfletningen ved en fejl. Et repository, der kræver kontroller, kræver de
+fire `CI`-jobs på `pull_request`, heriblandt `CI / validate (pull_request)`; `CD`
+er ikke påkrævet. Det er en indstilling i grenbeskyttelsen, så repositoryets ejer
+gør det. En advarsel blokerer aldrig.
 
 ## De fastlåste værktøjer og deres licenser
 
@@ -110,7 +119,8 @@ repository, så ShellChecks copyleft berøres ikke.
 
 En lokal kørsel 2026-10-29 fandt:
 
-- 1 fejl: `WF-20`, `run:` i `publish-wiki-pages.yml` har seks linjer.
+- 1 fejl: `WF-20`, `run:` i workflowet, der publicerede wikien (i dag jobbet
+  `publish-wiki` i `cd.yml`), har seks linjer.
 - 11 advarsler: `WF-5`, job uden navn.
 - `shfmt` 3.14.1 ville ændre `tools/code-metrics.sh` og
   `tools/quality-checks.sh`; den fastlåste 3.11.0.2 aflæses i forsøget på

@@ -21,12 +21,13 @@ The quality-checks workflows (`quality-checks.yml`, `quality-checks-cpp.yml` and
 fetch their scripts at their input `tools-ref`, which defaults to the current major tag (`v3`). To pin one completely, call it at an exact tag and set
 `tools-ref` to the same tag; otherwise the script follows the major tag.
 
-The scoped workflows **Sync GitHub mirror metadata** and **Publish wiki pages**
-are delivered by the instance and are not in your `uses:` lines; you cannot pin
-them, but they fetch their scripts at the major tag. A repository that called
-`publish-wiki-pages.yml` with `uses:` no longer needs the call: remove the
-caller workflow, because the scoped workflow publishes `docs/wiki/` on its own
-(it does not delete pages that are not in the folder).
+The scoped workflows **CI** (`ci.yml`) and **CD** (`cd.yml`) are delivered by the
+instance and are not in your `uses:` lines; you cannot pin them, but they fetch
+their scripts at the major tag. `CD` publishes `docs/wiki/` (job `publish-wiki`)
+and the mirror metadata (job `sync-metadata`) on its own. A repository that
+called `publish-wiki-pages.yml` with `uses:` no longer needs the call: remove the
+caller workflow. The wiki publish does not delete pages that are not in the
+folder.
 
 ## Required checks: from the six scoped workflows to `CI` and `CD`
 

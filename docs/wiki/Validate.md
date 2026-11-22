@@ -6,21 +6,26 @@
 
 # Validation of workflow files and shell scripts
 
-How a software engineer reads and handles the result of the scoped workflow
-`validate.yml`. It checks the workflow files and the tracked shell scripts of the
+How a software engineer reads and handles the result of the job `validate` of the
+scoped workflow `CI` (`ci.yml`). It checks the workflow files and the tracked shell scripts of the
 repository against the criteria of the workflow checklist (`QC-WF-001`) that a
 script can decide, and runs `shellcheck` and `shfmt` on the shell scripts. It
 changes no file and has no secret. Its decision is ADR-0016 in this repository;
 when a repository uses it is set out in the
-[adoption rules](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/adoption-rules.md#validate).
+[adoption rules](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/adoption-rules.md#validate). Before 4.0.0 it was a scoped
+workflow of its own, `validate.yml`; the checks, the criteria, the script and the
+opt-in did not change, only the place and the status name (see
+[upgrading.md](Upgrading#required-checks-from-the-six-scoped-workflows-to-ci-and-cd)).
 
 ## Nothing to add
 
-The workflow is scoped: the instance runs it in every repository of the
+The workflow is scoped: the instance runs `CI` in every repository of the
 organization, on a pull request, on a push to `main` and by hand. A repository
-adds no file. It has `permissions: contents: read` and no secret. It checks out
-the repository, fetches the script `tools/validate_repo.py` from
-`TirSystem/git-workflows` at `v2`, installs the tools into a virtual environment
+adds no file. The job runs after the job `secret-scan` of the same workflow and
+is skipped when that scan finds a credential. It has `permissions: contents: read`
+and no secret. It checks out the repository, fetches the script
+`tools/validate_repo.py` from `TirSystem/git-workflows` at the major tag of this
+repository, installs the tools into a virtual environment
 with `pip` and runs the checks.
 
 - **Workflow files** are the `*.yml` and `*.yaml` files directly in
@@ -66,9 +71,12 @@ for a finding.
 ## The status name
 
 The status that the pull request and the commit show is
-`Validate / validate (<event>)`, where the event is `pull_request` or `push`. The
-release workflow requires the one the push produces on the default branch. The
-exact string the instance produces is still to be verified (MIL-017, task 1).
+`CI / validate (<event>)`, where the event is `pull_request` or `push`, with the
+repository prefix the instance adds, for example
+`TirSystem/git-workflows: CI / validate (pull_request)`. The job `wait-for-ci` of
+`CD` waits for the one the push produces on the default branch, before a release.
+The old name `Validate / validate` no longer exists; see the table in
+[upgrading.md](Upgrading#required-checks-from-the-six-scoped-workflows-to-ci-and-cd).
 
 ## Silencing a finding
 
@@ -87,8 +95,10 @@ A finding that is real is fixed, not silenced.
 ## Mark the check as required
 
 Setting the check as required in the branch protection is what blocks the merge
-on an error. It is a branch protection setting, so the repository owner does it.
-A warning never blocks.
+on an error. A repository that requires checks requires the four `CI` jobs on
+`pull_request`, `CI / validate (pull_request)` among them; `CD` is not required.
+It is a branch protection setting, so the repository owner does it. A warning
+never blocks.
 
 ## The pinned tools and their licences
 
@@ -110,7 +120,8 @@ repository, so the copyleft of ShellCheck is not touched.
 
 A local run on 2026-10-29 found:
 
-- 1 error: `WF-20`, the `run:` of `publish-wiki-pages.yml` has six lines.
+- 1 error: `WF-20`, the `run:` of the wiki publishing workflow (today the job
+  `publish-wiki` of `cd.yml`) has six lines.
 - 11 warnings: `WF-5`, jobs without a name.
 - `shfmt` 3.14.1 would change `tools/code-metrics.sh` and
   `tools/quality-checks.sh`; the pinned 3.11.0.2 is read in the trial on the

@@ -1,4 +1,4 @@
-<!-- translation of Capabilities.md, source sha256 0219a52b4f2c -->
+<!-- translation of Capabilities.md, source sha256 871519e0706c -->
 
 > Dette er en oversættelse af [`Capabilities`](Capabilities). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -11,7 +11,7 @@ Rækker, der siger Implementeret eller Vejledninger er skrevet, findes i dag. Re
 | Funktionalitet | Status |
 | --- | --- |
 | Synkronisering af repositorymetadata (Gitea til GitHub-spejl) | Implementeret i `.gitea/scoped_workflows/`, med offline-tests og et valideringsworkflow |
-| Konfiguration og validering af workflow-credentials | Implementeret for synkroniseringsworkflowet: en forhåndskontrol tjekker begge tokens før enhver ændring ([vejledning](Credentials-da)) |
+| Konfiguration og validering af workflow-credentials | Implementeret for jobbet `sync-metadata` i `CD`: en forhåndskontrol tjekker begge tokens før enhver ændring ([vejledning](Credentials-da)) |
 | Tilslutning af et repository, administration af runners, fejlfinding | Vejledninger er skrevet ([tilslutning](Onboarding-da), [fejlfinding](Troubleshooting-da)); scoped levering til alle fire organisationers repositories er verificeret (MIL-002) |
 | Publicering af et repositorys wiki fra `docs/wiki/` gennem et kaldt workflow | Implementeret som jobbet `publish-wiki` i det scoped workflow `.gitea/scoped_workflows/cd.yml`, med offline-tests; det kører i hvert repository med en `docs/wiki/`-mappe, og dette repositorys egen wiki er i `docs/wiki/` (MIL-008, MIL-009) |
 | Fælles kvalitetskontrol (Python og shell) | Implementeret som det genbrugelige workflow `.gitea/workflows/quality-checks.yml`, med offline-tests og et forsøg i en anden organisation; taget i brug i RepoFoundry ([vejledning](QualityChecksPythonShell-da)) |

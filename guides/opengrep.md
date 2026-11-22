@@ -1,17 +1,21 @@
 # Static security scan with OpenGrep
 
-How a software engineer reads and handles the result of the scoped workflow
-`opengrep.yml`. It scans the repository with OpenGrep and its community rules,
+How a software engineer reads and handles the result of the job `opengrep` of the
+scoped workflow `CI` (`ci.yml`). It scans the repository with OpenGrep and its community rules,
 without an account, and shows the findings on the pull request. It changes no
 file and has no secret. Its decision is ADR-0015 in this repository; when a
 repository uses it is set out in the
-[adoption rules](adoption-rules.md#opengrep).
+[adoption rules](adoption-rules.md#opengrep). Before 4.0.0 it was a scoped
+workflow of its own, `opengrep.yml`; the engine, the rules, the opt-in and the
+guarantees did not change, only the place and the status name (see
+[upgrading.md](upgrading.md#required-checks-from-the-six-scoped-workflows-to-ci-and-cd)).
 
 ## Nothing to add
 
-The workflow is scoped: the instance runs it in every repository of the
+The workflow is scoped: the instance runs `CI` in every repository of the
 organization, on a pull request, on a push to `main` and by hand. A repository
-adds no file. OpenGrep v1.33.0 is one executable (`opengrep_manylinux_x86`),
+adds no file. The job runs after the job `secret-scan` of the same workflow and
+is skipped when that scan finds a credential. OpenGrep v1.33.0 is one executable (`opengrep_manylinux_x86`),
 downloaded from the GitHub release and checked against a pinned sha256; there is
 no `pip` and no account. Only Linux x86_64 runners are supported. OpenGrep has
 no registry and no metrics option. The rules are the repository
@@ -65,8 +69,12 @@ fixed or silenced.
 ## Mark the check as required
 
 Setting the check as required in the branch protection is what blocks the merge
-on an `ERROR` finding. It is a branch protection setting, so the repository
-owner does it. Warnings never block.
+on an `ERROR` finding. The status is `CI / opengrep (pull_request)` (with the
+repository prefix the instance adds); a repository that requires checks requires
+the four `CI` jobs on `pull_request`. The old name `OpenGrep / opengrep` no longer
+exists; see [upgrading.md](upgrading.md#required-checks-from-the-six-scoped-workflows-to-ci-and-cd).
+It is a branch protection setting, so the repository owner does it. Warnings
+never block.
 
 ## The licence
 

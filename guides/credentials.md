@@ -1,6 +1,6 @@
 # Workflow credentials
 
-The sync workflow uses two secrets. Give each the least privilege that works,
+The job `sync-metadata` of the scoped workflow `CD` uses two secrets. Give each the least privilege that works,
 store it only as a Gitea secret, and rotate it when a person with access
 leaves.
 
@@ -87,7 +87,7 @@ is ever printed.
 
 ## Wiki publishing secret
 
-The workflow **Publish wiki pages** copies `docs/wiki/` to the Gitea wiki of a
+The job `publish-wiki` of the scoped workflow `CD` copies `docs/wiki/` to the Gitea wiki of a
 repository that has a `docs/wiki/` folder (see [onboarding.md](onboarding.md)).
 It uses its own secret, so the metadata sync token stays read-only.
 
@@ -113,9 +113,9 @@ It uses its own secret, so the metadata sync token stays read-only.
 
 ## Release secret
 
-The scoped workflow **Release** (ADR-0017) creates the version tag, the release
+The job `release` of the scoped workflow `CD` (ADR-0017, ADR-0019) creates the version tag, the release
 page and, from version 1.0.0, the major tag of any repository of an
-organization. It starts when a change to `CHANGELOG.md` reaches the default branch, or by hand to retry (see [release-process.md](release-process.md)).
+organization. It starts when a change to `CHANGELOG.md` reaches the default branch, or by a manual start of `CD` to retry (see [release-process.md](release-process.md)).
 It writes with its own secret, so no other token needs to write tags.
 
 | Secret | Content | Used for |
@@ -135,15 +135,15 @@ It writes with its own secret, so no other token needs to write tags.
 - Calls made (a test compares this list with the script):
   - `GET /repos/{owner}/{repo}` (the default branch)
   - `GET /repos/{owner}/{repo}/branches/{branch}` (the tip of the default branch)
-  - `GET /repos/{owner}/{repo}/commits/{sha}/status` (the status `Validate / validate (push)`)
+  - `GET /repos/{owner}/{repo}/commits/{sha}/status` (the status `CI / validate (push)`)
   - `GET /repos/{owner}/{repo}/tags`
   - `POST /repos/{owner}/{repo}/releases` (the release page; Gitea creates the version tag with it)
   - `POST /repos/{owner}/{repo}/tags` (the major tag `vN`)
   - `DELETE /repos/{owner}/{repo}/tags/{tag}` (the major tag `vN`, before it is created again at the new commit)
 
-  A push and a start by hand make the same calls; the `GET` of the commit status
-  is repeated while the validation run is pending, and a version whose tag exists
-  makes only the `GET` calls.
+  A push and a start by hand make the same calls, and a version whose tag exists
+  makes only the `GET` calls. The job `wait-for-ci` polls the same status before
+  the job `release` starts, with the token of the run, not with this secret.
 - A secret that can write tags and release pages in every repository of an
   organization is a high-value target (ADR-0017). It is limited by the dedicated
   user and by being stored per organization.
@@ -154,7 +154,7 @@ It writes with its own secret, so no other token needs to write tags.
 
 ## Milestone publishing secrets
 
-The scoped workflow **Publish accepted milestones** (ADR-0018, [guide](sync-milestones.md))
+The job `sync-milestones` of the scoped workflow `CD` (ADR-0018, ADR-0019, [guide](sync-milestones.md))
 publishes the accepted milestones of a repository that has a `docs/milestones/`
 folder as Gitea Milestones and Issues. It uses two organization secrets and
 reads no other name.
@@ -172,7 +172,8 @@ reads no other name.
   never appear on a command line or in the log. The workflow itself has
   `permissions: contents: read`.
 - A copy of `sync-milestones.yml` in a repository's `.gitea/workflows/` is
-  removed: it runs next to the scoped workflow and publishes twice.
+  removed: it runs next to the job `sync-milestones` of the scoped `CD` and
+  publishes twice.
 - A token that publishes issues in every repository of an organization is
   reachable by every repository's workflows in that organization (ADR-0018).
 - **Not yet verified on the instance:** that a scoped run can read both secrets
@@ -184,5 +185,5 @@ reads no other name.
 
 1. Create the new token with the permissions above.
 2. Replace the secret value in the repository or organization settings.
-3. Run the workflow manually and wait for `Preflight passed`.
+3. Run the workflow manually (Actions, `CD`, Run workflow) and wait for `Preflight passed`.
 4. Revoke the old token.

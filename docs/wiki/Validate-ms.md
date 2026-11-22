@@ -1,4 +1,4 @@
-<!-- translation of Validate.md, source sha256 d6ec05a17464 -->
+<!-- translation of Validate.md, source sha256 e2706789dbf7 -->
 
 > Ini ialah terjemahan [`Validate`](Validate). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -6,23 +6,27 @@
 
 # Pengesahan fail aliran kerja dan skrip shell
 
-Cara seorang jurutera perisian membaca dan mengendalikan hasil aliran kerja
-scoped `validate.yml`. Ia menyemak fail aliran kerja dan skrip shell yang
+Cara seorang jurutera perisian membaca dan mengendalikan hasil job `validate`
+dalam aliran kerja scoped `CI` (`ci.yml`). Ia menyemak fail aliran kerja dan skrip shell yang
 dijejaki dalam repositori terhadap kriteria senarai semak aliran kerja
 (`QC-WF-001`) yang boleh diputuskan oleh skrip, dan menjalankan `shellcheck`
 dan `shfmt` pada skrip shell. Ia tidak mengubah sebarang fail dan tidak
 mempunyai rahsia. Keputusan di belakangnya ialah ADR-0016 dalam repositori ini;
 bila sesebuah repositori menggunakannya dinyatakan dalam
 [peraturan penggunaan](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/adoption-rules.md#validate).
+Sebelum 4.0.0 ia ialah aliran kerja scoped tersendiri, `validate.yml`; semakan,
+kriteria, skrip dan pilihan ikut serta tidak berubah, hanya tempat dan nama
+statusnya (lihat [upgrading.md](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/upgrading.md#required-checks-from-the-six-scoped-workflows-to-ci-and-cd)).
 
 ## Tiada apa-apa untuk ditambah
 
-Aliran kerja ini scoped: instans menjalankannya dalam setiap repositori
+Aliran kerja ini scoped: instans menjalankan `CI` dalam setiap repositori
 organisasi, pada pull request, pada push ke `main` dan secara manual. Sesebuah
-repositori tidak menambah sebarang fail. Ia mempunyai
-`permissions: contents: read` dan tiada rahsia. Ia mengeluarkan repositori,
-mengambil skrip `tools/validate_repo.py` daripada `TirSystem/git-workflows`
-pada `v2`, memasang alat dalam persekitaran maya dengan `pip` dan menjalankan
+repositori tidak menambah sebarang fail. Job ini berjalan selepas job
+`secret-scan` dalam aliran kerja yang sama dan dilangkau jika imbasan itu
+menemui bukti kelayakan. Ia mempunyai `permissions: contents: read` dan tiada
+rahsia. Ia mengeluarkan repositori, mengambil skrip `tools/validate_repo.py`
+daripada `TirSystem/git-workflows` pada tag major repositori ini, memasang alat dalam persekitaran maya dengan `pip` dan menjalankan
 semakan.
 
 - **Fail aliran kerja** ialah fail `*.yml` dan `*.yaml` terus dalam
@@ -69,10 +73,12 @@ dapatan.
 ## Nama status
 
 Status yang ditunjukkan oleh pull request dan commit ialah
-`Validate / validate (<event>)`, dengan event ialah `pull_request` atau
-`push`. Aliran kerja keluaran memerlukan yang dihasilkan oleh push pada cabang
-lalai. Rentetan tepat yang dihasilkan oleh instans masih perlu disahkan
-(MIL-017, tugas 1).
+`CI / validate (<event>)`, dengan event ialah `pull_request` atau `push`,
+bersama awalan repositori yang ditambah oleh instans, contohnya
+`TirSystem/git-workflows: CI / validate (pull_request)`. Job `wait-for-ci` dalam
+`CD` menunggu yang dihasilkan oleh push pada cabang lalai, sebelum keluaran.
+Nama lama `Validate / validate` tidak wujud lagi; lihat jadual dalam
+[upgrading.md](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/upgrading.md#required-checks-from-the-six-scoped-workflows-to-ci-and-cd).
 
 ## Mendiamkan dapatan
 
@@ -90,8 +96,11 @@ Dapatan yang benar dibetulkan, bukan didiamkan.
 ## Menandakan semakan sebagai wajib
 
 Menetapkan semakan sebagai wajib dalam perlindungan cabang ialah apa yang
-menghalang penggabungan apabila ada ralat. Ia tetapan perlindungan cabang, jadi
-pemilik repositori yang melakukannya. Amaran tidak pernah menghalang.
+menghalang penggabungan apabila ada ralat. Repositori yang mewajibkan semakan
+mewajibkan empat job `CI` pada `pull_request`, termasuk
+`CI / validate (pull_request)`; `CD` tidak wajib. Ia tetapan perlindungan
+cabang, jadi pemilik repositori yang melakukannya. Amaran tidak pernah
+menghalang.
 
 ## Alat yang dikunci dan lesennya
 
@@ -113,7 +122,8 @@ disalin ke dalam repositori, jadi copyleft ShellCheck tidak tersentuh.
 
 Satu larian setempat pada 2026-10-29 menemui:
 
-- 1 ralat: `WF-20`, `run:` dalam `publish-wiki-pages.yml` mempunyai enam baris.
+- 1 ralat: `WF-20`, `run:` dalam aliran kerja yang menerbitkan wiki (kini job
+  `publish-wiki` dalam `cd.yml`) mempunyai enam baris.
 - 11 amaran: `WF-5`, job tanpa nama.
 - `shfmt` 3.14.1 akan mengubah `tools/code-metrics.sh` dan
   `tools/quality-checks.sh`; versi dikunci 3.11.0.2 dibaca dalam percubaan pada

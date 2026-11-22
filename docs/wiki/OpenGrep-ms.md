@@ -1,4 +1,4 @@
-<!-- translation of OpenGrep.md, source sha256 df7e8514b8f7 -->
+<!-- translation of OpenGrep.md, source sha256 35eda288025e -->
 
 > Ini ialah terjemahan [`OpenGrep`](OpenGrep). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -6,18 +6,23 @@
 
 # Imbasan keselamatan statik dengan OpenGrep
 
-Cara seorang jurutera perisian membaca dan mengendalikan hasil aliran kerja
-scoped `opengrep.yml`. Ia mengimbas repositori dengan OpenGrep dan peraturan
+Cara seorang jurutera perisian membaca dan mengendalikan hasil job `opengrep`
+dalam aliran kerja scoped `CI` (`ci.yml`). Ia mengimbas repositori dengan OpenGrep dan peraturan
 komunitinya, tanpa akaun, dan menunjukkan dapatan pada pull request. Ia tidak
 mengubah sebarang fail dan tidak mempunyai rahsia. Keputusan di belakangnya
 ialah ADR-0015 dalam repositori ini; bila sesebuah repositori menggunakannya
 dinyatakan dalam [peraturan penggunaan](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/adoption-rules.md#opengrep).
+Sebelum 4.0.0 ia ialah aliran kerja scoped tersendiri, `opengrep.yml`; enjin,
+peraturan, pilihan ikut serta dan jaminan tidak berubah, hanya tempat dan nama
+statusnya (lihat [upgrading.md](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/upgrading.md#required-checks-from-the-six-scoped-workflows-to-ci-and-cd)).
 
 ## Tiada apa-apa untuk ditambah
 
-Aliran kerja ini scoped: instans menjalankannya dalam setiap repositori
+Aliran kerja ini scoped: instans menjalankan `CI` dalam setiap repositori
 organisasi, pada pull request, pada push ke `main` dan secara manual. Sesebuah
-repositori tidak menambah sebarang fail. OpenGrep v1.33.0 ialah satu fail boleh
+repositori tidak menambah sebarang fail. Job ini berjalan selepas job
+`secret-scan` dalam aliran kerja yang sama dan dilangkau jika imbasan itu
+menemui bukti kelayakan. OpenGrep v1.33.0 ialah satu fail boleh
 laku (`opengrep_manylinux_x86`), dimuat turun daripada keluaran GitHub dan
 disemak terhadap sha256 yang dikunci; tiada `pip` dan tiada akaun. Hanya runner
 Linux x86_64 disokong. OpenGrep tidak mempunyai registri dan tiada pilihan
@@ -71,8 +76,12 @@ sehingga tiga dapatan tersebut dibetulkan atau didiamkan.
 ## Menandakan semakan sebagai wajib
 
 Menetapkan semakan sebagai wajib dalam perlindungan cabang ialah apa yang
-menghalang penggabungan apabila ada dapatan `ERROR`. Ia tetapan perlindungan
-cabang, jadi pemilik repositori yang melakukannya. Amaran tidak pernah menghalang.
+menghalang penggabungan apabila ada dapatan `ERROR`. Statusnya ialah
+`CI / opengrep (pull_request)` (bersama awalan repositori yang ditambah oleh
+instans); repositori yang mewajibkan semakan mewajibkan empat job `CI` pada
+`pull_request`. Nama lama `OpenGrep / opengrep` tidak wujud lagi; lihat
+[upgrading.md](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/upgrading.md#required-checks-from-the-six-scoped-workflows-to-ci-and-cd). Ia tetapan perlindungan cabang, jadi pemilik repositori
+yang melakukannya. Amaran tidak pernah menghalang.
 
 ## Lesen
 
