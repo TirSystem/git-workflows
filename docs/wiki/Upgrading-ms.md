@@ -1,4 +1,4 @@
-<!-- translation of Upgrading.md, source sha256 79b0f50bdd7e -->
+<!-- translation of Upgrading.md, source sha256 c27bd7309968 -->
 
 > Ini ialah terjemahan [`Upgrading`](Upgrading). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -21,6 +21,27 @@ Keluaran yang memecahkan keserasian mendapat versi major baharu (`v2`), jadi sal
 Aliran kerja semakan kualiti (`quality-checks.yml`, `quality-checks-cpp.yml` dan `quality-checks-csharp.yml`) dan aliran kerja metrik kod (`code-metrics.yml`) mengambil skripnya pada inputnya `tools-ref`, yang lalai ialah tag major semasa (`v3`). Untuk menyematkan satu sepenuhnya, panggil pada tag tepat dan tetapkan `tools-ref` kepada tag yang sama; jika tidak, skrip mengikuti tag major.
 
 Aliran kerja scoped **Sync GitHub mirror metadata** dan **Publish wiki pages** dihantar oleh instans dan tidak terdapat dalam baris `uses:` anda; anda tidak boleh menyematkannya, tetapi ia mengambil skripnya pada tag major. Repositori yang memanggil `publish-wiki-pages.yml` dengan `uses:` tidak lagi memerlukan panggilan itu: buang aliran kerja pemanggil, kerana aliran kerja scoped menerbitkan `docs/wiki/` sendiri (ia tidak memadam halaman yang tiada dalam folder).
+
+## Semakan wajib: daripada enam scoped workflow kepada `CI` dan `CD`
+
+Keluaran 4.0.0 menggantikan enam scoped workflow dengan `ci.yml` (`CI`) dan `cd.yml` (`CD`) ([ADR-0019](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)). Peraturan cabang yang mewajibkan satu semakan dengan nama lamanya akan menunggu semakan yang tidak lagi dijalankan, maka nama-nama itu berubah:
+
+| Semakan wajib lama | Semakan wajib baru | Catatan |
+| --- | --- | --- |
+| `TirSystem/git-workflows: Validate / *` | `TirSystem/git-workflows: CI / validate (pull_request)` | Pengesahan yang sama, pilihan ikut serta yang sama. |
+| `TirSystem/git-workflows: OpenGrep / *` | `TirSystem/git-workflows: CI / opengrep (pull_request)` | Imbasan yang sama, pilihan ikut serta yang sama. |
+| `TirSystem/git-workflows: Release / *` | `TirSystem/git-workflows: CI / release-check (pull_request)` | Semakan changelog pada pull request; keluaran itu sendiri telah berpindah ke `CD / release (push)`, yang tidak diwajibkan. |
+| (baru) | `TirSystem/git-workflows: CI / secret-scan (pull_request)` | Imbasan kelayakan (credential), yang pertama dalam larian; ia melangkau tiga job di atas jika menemui kelayakan. |
+| `TirSystem/git-workflows: Publish wiki / *`, `Sync GitHub mirror metadata / *`, `Publish accepted milestones / *` | `CD / publish-wiki`, `CD / sync-metadata`, `CD / sync-milestones` | Tidak pernah diwajibkan; ia berjalan pada push, jadi tiada apa yang perlu diubah. |
+
+Peraturan yang mewajibkan `TirSystem/git-workflows: *` tidak perlu diubah: setiap status yang sepadan mesti hijau, lama dan baru. Peraturan dengan semakan status dimatikan juga tidak perlu diubah.
+
+`tools/migrate_required_checks.py` mengubah peraturan yang menamakan semakan lama. Ia memerlukan `TOKEN_FOR_GITEA_REPO` (token mesti dibenarkan mengubah peraturan cabang) dan tidak berbuat apa-apa melainkan anda memberi `--apply`. Gunakan dua fasa mengikut susunan ini:
+
+1. **Sekarang, semasa kedua-dua set workflow berjalan:** `python tools/migrate_required_checks.py add` menunjukkan pelan; tambah `--apply` untuk meletakkan nama baharu di sebelah nama lama. Maka tiada apa yang mewajibkan semakan yang tidak boleh dijalankan.
+2. **Selepas 4.0.0 membuang enam fail lama:** `python tools/migrate_required_checks.py remove` menunjukkan pelan; tambah `--apply` untuk membuang nama lama. Satu perubahan bagi setiap peraturan, jadi peraturan tidak pernah mempunyai semakan lebih sedikit daripada yang diperlukan.
+
+Hadkan satu larian dengan `--repo pemilik/nama` atau `--owner nama` (kedua-duanya boleh diulang). Repositori yang diarkibkan dilangkau. Selepas setiap perubahan peraturan dibaca semula dan dibandingkan; kegagalan dalam satu repositori dilaporkan dan yang lain diteruskan, dan kod keluar ialah 1 jika ada yang gagal.
 
 ## Membaca satu catatan changelog
 
