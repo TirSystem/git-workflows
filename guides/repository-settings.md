@@ -61,7 +61,7 @@ only when the project really maintains old versions, with the same values as `ma
 | `enable_force_push` | `false` | History is never rewritten. |
 | `enable_force_push_allowlist` | `false` | |
 | `enable_status_check` | `true` | A pull request merges only on green checks. Missing in `006`. |
-| `status_check_contexts` | `TirSystem/git-workflows: Validate / *`, `TirSystem/git-workflows: OpenGrep / *`, `TirSystem/git-workflows: Release / *` | Three explicit patterns make each check mandatory. A single `TirSystem/git-workflows: *` is, I believe, satisfied by any one passing check; verify that on this Gitea version before relying on it. |
+| `status_check_contexts` | `TirSystem/git-workflows: CI / secret-scan (pull_request)`, `TirSystem/git-workflows: CI / validate (pull_request)`, `TirSystem/git-workflows: CI / opengrep (pull_request)`, `TirSystem/git-workflows: CI / release-check (pull_request)` | Four explicit names make each check of the `CI` workflow mandatory ([ADR-0019](../docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)). The `CD` is not required. The names `Validate / *`, `OpenGrep / *` and `Release / *` of the six old scoped workflows are gone with release 4.0.0; `tools/migrate_required_checks.py` moves an existing rule (see the upgrading guide). A single `TirSystem/git-workflows: *` also works: every status that matches it must be green, so one failing check blocks the merge (shown on 2026-11-21 by a failing `CI / secret-scan`). |
 | `required_approvals` | `0` for one-person repositories, `1` when a second person exists | Gitea does not let an author approve their own pull request; with one person a required approval blocks every merge. |
 | `block_on_rejected_reviews` | `true` | |
 | `block_on_official_review_requests` | `true` | |
@@ -108,6 +108,7 @@ This matters most in `TirSystem/git-workflows`, because every repository fetches
 2. Does a merge made by Gitea get signed on every repository? It does in `git-workflows`; the
    instance signing key must exist for the rule to be satisfiable.
 3. Are all public repositories meant to be public? The push mirror sends the whole history to GitHub.
-4. Does a single `TirSystem/git-workflows: *` pattern require every matching check or just one?
+4. ~~Does a single `TirSystem/git-workflows: *` pattern require every matching check or just one?~~
+   Answered on 2026-11-21: every matching status must be green (section 2).
 5. Not read: the repository Actions page, the organisation settings and the signature trust
    model. Look at them before treating this list as complete.

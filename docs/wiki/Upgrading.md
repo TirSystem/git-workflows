@@ -34,6 +34,38 @@ them, but they fetch their scripts at the major tag. A repository that called
 caller workflow, because the scoped workflow publishes `docs/wiki/` on its own
 (it does not delete pages that are not in the folder).
 
+## Required checks: from the six scoped workflows to `CI` and `CD`
+
+Release 4.0.0 replaces the six scoped workflows by `ci.yml` (`CI`) and `cd.yml` (`CD`) ([ADR-0019](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
+A branch rule that requires a check by its old name would wait for a check that no longer runs, so
+the names change:
+
+| Old required check | New required check | Notes |
+| --- | --- | --- |
+| `TirSystem/git-workflows: Validate / *` | `TirSystem/git-workflows: CI / validate (pull_request)` | Same validation, same opt-in. |
+| `TirSystem/git-workflows: OpenGrep / *` | `TirSystem/git-workflows: CI / opengrep (pull_request)` | Same scan, same opt-in. |
+| `TirSystem/git-workflows: Release / *` | `TirSystem/git-workflows: CI / release-check (pull_request)` | The pull request check of the changelog; the release itself moved to `CD / release (push)`, which is not required. |
+| (new) | `TirSystem/git-workflows: CI / secret-scan (pull_request)` | The credential scan, first in the run; it skips the three jobs above when it finds a credential. |
+| `TirSystem/git-workflows: Publish wiki / *`, `Sync GitHub mirror metadata / *`, `Publish accepted milestones / *` | `CD / publish-wiki`, `CD / sync-metadata`, `CD / sync-milestones` | Never required; they run on a push, so nothing to change. |
+
+A rule that requires `TirSystem/git-workflows: *` needs no change: every status that matches must
+be green, old and new alike. A rule with status checks switched off needs none either.
+
+`tools/migrate_required_checks.py` changes the rules that name the old checks. It needs
+`TOKEN_FOR_GITEA_REPO` (the token must be allowed to change branch rules) and does nothing unless
+you pass `--apply`. Use the two phases in this order:
+
+1. **Now, while both sets of workflows run:** `python tools/migrate_required_checks.py add`
+   shows the plan; add `--apply` to put the new names next to the old ones. Nothing then requires a
+   check that cannot run.
+2. **After 4.0.0 has removed the six old files:** `python tools/migrate_required_checks.py remove`
+   shows the plan; add `--apply` to drop the old names. One change per rule, so a rule never has
+   fewer checks than it needs.
+
+Limit a run with `--repo owner/name` or `--owner name` (both can be repeated). Archived
+repositories are skipped. After each change the rule is read back and compared; a failure in one
+repository is reported and the others go on, and the exit code is 1 if anything failed.
+
 ## Reading a changelog entry
 
 Open `CHANGELOG.md` of `TirSystem/git-workflows`, or the release page of the tag.
