@@ -107,7 +107,7 @@ def request_json(method: str, url: str, headers: dict[str, str], body: Any = Non
         detail = f"Gitea API request failed with HTTP {error.code} ({error.reason}) for {shown}"
         category = {401: "credentials", 403: "permissions"}.get(error.code, "api")
         raise WorkflowError(category, detail, error.code) from None
-    except (urllib.error.URLError, TimeoutError, ValueError) as error:
+    except (OSError, ValueError) as error:  # URLError and TimeoutError are OSError; so is a reset connection
         raise WorkflowError(
             "api", f"Gitea API is unreachable or answered with something else than JSON ({error}) for {shown}."
         ) from None

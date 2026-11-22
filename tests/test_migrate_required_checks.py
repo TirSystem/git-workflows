@@ -408,6 +408,28 @@ def test_request_json_unreachable_is_api_error(
     assert caught.value.category == "api"
 
 
+class ResettingResponse(FakeResponse):
+    def read(self) -> bytes:
+        raise ConnectionResetError(f"connection reset by peer")
+
+
+@pytest.mark.parametrize("when", ["open", "read"])
+def test_request_json_connection_reset_is_api_error_without_token(
+    mig: Any, monkeypatch: pytest.MonkeyPatch, when: str
+) -> None:
+    def reset(request: urllib.request.Request, timeout: int) -> ResettingResponse:
+        if when == "open":
+            raise ConnectionResetError("connection reset by peer")
+        return ResettingResponse(b"")
+
+    monkeypatch.setattr(urllib.request, "urlopen", reset)
+    with pytest.raises(mig.WorkflowError) as caught:
+        mig.request_json("GET", f"{API}/x", {"Authorization": f"token {TOKEN}"})
+    assert caught.value.category == "api"
+    assert f"GET {API}/x" in str(caught.value)
+    assert TOKEN not in str(caught.value)
+
+
 def test_running_as_a_script_exits_with_main_code(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("TOKEN_FOR_GITEA_REPO", TOKEN)
     monkeypatch.setattr(sys, "argv", ["migrate_required_checks.py", "bogus"])
