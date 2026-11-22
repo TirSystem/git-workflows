@@ -1,16 +1,16 @@
 """Create a release of a repository: version tag, release page, major tag.
 
-Run by the scoped workflow .gitea/scoped_workflows/release.yml in any
+Run by the job `release` of .gitea/scoped_workflows/cd.yml in any
 repository, on a push to the default branch that changes CHANGELOG.md, or by
-hand to retry (ADR-0017, ADR-0006, ADR-0007, MIL-020). It publishes a release
+hand to retry (ADR-0017, ADR-0019, ADR-0006, ADR-0007, MIL-020). It publishes a release
 only when all of these hold, and stops before any write when one does not:
 
     - the version is MAJOR.MINOR.PATCH and CHANGELOG.md has an entry for it, in
       either heading format (`## [1.2.0] - date` or `## 0.18.0 (date)`);
     - the commit is the tip of the default branch, which is read from the API;
-    - the validation run of that commit ("Validate / validate (push)") is green;
-      on a push it runs at the same time as the release, so the script waits
-      for it up to RELEASE_VALIDATION_WAIT_SECONDS;
+    - the validation run of that commit ("CI / validate (push)") is green; the
+      script waits for it up to RELEASE_VALIDATION_WAIT_SECONDS (cd.yml has
+      waited already and sets 0);
     - the tag vMAJOR.MINOR.PATCH does not exist yet.
 
 When no version is given, the newest numbered entry of the changelog is the
@@ -39,7 +39,7 @@ tag, and exact tags are never moved. It reads its settings from the environment:
                          how long to wait for the validation run (default 600)
     RELEASE_BRANCH       optional override of the default branch (for tests)
     VALIDATION_CONTEXT   the status context that must be green
-                         (default: Validate / validate (push))
+                         (default: CI / validate (push))
     CHANGELOG_FILE       default: CHANGELOG.md
 
 Every failure is printed as ``ERROR: [category] message`` with the categories
@@ -59,7 +59,7 @@ import urllib.request
 from pathlib import Path
 
 REQUEST_TIMEOUT_SECONDS = 30
-DEFAULT_CONTEXT = "Validate / validate (push)"
+DEFAULT_CONTEXT = "CI / validate (push)"
 DEFAULT_VALIDATION_WAIT_SECONDS = 600
 VALIDATION_POLL_SECONDS = 15
 FIRST_MAJOR_TAG_VERSION = (1, 0, 0)

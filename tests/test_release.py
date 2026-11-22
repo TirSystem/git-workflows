@@ -1,16 +1,25 @@
-"""Offline tests for tools/release.py and .gitea/scoped_workflows/release.yml (ADR-0017, MIL-020)."""
+"""Offline tests for tools/release.py and its jobs in ci.yml and cd.yml (ADR-0017, ADR-0019)."""
 
 import pytest
 import yaml
 
-from workflow_source import REPO_ROOT, load_script
+from workflow_source import (
+    CD_WORKFLOW,
+    CI_WORKFLOW,
+    REPO_ROOT,
+    job_of,
+    load_script,
+    load_workflow,
+    step_of,
+    triggers_of,
+)
 
 release = load_script(REPO_ROOT / "tools" / "release.py", "release")
-WORKFLOW = REPO_ROOT / ".gitea" / "scoped_workflows" / "release.yml"
+cd_pipeline = load_script(REPO_ROOT / "tools" / "cd_pipeline.py", "cd_pipeline")
 FRAMEWORK_CHANGELOG = REPO_ROOT / "tests" / "fixtures" / "framework-changelog.md"
 
 SHA = "a" * 40
-CONTEXT = "Validate / validate (push)"
+CONTEXT = "CI / validate (push)"
 
 CHANGELOG = """# Changelog
 
@@ -259,27 +268,27 @@ def test_repository_without_a_default_branch_is_an_api_error(env):
 
 
 def test_default_context_is_the_scoped_validation_status(env):
-    assert release.DEFAULT_CONTEXT == "Validate / validate (push)"
-    gitea = FakeGitea(context="Validate workflows / validate (push)")
+    assert release.DEFAULT_CONTEXT == "CI / validate (push)"
+    gitea = FakeGitea(context="Validate / validate (push)")
     with pytest.raises(release.WorkflowError) as error:
         run(gitea)
     assert "No validation run" in str(error.value)
 
 
 def test_scoped_status_has_the_source_repository_as_prefix(env):
-    gitea = FakeGitea(context="TirSystem/git-workflows: Validate / validate (push)")
+    gitea = FakeGitea(context="TirSystem/git-workflows: CI / validate (push)")
     assert run(gitea) == 0
 
 
 def test_prefixed_status_that_is_not_green_stops_the_release(env):
-    gitea = FakeGitea(context="TirSystem/git-workflows: Validate / validate (push)", status="failure")
+    gitea = FakeGitea(context="TirSystem/git-workflows: CI / validate (push)", status="failure")
     with pytest.raises(release.WorkflowError) as error:
         run(gitea)
     assert "failure, not success" in str(error.value)
 
 
 def test_a_context_that_only_ends_alike_is_not_the_validation_status(env):
-    gitea = FakeGitea(context="Other Validate / validate (push)")
+    gitea = FakeGitea(context="Other CI / validate (push)")
     with pytest.raises(release.WorkflowError) as error:
         run(gitea)
     assert "No validation run" in str(error.value)
@@ -346,88 +355,96 @@ def test_calls_made_are_listed_in_api_calls(env):
     assert made == set(release.API_CALLS)
 
 
-def load_workflow():
-    return yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+def release_job():
+    return job_of(CD_WORKFLOW, "release")
 
 
 def release_step():
-    steps = load_workflow()["jobs"]["release"]["steps"]
-    return next(step for step in steps if step["name"] == "Check and publish the release")
+    return step_of(release_job(), "Check and publish the release")
 
 
-def pull_request_step():
-    steps = load_workflow()["jobs"]["release"]["steps"]
-    return next(step for step in steps if step["name"] == "Check the changelog of the pull request")
+def release_check_job():
+    return job_of(CI_WORKFLOW, "release-check")
 
 
-def test_workflow_runs_on_pull_request_on_a_changelog_push_and_by_hand():
-    data = load_workflow()
-    assert data["name"] == "Release"
-    triggers = data.get("on", data.get(True))
-    assert list(triggers) == ["pull_request", "push", "workflow_dispatch"]
-    assert triggers["push"] == {"paths": ["CHANGELOG.md"]}
-    assert not (triggers["workflow_dispatch"] or {}).get("inputs")
+def changelog_step():
+    return step_of(release_check_job(), "Check the changelog")
 
 
-def test_concurrency_group_is_per_ref_for_a_pull_request_and_shared_otherwise():
-    concurrency = load_workflow()["concurrency"]
-    assert concurrency["cancel-in-progress"] is False
-    group = concurrency["group"]
-    assert "gitea.event_name == 'pull_request'" in group
-    assert "format('release-check-{0}', gitea.ref)" in group
-    assert group.endswith("|| 'release' }}")
+def test_cd_workflow_runs_on_a_push_to_the_default_branch_by_hand_and_on_a_schedule():
+    triggers = triggers_of(load_workflow(CD_WORKFLOW))
+    assert list(triggers) == ["push", "workflow_dispatch", "schedule"]
+    assert triggers["push"] == {"branches": ["main"]}
+    assert "pull_request" not in triggers
 
 
-def test_pull_request_step_runs_only_on_pull_request_and_checks_the_changelog():
-    step = pull_request_step()
-    assert step["if"] == "gitea.event_name == 'pull_request'"
-    assert "python3 shared-scripts/tools/changelog.py check" in step["run"]
-    assert "CHANGELOG.md" in step["run"] and "exit 0" in step["run"]
+def test_release_job_runs_only_when_the_changelog_changed_and_after_the_ci():
+    job = release_job()
+    assert job["if"] == "needs.changes.outputs.release == 'true'"
+    assert job["needs"] == ["changes", "wait-for-ci"]
+    assert cd_pipeline.RELEASE_PATHS == ("CHANGELOG.md",)
 
 
-def test_pull_request_step_uses_no_secret_and_no_release_env():
-    step = pull_request_step()
-    assert "env" not in step
-    assert "secrets." not in str(step)
-    assert "RELEASE_" not in str(step)
-    assert "release.py" not in step["run"]
-
-
-def test_release_step_runs_by_hand_or_on_a_push_to_the_default_branch_and_keeps_the_secret():
+def test_release_step_runs_the_release_script_and_keeps_the_secret():
     step = release_step()
-    condition = step["if"]
-    assert "gitea.event_name == 'workflow_dispatch'" in condition
-    assert "gitea.event_name == 'push'" in condition
-    assert "gitea.ref == format('refs/heads/{0}', gitea.event.repository.default_branch)" in condition
-    assert "pull_request" not in condition
+    assert "if" not in step
     assert step["run"] == "python3 shared-scripts/tools/release.py"
     assert step["env"]["RELEASE_CREDENTIALS"] == "${{ secrets.TOKEN_FOR_GITEA_RELEASE }}"
     assert "changelog.py" not in step["run"]
+
+
+def test_changelog_check_is_a_ci_job_that_needs_only_the_credential_scan():
+    job = release_check_job()
+    assert job["name"] == "release-check"
+    assert job["needs"] == "secret-scan"
+    assert "if" not in job
+    run = changelog_step()["run"]
+    assert "python3 shared-scripts/tools/changelog.py check" in run
+    assert "CHANGELOG.md" in run and "exit 0" in run
+
+
+def test_changelog_check_uses_no_secret_and_no_release_env():
+    job = release_check_job()
+    assert "env" not in changelog_step()
+    assert "secrets." not in str(job)
+    assert "RELEASE_" not in str(job)
+    assert "release.py" not in changelog_step()["run"]
 
 
 def test_old_per_repository_workflow_is_gone():
     assert not (REPO_ROOT / ".gitea" / "workflows" / "release.yml").exists()
 
 
-def test_workflow_job_has_read_permission_and_a_fixed_name():
-    job = load_workflow()["jobs"]["release"]
+def test_release_job_has_read_permission_and_a_fixed_name():
+    job = release_job()
     assert job["name"] == "release"
     assert job["permissions"] == {"contents": "read"}
     assert job["runs-on"] == "ubuntu-latest"
     assert job["timeout-minutes"] == 15
 
 
-def test_workflow_fetches_the_script_at_v3_and_runs_it():
-    steps = load_workflow()["jobs"]["release"]["steps"]
-    fetch = [step for step in steps if "with" in step]
+def test_release_check_job_has_read_permission_and_a_fixed_name():
+    job = release_check_job()
+    assert job["permissions"] == {"contents": "read"}
+    assert job["runs-on"] == "ubuntu-latest"
+    assert job["timeout-minutes"] == 5
+
+
+@pytest.mark.parametrize("job", [release_job, release_check_job], ids=["release", "release-check"])
+def test_jobs_fetch_the_script_at_v3(job):
+    steps = job()["steps"]
+    fetch = [step for step in steps if "with" in step and "repository" in step["with"]]
     assert [(s["with"]["repository"], s["with"]["ref"], s["with"]["path"]) for s in fetch] == [
         ("TirSystem/git-workflows", "v3", "shared-scripts")
     ]
+
+
+def test_release_script_is_run_from_the_fetched_copy():
     assert release_step()["run"] == "python3 shared-scripts/tools/release.py"
 
 
 def test_token_is_only_in_the_env_of_the_release_step_and_never_in_a_command():
-    steps = load_workflow()["jobs"]["release"]["steps"]
+    steps = release_job()["steps"]
     holders = [step for step in steps if "secrets." in str(step)]
     assert holders == [release_step()]
     assert holders[0]["env"]["RELEASE_CREDENTIALS"] == "${{ secrets.TOKEN_FOR_GITEA_RELEASE }}"
@@ -435,14 +452,14 @@ def test_token_is_only_in_the_env_of_the_release_step_and_never_in_a_command():
     assert all("RELEASE_CREDENTIALS" not in step.get("run", "") for step in steps)
 
 
-def test_workflow_has_no_fallback_token():
-    text = WORKFLOW.read_text(encoding="utf-8")
+def test_release_job_has_no_fallback_token():
+    text = yaml.safe_dump(release_job())
     assert "github.token" not in text and "gitea.token" not in text
     assert not [line for line in text.splitlines() if "secrets." in line and "||" in line]
     assert text.count("secrets.") == 1
 
 
-def test_workflow_passes_the_settings_the_script_reads():
+def test_release_step_passes_the_settings_the_script_reads():
     env = release_step()["env"]
     assert env == {
         "GITEA_API_URL": "${{ gitea.api_url }}",
@@ -451,7 +468,17 @@ def test_workflow_passes_the_settings_the_script_reads():
         "RELEASE_DRY_RUN": "false",
         "RELEASE_EVENT": "${{ gitea.event_name }}",
         "RELEASE_SHA": "${{ gitea.sha }}",
+        "VALIDATION_CONTEXT": CONTEXT,
+        "RELEASE_VALIDATION_WAIT_SECONDS": "0",
     }
+
+
+def test_release_step_names_the_status_the_ci_validate_job_reports():
+    ci_names = [job["name"] for job in load_workflow(CI_WORKFLOW)["jobs"].values()]
+    context = release_step()["env"]["VALIDATION_CONTEXT"]
+    assert context == f"{load_workflow(CI_WORKFLOW)['name']} / validate (push)"
+    assert "validate" in ci_names
+    assert release.DEFAULT_CONTEXT == context
 
 
 def test_version_is_read_from_the_changelog_when_none_is_given(env):

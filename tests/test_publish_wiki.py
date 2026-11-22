@@ -7,9 +7,15 @@ import urllib.error
 import pytest
 import yaml
 
-from workflow_source import REPO_ROOT, load_publish_module
-
-SCOPED_WORKFLOW = REPO_ROOT / ".gitea" / "scoped_workflows" / "publish-wiki-pages.yml"
+from workflow_source import (
+    CD_WORKFLOW,
+    REPO_ROOT,
+    job_of,
+    load_publish_module,
+    load_script,
+    load_workflow,
+    triggers_of,
+)
 
 API = "https://git.example.test/api/v1"
 REPO_URL = f"{API}/repos/TirSystem/repo"
@@ -463,37 +469,44 @@ class TestExplicitPrune:
 class TestScopedWorkflow:
     @pytest.fixture()
     def document(self):
-        return yaml.safe_load(SCOPED_WORKFLOW.read_text(encoding="utf-8"))
+        return load_workflow(CD_WORKFLOW)
 
     @pytest.fixture()
-    def steps(self, document):
-        return {step.get("id", step["name"]): step for step in document["jobs"]["publish-wiki"]["steps"]}
+    def job(self):
+        return job_of(CD_WORKFLOW, "publish-wiki")
 
-    def test_runs_on_a_push_to_main_and_by_hand_without_inputs(self, document):
-        triggers = document[True]
-        assert list(triggers) == ["push", "workflow_dispatch"]
-        assert triggers["push"]["branches"] == ["main"]
-        assert not triggers["workflow_dispatch"]
+    @pytest.fixture()
+    def steps(self, job):
+        return {step.get("id", step["name"]): step for step in job["steps"]}
 
-    def test_a_push_runs_only_when_docs_wiki_changes(self, document):
-        assert document[True]["push"]["paths"] == ["docs/wiki/**"]
+    def test_runs_on_a_push_to_main_and_by_hand(self, document):
+        triggers = triggers_of(document)
+        assert list(triggers) == ["push", "workflow_dispatch", "schedule"]
+        assert triggers["push"] == {"branches": ["main"]}
 
-    def test_the_token_is_read_from_the_secret_without_a_fallback(self, document):
-        text = SCOPED_WORKFLOW.read_text(encoding="utf-8")
-        step = document["jobs"]["publish-wiki"]["steps"][-1]
+    def test_a_push_runs_only_when_docs_wiki_changes(self, job):
+        assert job["if"] == "needs.changes.outputs.publish_wiki == 'true'"
+        assert job["needs"] == ["changes", "wait-for-ci"]
+        cd_pipeline = load_script(REPO_ROOT / "tools" / "cd_pipeline.py", "cd_pipeline")
+        assert cd_pipeline.WIKI_PATHS == ("docs/wiki/",)
+
+    def test_the_token_is_read_from_the_secret_without_a_fallback(self, job):
+        text = yaml.safe_dump(job)
+        step = job["steps"][-1]
         assert step["env"]["WIKI_CREDENTIALS"] == "${{ secrets.TOKEN_FOR_GITEA_WIKI }}"
+        assert text.count("secrets.") == 1
         assert "secrets.TOKEN_FOR_GITEA }}" not in text
-        assert "github.token" not in text
+        assert "github.token" not in text and "gitea.token" not in text
 
-    def test_job_has_read_only_permissions(self, document):
-        assert document["jobs"]["publish-wiki"]["permissions"] == {"contents": "read"}
+    def test_job_has_read_only_permissions(self, job):
+        assert job["permissions"] == {"contents": "read"}
 
-    def test_the_settings_reach_the_script_through_the_environment(self, document):
-        step = document["jobs"]["publish-wiki"]["steps"][-1]
+    def test_the_settings_reach_the_script_through_the_environment(self, job):
+        step = job["steps"][-1]
         assert step["env"]["WIKI_DIR"] == "docs/wiki"
         assert step["env"]["WIKI_PRUNE"] == "false"
         assert step["run"] == "python3 shared-scripts/tools/publish_wiki.py"
-        assert "inputs." not in step["run"]
+        assert "inputs." not in str(job)
 
     def test_the_script_is_fetched_at_v3(self, steps):
         fetch = steps["Fetch the shared script"]["with"]
@@ -508,9 +521,10 @@ class TestScopedWorkflow:
         assert steps["Publish the pages to the wiki"]["if"] == condition
 
 
-def test_this_repository_publishes_docs_wiki_through_the_scoped_workflow():
+def test_this_repository_publishes_docs_wiki_through_the_cd_workflow():
     """The wiki of this repository equals docs/wiki/ (ADR-0009): the folder is the opt-in."""
-    assert SCOPED_WORKFLOW.is_file()
+    assert "publish-wiki" in load_workflow(CD_WORKFLOW)["jobs"]
+    assert not (REPO_ROOT / ".gitea" / "scoped_workflows" / "publish-wiki-pages.yml").exists()
     assert not (REPO_ROOT / ".gitea" / "workflows" / "publish-own-wiki.yml").exists()
     assert not (REPO_ROOT / ".gitea" / "workflows" / "publish-wiki-pages.yml").exists()
     assert not (REPO_ROOT / "wiki").exists()

@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 851ed93a1b2a -->
+<!-- translation of Home.md, source sha256 170654243ff6 -->
 
 > Ini ialah terjemahan [`Home`](Home). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -13,95 +13,23 @@ Koleksi aliran kerja (workflow) Gitea Actions yang boleh digunakan semula untuk 
 
 Repositori ini ialah koleksi pusat bagi automasi yang boleh digunakan semula untuk repositori TirSystem. Repositori utama berada di `git.tirsystem.com` (Gitea) dan dicerminkan dengan push ke GitHub.
 
-Ia mengandungi empat belas aliran kerja: penyegerakan metadata ke cermin GitHub, penerbitan wiki (scoped, untuk setiap repositori yang mempunyai folder `docs/wiki/`), semakan kualiti bersama untuk Python dan shell, untuk C dan C++ serta untuk C#, metrik kod dan lencana liputan, semakan bahawa komen ditulis dalam bahasa Inggeris, imbasan keselamatan statik dengan OpenGrep (scoped), pengesahan fail aliran kerja dan skrip shell bagi setiap repositori (scoped), aliran kerja keluaran (scoped, dimulakan secara manual), penerbitan pencapaian (milestone) yang diterima (scoped, untuk setiap repositori yang mempunyai folder `docs/milestones/`) dan pengesahan repositori sendiri. Ia disenaraikan dengan tujuan dan rajah di bawah [Aliran kerja](#aliran-kerja).
+Ia mengandungi lapan aliran kerja: `CI` scoped (mula-mula imbasan rahsia, kemudian pengesahan fail aliran kerja, imbasan OpenGrep dan semakan changelog) dan `CD` scoped (keluaran, penerbitan milestone yang diterima, halaman wiki serta penerangan dan topik cermin GitHub, masing-masing hanya untuk laluannya sendiri), semakan kualiti bersama yang boleh guna semula untuk Python dan shell, untuk C dan C++ serta untuk C#, metrik kod dan lencana liputan, semakan bahawa komen ditulis dalam bahasa Inggeris, dan pengesahan repositori sendiri. Ia disenaraikan dengan tujuan dan rajah di bawah [Aliran kerja](#aliran-kerja).
 
 
 ## Aliran kerja
 
-Terdapat empat belas aliran kerja dalam repositori ini. Aliran kerja **scoped** dihantar oleh instans ke setiap repositori organisasi TirSystem dan tidak memerlukan apa-apa dalam repositori; aliran kerja **boleh guna semula** dipanggil oleh sebuah repositori dengan `uses:`; yang lain hanya berjalan di sini. Rajah ialah kod sumber PlantUML dan dalam bahasa Inggeris.
+Terdapat lapan aliran kerja dalam repositori ini. Aliran kerja **scoped** dihantar oleh instans ke setiap repositori organisasi TirSystem dan tidak memerlukan apa-apa dalam repositori; aliran kerja **boleh guna semula** dipanggil oleh sebuah repositori dengan `uses:`; yang lain hanya berjalan di sini. Rajah ialah kod sumber PlantUML dan dalam bahasa Inggeris.
 
 | Aliran kerja | Fail | Jenis | Bermula apabila | Tujuan |
 | --- | --- | --- | --- | --- |
-| Sync GitHub mirror metadata | [`sync-github-metadata.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/sync-github-metadata.yml) | Scoped | push ke `main`, manual, setiap hari 03:17 UTC | Menyalin penerangan dan topik repositori Gitea ke push mirror GitHub-nya |
-| Publish wiki pages | [`publish-wiki-pages.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/publish-wiki-pages.yml) | Scoped | push ke `main` yang mengubah `docs/wiki/**`, manual | Menerbitkan halaman dalam `docs/wiki/` ke wiki repositori; dilangkau jika folder itu tiada |
-| OpenGrep | [`opengrep.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/opengrep.yml) | Scoped | pull request, push ke `main`, manual | Mengimbas repositori dengan OpenGrep (LGPL-2.1) dan set peraturan komunitinya yang dikunci tanpa log masuk; dapatan bertahap `ERROR` menggagalkan larian, yang lain disenaraikan; dilangkau jika tiada fail yang dijejaki diimbas |
 | CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push ke `main`, manual | Separuh semakan daripada saluran paip: `secret-scan` dahulu (Gitleaks; satu dapatan menggagalkan larian dan melangkau yang lain), kemudian `validate`, `opengrep` dan `release-check` serentak; statusnya ialah `CI / <job> (<event>)`. Ditambah di sebelah enam fail lama dalam peralihan berperingkat ADR-0019; ia menggantikannya dalam 4.0.0 |
 | CD | [`cd.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/cd.yml) | Scoped | push ke `main`, setiap hari 03:17 UTC, manual (penyegerakan pencapaian ialah larian percubaan secara lalai) | Separuh penerbitan daripada saluran paip: `changes` membaca laluan push, `wait-for-ci` menunggu empat status `CI` bagi commit itu, kemudian `release`, `sync-milestones`, `publish-wiki` dan `sync-metadata` berjalan untuk laluan masing-masing. Statusnya ialah `CD / <job> (<event>)`. Ditambah di sebelah enam fail lama dalam peralihan berperingkat ADR-0019; ia menggantikannya dalam 4.0.0 |
-| Validate | [`validate.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/validate.yml) | Scoped | pull request, push ke `main`, manual | Menyemak fail aliran kerja (kriteria `WF` yang boleh diputuskan oleh skrip) dan menjalankan shellcheck dan shfmt pada skrip shell yang dijejaki; ralat menggagalkan larian, `WF-5` ialah amaran; hijau jika tiada apa-apa untuk disahkan |
 | Quality checks | [`quality-checks.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks.yml) | Boleh guna semula (`workflow_call`) | panggilan daripada repositori lain | Menjalankan ruff, mypy, shellcheck dan shfmt pada fail yang dijejaki dan tidak mengubah apa-apa |
 | Quality checks C++ | [`quality-checks-cpp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-cpp.yml) | Boleh guna semula (`workflow_call`) | panggilan daripada repositori lain | Menjalankan clang-format dan clang-tidy pada versi tepat pada fail C dan C++ yang dijejaki dan tidak mengubah apa-apa |
 | Quality checks C# | [`quality-checks-csharp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-csharp.yml) | Boleh guna semula (`workflow_call`) | panggilan daripada repositori lain | Menjalankan `dotnet format` dan `dotnet build` pada .NET SDK 10 atau lebih baharu yang tepat dan tidak mengubah apa-apa |
 | Code metrics | [`code-metrics.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/code-metrics.yml) | Boleh guna semula (`workflow_call`) | panggilan daripada repositori lain | Mengira fail kod dan baris kod (tanpa baris komen dan baris kosong), membaca laporan liputan Cobertura dan melakukan commit tiga lencana SVG ke cabang `badges` |
 | English comments | [`english-comments.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/english-comments.yml) | Boleh guna semula (`workflow_call`) | panggilan daripada repositori lain, pada pull request | Menilai bahasa komen dan docstring yang ditambah oleh pull request, menggagalkan larian apabila ada yang bukan bahasa Inggeris dan menulis satu komen pada pull request yang menyebut penulisnya |
-| Release | [`release.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/release.yml) | Scoped | push ke cabang lalai yang mengubah `CHANGELOG.md`, atau secara manual untuk mencuba semula (tanpa borang; versi ialah entri bernombor terbaru dalam `CHANGELOG.md`), dan pull request sebagai semakan yang tidak menulis apa-apa | Mencipta tag versi, halaman keluaran dan, dari 1.0.0, tag major bagi mana-mana repositori selepas semakan; memerlukan secret `TOKEN_FOR_GITEA_RELEASE` tanpa sandaran |
-| Menerbitkan milestone yang diterima | [`sync-milestones.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/sync-milestones.yml) | Scoped | push ke cabang utama yang mengubah `docs/milestones/**` atau `docs/sqa/reviews/**`, manual (larian percubaan secara lalai) | Mencipta atau mengemas kini milestone Gitea dan isu bagi setiap milestone yang Accepted dengan semakan Go; dilangkau jika `docs/milestones/` tiada; memerlukan secret `TOKEN_FOR_GITEA_REPO` dan `TOKEN_FOR_GITEA_ISSUES` tanpa fallback |
 | Validate workflows | [`validate-workflows.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/validate-workflows.yml) | Repositori ini sahaja | pull request, push ke `main`, manual | Menghurai setiap aliran kerja sebagai YAML dan menjalankan ujian luar talian |
-
-### Menyegerakkan metadata GitHub
-
-Menyegerakkan penerangan dan topik repositori Gitea ke push mirror GitHub.
-
-#### Jadual (cron)
-
-Setiap hari pada 03:17 UTC (`17 3 * * *`), serta pada setiap push ke `main` dan `workflow_dispatch` manual.
-
-#### Aliran kerja
-
-```plantuml
-@startuml
-title Sync Gitea repository description and topics to GitHub
-
-autonumber
-
-actor "Push to main,\nmanual trigger, or schedule" as Trigger
-participant "Gitea Actions\nsync-github-metadata" as Workflow
-participant "Gitea REST API" as Gitea
-participant "GitHub REST API" as GitHub
-
-Trigger -> Workflow: Start workflow
-activate Workflow
-
-Workflow -> Workflow: Read and validate secrets
-note right
-TOKEN_FOR_GITEA_REPO
-TOKEN_FOR_GITHUB_REPO
-end note
-
-alt secret validation failed
-  Workflow --> Trigger: workflow failed
-end
-
-
-Workflow -> Gitea: GET /repos/{owner}/{repo}
-Gitea --> Workflow: Description and topics
-
-Workflow -> Gitea: GET /repos/{owner}/{repo}/push_mirrors
-Gitea --> Workflow: Push mirror response
-
-alt mirrors is not a list
-    Workflow --> Trigger: Log a warning and succeed\n(GitHub metadata not synced)
-else mirrors is a list with no GitHub mirror
-    Workflow --> Trigger: Log that there is nothing to sync and succeed
-else mirrors is a list
-    Workflow -> Workflow: Find GitHub owner and repo from remote_address
-
-    Workflow -> GitHub: PATCH /repos/{owner}/{repo}\n{description}
-    GitHub --> Workflow: Repository updated
-
-    Workflow -> GitHub: PUT /repos/{owner}/{repo}/topics\n{names}
-    GitHub --> Workflow: Topics updated
-
-    Workflow --> Trigger: Sync completed
-else Gitea API denies access
-    Gitea --> Workflow: HTTP 403 Forbidden
-    Workflow --> Trigger: Workflow fails
-else GitHub API denies access
-    GitHub --> Workflow: HTTP error
-    Workflow --> Trigger: Workflow fails
-end
-deactivate Workflow
-@enduml
-```
 
 ### Semakan kualiti
 
@@ -320,77 +248,6 @@ deactivate Workflow
 @enduml
 ```
 
-### OpenGrep
-
-Aliran kerja scoped yang mengimbas repositori dengan OpenGrep v1.33.0 (fork LGPL-2.1 bagi Semgrep CE) dan peraturan daripada `opengrep/opengrep-rules` yang dikunci pada satu commit dan diambil dengan git semasa larian. OpenGrep ialah satu fail boleh laku yang dimuat turun daripada keluaran GitHub dan disemak terhadap sha256 yang dikunci, tanpa `pip` dan tanpa akaun; hanya runner Linux x86_64 disokong. Dapatan bertahap `ERROR` menggagalkan larian; `WARNING` dan `INFO` disenaraikan sebagai anotasi dan dalam ringkasan kerja. Ia hanya membaca fail, tidak mempunyai rahsia dan tidak menghantar kod sumber keluar daripada runner ([panduan](OpenGrep-ms), ADR-0015).
-
-#### Aliran kerja
-
-```plantuml
-@startuml
-title OpenGrep scan (scoped workflow)
-
-autonumber
-
-actor "Pull request or push\nto main" as Event
-participant "Gitea Actions\nopengrep" as Workflow
-participant "github.com" as Registry
-
-Event -> Workflow: Start in every repository
-activate Workflow
-
-Workflow -> Workflow: Check out the repository and the shared script
-Workflow -> Registry: Download the pinned OpenGrep and check its sha256
-Workflow -> Registry: Fetch the pinned rules with git
-Workflow -> Workflow: Scan the files and read the JSON report
-
-alt no file is scanned
-  Workflow --> Event: run passed, nothing to scan
-else a finding of severity ERROR
-  Workflow --> Event: run failed (a required check blocks the merge)
-else only WARNING and INFO findings
-  Workflow --> Event: run passed, findings listed
-end
-
-deactivate Workflow
-@enduml
-```
-
-### Validate
-
-Aliran kerja scoped yang menyemak fail aliran kerja (`*.yml` dan `*.yaml` terus dalam `.gitea/workflows`, `.gitea/scoped_workflows` dan `.github/workflows`) terhadap kriteria `QC-WF-001` yang boleh diputuskan oleh skrip (`WF-1`, `WF-2`, `WF-3`, `WF-5`, `WF-7`, `WF-8`, `WF-9`, `WF-10`, `WF-14`, `WF-20`), dan menjalankan `shellcheck` 0.10.0.1 dan `shfmt` 3.11.0.2 pada fail `*.sh` yang dijejaki. Setiap dapatan ialah ralat kecuali `WF-5`, iaitu amaran. Statusnya ialah `Validate / validate (<event>)`, yang diperlukan oleh aliran kerja keluaran. Ia hanya membaca fail, mempunyai `permissions: contents: read` dan tiada rahsia ([panduan](Validate-ms), ADR-0016).
-
-#### Aliran kerja
-
-```plantuml
-@startuml
-title Validate (scoped workflow)
-
-autonumber
-
-actor "Pull request or push\nto main" as Event
-participant "Gitea Actions\nvalidate" as Workflow
-participant "PyPI" as Registry
-
-Event -> Workflow: Start in every repository
-activate Workflow
-
-Workflow -> Workflow: Check out the repository and the shared script
-Workflow -> Registry: Install the pinned PyYAML, shellcheck and shfmt
-Workflow -> Workflow: Check the workflow files and the shell scripts
-
-alt no workflow file and no shell script
-  Workflow --> Event: run passed, nothing to validate
-else an error or a tool finds problems
-  Workflow --> Event: run failed (a required check blocks the merge)
-else only WF-5 warnings
-  Workflow --> Event: run passed, warnings listed
-end
-
-deactivate Workflow
-@enduml
-```
-
 ### CI
 
 Aliran kerja scoped, separuh semakan daripada saluran paip ADR-0019. Kerja pertama, `secret-scan`, membaca commit yang ditambah oleh perubahan (pull request, push, atau seluruh sejarah pada permulaan manual) dengan binari Gitleaks tetap yang checksum-nya disemak, dan gagal apabila ia menemui kelayakan; ia menyebut peraturan, fail dan baris, tidak pernah nilainya. Apabila merah, tiga kerja lain dilangkau; apabila hijau, `validate`, `opengrep` dan `release-check` berjalan serentak, setiap satu hanya memerlukan `secret-scan`, dan mengekalkan kelakuan aliran kerja yang digantikannya. Statusnya ialah `CI / secret-scan`, `CI / validate`, `CI / opengrep` dan `CI / release-check`, masing-masing dengan peristiwa dalam kurungan. Setiap kerja mempunyai `permissions: contents: read` dan had masa; tiada kerja mempunyai rahsia. Semasa peralihan, enam aliran kerja scoped lama masih berjalan di sebelahnya ([ADR-0019](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
@@ -457,166 +314,6 @@ else all four are green
 end
 
 deactivate Gate
-@enduml
-```
-
-### Keluaran
-
-Aliran kerja scoped yang bermula apabila perubahan pada `CHANGELOG.md` sampai ke cabang lalai repositori, dan secara manual untuk mencuba semula keluaran yang gagal, tanpa borang: versi ialah entri bernombor terbaru dalam `CHANGELOG.md`, dan jika tagnya sudah wujud tiada apa-apa untuk dikeluarkan dan larian tamat hijau (lihat [proses keluaran](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/release-process.md), ADR-0017 dan tambahannya daripada MIL-020). Keluaran menunggu sehingga sepuluh minit untuk `Validate / validate (push)` hijau bagi commit yang sama. Ia menulis dengan secret organisasi `TOKEN_FOR_GITEA_RELEASE` (skop `write:repository`, pengguna khusus; lihat [panduan credentials](Credentials-ms)), yang diperlukan tanpa sandaran kepada token larian. Cabang lalai dibaca daripada API. Kedua-dua format changelog dibaca (`## [1.2.0] - 2026-10-21` dan `## 0.18.0 (2026-10-28)`), dan tag major `vN` wujud dari versi 1.0.0 sahaja. Ia menggantikan aliran kerja `.gitea/workflows/release.yml`, yang dibuang. Sama ada token boleh menulis dalam larian scoped masih perlu disahkan pada instans (MIL-018, tugas 1).
-
-#### Aliran kerja
-
-```plantuml
-@startuml
-title Release a repository
-
-autonumber
-
-actor "Merge of a change to CHANGELOG.md\n(push to the default branch),\nor a start by hand" as Trigger
-participant "Gitea Actions\nrelease (scoped)" as Workflow
-participant "Gitea REST API" as Gitea
-
-Trigger -> Workflow: Push or start by hand, no form
-activate Workflow
-
-Workflow -> Workflow: Check the secret TOKEN_FOR_GITEA_RELEASE,\nread CHANGELOG.md and take its newest numbered entry\nas the version
-alt secret missing or no changelog entry
-  Workflow --> Trigger: Fail with [configuration] or [validation]
-end
-
-Workflow -> Gitea: GET tags
-Gitea --> Workflow: Existing tags
-alt tag of the newest entry exists
-  Workflow --> Trigger: Nothing to release, the run is green
-end
-
-Workflow -> Gitea: GET repository (default branch)\nand GET branch
-Gitea --> Workflow: Tip of the default branch
-alt push and the commit is no longer the tip
-  Workflow --> Trigger: Skipped, green\n(the newer commit has its own run)
-else start by hand and the commit is not the tip
-  Workflow --> Trigger: Fail with [validation]
-end
-
-loop until green, red or the limit of 10 minutes
-  Workflow -> Gitea: GET status of the commit
-  Gitea --> Workflow: Validate / validate (push)
-end
-alt red, or still pending or missing after the limit
-  Workflow --> Trigger: Fail with [validation]\n(no tag is created)
-end
-
-Workflow -> Gitea: POST release (creates the version tag,\nbody is the changelog entry)
-opt version 1.0.0 or later and the highest version of its major
-  Workflow -> Gitea: DELETE and POST the major tag vMAJOR
-end
-Workflow --> Trigger: Released
-deactivate Workflow
-@enduml
-```
-
-### Menerbitkan halaman wiki
-
-Aliran kerja scoped: instans menjalankannya dalam setiap repositori organisasi, jadi tiada panggilan atau fail penanda diperlukan. Sebuah repositori mengikut serta dengan mempunyai folder `docs/wiki`; jika tiada, larian tamat tanpa berbuat apa-apa. Ia menerbitkan halaman Markdown dalam `docs/wiki` ke wiki repositori dan mengekalkan halaman wiki yang tiada dalam folder itu. Ia memerlukan secret organisasi `TOKEN_FOR_GITEA_WIKI`.
-
-#### Aliran kerja
-
-```plantuml
-@startuml
-title Publish docs/wiki to the wiki of the repository
-
-autonumber
-
-actor "Push to main that changes docs/wiki/**,\nor manual trigger" as Trigger
-participant "Gitea Actions\npublish-wiki-pages" as Workflow
-participant "shared-scripts\n(tools/publish_wiki.py at v2)" as Script
-participant "Gitea wiki API" as Wiki
-
-Trigger -> Workflow: Start workflow
-activate Workflow
-Workflow -> Workflow: Check out the repository
-
-alt docs/wiki does not exist
-  Workflow --> Trigger: Nothing to publish
-else
-  Workflow -> Script: Fetch the script, run it
-  activate Script
-  alt docs/wiki has no Markdown pages
-    Script --> Workflow: Fail with [configuration]\n(an empty folder never deletes pages)
-  else
-    Script -> Script: Read TOKEN_FOR_GITEA_WIKI
-    Script -> Wiki: GET repository (preflight)
-    Wiki --> Script: Wiki is enabled, token accepted
-    Script -> Wiki: GET pages
-    Wiki --> Script: Existing pages
-    Script -> Wiki: Create new pages, update changed pages
-    Script --> Workflow: Log created and updated counts
-  end
-  deactivate Script
-  Workflow --> Trigger: Workflow result
-end
-deactivate Workflow
-@enduml
-```
-
-### Menerbitkan milestone yang diterima
-
-Aliran kerja scoped: instans menjalankannya dalam setiap repositori organisasi, dan sesebuah repositori memilihnya dengan mempunyai folder `docs/milestones/`; jika tiada, larian tamat tanpa berbuat apa-apa. Pada push ke cabang utama yang mengubah milestone atau semakannya, setiap milestone yang baris terkini Version History-nya Accepted dan semakan terkininya Go dicipta atau dikemas kini di Gitea dengan tugasnya sebagai isu. Tiada apa-apa ditutup atau dipadam. Larian manual ialah larian percubaan kecuali `dry_run` dimatikan. Skrip framework datang daripada submodul `framework/` projek itu sendiri atau, jika tiada, daripada keluaran framework yang dikunci dalam skrip aliran kerja; log mencetak yang mana. Ia memerlukan secret organisasi `TOKEN_FOR_GITEA_REPO` (membaca repositori) dan `TOKEN_FOR_GITEA_ISSUES` (isu dan milestone) tanpa fallback ([panduan](SyncMilestones-ms), ADR-0018). Secret dan framework persendirian dalam larian scoped belum disahkan pada instans (MIL-019).
-
-#### Aliran kerja
-
-```plantuml
-@startuml
-title Publish accepted milestones (scoped workflow)
-
-autonumber
-
-actor "Push to the default branch that changes\ndocs/milestones/** or docs/sqa/reviews/**,\nor manual trigger" as Trigger
-participant "Gitea Actions\nsync-milestones" as Workflow
-participant "framework/scripts/\nci-publish-milestones.sh" as Script
-participant "Gitea REST API" as Gitea
-
-Trigger -> Workflow: Start workflow
-activate Workflow
-Workflow -> Workflow: Check out the repository\nwith TOKEN_FOR_GITEA_REPO
-
-alt docs/milestones does not exist
-  Workflow --> Trigger: Nothing to publish
-else TOKEN_FOR_GITEA_REPO or TOKEN_FOR_GITEA_ISSUES is missing
-  Workflow --> Trigger: Fail with [configuration]
-else
-  alt the project has framework/scripts/ci-publish-milestones.sh
-    Workflow -> Workflow: Use the project's framework submodule
-  else
-    Workflow -> Workflow: Check out the framework\nat the pinned FRAMEWORK_TAG
-  end
-  Workflow -> Workflow: Log the source and the tag or commit
-  Workflow -> Script: --accepted-only (dry run)\nor --accepted-only --apply
-  activate Script
-
-  loop for each docs/milestones/mil-*.md
-    alt latest Version History row is not Accepted,\nor the latest review record is not a Go
-      Script -> Script: Skip with the reason on stderr
-    else
-      alt dry run
-        Script -> Script: Print the plan, no network call
-      else
-        Script -> Gitea: Create or update the Milestone\nand one Issue per task row
-        Gitea --> Script: Milestone and issue numbers
-      end
-    end
-  end
-
-  note right of Script
-  Nothing is closed or deleted.
-  Each real run edits the issues
-  of every accepted milestone.
-  end note
-  Script --> Workflow: Done
-  deactivate Script
-  Workflow --> Trigger: Workflow result
-end
-deactivate Workflow
 @enduml
 ```
 

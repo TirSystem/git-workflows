@@ -11,9 +11,8 @@ from typing import Any  # JSON documents and YAML trees have no fixed shape
 
 import pytest
 import yaml
-from workflow_source import REPO_ROOT, load_script
+from workflow_source import CI_WORKFLOW, REPO_ROOT, job_of, load_script, load_workflow, triggers_of
 
-SCOPED_WORKFLOW = REPO_ROOT / ".gitea" / "scoped_workflows" / "opengrep.yml"
 BINARY = b"#!/bin/sh\necho 1.33.0\n"
 
 
@@ -508,22 +507,21 @@ def test_the_repository_itself_as_home_directory_is_not_excluded(
 
 class TestWorkflow:
     @pytest.fixture()
-    def workflow(self) -> dict[Any, Any]:
-        loaded: dict[Any, Any] = yaml.safe_load(SCOPED_WORKFLOW.read_text(encoding="utf-8"))
-        return loaded
+    def job(self) -> dict[str, Any]:
+        return job_of(CI_WORKFLOW, "opengrep")
 
-    def test_it_reads_files_only_and_uses_no_secret(self, workflow: dict[Any, Any]) -> None:
-        text = SCOPED_WORKFLOW.read_text(encoding="utf-8")
-        assert workflow["jobs"]["opengrep"]["permissions"] == {"contents": "read"}
-        assert "secrets." not in text
+    def test_it_reads_files_only_and_uses_no_secret(self, job: dict[str, Any]) -> None:
+        assert job["permissions"] == {"contents": "read"}
+        assert "secrets." not in str(job)
 
-    def test_it_runs_on_pull_requests_pushes_and_by_hand(self, workflow: dict[Any, Any]) -> None:
-        triggers = workflow["on"] if "on" in workflow else workflow[True]
+    def test_it_runs_after_the_credential_scan_on_every_ci_event(self, job: dict[str, Any]) -> None:
+        assert job["needs"] == "secret-scan"
+        triggers = triggers_of(load_workflow(CI_WORKFLOW))
         assert set(triggers) == {"pull_request", "push", "workflow_dispatch"}
         assert triggers["push"]["branches"] == ["main"]
 
-    def test_it_runs_the_script_of_this_repository_at_the_major_tag(self, workflow: dict[Any, Any]) -> None:
-        steps = workflow["jobs"]["opengrep"]["steps"]
+    def test_it_runs_the_script_of_this_repository_at_the_major_tag(self, job: dict[str, Any]) -> None:
+        steps = job["steps"]
         fetch = next(step for step in steps if step.get("with", {}).get("repository"))
         assert fetch["with"]["repository"] == "TirSystem/git-workflows"
         assert fetch["with"]["ref"] == "v3"

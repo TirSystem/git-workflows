@@ -5,7 +5,7 @@ import ast
 import pytest
 import yaml
 
-from workflow_source import REPO_ROOT, SYNC_SCRIPT, SYNC_WORKFLOW, embedded_python, workflow_files
+from workflow_source import CD_WORKFLOW, REPO_ROOT, SYNC_SCRIPT, embedded_python, job_of, workflow_files
 
 WORKFLOWS = workflow_files()
 
@@ -35,9 +35,8 @@ class TestEachWorkflow:
 
 
 def test_sync_workflow_embeds_no_script_and_runs_the_file():
-    assert embedded_python(SYNC_WORKFLOW) == []
-    document = yaml.safe_load(SYNC_WORKFLOW.read_text(encoding="utf-8"))
-    steps = document["jobs"]["sync-metadata"]["steps"]
+    assert embedded_python(CD_WORKFLOW) == []
+    steps = job_of(CD_WORKFLOW, "sync-metadata")["steps"]
     assert steps[0]["with"]["repository"] == "TirSystem/git-workflows"
     assert steps[-1]["run"] == "python3 shared-scripts/tools/sync_github_metadata.py"
 
@@ -71,7 +70,7 @@ def test_no_workflow_copy_outside_the_workflow_directories():
         for folder in (REPO_ROOT, REPO_ROOT / "src")
         if folder.is_dir()
         for path in folder.glob(pattern)
-        if path.name == SYNC_WORKFLOW.name
+        if path.name == CD_WORKFLOW.name
     ]
     assert not stray, f"duplicate workflow copies: {stray}"
 
