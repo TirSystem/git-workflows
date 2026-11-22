@@ -10,7 +10,7 @@ name: CI
 # opengrep.yml, the pull request check of ADR-0017 release.yml). The statuses are
 # "CI / secret-scan", "CI / validate", "CI / opengrep" and "CI / release-check", each with the
 # event in brackets; cd.yml reads them before it releases or publishes. The scripts are files of
-# TirSystem/git-workflows (tools/), fetched at v3 until the follow-up of the release of 4.0.0.
+# TirSystem/git-workflows (tools/), fetched at the major tag v4.
 on:
   pull_request:
   push:
@@ -34,7 +34,7 @@ jobs:
         uses: actions/checkout@v4.2.2
         with:
           repository: TirSystem/git-workflows
-          ref: v3
+          ref: v4
           path: shared-scripts
 
       - name: Install Gitleaks
@@ -58,7 +58,7 @@ jobs:
         uses: actions/checkout@v4.2.2
         with:
           repository: TirSystem/git-workflows
-          ref: v3
+          ref: v4
           path: shared-scripts
 
       - name: Install the validation tools
@@ -82,7 +82,7 @@ jobs:
         uses: actions/checkout@v4.2.2
         with:
           repository: TirSystem/git-workflows
-          ref: v3
+          ref: v4
           path: shared-scripts
 
       - name: Install OpenGrep and its rules
@@ -106,7 +106,7 @@ jobs:
         uses: actions/checkout@v4.2.2
         with:
           repository: TirSystem/git-workflows
-          ref: v3
+          ref: v4
           path: shared-scripts
 
       - name: Check the changelog

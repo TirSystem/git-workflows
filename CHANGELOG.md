@@ -20,6 +20,10 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+### Changed
+
+- The scoped `ci.yml` and `cd.yml` fetch their scripts at the major tag `v4` instead of `v3`. The job `sync-metadata` no longer passes `PAT_FOR_GITHUB`: the script of `v4` reads only `TOKEN_FOR_GITHUB_REPO`.
+
 ## [4.0.0] - 2026-11-22
 
 ### Breaking

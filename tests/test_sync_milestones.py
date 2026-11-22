@@ -366,7 +366,7 @@ def test_job_fetches_the_shared_script_at_the_major_tag(job: dict[str, Any]) -> 
     steps = job["steps"]
     assert steps[0]["with"] == {"token": "${{ secrets.TOKEN_FOR_GITEA_REPO }}"}
     fetch = [step["with"] for step in steps if step.get("with", {}).get("repository")]
-    assert fetch == [{"repository": "TirSystem/git-workflows", "ref": "v3", "path": "shared-scripts"}]
+    assert fetch == [{"repository": "TirSystem/git-workflows", "ref": "v4", "path": "shared-scripts"}]
 
 
 def test_job_checks_the_folder_before_it_uses_the_secrets(job: dict[str, Any]) -> None:

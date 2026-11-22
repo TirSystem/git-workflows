@@ -14,8 +14,7 @@ name: CD
 #   publish-wiki     ADR-0013: the folder docs/wiki/ is the opt-in
 #   sync-metadata    the description and topics of the GitHub mirror, on every push
 # The statuses are "CD / <job> (<event>)". The scripts are files of TirSystem/git-workflows
-# (tools/), fetched at v3 until the follow-up of the release of 4.0.0. During the switch-over the
-# six old scoped workflows still run next to this one; every job is idempotent, so both are safe.
+# (tools/), fetched at the major tag v4.
 on:
   push:
     branches: [ main ]
@@ -58,7 +57,7 @@ jobs:
         uses: actions/checkout@v4.2.2
         with:
           repository: TirSystem/git-workflows
-          ref: v3
+          ref: v4
           path: shared-scripts
 
       - name: Read the paths of the push
@@ -77,7 +76,7 @@ jobs:
         uses: actions/checkout@v4.2.2
         with:
           repository: TirSystem/git-workflows
-          ref: v3
+          ref: v4
           path: shared-scripts
 
       - name: Wait for the CI of this commit
@@ -106,7 +105,7 @@ jobs:
         uses: actions/checkout@v4.2.2
         with:
           repository: TirSystem/git-workflows
-          ref: v3
+          ref: v4
           path: shared-scripts
 
       - name: Check and publish the release
@@ -140,7 +139,7 @@ jobs:
         uses: actions/checkout@v4.2.2
         with:
           repository: TirSystem/git-workflows
-          ref: v3
+          ref: v4
           path: shared-scripts
 
       - name: Check for milestones and secrets
@@ -189,7 +188,7 @@ jobs:
         uses: actions/checkout@v4.2.2
         with:
           repository: TirSystem/git-workflows
-          ref: v3
+          ref: v4
           path: shared-scripts
 
       - name: Publish the pages to the wiki
@@ -215,7 +214,7 @@ jobs:
         uses: actions/checkout@v4.2.2
         with:
           repository: TirSystem/git-workflows
-          ref: v3
+          ref: v4
           path: shared-scripts
 
       - name: Sync description and topics
@@ -224,7 +223,4 @@ jobs:
           GITEA_CREDENTIALS: ${{ secrets.TOKEN_FOR_GITEA_REPO }}
           SOURCE_REPOSITORY: ${{ gitea.repository }}
           TOKEN_FOR_GITHUB_REPO: ${{ secrets.TOKEN_FOR_GITHUB_REPO }}
-          # The script is fetched at v3, which still reads PAT_FOR_GITHUB. Both are passed until
-          # 4.0.0, whose release removes this line together with that secret (MIL-022 task 7).
-          PAT_FOR_GITHUB: ${{ secrets.PAT_FOR_GITHUB }}
         run: python3 shared-scripts/tools/sync_github_metadata.py
