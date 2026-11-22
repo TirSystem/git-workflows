@@ -1,4 +1,4 @@
-<!-- translation of Credentials.md, source sha256 bf86767da03e -->
+<!-- translation of Credentials.md, source sha256 d6deba41b7bf -->
 
 > Dette er en oversættelse af [`Credentials`](Credentials). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -6,7 +6,7 @@
 
 # Workflow-credentials
 
-Synkroniseringsworkflowet bruger to secrets. Giv hver af dem de mindste rettigheder, der virker, gem den kun som en Gitea-secret, og skift den, når en person med adgang forlader teamet.
+Jobbet `sync-metadata` i det scopede workflow `CD` bruger to secrets. Giv hver af dem de mindste rettigheder, der virker, gem den kun som en Gitea-secret, og skift den, når en person med adgang forlader teamet.
 
 | Secret | Indhold | Bruges til |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ Ved succes står der i loggen `Preflight passed: Gitea and GitHub accepted the c
 
 ## Secret til publicering af wiki
 
-Workflowet **Publish wiki pages** kopierer `docs/wiki/` til Gitea-wikien i et repository, der har en `docs/wiki/`-mappe (se [onboarding.md](Onboarding-da)). Det bruger sin egen secret, så synkroniseringstokenet forbliver skrivebeskyttet.
+Jobbet `publish-wiki` i det scopede workflow `CD` kopierer `docs/wiki/` til Gitea-wikien i et repository, der har en `docs/wiki/`-mappe (se [onboarding.md](Onboarding-da)). Det bruger sin egen secret, så synkroniseringstokenet forbliver skrivebeskyttet.
 
 | Secret | Indhold | Bruges til |
 | --- | --- | --- |
@@ -72,7 +72,7 @@ Workflowet **Publish wiki pages** kopierer `docs/wiki/` til Gitea-wikien i et re
 
 ## Secret til udgivelse
 
-Det scoped workflow **Release** (ADR-0017) opretter versionstagget, udgivelsessiden og, fra version 1.0.0, major-tagget i ethvert repository i en organisation. Det starter, når en ændring af `CHANGELOG.md` når standardbranchen, eller manuelt for at prøve igen (se [release-process.md](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/release-process.md)). Det skriver med sin egen secret, så intet andet token behøver at skrive tags.
+Jobbet `release` i det scopede workflow `CD` (ADR-0017, ADR-0019) opretter versionstagget, udgivelsessiden og, fra version 1.0.0, major-tagget i ethvert repository i en organisation. Det starter, når en ændring af `CHANGELOG.md` når standardbranchen, eller ved en manuel start af `CD` for at prøve igen (se [release-process.md](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/release-process.md)). Det skriver med sin egen secret, så intet andet token behøver at skrive tags.
 
 | Secret | Indhold | Bruges til |
 | --- | --- | --- |
@@ -84,19 +84,19 @@ Det scoped workflow **Release** (ADR-0017) opretter versionstagget, udgivelsessi
 - Kald, der foretages (en test sammenligner listen med scriptet):
   - `GET /repos/{owner}/{repo}` (standardbranchen)
   - `GET /repos/{owner}/{repo}/branches/{branch}` (spidsen af standardbranchen)
-  - `GET /repos/{owner}/{repo}/commits/{sha}/status` (statussen `Validate / validate (push)`)
+  - `GET /repos/{owner}/{repo}/commits/{sha}/status` (statussen `CI / validate (push)`)
   - `GET /repos/{owner}/{repo}/tags`
   - `POST /repos/{owner}/{repo}/releases` (udgivelsessiden; Gitea opretter versionstagget med den)
   - `POST /repos/{owner}/{repo}/tags` (major-tagget `vN`)
   - `DELETE /repos/{owner}/{repo}/tags/{tag}` (major-tagget `vN`, før det oprettes igen ved den nye commit)
 
-  Et push og en manuel start foretager de samme kald; `GET` af commitstatus gentages, mens valideringskørslen afventer, og en version, hvis tag findes, foretager kun `GET`-kaldene.
+  Et push og en manuel start foretager de samme kald, og en version, hvis tag findes, foretager kun `GET`-kaldene. Jobbet `wait-for-ci` aflæser den samme status, før jobbet `release` starter, med kørslens token og ikke med denne secret.
 - En secret, der kan skrive tags og udgivelsessider i alle repositories i en organisation, er et værdifuldt mål (ADR-0017). Det begrænses af den dedikerede bruger og af, at secreten gemmes pr. organisation.
 - **Endnu ikke verificeret på instansen:** om tokenet opfører sig, som beslutningen antager, i en scoped kørsel (det kan oprette et tag og en side og flytte et tag), er første opgave i MIL-018. Indtil det er registreret, er scopet og listen over kald ovenfor beslutningen, ikke et testet resultat.
 
 ## Secrets til publicering af milepæle
 
-Det scopede workflow **Publicering af accepterede milepæle** (ADR-0018, [vejledning](SyncMilestones-da))
+Jobbet `sync-milestones` i det scopede workflow `CD` (ADR-0018, ADR-0019, [vejledning](SyncMilestones-da))
 publicerer de accepterede milepæle i et repository, der har en `docs/milestones/`-mappe, som Gitea-milepæle og
 -issues. Det bruger to organisations-secrets og læser intet andet navn.
 
@@ -110,8 +110,8 @@ publicerer de accepterede milepæle i et repository, der har en `docs/milestones
   repository uden `docs/milestones/` har brug for ingen af dem.
 - Workflowet læser dem i miljøet i de trin, der har brug for dem; de står aldrig på en kommandolinje eller i loggen.
   Selve workflowet har `permissions: contents: read`.
-- En kopi af `sync-milestones.yml` i et repositorys `.gitea/workflows/` fjernes: den kører ved siden af det scopede
-  workflow og publicerer to gange.
+- En kopi af `sync-milestones.yml` i et repositorys `.gitea/workflows/` fjernes: den kører ved siden af jobbet
+  `sync-milestones` i det scopede `CD` og publicerer to gange.
 - Et token, der publicerer issues i alle repositories i en organisation, kan nås af alle repositorys workflows i den
   organisation (ADR-0018).
 - **Endnu ikke verificeret på instansen:** om en scoped kørsel kan læse begge secrets og hente det private framework,
@@ -122,5 +122,5 @@ publicerer de accepterede milepæle i et repository, der har en `docs/milestones
 
 1. Opret det nye token med de rettigheder, der er nævnt ovenfor.
 2. Erstat secret-værdien i repositoryets eller organisationens indstillinger.
-3. Kør workflowet manuelt, og vent på `Preflight passed`.
+3. Kør workflowet manuelt (Actions, `CD`, Run workflow), og vent på `Preflight passed`.
 4. Tilbagekald det gamle token.

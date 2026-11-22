@@ -1,4 +1,4 @@
-<!-- translation of OpenGrep.md, source sha256 df7e8514b8f7 -->
+<!-- translation of OpenGrep.md, source sha256 35eda288025e -->
 
 > Dette er en oversættelse af [`OpenGrep`](OpenGrep). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -6,18 +6,22 @@
 
 # Statisk sikkerhedsskanning med OpenGrep
 
-Hvordan en softwareudvikler læser og håndterer resultatet af det scopede workflow
-`opengrep.yml`. Det skanner repositoryet med OpenGrep og dets fællesskabsregler,
+Hvordan en softwareudvikler læser og håndterer resultatet af jobbet `opengrep` i det
+scopede workflow `CI` (`ci.yml`). Det skanner repositoryet med OpenGrep og dets fællesskabsregler,
 uden en konto, og viser fundene på pull requesten. Det ændrer ingen fil og har
 ingen hemmelighed. Beslutningen er ADR-0015 i dette repository; hvornår et
 repository bruger det, står i
 [adoptionsreglerne](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/adoption-rules.md#opengrep).
+Før 4.0.0 var det et scoped workflow for sig, `opengrep.yml`; motoren, reglerne,
+tilvalget og garantierne er uændrede, kun stedet og statusnavnet er ændret (se
+[upgrading.md](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/upgrading.md#required-checks-from-the-six-scoped-workflows-to-ci-and-cd)).
 
 ## Intet at tilføje
 
-Workflowet er scoped: instansen kører det i hvert repository i organisationen,
+Workflowet er scoped: instansen kører `CI` i hvert repository i organisationen,
 på en pull request, på et push til `main` og manuelt. Et repository tilføjer
-ingen fil. OpenGrep v1.33.0 er én kørbar fil (`opengrep_manylinux_x86`), hentet
+ingen fil. Jobbet kører efter jobbet `secret-scan` i samme workflow og springes
+over, hvis den skanning finder en legitimation. OpenGrep v1.33.0 er én kørbar fil (`opengrep_manylinux_x86`), hentet
 fra GitHub-udgivelsen og kontrolleret mod en fastlåst sha256; der er ingen `pip`
 og ingen konto. Kun Linux x86_64-runnere understøttes. OpenGrep har intet
 register og ingen metrik-indstilling. Reglerne er repositoryet
@@ -71,8 +75,12 @@ rettet eller gjort tavse.
 ## Marker kontrollen som påkrævet
 
 At markere kontrollen som påkrævet i grenbeskyttelsen er det, der blokerer
-sammenfletningen ved et `ERROR`-fund. Det er en indstilling i grenbeskyttelsen,
-så repositoryets ejer gør det. Advarsler blokerer aldrig.
+sammenfletningen ved et `ERROR`-fund. Statussen er `CI / opengrep (pull_request)`
+(med det repository-præfiks, instansen tilføjer); et repository, der kræver
+kontroller, kræver de fire `CI`-jobs på `pull_request`. Det gamle navn
+`OpenGrep / opengrep` findes ikke mere; se [upgrading.md](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/upgrading.md#required-checks-from-the-six-scoped-workflows-to-ci-and-cd).
+Det er en indstilling i grenbeskyttelsen, så repositoryets ejer gør det.
+Advarsler blokerer aldrig.
 
 ## Licensen
 

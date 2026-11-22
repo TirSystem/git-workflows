@@ -1,4 +1,4 @@
-<!-- translation of SyncMilestones.md, source sha256 59a0aa110097 -->
+<!-- translation of SyncMilestones.md, source sha256 f23043b4d9fa -->
 
 > Ini ialah terjemahan [`SyncMilestones`](SyncMilestones). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -7,9 +7,11 @@
 # Menerbitkan milestone yang diterima
 
 Cara milestone yang diterima bagi sesebuah projek menjadi milestone dan isu di
-Gitea dengan aliran kerja scoped `sync-milestones.yml`. Ia menggantikan salinan
+Gitea dengan job `sync-milestones` bagi aliran kerja scoped `CD` (`cd.yml`). Ia
+menggantikan aliran kerja scoped `sync-milestones.yml` dan salinan
 `sync-milestones.yml` yang dahulu disimpan oleh repositori dalam
-`.gitea/workflows/`. Keputusannya ialah ADR-0018 dalam repositori ini; bila
+`.gitea/workflows/`. Keputusannya ialah ADR-0018 dalam repositori ini, dan
+ADR-0019 memindahkannya ke dalam `CD`; bila
 sesebuah repositori menggunakannya dinyatakan dalam
 [peraturan penggunaan](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/adoption-rules.md#publish-accepted-milestones).
 
@@ -24,7 +26,7 @@ History-nya `Accepted` dan semakan terkininya Go diterbitkan. Milestone
 
 ## Folder ialah pilihan menyertai
 
-Aliran kerja ini scoped: instans menjalankannya dalam setiap repositori
+Aliran kerja `CD` ini scoped: instans menjalankannya dalam setiap repositori
 organisasi, jadi sesebuah repositori tidak menambah sebarang fail. Repositori
 menerbitkan apabila ia mempunyai folder `docs/milestones/`. Repositori tanpanya
 tamat dengan hijau, mencetak bahawa tiada apa-apa untuk diterbitkan dan tidak
@@ -47,7 +49,7 @@ Skop, siapa yang menyimpannya dan cara menukarnya ada dalam
 
 ## Dari mana skrip framework datang
 
-Skrip milestone ialah skrip framework. Aliran kerja mengambilnya daripada salah
+Skrip milestone ialah skrip framework. Job mengambilnya daripada salah
 satu daripada dua sumber dan mencetak yang mana satu dalam log:
 
 - **Submodul projek itu sendiri** apabila `framework/scripts/ci-publish-milestones.sh`
@@ -64,11 +66,16 @@ Baris log menamakan sumber dan tag atau commit yang digunakan.
 | Permulaan | Apa yang berlaku |
 | --- | --- |
 | Push ke cabang lalai yang mengubah `docs/milestones/**` atau `docs/sqa/reviews/**` | Menerbitkan (`--apply`) |
-| Larian manual (`workflow_dispatch`) dengan `dry_run` dihidupkan (lalai) | Mencetak pelan dan tidak mencipta apa-apa |
-| Larian manual dengan `dry_run` dimatikan | Menerbitkan |
+| Jadual harian (03:17 UTC) | Menerbitkan |
+| Permulaan manual `CD` (Actions, `CD`, Run workflow) dengan `dry_run` dihidupkan (lalai) | Mencetak pelan dan tidak mencipta apa-apa |
+| Permulaan manual dengan `dry_run` dimatikan | Menerbitkan |
 
-`--accepted-only` sentiasa disertakan. Larian beratur dalam kumpulan
-`publish-accepted-milestones` dan satu larian tidak pernah membatalkan yang lain.
+Permulaan manual `CD` menjalankan setiap job di dalamnya; `dry_run` hanya
+berkaitan job ini. Job bermula selepas `wait-for-ci`, yang menunggu sehingga
+empat status `CI` bagi commit itu hijau (lihat [proses keluaran](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/release-process.md)).
+`--accepted-only` sentiasa disertakan. `CD` mempunyai satu kumpulan konkurensi
+bagi setiap commit (`cd-<sha>`), jadi larian bagi commit yang berbeza boleh
+bertindih, satu larian tidak pernah membatalkan yang lain, dan job ini idempoten.
 Aliran kerja mempunyai `permissions: contents: read`.
 
 ## Tiada apa-apa ditutup atau dipadam
@@ -80,8 +87,8 @@ dan hos merekodkan setiap suntingan.
 
 ## Buang salinan lama
 
-Salinan `sync-milestones.yml` dalam `.gitea/workflows/` berjalan di sebelah
-aliran kerja scoped dan menerbitkan dua kali. Padam salinan itu dalam pull request
+Salinan `sync-milestones.yml` dalam `.gitea/workflows/` berjalan di sebelah job
+`sync-milestones` bagi `CD` scoped dan menerbitkan dua kali. Padam salinan itu dalam pull request
 repositorinya; aliran kerja scoped tidak memerlukan fail sebagai ganti. Memasang
 templat framework `templates/ci/` untuk aliran kerja ini tidak diperlukan lagi.
 

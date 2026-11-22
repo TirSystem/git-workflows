@@ -24,11 +24,11 @@ who wrote it; check the open questions at the end first.
 | --- | --- | --- |
 | `default_branch` | `main` | The workflows and the release process assume it. |
 | `private` | decided per repository | A public repository is also published to GitHub by the push mirror; see the open questions. |
-| `has_issues` | `true` | `sync-milestones` creates the milestone issues. |
+| `has_issues` | `true` | The `sync-milestones` job of `CD` creates the milestone issues. |
 | `has_pull_requests` | `true` | Every change is a pull request. |
 | `has_actions` | `true` | The workflows run there. |
-| `has_releases` | `true` | The release workflow creates the release page. |
-| `has_wiki` | `true` only when the repository has `docs/wiki/`, otherwise `false` | `publish-wiki-pages` writes the wiki; unused, it is surface without a use. |
+| `has_releases` | `true` | The `release` job of `CD` creates the release page. |
+| `has_wiki` | `true` only when the repository has `docs/wiki/`, otherwise `false` | The `publish-wiki` job of `CD` writes the wiki; unused, it is surface without a use. |
 | `has_projects` | `false` | Not used. |
 | `has_packages` | `false` | Not used. |
 | `allow_merge_commits` | `true` | The only merge style; the history and the release notes expect "Merge pull request". |
@@ -80,10 +80,10 @@ only when the project really maintains old versions, with the same values as `ma
 | Field | Value | Why |
 | --- | --- | --- |
 | `name_pattern` | `v*` | Release tags and the moving major tag (`v3`). |
-| `whitelist_usernames` | the account behind `TOKEN_FOR_GITEA_REPO` and the owner | The release workflow creates the tag and moves the major tag, so its account must be allowed. |
+| `whitelist_usernames` | the account behind `TOKEN_FOR_GITEA_REPO` and the owner | The `release` job of `CD` creates the tag and moves the major tag, so its account must be allowed. |
 
 This matters most in `TirSystem/git-workflows`, because every repository fetches its scripts at
-`v3`. Test the release workflow after turning it on.
+`v3`. Test the `CD` release job after turning it on.
 
 ## 4. Nothing by default
 

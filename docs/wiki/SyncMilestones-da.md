@@ -1,4 +1,4 @@
-<!-- translation of SyncMilestones.md, source sha256 59a0aa110097 -->
+<!-- translation of SyncMilestones.md, source sha256 f23043b4d9fa -->
 
 > Dette er en oversættelse af [`SyncMilestones`](SyncMilestones). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -7,9 +7,10 @@
 # Udgivelse af accepterede milepæle
 
 Sådan bliver et projekts accepterede milepæle til milepæle og issues på Gitea med
-det scopede workflow `sync-milestones.yml`. Det erstatter den kopi af
-`sync-milestones.yml`, et repository før holdt i `.gitea/workflows/`. Beslutningen
-er ADR-0018 i dette repository; hvornår et repository bruger det, står i
+jobbet `sync-milestones` i det scopede workflow `CD` (`cd.yml`). Det erstatter det
+scopede workflow `sync-milestones.yml` og den kopi af `sync-milestones.yml`, et
+repository før holdt i `.gitea/workflows/`. Beslutningen er ADR-0018 i dette
+repository, og ADR-0019 flyttede det ind i `CD`; hvornår et repository bruger det, står i
 [brugsreglerne](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/adoption-rules.md#publish-accepted-milestones).
 
 ## Hvad det gør
@@ -23,7 +24,7 @@ History er `Accepted`, og hvis seneste gennemgang er en Go, bliver publiceret. E
 
 ## Mappen er tilvalget
 
-Workflowet er scoped: instansen kører det i hvert repository i organisationen, så
+Workflowet `CD` er scoped: instansen kører det i hvert repository i organisationen, så
 et repository tilføjer ingen fil. Et repository publicerer, når det har mappen
 `docs/milestones/`. Et repository uden den slutter grønt, skriver at der intet er
 at publicere og foretager intet API-kald.
@@ -45,7 +46,7 @@ Scopes, hvem der gemmer dem, og hvordan de udskiftes, står i
 
 ## Hvor frameworkets scripts kommer fra
 
-Milepælsscriptsene er frameworkets. Workflowet henter dem fra en af to kilder og
+Milepælsscriptsene er frameworkets. Jobbet henter dem fra en af to kilder og
 skriver i loggen, hvilken:
 
 - **Projektets egen submodul**, når `framework/scripts/ci-publish-milestones.sh`
@@ -62,12 +63,17 @@ Loglinjen nævner kilden og det tag eller den commit, der blev brugt.
 | Start | Hvad der sker |
 | --- | --- |
 | Push til standardgrenen, der ændrer `docs/milestones/**` eller `docs/sqa/reviews/**` | Publicerer (`--apply`) |
-| Manuel kørsel (`workflow_dispatch`) med `dry_run` slået til (standard) | Skriver planen og opretter intet |
-| Manuel kørsel med `dry_run` slået fra | Publicerer |
+| Dagligt skema (03:17 UTC) | Publicerer |
+| Manuel start af `CD` (Actions, `CD`, Run workflow) med `dry_run` slået til (standard) | Skriver planen og opretter intet |
+| Manuel start med `dry_run` slået fra | Publicerer |
 
-`--accepted-only` er altid med. Kørsler står i kø i gruppen
-`publish-accepted-milestones`, og en kørsel afbryder aldrig en anden. Workflowet
-har `permissions: contents: read`.
+En manuel start af `CD` kører alle dets jobs; `dry_run` gælder kun dette job.
+Jobbet starter efter `wait-for-ci`, som venter, til de fire `CI`-statusser for
+committen er grønne (se [udgivelsesprocessen](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/release-process.md)).
+`--accepted-only` er altid med. `CD` har én samtidighedsgruppe pr. commit
+(`cd-<sha>`), så kørsler for forskellige commits kan overlappe, en kørsel afbryder
+aldrig en anden, og jobbet er idempotent. Workflowet har
+`permissions: contents: read`.
 
 ## Intet lukkes eller slettes
 
@@ -78,8 +84,8 @@ registrerer hver redigering.
 
 ## Fjern en gammel kopi
 
-En kopi af `sync-milestones.yml` i `.gitea/workflows/` kører ved siden af det
-scopede workflow og publicerer to gange. Slet kopien i en pull request i dens
+En kopi af `sync-milestones.yml` i `.gitea/workflows/` kører ved siden af jobbet
+`sync-milestones` i det scopede `CD` og publicerer to gange. Slet kopien i en pull request i dens
 repository; det scopede workflow behøver ingen fil i stedet. Det er ikke længere
 nødvendigt at installere frameworkets skabelon `templates/ci/` til dette workflow.
 

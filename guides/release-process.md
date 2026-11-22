@@ -5,11 +5,14 @@ is validated, versioned and announced, and how consumers pin a version. The
 decisions are in ADR-0006; this guide is the checklist. It is not published
 on the wiki.
 
-Steps 5 and 6 are done by the **Release** workflow, a scoped workflow
-(`.gitea/scoped_workflows/release.yml`, `tools/release.py`, ADR-0017) that starts
-when the changelog of any repository of the organization changes on the default
-branch, and by hand to retry; the manual commands below are the fallback. It replaces the workflow `.gitea/workflows/release.yml`, which
-released this repository only and is removed.
+Steps 5 and 6 are done by the job `release` of the scoped workflow **CD**
+(`.gitea/scoped_workflows/cd.yml`, `tools/release.py`, ADR-0017, ADR-0019) that
+starts when the changelog of any repository of the organization changes on the
+default branch, and by hand to retry; the manual commands below are the
+fallback. Before 4.0.0 the release was its own scoped workflow, `release.yml`;
+it is now one job of `CD`, and its pull request check is a job of `CI`. The
+status names changed with it, see
+[upgrading.md](upgrading.md#required-checks-from-the-six-scoped-workflows-to-ci-and-cd).
 
 ## What a version is
 
@@ -27,10 +30,10 @@ released this repository only and is removed.
 
 1. **Decide the version** from the table above, looking at every merged change
    since the last tag.
-2. **Check the commit.** The validation run (`Validate / validate (push)`,
-   ADR-0016) on the exact commit of the default branch to be released is green;
-   do not release from a red or unchecked commit. A repository without that
-   status cannot be released until the Validate workflow has run there.
+2. **Check the commit.** The validation run (`CI / validate (push)`,
+   ADR-0016, ADR-0019) on the exact commit of the default branch to be released
+   is green; do not release from a red or unchecked commit. A repository without
+   that status cannot be released until the `CI` workflow has run there.
 3. **Write the changelog entry** in `CHANGELOG.md`: move the items of
    `[Unreleased]` under `## [x.y.z] - date` in the groups Breaking, Added,
    Changed and Fixed. A change that touches credentials, tokens or permissions
@@ -39,22 +42,29 @@ released this repository only and is removed.
    new major version, and a new major version needs a Breaking entry.
 4. **Get the approval** of S01 for the release, in the pull request that adds
    the changelog entry.
-   A pull request that changes the changelog runs **Release** as a check that
+   A pull request runs the job `release-check` of **CI**, a check that
    writes nothing and needs no secret: it runs `changelog.py check`, so a
    changelog that cannot be cut into a release fails before the merge. Its
-   status is `Release / release (pull_request)`; mark it required in the
-   branch protection of the default branch. A repository without
+   status is `CI / release-check (pull_request)`; mark it required in the
+   branch protection of the default branch, with the other three `CI` jobs. A repository without
    `CHANGELOG.md` ends green.
-5. **Merge the changelog; the Release workflow does the rest.** Merging the
-   pull request of step 4 is the release: **Release** starts on the push to the
-   default branch that changes `CHANGELOG.md`, with no form. The version is the
+5. **Merge the changelog; the CD workflow does the rest.** Merging the
+   pull request of step 4 is the release: **CD** starts on the push to the
+   default branch, and its job `release` runs when that push changes
+   `CHANGELOG.md`. The version is the
    newest numbered entry of `CHANGELOG.md`, so the entry cut in step 3 is what is
    released. If the tag of that entry exists already, there is nothing to release
    and the run ends green, so an edit of the changelog that adds no entry is safe.
-   On a push the validation run of step 2 starts at the same time, so the
-   workflow waits for it, up to ten minutes (`RELEASE_VALIDATION_WAIT_SECONDS`). It
-   refuses (`[validation]`) a status `Validate / validate (push)` that is red, or
-   still pending or missing after the wait, and a changelog without a released
+   On a push the validation run of step 2 starts at the same time, so the job
+   `wait-for-ci` of **CD** waits for it: it polls the commit status until the
+   four `CI / ... (push)` statuses are green, 600 seconds by default (a
+   repository may set the variable `CD_CI_WAIT_SECONDS`), and a red status stops
+   the **CD** at once. The job `release` has `needs: wait-for-ci`, so
+   `release.py` itself does not wait there (`cd.yml` sets
+   `RELEASE_VALIDATION_WAIT_SECONDS=0`); the script's own wait, up to ten minutes,
+   still exists when the script is started by hand. The script refuses
+   (`[validation]`) a status `CI / validate (push)` that is red, or
+   still pending or missing, and a changelog without a released
    entry; a push whose commit is no longer the tip of the default branch (read
    from the API, not assumed to be `main`) is skipped, because the newer commit
    has its own run. It ends as `[configuration]` and names the secret when
@@ -68,8 +78,14 @@ released this repository only and is removed.
    no fallback to the token of the run; see [credentials.md](credentials.md). Runs
    queue in the group `release` and none is cancelled.
 
-   To retry a release that failed, start **Release** by hand on the default branch
-   in the Actions tab; it has no form and releases the newest entry.
+   To retry a release that failed, start **CD** by hand on the default branch
+   in the Actions tab. A manual start runs the job `release` and also the other
+   `CD` jobs (milestone sync, wiki publishing, metadata sync); the milestone sync
+   is a dry run by default there (the input `dry_run` is `true`). It releases
+   the newest entry.
+
+   What did not change: the opt-in, the secret `TOKEN_FOR_GITEA_RELEASE`, the
+   version rules, `tools/release.py` and the criteria of the changelog check.
 
    By hand, the same steps are:
    ```bash
@@ -100,7 +116,7 @@ major never moves it. Exact tags are never moved.
 | `@main` | everything, unreleased | never; only this repository's own tests |
 
 Reusable workflows are pinned in the `uses:` line of the caller. The scoped
-workflows (sync, publish wiki, OpenGrep, Validate and Release) are delivered from `main` by the instance
+workflows (`CI` and `CD`) are delivered from `main` by the instance
 and cannot be pinned by a consumer; they fetch their scripts at the major tag
 once `v1` exists.
 

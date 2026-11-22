@@ -1,9 +1,10 @@
 # Publishing accepted milestones
 
 How a project's accepted milestones become Milestones and Issues on Gitea with
-the scoped workflow `sync-milestones.yml`. It replaces the copy of
-`sync-milestones.yml` that a repository used to keep in `.gitea/workflows/`. Its
-decision is ADR-0018 in this repository; when a repository uses it is set out in
+the job `sync-milestones` of the scoped workflow `CD` (`cd.yml`). It replaces the
+scoped workflow `sync-milestones.yml` and the copy of `sync-milestones.yml` that a
+repository used to keep in `.gitea/workflows/`. Its decision is ADR-0018 in this
+repository, and ADR-0019 moved it into `CD`; when a repository uses it is set out in
 the [adoption rules](adoption-rules.md#publish-accepted-milestones).
 
 ## What it does
@@ -18,7 +19,7 @@ the log.
 
 ## The folder is the opt-in
 
-The workflow is scoped: the instance runs it in every repository of the
+The workflow `CD` is scoped: the instance runs it in every repository of the
 organization, so a repository adds no file. A repository publishes when it has the
 folder `docs/milestones/`. A repository without it ends green, prints that there
 is nothing to publish and makes no API call.
@@ -40,7 +41,7 @@ Scopes, who stores them and how to rotate them are in
 
 ## Where the framework scripts come from
 
-The milestone scripts are those of the framework. The workflow takes them from
+The milestone scripts are those of the framework. The job takes them from
 one of two sources and prints which one in the log:
 
 - **The project's own submodule** when `framework/scripts/ci-publish-milestones.sh`
@@ -57,12 +58,16 @@ The log line names the source and the tag or commit it used.
 | Start | What happens |
 | --- | --- |
 | Push to the default branch that changes `docs/milestones/**` or `docs/sqa/reviews/**` | Publishes (`--apply`) |
-| Manual run (`workflow_dispatch`) with `dry_run` on (the default) | Prints the plan and creates nothing |
-| Manual run with `dry_run` switched off | Publishes |
+| Daily schedule (03:17 UTC) | Publishes |
+| Manual start of `CD` (Actions, `CD`, Run workflow) with `dry_run` on (the default) | Prints the plan and creates nothing |
+| Manual start with `dry_run` switched off | Publishes |
 
-`--accepted-only` is always passed. Runs queue in the group
-`publish-accepted-milestones` and a run never cancels another. The workflow has
-`permissions: contents: read`.
+A manual start of `CD` runs every job of it; `dry_run` concerns only this job.
+The job starts after `wait-for-ci`, which waits until the four `CI` statuses of the
+commit are green (see the [release process](release-process.md)).
+`--accepted-only` is always passed. `CD` has one concurrency group per commit
+(`cd-<sha>`), so runs of different commits can overlap, a run never cancels
+another, and the job is idempotent. The workflow has `permissions: contents: read`.
 
 ## Nothing is closed or deleted
 
@@ -72,9 +77,9 @@ run edits the issues of every accepted milestone, and the host records each edit
 
 ## Remove an old copy
 
-A copy of `sync-milestones.yml` in `.gitea/workflows/` runs next to the scoped
-workflow and publishes twice. Delete the copy in a pull request of its
-repository; the scoped workflow needs no file in its place. Installing the
+A copy of `sync-milestones.yml` in `.gitea/workflows/` runs next to the job
+`sync-milestones` of the scoped `CD` and publishes twice. Delete the copy in a pull
+request of its repository; the scoped workflow needs no file in its place. Installing the
 framework template `templates/ci/` for this workflow is no longer needed.
 
 ## Still to be verified on the instance

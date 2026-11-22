@@ -1,4 +1,4 @@
-<!-- translation of Credentials.md, source sha256 bf86767da03e -->
+<!-- translation of Credentials.md, source sha256 d6deba41b7bf -->
 
 > Ini ialah terjemahan [`Credentials`](Credentials). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -6,7 +6,7 @@
 
 # Kelayakan (credentials) aliran kerja
 
-Aliran kerja penyegerakan menggunakan dua rahsia (secret). Beri setiap satu keistimewaan paling minimum yang berfungsi, simpan hanya sebagai secret Gitea, dan tukar apabila seseorang yang mempunyai akses meninggalkan pasukan.
+Job `sync-metadata` bagi aliran kerja scoped `CD` menggunakan dua rahsia (secret). Beri setiap satu keistimewaan paling minimum yang berfungsi, simpan hanya sebagai secret Gitea, dan tukar apabila seseorang yang mempunyai akses meninggalkan pasukan.
 
 | Secret | Kandungan | Digunakan untuk |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ Apabila berjaya, log menyatakan `Preflight passed: Gitea and GitHub accepted the
 
 ## Secret untuk menerbitkan wiki
 
-Aliran kerja **Publish wiki pages** menyalin `docs/wiki/` ke wiki Gitea bagi repositori yang mempunyai folder `docs/wiki/` (lihat [onboarding.md](Onboarding-ms)). Ia menggunakan secret sendiri, supaya token penyegerakan metadata kekal baca sahaja.
+Job `publish-wiki` bagi aliran kerja scoped `CD` menyalin `docs/wiki/` ke wiki Gitea bagi repositori yang mempunyai folder `docs/wiki/` (lihat [onboarding.md](Onboarding-ms)). Ia menggunakan secret sendiri, supaya token penyegerakan metadata kekal baca sahaja.
 
 | Secret | Kandungan | Digunakan untuk |
 | --- | --- | --- |
@@ -72,7 +72,7 @@ Aliran kerja **Publish wiki pages** menyalin `docs/wiki/` ke wiki Gitea bagi rep
 
 ## Secret keluaran
 
-Aliran kerja scoped **Release** (ADR-0017) mencipta tag versi, halaman keluaran dan, dari versi 1.0.0, tag major bagi mana-mana repositori dalam organisasi. Ia bermula apabila perubahan pada `CHANGELOG.md` sampai ke cabang lalai, atau secara manual untuk mencuba semula (lihat [release-process.md](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/release-process.md)). Ia menulis dengan secret sendiri, jadi tiada token lain perlu menulis tag.
+Job `release` bagi aliran kerja scoped `CD` (ADR-0017, ADR-0019) mencipta tag versi, halaman keluaran dan, dari versi 1.0.0, tag major bagi mana-mana repositori dalam organisasi. Ia bermula apabila perubahan pada `CHANGELOG.md` sampai ke cabang lalai, atau melalui permulaan manual `CD` untuk mencuba semula (lihat [release-process.md](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/release-process.md)). Ia menulis dengan secret sendiri, jadi tiada token lain perlu menulis tag.
 
 | Secret | Kandungan | Digunakan untuk |
 | --- | --- | --- |
@@ -84,19 +84,19 @@ Aliran kerja scoped **Release** (ADR-0017) mencipta tag versi, halaman keluaran 
 - Panggilan yang dibuat (satu ujian membandingkan senarai ini dengan skrip):
   - `GET /repos/{owner}/{repo}` (cabang lalai)
   - `GET /repos/{owner}/{repo}/branches/{branch}` (hujung cabang lalai)
-  - `GET /repos/{owner}/{repo}/commits/{sha}/status` (status `Validate / validate (push)`)
+  - `GET /repos/{owner}/{repo}/commits/{sha}/status` (status `CI / validate (push)`)
   - `GET /repos/{owner}/{repo}/tags`
   - `POST /repos/{owner}/{repo}/releases` (halaman keluaran; Gitea mencipta tag versi bersamanya)
   - `POST /repos/{owner}/{repo}/tags` (tag major `vN`)
   - `DELETE /repos/{owner}/{repo}/tags/{tag}` (tag major `vN`, sebelum dicipta semula pada commit baharu)
 
-  Push dan permulaan manual membuat panggilan yang sama; `GET` status commit diulang semasa larian pengesahan belum selesai, dan versi yang tagnya sudah wujud hanya membuat panggilan `GET`.
+  Push dan permulaan manual membuat panggilan yang sama, dan versi yang tagnya sudah wujud hanya membuat panggilan `GET`. Job `wait-for-ci` membaca status yang sama sebelum job `release` bermula, dengan token larian dan bukan dengan secret ini.
 - Secret yang boleh menulis tag dan halaman keluaran dalam setiap repositori sesebuah organisasi ialah sasaran bernilai tinggi (ADR-0017). Ia dihadkan oleh pengguna khusus dan oleh penyimpanan bagi setiap organisasi.
 - **Belum disahkan pada instans:** sama ada token berfungsi seperti yang diandaikan oleh keputusan dalam larian scoped (ia boleh mencipta tag dan halaman serta mengalihkan tag) ialah tugas pertama MIL-018. Selagi itu belum direkodkan, skop dan senarai panggilan di atas ialah keputusan, bukan hasil yang telah diuji.
 
 ## Secret penerbitan milestone
 
-Aliran kerja scoped **Menerbitkan milestone yang diterima** (ADR-0018, [panduan](SyncMilestones-ms))
+Job `sync-milestones` bagi aliran kerja scoped `CD` (ADR-0018, ADR-0019, [panduan](SyncMilestones-ms))
 menerbitkan milestone yang diterima bagi repositori yang mempunyai folder `docs/milestones/` sebagai milestone dan
 isu Gitea. Ia menggunakan dua secret organisasi dan tidak membaca nama lain.
 
@@ -110,8 +110,8 @@ isu Gitea. Ia menggunakan dua secret organisasi dan tidak membaca nama lain.
   repositori tanpa `docs/milestones/` tidak memerlukan kedua-duanya.
 - Aliran kerja membacanya dalam persekitaran langkah yang memerlukannya; ia tidak pernah muncul pada baris arahan atau
   dalam log. Aliran kerja itu sendiri mempunyai `permissions: contents: read`.
-- Salinan `sync-milestones.yml` dalam `.gitea/workflows/` sesebuah repositori dibuang: ia berjalan di sebelah aliran
-  kerja scoped dan menerbitkan dua kali.
+- Salinan `sync-milestones.yml` dalam `.gitea/workflows/` sesebuah repositori dibuang: ia berjalan di sebelah job
+  `sync-milestones` bagi `CD` scoped dan menerbitkan dua kali.
 - Token yang menerbitkan isu dalam setiap repositori sesebuah organisasi boleh dicapai oleh aliran kerja setiap
   repositori dalam organisasi itu (ADR-0018).
 - **Belum disahkan pada instans:** sama ada larian scoped boleh membaca kedua-dua secret dan mengeluarkan framework
@@ -122,5 +122,5 @@ isu Gitea. Ia menggunakan dua secret organisasi dan tidak membaca nama lain.
 
 1. Cipta token baharu dengan kebenaran di atas.
 2. Gantikan nilai secret dalam tetapan repositori atau organisasi.
-3. Jalankan aliran kerja secara manual dan tunggu `Preflight passed`.
+3. Jalankan aliran kerja secara manual (Actions, `CD`, Run workflow) dan tunggu `Preflight passed`.
 4. Batalkan token lama.

@@ -27,8 +27,8 @@ Eight workflows live in this repository. A **scoped** workflow is delivered by t
 
 | Workflow | File | Kind | Starts on | Purpose |
 | --- | --- | --- | --- | --- |
-| CI | [`ci.yml`](.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push to `main`, manual | The checking half of the pipeline: `secret-scan` first (Gitleaks, a finding fails the run and skips the rest), then `validate`, `opengrep` and `release-check` side by side; the statuses are `CI / <job> (<event>)`. Added next to the six old files in the staged switch-over of ADR-0019; they replace them in 4.0.0 |
-| CD | [`cd.yml`](.gitea/scoped_workflows/cd.yml) | Scoped | push to `main`, daily 03:17 UTC, manual (the milestone sync is a dry run by default) | The publishing half of the pipeline: `changes` reads the paths of the push, `wait-for-ci` waits for the four `CI` statuses of the commit, then `release`, `sync-milestones`, `publish-wiki` and `sync-metadata` run for their own paths. The statuses are `CD / <job> (<event>)`. Added next to the six old files in the staged switch-over of ADR-0019; they replace them in 4.0.0 |
+| CI | [`ci.yml`](.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push to `main`, manual | The checking half of the pipeline: `secret-scan` first (Gitleaks, a finding fails the run and skips the rest), then `validate`, `opengrep` and `release-check` side by side; the statuses are `CI / <job> (<event>)`. They replace the six scoped workflows of the versions before 4.0.0 (ADR-0019) |
+| CD | [`cd.yml`](.gitea/scoped_workflows/cd.yml) | Scoped | push to `main`, daily 03:17 UTC, manual (the milestone sync is a dry run by default) | The publishing half of the pipeline: `changes` reads the paths of the push, `wait-for-ci` waits for the four `CI` statuses of the commit, then `release`, `sync-milestones`, `publish-wiki` and `sync-metadata` run for their own paths. The statuses are `CD / <job> (<event>)`. They replace the six scoped workflows of the versions before 4.0.0 (ADR-0019) |
 | Quality checks | [`quality-checks.yml`](.gitea/workflows/quality-checks.yml) | Reusable (`workflow_call`) | a call from another repository | Runs ruff, mypy, shellcheck and shfmt on the tracked files and changes nothing |
 | Quality checks C++ | [`quality-checks-cpp.yml`](.gitea/workflows/quality-checks-cpp.yml) | Reusable (`workflow_call`) | a call from another repository | Runs clang-format and clang-tidy at exact versions on the tracked C and C++ files and changes nothing |
 | Quality checks C# | [`quality-checks-csharp.yml`](.gitea/workflows/quality-checks-csharp.yml) | Reusable (`workflow_call`) | a call from another repository | Runs `dotnet format` and `dotnet build` on an exact .NET SDK 10 or later and changes nothing |
@@ -255,7 +255,7 @@ deactivate Workflow
 
 ### 🧬 CI
 
-A scoped workflow, the checking half of the pipeline of ADR-0019. The first job, `secret-scan`, reads the commits the change adds (a pull request, a push, or the whole history on a manual start) with a pinned, checksum-verified Gitleaks binary and fails when it finds a credential, naming the rule, the file and the line and never the value. When it is red the three other jobs are skipped; when it is green `validate`, `opengrep` and `release-check` run side by side, each needing only `secret-scan`, and keep the behaviour of the workflows they replace. The statuses are `CI / secret-scan`, `CI / validate`, `CI / opengrep` and `CI / release-check`, each with the event in brackets. Every job has `permissions: contents: read` and a timeout; no job has a secret. During the switch-over the six old scoped workflows still run next to it ([ADR-0019](docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
+A scoped workflow, the checking half of the pipeline of ADR-0019. The first job, `secret-scan`, reads the commits the change adds (a pull request, a push, or the whole history on a manual start) with a pinned, checksum-verified Gitleaks binary and fails when it finds a credential, naming the rule, the file and the line and never the value. When it is red the three other jobs are skipped; when it is green `validate`, `opengrep` and `release-check` run side by side, each needing only `secret-scan`, and keep the behaviour of the workflows they replace. The statuses are `CI / secret-scan`, `CI / validate`, `CI / opengrep` and `CI / release-check`, each with the event in brackets. Every job has `permissions: contents: read` and a timeout; no job has a secret. It replaces the scoped workflows `validate.yml`, `opengrep.yml` and the changelog check of `release.yml` of the versions before 4.0.0 ([ADR-0019](docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
 
 #### 🔀 Workflow
 
@@ -289,7 +289,7 @@ deactivate Scan
 
 ### 🚀 CD
 
-A scoped workflow, the publishing half of the pipeline of ADR-0019. `changes` reads the paths the push changed; `wait-for-ci` polls the commit status until `CI / secret-scan`, `CI / validate`, `CI / opengrep` and `CI / release-check` of the same commit are green (the instance gives no event that starts a scoped workflow after another one), up to 600 seconds, which a repository may change with the variable `CD_CI_WAIT_SECONDS`. A red status stops the CD at once; a status still pending after the wait stops it, and so does a missing one on a push, while a schedule or a manual start goes on without a missing one. Then `release` (when `CHANGELOG.md` changed), `sync-milestones` (`docs/milestones/**` or `docs/sqa/reviews/**`), `publish-wiki` (`docs/wiki/**`) and `sync-metadata` (every push) run for their own paths, or all of them on the schedule or a manual start. They keep the scripts, the secrets and the opt-ins of the workflows they replace; the milestone sync is a dry run on a manual start unless `dry_run` is turned off. The statuses are `CD / <job> (<event>)`; the `CD` is not a required check. During the switch-over the old scoped workflows still run next to it ([ADR-0019](docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
+A scoped workflow, the publishing half of the pipeline of ADR-0019. `changes` reads the paths the push changed; `wait-for-ci` polls the commit status until `CI / secret-scan`, `CI / validate`, `CI / opengrep` and `CI / release-check` of the same commit are green (the instance gives no event that starts a scoped workflow after another one), up to 600 seconds, which a repository may change with the variable `CD_CI_WAIT_SECONDS`. A red status stops the CD at once; a status still pending after the wait stops it, and so does a missing one on a push, while a schedule or a manual start goes on without a missing one. Then `release` (when `CHANGELOG.md` changed), `sync-milestones` (`docs/milestones/**` or `docs/sqa/reviews/**`), `publish-wiki` (`docs/wiki/**`) and `sync-metadata` (every push) run for their own paths, or all of them on the schedule or a manual start. They keep the scripts, the secrets and the opt-ins of the workflows they replace; the milestone sync is a dry run on a manual start unless `dry_run` is turned off. The statuses are `CD / <job> (<event>)`; the `CD` is not a required check. It replaces the scoped workflows `release.yml`, `sync-milestones.yml`, `publish-wiki-pages.yml` and `sync-github-metadata.yml` of the versions before 4.0.0 ([ADR-0019](docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
 
 #### 🔀 Workflow
 
@@ -374,7 +374,7 @@ No dependencies need to be installed; the workflow uses only the Python standard
 
 ## ▶️ Run
 
-Workflows run automatically on push to `main` and on the daily schedule. To run manually, trigger **Sync GitHub mirror metadata** via `workflow_dispatch` from the Actions tab in Gitea.
+Workflows run automatically on push to `main` and on the daily schedule. To run manually, trigger **CD** (the job `sync-metadata` syncs the description and topics) via `workflow_dispatch` from the Actions tab in Gitea.
 
 ## 🧪 Tests
 
@@ -390,7 +390,7 @@ python -m coverage report
 
 The same checks run on every pull request and push to `main` through [`validate-workflows.yml`](.gitea/workflows/validate-workflows.yml). They parse every workflow as YAML, check that none embeds Python, compile the scripts in `tools/`, require explicit job permissions, and test credential parsing, push mirror address parsing and the sync and publish flows against a fake API. The run fails when the line and branch coverage of `tools/` falls below 95% (`.coveragerc`).
 
-After a change to the sync workflow, also trigger **Sync GitHub mirror metadata** manually in Gitea and compare the description and topics on the GitHub mirror.
+After a change to the metadata sync, also trigger **CD** manually in Gitea and compare the description and topics on the GitHub mirror.
 
 ## 🟢 Capabilities
 
@@ -399,7 +399,7 @@ Rows that say Implemented or Guides written exist today. The rest is planned and
 | Capability | Status |
 | --- | --- |
 | Synchronize repository metadata (Gitea to GitHub mirror) | Implemented in `.gitea/scoped_workflows/`, with offline tests and a validation workflow |
-| Configure and validate workflow credentials | Implemented for the sync workflow: preflight checks both tokens before any change ([guide](guides/credentials.md)) |
+| Configure and validate workflow credentials | Implemented for the `sync-metadata` job of `CD`: preflight checks both tokens before any change ([guide](guides/credentials.md)) |
 | Onboard a repository, manage runners, diagnose failures | Guides written ([onboarding](guides/onboarding.md), [troubleshooting](guides/troubleshooting.md)); scoped delivery to the repositories of all four organizations verified (MIL-002) |
 | Publish a repository wiki from `docs/wiki/` through a called workflow | Implemented as the job `publish-wiki` of the scoped workflow `.gitea/scoped_workflows/cd.yml`, with offline tests; it runs in every repository that has a `docs/wiki/` folder, and this repository's own wiki is in `docs/wiki/` (MIL-008, MIL-009) |
 | Shared quality checks (Python and shell) | Implemented as the reusable workflow `.gitea/workflows/quality-checks.yml`, with offline tests and a trial in a second organization; adopted in RepoFoundry ([guide](guides/quality-checks.md)) |
