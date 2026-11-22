@@ -8,10 +8,9 @@ from typing import Any  # the loaded script module and YAML trees have no fixed 
 
 import pytest
 import yaml
-from workflow_source import REPO_ROOT, load_script
+from workflow_source import CD_WORKFLOW, REPO_ROOT, job_of, load_script, load_workflow, triggers_of
 
 SCRIPT = REPO_ROOT / "tools" / "sync_milestones.py"
-WORKFLOW = REPO_ROOT / ".gitea" / "scoped_workflows" / "sync-milestones.yml"
 REPO_TOKEN = "repo-token-value"
 ISSUES_TOKEN = "issues-token-value"
 SUBMODULE_SCRIPT = "framework/scripts/ci-publish-milestones.sh"
@@ -335,48 +334,43 @@ def test_module_run_as_a_script_uses_main(monkeypatch: pytest.MonkeyPatch, capsy
 
 
 @pytest.fixture(scope="module")
-def document() -> dict[Any, Any]:
-    return yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+def job() -> dict[str, Any]:
+    return job_of(CD_WORKFLOW, "sync-milestones")
 
 
-def triggers_of(document: dict[Any, Any]) -> dict[str, Any]:
-    return document.get("on", document.get(True))  # PyYAML reads the key "on" as True
-
-
-def steps_of(document: dict[Any, Any]) -> list[dict[str, Any]]:
-    return document["jobs"]["publish"]["steps"]
-
-
-def test_workflow_has_the_documented_triggers(document: dict[Any, Any]) -> None:
-    triggers = triggers_of(document)
-    assert document["name"] == "Publish accepted milestones"
-    assert set(triggers) == {"push", "workflow_dispatch"}
+def test_workflow_has_the_documented_triggers() -> None:
+    triggers = triggers_of(load_workflow(CD_WORKFLOW))
+    assert set(triggers) == {"push", "workflow_dispatch", "schedule"}
     assert triggers["push"]["branches"] == ["main"]
-    assert triggers["push"]["paths"] == ["docs/milestones/**", "docs/sqa/reviews/**"]
     dry_run = triggers["workflow_dispatch"]["inputs"]["dry_run"]
     assert dry_run["type"] == "boolean"
     assert dry_run["default"] is True
 
 
-def test_workflow_has_one_job_with_read_permission_and_a_queueing_group(document: dict[Any, Any]) -> None:
-    assert list(document["jobs"]) == ["publish"]
-    job = document["jobs"]["publish"]
-    assert job["name"] == "publish"
+def test_job_runs_only_for_the_milestone_paths_and_after_the_ci(job: dict[str, Any]) -> None:
+    assert job["if"] == "needs.changes.outputs.sync_milestones == 'true'"
+    assert job["needs"] == ["changes", "wait-for-ci"]
+    cd_pipeline = load_script(REPO_ROOT / "tools" / "cd_pipeline.py", "cd_pipeline")
+    assert cd_pipeline.MILESTONE_PATHS == ("docs/milestones/", "docs/sqa/reviews/")
+
+
+def test_job_is_named_after_its_key_with_read_permission(job: dict[str, Any]) -> None:
+    assert job["name"] == "sync-milestones"
     assert job["permissions"] == {"contents": "read"}
     assert job["runs-on"] == "ubuntu-latest"
     assert job["timeout-minutes"] == 15
-    assert document["concurrency"] == {"group": "publish-accepted-milestones", "cancel-in-progress": False}
+    assert any(step.get("name") == "Publish accepted milestones" for step in job["steps"])
 
 
-def test_workflow_fetches_the_shared_script_at_the_major_tag(document: dict[Any, Any]) -> None:
-    steps = steps_of(document)
+def test_job_fetches_the_shared_script_at_the_major_tag(job: dict[str, Any]) -> None:
+    steps = job["steps"]
     assert steps[0]["with"] == {"token": "${{ secrets.TOKEN_FOR_GITEA_REPO }}"}
     fetch = [step["with"] for step in steps if step.get("with", {}).get("repository")]
     assert fetch == [{"repository": "TirSystem/git-workflows", "ref": "v3", "path": "shared-scripts"}]
 
 
-def test_workflow_checks_the_folder_before_it_uses_the_secrets(document: dict[Any, Any]) -> None:
-    steps = steps_of(document)
+def test_job_checks_the_folder_before_it_uses_the_secrets(job: dict[str, Any]) -> None:
+    steps = job["steps"]
     check = next(step for step in steps if step.get("id") == "source")
     assert check["run"] == "python3 shared-scripts/tools/sync_milestones.py check"
     assert check["env"] == {
@@ -396,20 +390,22 @@ def test_workflow_checks_the_folder_before_it_uses_the_secrets(document: dict[An
     }
 
 
-def test_workflow_uses_no_default_token_and_secrets_only_in_env_or_checkout_token() -> None:
-    text = WORKFLOW.read_text(encoding="utf-8")
-    assert "github.token" not in text
+def test_job_uses_no_default_token_and_secrets_only_in_env_or_checkout_token(job: dict[str, Any]) -> None:
+    text = yaml.safe_dump(job)
+    assert "github.token" not in text and "gitea.token" not in text
     assert "GITHUB_TOKEN" not in text
+    assert "secrets." in text
     for line in text.splitlines():
-        if "secrets." in line and not line.lstrip().startswith("#"):
+        if "secrets." in line:
             assert line.strip().startswith(("TOKEN_FOR_GITEA_", "token:"))
 
 
 def test_workflow_has_no_findings_from_the_validate_tool() -> None:
     validate = load_script(REPO_ROOT / "tools" / "validate_repo.py", "validate_repo")
-    text = WORKFLOW.read_text(encoding="utf-8")
-    assert list(validate.check_workflow(".gitea/scoped_workflows/sync-milestones.yml", text, yaml)) == []
+    text = CD_WORKFLOW.read_text(encoding="utf-8")
+    assert list(validate.check_workflow(".gitea/scoped_workflows/cd.yml", text, yaml)) == []
 
 
 def test_the_old_copy_is_removed() -> None:
     assert not (REPO_ROOT / ".gitea" / "workflows" / "sync-milestones.yml").exists()
+    assert not (REPO_ROOT / ".gitea" / "scoped_workflows" / "sync-milestones.yml").exists()

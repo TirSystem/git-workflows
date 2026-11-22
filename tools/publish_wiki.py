@@ -1,7 +1,7 @@
 """Publish the pages of a folder to the Gitea wiki of the repository.
 
-Run by the scoped workflow publish-wiki-pages.yml, which runs in every
-repository of the organization. A repository opts in by having the docs/wiki
+Run by the job `publish-wiki` of .gitea/scoped_workflows/cd.yml, which runs in every
+repository of the organization (ADR-0013, ADR-0019). A repository opts in by having the docs/wiki
 folder; the workflow sets WIKI_PRUNE. It reads its settings from the
 environment:
 

@@ -1,7 +1,7 @@
 """Copy the description and topics of a Gitea repository to its GitHub push mirror.
 
-Run by the scoped workflow sync-github-metadata.yml, which checks out this
-repository and runs this file (MIL-004 task 6). It reads its settings from the
+Run by the job `sync-metadata` of .gitea/scoped_workflows/cd.yml, which checks out this
+repository and runs this file (MIL-004 task 6, ADR-0019). It reads its settings from the
 environment:
 
     GITEA_API_URL          Gitea API base, for example https://host/api/v1

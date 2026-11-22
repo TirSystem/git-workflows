@@ -1,22 +1,18 @@
 """Checks that cd.yml and the script tools/cd_pipeline.py agree, and that every CD job is well formed."""
 
 import re
-from pathlib import Path
 from typing import Any  # YAML documents have no fixed shape
 
-import yaml
-from workflow_source import REPO_ROOT, load_script
+from workflow_source import (
+    CD_WORKFLOW,
+    CI_WORKFLOW,
+    REPO_ROOT,
+    load_script,
+    load_workflow,
+)
 
 SCRIPT = REPO_ROOT / "tools" / "cd_pipeline.py"
-CD_WORKFLOW = REPO_ROOT / ".gitea" / "scoped_workflows" / "cd.yml"
-CI_WORKFLOW = REPO_ROOT / ".gitea" / "scoped_workflows" / "ci.yml"
 cd = load_script(SCRIPT, "cd_pipeline")
-
-
-def load_workflow(path: Path) -> dict[str, Any]:
-    document = yaml.safe_load(path.read_text(encoding="utf-8"))
-    assert isinstance(document, dict)
-    return document
 
 
 def needs_of(job: dict[str, Any]) -> list[str]:

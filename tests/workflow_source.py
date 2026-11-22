@@ -4,14 +4,17 @@ import importlib.util
 import re
 import textwrap
 from pathlib import Path
-from typing import Any
+from typing import Any  # YAML documents have no fixed shape
+
+import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 WORKFLOW_DIRS = (
     REPO_ROOT / ".gitea" / "scoped_workflows",
     REPO_ROOT / ".gitea" / "workflows",
 )
-SYNC_WORKFLOW = WORKFLOW_DIRS[0] / "sync-github-metadata.yml"
+CI_WORKFLOW = WORKFLOW_DIRS[0] / "ci.yml"
+CD_WORKFLOW = WORKFLOW_DIRS[0] / "cd.yml"
 SYNC_SCRIPT = REPO_ROOT / "tools" / "sync_github_metadata.py"
 PUBLISH_SCRIPT = REPO_ROOT / "tools" / "publish_wiki.py"
 
@@ -28,6 +31,32 @@ def workflow_files() -> list[Path]:
         if directory.is_dir():
             files += sorted(directory.glob("*.yml")) + sorted(directory.glob("*.yaml"))
     return files
+
+
+def load_workflow(path: Path) -> dict[str, Any]:
+    """Return the parsed YAML document of a workflow file."""
+    document = yaml.safe_load(path.read_text(encoding="utf-8"))
+    assert isinstance(document, dict)
+    return document
+
+
+def triggers_of(document: dict[Any, Any]) -> dict[str, Any]:
+    """Return the `on` block of a workflow (PyYAML reads the key `on` as True)."""
+    triggers = document.get("on", document.get(True))
+    assert isinstance(triggers, dict)
+    return triggers
+
+
+def job_of(path: Path, name: str) -> dict[str, Any]:
+    """Return one job of a workflow file."""
+    job = load_workflow(path)["jobs"][name]
+    assert isinstance(job, dict)
+    return job
+
+
+def step_of(job: dict[str, Any], name: str) -> dict[str, Any]:
+    """Return the step of a job with this name."""
+    return next(step for step in job["steps"] if step.get("name") == name)
 
 
 def embedded_python(path: Path) -> list[str]:

@@ -1,4 +1,4 @@
-"""Steps of the scoped workflow .gitea/scoped_workflows/sync-milestones.yml (ADR-0018).
+"""Steps of the job `sync-milestones` of .gitea/scoped_workflows/cd.yml (ADR-0018, ADR-0019).
 
 The workflow checks out the repository, fetches this file into shared-scripts/
 and runs one command per step:

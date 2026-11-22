@@ -1,4 +1,4 @@
-"""Steps of the scoped workflow .gitea/scoped_workflows/opengrep.yml (ADR-0015).
+"""Steps of the job `opengrep` of .gitea/scoped_workflows/ci.yml (ADR-0015, ADR-0019).
 
 The workflow checks out the repository, fetches this file into shared-scripts/
 and runs one command per step:

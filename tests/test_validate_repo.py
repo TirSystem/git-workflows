@@ -9,10 +9,9 @@ from typing import Any  # YAML nodes, the loaded script module and subprocess re
 
 import pytest
 import yaml
-from workflow_source import REPO_ROOT, load_script
+from workflow_source import CD_WORKFLOW, CI_WORKFLOW, REPO_ROOT, load_script, load_workflow, triggers_of
 
 SCRIPT = REPO_ROOT / "tools" / "validate_repo.py"
-OWN_WORKFLOW = REPO_ROOT / ".gitea" / "scoped_workflows" / "validate.yml"
 REAL_RUN = subprocess.run
 
 GOOD = """name: Good
@@ -673,24 +672,25 @@ def test_run_fails_as_tool_when_pyyaml_is_missing(
     assert "::error::[tool] PyYAML is not installed" in capsys.readouterr().out
 
 
-# Integration: this repository's own validate workflow -----------------------
+# Integration: this repository's own CI and CD workflows ----------------------
 
 
-def test_own_validate_workflow_has_no_findings(validate: Any) -> None:
-    text = OWN_WORKFLOW.read_text(encoding="utf-8")
-    assert check(validate, text, ".gitea/scoped_workflows/validate.yml") == []
+@pytest.mark.parametrize("path", [CI_WORKFLOW, CD_WORKFLOW], ids=lambda path: path.name)
+def test_own_scoped_workflows_have_no_findings(validate: Any, path: Path) -> None:
+    text = path.read_text(encoding="utf-8")
+    assert check(validate, text, f".gitea/scoped_workflows/{path.name}") == []
 
 
-def test_own_validate_workflow_has_the_documented_shape() -> None:
-    text = OWN_WORKFLOW.read_text(encoding="utf-8")
-    document = yaml.safe_load(text)
-    triggers = document.get("on", document.get(True))  # PyYAML reads the key "on" as True
-    assert document["name"] == "Validate"
+def test_own_ci_workflow_has_the_documented_shape() -> None:
+    document = load_workflow(CI_WORKFLOW)
+    triggers = triggers_of(document)
+    assert document["name"] == "CI"
     assert set(triggers) == {"pull_request", "push", "workflow_dispatch"}
     assert triggers["push"]["branches"] == ["main"]
-    assert list(document["jobs"]) == ["validate"]
-    assert "secrets." not in text
+    assert list(document["jobs"]) == ["secret-scan", "validate", "opengrep", "release-check"]
     job = document["jobs"]["validate"]
+    assert job["needs"] == "secret-scan"
+    assert "secrets." not in str(job)
     assert job["permissions"] == {"contents": "read"}
     steps = job["steps"]
     fetch = [step for step in steps if step.get("with", {}).get("repository")]
