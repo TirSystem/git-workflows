@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-10-27 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; Accepted on a Go review (RC-086); accepted by the author in chat on 2026-10-27 as stand-in for S01, not independent | [1fd6ae4] |
-| 2026-11-23 | Proposed | Jens Tirsvad Nielsen | S01 | Pointer row (RC-117 action): ADR-0019 replaces the file layout of this decision: the workflow file `publish-wiki-pages.yml` is replaced by the job `publish-wiki` of the scoped `cd.yml`; the folder `docs/wiki/` as the opt-in, the script and the token stand | pending |
+| 2026-11-23 | Proposed | Jens Tirsvad Nielsen | S01 | Pointer row (RC-117 action): ADR-0019 replaces the file layout of this decision: the workflow file `publish-wiki-pages.yml` is replaced by the job `publish-wiki` of the scoped `cd.yml`; the folder `docs/wiki/` as the opt-in, the script and the token stand | [43cc2f5] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -103,3 +103,4 @@ The rules that follow from it:
 [ADR-0009]: ./adr-0009-wiki-publishing-reusable-workflow.md
 [1fd6ae4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1fd6ae4ee07202dcd57caffdd267758ea20af005
 [ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
+[43cc2f5]: https://git.tirsystem.com/TirSystem/git-workflows/commit/43cc2f5e4b24d3252eaccb6741e43484826531a3

@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-09 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment (MIL-016 task 8): the script passes only the rule files of the languages the repository has, because a run on the runner took more than 5 minutes; reviewed (RC-110), accepted by the author in chat on 2026-11-09 as stand-in for S01, not independent | [6981d08] |
-| 2026-11-23 | Proposed | Jens Tirsvad Nielsen | S01 | Pointer row (RC-117 action): ADR-0019 replaces the file layout of this decision: the workflow file `opengrep.yml` is replaced by the job `opengrep` of the scoped `ci.yml`; the engine, the rules, the opt-in and the script stand | pending |
+| 2026-11-23 | Proposed | Jens Tirsvad Nielsen | S01 | Pointer row (RC-117 action): ADR-0019 replaces the file layout of this decision: the workflow file `opengrep.yml` is replaced by the job `opengrep` of the scoped `ci.yml`; the engine, the rules, the opt-in and the script stand | [43cc2f5] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -171,3 +171,4 @@ The rules that follow from it:
 [RC-110]: ../sqa/reviews/rc-110-adr-0015-rule-selection.md
 [6981d08]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6981d08d82d1399b5145a22ea296725f9f5beed6
 [ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
+[43cc2f5]: https://git.tirsystem.com/TirSystem/git-workflows/commit/43cc2f5e4b24d3252eaccb6741e43484826531a3
