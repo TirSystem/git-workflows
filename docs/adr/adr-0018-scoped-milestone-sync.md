@@ -4,12 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | ADR-0018 |
-| CrossReference | [MIL-019], [ADR-0013], [ADR-0005], [MIL-015] |
+| CrossReference | [MIL-019], [ADR-0013], [ADR-0005], [MIL-015], [ADR-0019] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-10-29 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-102, Go-with-conditions), accepted by the author in chat as stand-in for S01 with the conditions of RC-102 still open, not independent | [a1c9cbd] |
+| 2026-11-23 | Proposed | Jens Tirsvad Nielsen | S01 | Pointer row (RC-117 action): ADR-0019 replaces the file layout of this decision: the workflow file `sync-milestones.yml` is replaced by the job `sync-milestones` of the scoped `cd.yml`; the folder as the opt-in, the script, the secrets and the guarantees stand | [43cc2f5] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -114,6 +115,7 @@ The rules that follow from it:
 - [ADR-0013] — the same delivery: a scoped workflow where the folder is the opt-in.
 - [ADR-0005] — the logic is a file, failures have categories.
 - [MIL-015] — the secret names `TOKEN_FOR_<host>_<purpose>` and the checkout defect.
+- [ADR-0019] — replaces the file layout of this decision; what stays is listed in its Decision.
 
 ---
 
@@ -122,3 +124,5 @@ The rules that follow from it:
 [ADR-0005]: ./adr-0005-quality-check-contract.md
 [MIL-015]: ../milestones/mil-015-rename-to-git-workflows.md
 [a1c9cbd]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a1c9cbd914fa1583f51a8267dd63578e76557eb5
+[ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
+[43cc2f5]: https://git.tirsystem.com/TirSystem/git-workflows/commit/43cc2f5e4b24d3252eaccb6741e43484826531a3

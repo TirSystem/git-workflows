@@ -4,12 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | ADR-0016 |
-| CrossReference | [MIL-017], [MIL-018], [ADR-0005], [ADR-0015] |
+| CrossReference | [MIL-017], [MIL-018], [ADR-0005], [ADR-0015], [ADR-0019] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-10-29 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-100), accepted by the author in chat as stand-in for S01, not independent | [a1c9cbd] |
+| 2026-11-23 | Proposed | Jens Tirsvad Nielsen | S01 | Pointer row (RC-117 action): ADR-0019 replaces the file layout of this decision: the workflow file `validate.yml` is replaced by the job `validate` of the scoped `ci.yml`; the validation, the criteria and the opt-in stand, and the status is now `CI / validate` | [43cc2f5] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -124,6 +125,7 @@ The rules that follow from it:
 - [MIL-018] — requires the status name decided here.
 - [ADR-0005] — the script is a file, tools are pinned, failures have categories.
 - [ADR-0015] — the same delivery: a scoped workflow that acts without a caller.
+- [ADR-0019] — replaces the file layout of this decision; what stays is listed in its Decision.
 
 ---
 
@@ -132,3 +134,5 @@ The rules that follow from it:
 [ADR-0005]: ./adr-0005-quality-check-contract.md
 [ADR-0015]: ./adr-0015-semgrep-scoped-workflow.md
 [a1c9cbd]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a1c9cbd914fa1583f51a8267dd63578e76557eb5
+[ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
+[43cc2f5]: https://git.tirsystem.com/TirSystem/git-workflows/commit/43cc2f5e4b24d3252eaccb6741e43484826531a3
