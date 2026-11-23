@@ -4,12 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | ADR-0013 |
-| CrossReference | [MIL-014], [ADR-0009], [ADR-0004] |
+| CrossReference | [MIL-014], [ADR-0009], [ADR-0004], [ADR-0019] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-10-27 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; Accepted on a Go review (RC-086); accepted by the author in chat on 2026-10-27 as stand-in for S01, not independent | [1fd6ae4] |
+| 2026-11-23 | Proposed | Jens Tirsvad Nielsen | S01 | Pointer row (RC-117 action): ADR-0019 replaces the file layout of this decision: the workflow file `publish-wiki-pages.yml` is replaced by the job `publish-wiki` of the scoped `cd.yml`; the folder `docs/wiki/` as the opt-in, the script and the token stand | pending |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -91,6 +92,7 @@ The rules that follow from it:
 - [ADR-0009] — its delivery and caller parts are replaced; its token rule and
   the amendment of the `tools-ref` default stand as history for `@v2`.
 - [ADR-0004] — its token and safety rules stand; its marker is not restored.
+- [ADR-0019] — replaces the file layout of this decision; what stays is listed in its Decision.
 
 ---
 
@@ -100,3 +102,4 @@ The rules that follow from it:
 [ADR-0006]: ./adr-0006-release-process-and-version-pinning.md
 [ADR-0009]: ./adr-0009-wiki-publishing-reusable-workflow.md
 [1fd6ae4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1fd6ae4ee07202dcd57caffdd267758ea20af005
+[ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md

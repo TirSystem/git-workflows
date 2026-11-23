@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | ADR-0017 |
-| CrossReference | [MIL-018], [MIL-020], [MIL-017], [ADR-0006], [ADR-0007], [ADR-0016], [RC-107] |
+| CrossReference | [MIL-018], [MIL-020], [MIL-017], [ADR-0006], [ADR-0007], [ADR-0016], [RC-107], [ADR-0019] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-10-29 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-101, Go-with-conditions), accepted by the author in chat as stand-in for S01 with the conditions of RC-101 still open, not independent | [a1c9cbd] |
 | 2026-11-06 | Accepted | Jens Tirsvad Nielsen | S01 | Amended by MIL-020: the release starts on a push that changes the changelog, with no inputs and no dry run; reviewed (RC-107), accepted by the author in chat as stand-in for S01, not independent | [a9cf545] |
+| 2026-11-23 | Proposed | Jens Tirsvad Nielsen | S01 | Pointer row (RC-117 action): ADR-0019 replaces the file layout of this decision: the workflow file `release.yml` is replaced by the job `release` of the scoped `cd.yml` and the pull request check `release-check` of `ci.yml`; the release rules and the secret stand | pending |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -180,6 +180,7 @@ with no inputs, to retry a release that failed. The rules:
 - [ADR-0006] — amended: the default branch and the major tag from 1.0.
 - [ADR-0007] — amended: the token is the dedicated secret.
 - [ADR-0016] — fixes the name of the status.
+- [ADR-0019] — replaces the file layout of this decision; what stays is listed in its Decision.
 
 ---
 
@@ -191,5 +192,5 @@ with no inputs, to retry a release that failed. The rules:
 [ADR-0006]: ./adr-0006-release-process-and-version-pinning.md
 [ADR-0007]: ./adr-0007-release-publish-destination.md
 [ADR-0016]: ./adr-0016-scoped-validation-workflow.md
-[a1c9cbd]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a1c9cbd914fa1583f51a8267dd63578e76557eb5
 [a9cf545]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a9cf54546529f54fe3c4f7e5b37321b8d222bef4
+[ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md

@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | ADR-0015 |
-| CrossReference | [MIL-016], [ADR-0005], [ADR-0013], [RC-110] |
+| CrossReference | [MIL-016], [ADR-0005], [ADR-0013], [RC-110], [ADR-0019] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-10-29 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: OpenGrep instead of Semgrep, on the owner's instruction in chat; reviewed (RC-098), accepted by the author in chat as stand-in for S01, not independent | [d4901e0] |
 | 2026-11-09 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment (MIL-016 task 8): the script passes only the rule files of the languages the repository has, because a run on the runner took more than 5 minutes; reviewed (RC-110), accepted by the author in chat on 2026-11-09 as stand-in for S01, not independent | [6981d08] |
+| 2026-11-23 | Proposed | Jens Tirsvad Nielsen | S01 | Pointer row (RC-117 action): ADR-0019 replaces the file layout of this decision: the workflow file `opengrep.yml` is replaced by the job `opengrep` of the scoped `ci.yml`; the engine, the rules, the opt-in and the script stand | pending |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -161,6 +161,7 @@ The rules that follow from it:
   Semgrep and is changed once S01 accepts the change of tool.
 - [ADR-0005] — the script is a file, the tool is pinned, failures have categories.
 - [ADR-0013] — the same delivery: a scoped workflow that acts without a caller.
+- [ADR-0019] — replaces the file layout of this decision; what stays is listed in its Decision.
 
 ---
 
@@ -168,5 +169,5 @@ The rules that follow from it:
 [ADR-0005]: ./adr-0005-quality-check-contract.md
 [ADR-0013]: ./adr-0013-wiki-publishing-scoped-workflow.md
 [RC-110]: ../sqa/reviews/rc-110-adr-0015-rule-selection.md
-[d4901e0]: https://git.tirsystem.com/TirSystem/git-workflows/commit/d4901e026d9fdf0c3a9fb86f46a59bf1f73dc53b
 [6981d08]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6981d08d82d1399b5145a22ea296725f9f5beed6
+[ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
