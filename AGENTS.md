@@ -192,7 +192,10 @@ Rules that apply to every document:
    moves the submodule to the new tag and commits the pointer.
 6. Every PR description closes the issues its work completes, one
    `Closes #N` per line (`Refs #N` for partial work); see the
-   `project-planning` skill.
+   `project-planning` skill. Ask the host which issues are open
+   (`framework/scripts/open-issues.sh`) before the PR, never assume they are
+   not published, and run it again when the user reports a merge, so no
+   finished issue stays open.
 7. Every document's `## Version History` has `Change` and `Commit` columns and
    keeps the two latest rows. After committing, run
    `framework/scripts/resolve-pending-commits.sh` and commit the result before
