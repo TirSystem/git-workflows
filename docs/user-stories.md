@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | US-001 |
-| CrossReference | [UCD-001], [BC-001], [RC-106], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [UC-001], [UC-002], [UC-003], [UC-004], [UC-005], [UC-006], [UC-007], [MIL-007], [UC-008], [MIL-010], [MIL-020], [MIL-021] |
+| CrossReference | [UCD-001], [BC-001], [RC-106], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [UC-001], [UC-002], [UC-003], [UC-004], [UC-005], [UC-006], [UC-007], [MIL-007], [UC-008], [MIL-010], [MIL-020], [MIL-021], [MIL-023], [RC-119] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-06 | Deprecated | Jens Tirsvad Nielsen | S01 | Added US-001.21 to US-001.23 (release when the changelog changes, MIL-020 task 1); reviewed (RC-106), accepted by the author in chat as stand-in for S01, not independent | [4b2740b] |
-| 2026-11-21 | Accepted | Jens Tirsvad Nielsen | S01 | Added US-001.24 to US-001.26 (a credential found before anything else, the pipeline shown as CI and CD, a push that concerns only some jobs; MIL-021 task 2); reviewed (RC-116), accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [c97a4c4] |
+| 2026-11-21 | Deprecated | Jens Tirsvad Nielsen | S01 | Added US-001.24 to US-001.26 (a credential found before anything else, the pipeline shown as CI and CD, a push that concerns only some jobs; MIL-021 task 2); reviewed (RC-116), accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [c97a4c4] |
+| 2026-11-26 | Accepted | Jens Tirsvad Nielsen | S01 | Added US-001.27 (a description that search engines reject is reported, MIL-023 task 1); reviewed (RC-119), accepted by S01 in chat on 2026-11-26 | pending |
 
 ---
 
@@ -24,7 +24,8 @@ C++ and C#, US-001.16 and US-001.17), releases and updates (US-001.11 to
 US-001.15) and the code metrics and coverage badges (US-001.18 to
 US-001.20) and the release when the changelog changes (US-001.21 to
 US-001.23) and the credential scan and the CI and CD pipelines (US-001.24 to
-US-001.26). Stories for the wiki (MIL-005, MIL-006) are not written yet.
+US-001.26) and the report of a repository description outside the range that
+search engines accept (US-001.27). Stories for the wiki (MIL-005, MIL-006) are not written yet.
 
 ## Story List
 
@@ -371,12 +372,29 @@ US-001.26). Stories for the wiki (MIL-005, MIL-006) are not written yet.
 | --- | --- | --- |
 | [UC-006], [MIL-021] | fits one iteration | none |
 
+### US-001.27 — A description that search engines reject is reported
+
+**As a** DevOps Professional, **I want** to be told when a repository description is too short or too long for search engines, **so that** I can correct it before the pages of the repository are flagged.
+
+**Acceptance Criteria**
+
+- Given a repository with no description, or one shorter than 21 characters, when the metadata of the repository is synchronized, then a warning gives its length and the allowed range, and the run succeeds.
+- Given a description longer than the maximum for that repository, when the metadata is synchronized, then a warning gives its length and the allowed range, and the description and topics are copied as before.
+- Given a description inside the range, when the metadata is synchronized, then there is no warning.
+- Given a repository without exactly one GitHub mirror, when the synchronization runs, then its description is still checked.
+- Given a description outside the range, when the warning is written, then it contains neither a token nor the text of the description.
+
+| Traces to | Size | INVEST exceptions |
+| --- | --- | --- |
+| [UC-001], [MIL-023] | fits one iteration | none |
+
 ## INVEST Check
 
-All twenty-six stories are independent of each other except that US-001.05 and
+All twenty-seven stories are independent of each other except that US-001.05 and
 US-001.06 build on US-001.04 (the secrets must exist before a repository can
 run the workflow), and US-001.22 and US-001.23 refine US-001.21 (a release that
-starts on a changelog change), and US-001.26 refines US-001.25 (the jobs of the CD).
+starts on a changelog change), and US-001.26 refines US-001.25 (the jobs of the CD), and US-001.27 adds a report to the synchronization of
+US-001.01.
 Each states one goal and can be negotiated, delivers value
 to the named role, is small enough for one iteration, and has acceptance
 criteria that are checked with a run or a read of the guide. Exception:
@@ -403,7 +421,8 @@ behaviour is tested rather than built.
 [MIL-010]: ./milestones/mil-010-code-metrics-badges.md
 [MIL-020]: ./milestones/mil-020-release-on-changelog-change.md
 [MIL-021]: ./milestones/mil-021-ci-and-cd-scoped-workflows.md
+[MIL-023]: ./milestones/mil-023-repository-description-length.md
+[RC-119]: ./sqa/reviews/rc-119-us-001-27.md
 [RC-106]: ./sqa/reviews/rc-106-us-001-21-23.md
 [1bc56f8]: https://git.tirsystem.com/TirSystem/github-action/commit/1bc56f8b771531f221f218fc00b147ecc73c051e
-[4b2740b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4b2740be3c5e85626bda44e1dd1e66d390133c01
 [c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231

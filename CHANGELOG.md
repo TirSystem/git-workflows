@@ -20,6 +20,10 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+### Added
+
+- The job `sync-metadata` of the scoped `cd.yml` reports a repository description outside the length that search engines accept as `::warning::[description]` with its length and the allowed range: at least 21 characters and at most the smaller of `157 - len(name)` and `146 - len(owner/name)` of the GitHub mirror (MIL-023). The run stays green and description and topics are copied as before; a repository without a mirror is checked too. The `CD` row of `guides/adoption-rules.md` names it. Editing a description starts no run: the next push to `main` or a manual start of `CD` copies it (`guides/onboarding.md`). Credentials: no new secret; no token and no description text is printed.
+
 ### Changed
 
 - The scoped `ci.yml` and `cd.yml` fetch their scripts at the major tag `v4` instead of `v3`. The job `sync-metadata` no longer passes `PAT_FOR_GITHUB`: the script of `v4` reads only `TOKEN_FOR_GITHUB_REPO`.

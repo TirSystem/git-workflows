@@ -1,4 +1,4 @@
-<!-- translation of Onboarding.md, source sha256 453290b94e6d -->
+<!-- translation of Onboarding.md, source sha256 72a00b9afe50 -->
 
 > Dette er en oversættelse af [`Onboarding`](Onboarding). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -26,9 +26,21 @@ Leveringen er automatisk, så et repository behøver ingen kopi af workflowet. S
    - `TOKEN_FOR_GITEA_REPO`
    - `TOKEN_FOR_GITHUB_REPO` (kun GitHub-tokenet)
 4. **Lever workflowet:** scoped workflows gælder for alle repositories på denne instans, så der er intet at kopiere. Kun hvor scoped levering ikke er sat op, kopieres `.gitea/scoped_workflows/cd.yml` (jobbet `sync-metadata` er en del af den) fra `TirSystem/git-workflows` til `.gitea/workflows/` i mål-repositoryet; fastlås kopien til en gennemgået version, og kopier igen, når den ændres.
-5. **Angiv en beskrivelse og emner** på Gitea-repositoryet, så der er noget at synkronisere.
-6. **Kør det én gang manuelt:** Actions, **CD**, Run workflow. En manuel start kører alle jobs i `CD`; milepælssynkroniseringen er en tørkørsel, medmindre inputtet `dry_run` sættes til false. Loggen fra jobbet `sync-metadata` skal slutte med `Synced description and topics to <owner>/<repo>.`, og GitHub-repositoryet skal vise samme beskrivelse og emner.
+5. **Angiv en beskrivelse og emner** på Gitea-repositoryet, så der er noget at synkronisere. Beskrivelsen er mindst 21 tegn og højst den mindste af `157 - len(name)` og `146 - len(owner/name)`, hvor `owner/name` er GitHub-mirrorets: søgemaskiner markerer en side, hvis metabeskrivelse ikke er 25 til 160 tegn, og hver host føjer repositorynavnet til den ([hvorfor](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/repository-settings.md#1-repository-settings)).
+6. **Kør det én gang manuelt:** Actions, **CD**, Run workflow. En manuel start kører alle jobs i `CD`; milepælssynkroniseringen er en tørkørsel, medmindre inputtet `dry_run` sættes til false. Loggen fra jobbet `sync-metadata` skal slutte med `Synced description and topics to <owner>/<repo>.`, og GitHub-repositoryet skal vise samme beskrivelse og emner. En linje `::warning::[description]` betyder, at beskrivelsen er uden for længden i trin 5; kørslen forbliver grøn.
 7. Hvis det fejler, brug [troubleshooting.md](Troubleshooting-da).
+
+## Hvornår en ændring når GitHub
+
+En redigering af beskrivelsen eller emnerne på Gitea starter ingen kørsel. GitHub-mirroret beholder den gamle tekst, indtil jobbet `sync-metadata` kører igen:
+
+| Hvad der sker | Kopierer ændringen |
+| --- | --- |
+| Et push til `main` | Ja |
+| En manuel start: Actions, **CD**, Run workflow | Ja; brug den lige efter en redigering |
+| Den daglige tidsplan (03:17 UTC), som `cd.yml` angiver | Ikke bekræftet: der blev ikke set nogen planlagt kørsel på denne instans 2026-11-26 |
+
+Jobbet venter på `CI` for den commit, det kører på. En rød `CI`-status, eller en der stadig afventer, når ventetiden udløber, stopper kørslen, og intet kopieres, så ret `CI` først.
 
 ## Publicér en wiki (valgfrit)
 

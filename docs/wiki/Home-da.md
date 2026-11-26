@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 b8cb50fd8ee1 -->
+<!-- translation of Home.md, source sha256 8e466670579f -->
 
 > Dette er en oversættelse af [`Home`](Home). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -286,6 +286,8 @@ deactivate Scan
 
 Et scoped workflow, den udgivende halvdel af pipelinen i ADR-0019. `changes` læser de stier, pushet ændrede; `wait-for-ci` aflæser committens status, til `CI / secret-scan`, `CI / validate`, `CI / opengrep` og `CI / release-check` for samme commit er grønne (instansen giver ingen hændelse, der starter et scoped workflow efter et andet), i op til 600 sekunder, som et repository kan ændre med variablen `CD_CI_WAIT_SECONDS`. En rød status stopper CD med det samme; en status, der stadig afventer efter ventetiden, stopper den, og det samme gør en manglende status ved et push, mens en tidsplan eller en manuel start fortsætter uden en manglende status. Derefter kører `release` (når `CHANGELOG.md` er ændret), `sync-milestones` (`docs/milestones/**` eller `docs/sqa/reviews/**`), `publish-wiki` (`docs/wiki/**`) og `sync-metadata` (hvert push) for deres egne stier, eller alle ved tidsplanen eller en manuel start. De bevarer scripts, hemmeligheder og tilvalg fra de workflows, de afløser; milepælssynkroniseringen er en prøvekørsel ved en manuel start, medmindre `dry_run` slås fra. Statussene er `CD / <job> (<event>)`; `CD` er ikke et krævet tjek. Det erstatter de scopede workflows `release.yml`, `sync-milestones.yml`, `publish-wiki-pages.yml` og `sync-github-metadata.yml` fra versionerne før 4.0.0 ([ADR-0019](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
 
+`sync-metadata` advarer også, uden at kørslen fejler, når beskrivelsen er uden for den længde, søgemaskiner accepterer ([repositoryindstillinger](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/repository-settings.md#1-repository-settings)). En redigering af beskrivelsen eller emnerne på Gitea starter ingen kørsel: det næste push til `main` eller en manuel start af `CD` kopierer ændringen ([onboarding](Onboarding-da#hvornår-en-ændring-når-github)).
+
 #### Workflow
 
 ```plantuml
@@ -372,7 +374,7 @@ Der skal ikke installeres afhængigheder; workflowet bruger kun Pythons standard
 
 ## Kørsel
 
-Workflows kører automatisk ved push til `main` og efter den daglige tidsplan. For at køre manuelt skal du starte **Sync GitHub mirror metadata** via `workflow_dispatch` fra fanen Actions i Gitea.
+Workflows kører automatisk ved push til `main`; `CD` angiver også en daglig tidsplan. For at køre manuelt skal du starte **CD** (jobbet `sync-metadata` synkroniserer beskrivelsen og emnerne) via `workflow_dispatch` fra fanen Actions i Gitea, for eksempel efter en redigering af beskrivelsen, som ikke selv starter en kørsel.
 
 
 ## Tests

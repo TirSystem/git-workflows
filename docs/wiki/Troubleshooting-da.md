@@ -1,4 +1,4 @@
-<!-- translation of Troubleshooting.md, source sha256 757937f298cc -->
+<!-- translation of Troubleshooting.md, source sha256 1efa6b80adbe -->
 
 > Dette er en oversættelse af [`Troubleshooting`](Troubleshooting). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -50,6 +50,8 @@ Kategorien fortæller, hvor du skal kigge. En fejl uden for scriptet (jobbet sta
 
 `WARNING: Gitea returned an invalid push mirror list; GitHub metadata was not synced.` Kørslen lykkes, men intet blev synkroniseret. Kontroller, at Gitea-versionen understøtter push mirror-API'et, og kør igen.
 
+`::warning::[description] The description of <repo> is <n> characters; search engines need <min> to <max> for this repository.` Kørslen lykkes, og teksten kopieres, som den er. Ret beskrivelsen på Gitea, så den er inden for intervallet ([hvorfor](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/repository-settings.md#1-repository-settings)), og start derefter `CD` manuelt.
+
 `<n> page(s) are in the wiki but not in <folder>/ and were kept ...` Kørslen lykkes. Sider, der kun findes i wikien, lades altid i fred.
 
 ## Runner-problemer
@@ -58,4 +60,4 @@ Se afsnittet [Runners](Onboarding-da#runners). Kort sagt: hvis kørslen bliver s
 
 ## Ny kørsel
 
-Brug **Run workflow** (`workflow_dispatch`), når årsagen er rettet. Synkroniseringen kan trygt gentages: den overskriver GitHub-beskrivelsen og -emnerne med værdierne fra Gitea.
+Brug **Run workflow** (`workflow_dispatch`), når årsagen er rettet. Synkroniseringen kan trygt gentages: den overskriver GitHub-beskrivelsen og -emnerne med værdierne fra Gitea. En redigering af beskrivelsen eller emnerne starter ikke selv en kørsel; se [Hvornår en ændring når GitHub](Onboarding-da#hvornår-en-ændring-når-github).

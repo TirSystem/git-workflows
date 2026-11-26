@@ -1,4 +1,4 @@
-<!-- translation of Onboarding.md, source sha256 453290b94e6d -->
+<!-- translation of Onboarding.md, source sha256 72a00b9afe50 -->
 
 > Ini ialah terjemahan [`Onboarding`](Onboarding). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -26,9 +26,21 @@ Penghantaran adalah automatik, jadi repositori tidak memerlukan salinan aliran k
    - `TOKEN_FOR_GITEA_REPO`
    - `TOKEN_FOR_GITHUB_REPO` (token GitHub sahaja)
 4. **Hantar aliran kerja:** scoped workflow terpakai pada setiap repositori dalam instans ini, jadi tiada apa yang perlu disalin. Hanya jika penghantaran scoped tidak disediakan, salin `.gitea/scoped_workflows/cd.yml` (job `sync-metadata` ialah sebahagian daripadanya) dari `TirSystem/git-workflows` ke `.gitea/workflows/` dalam repositori sasaran, sematkan salinan itu pada versi yang telah disemak dan salin semula apabila ia berubah.
-5. **Tetapkan penerangan dan topik** pada repositori Gitea, supaya ada sesuatu untuk disegerakkan.
-6. **Jalankan sekali secara manual:** Actions, **CD**, Run workflow. Permulaan manual menjalankan setiap job `CD`; penyegerakan milestone ialah larian percubaan melainkan input `dry_run` ditetapkan kepada false. Log job `sync-metadata` mesti berakhir dengan `Synced description and topics to <owner>/<repo>.` dan repositori GitHub mesti menunjukkan penerangan dan topik yang sama.
+5. **Tetapkan penerangan dan topik** pada repositori Gitea, supaya ada sesuatu untuk disegerakkan. Penerangan mestilah sekurang-kurangnya 21 aksara dan paling banyak nilai yang lebih kecil antara `157 - len(name)` dan `146 - len(owner/name)`, dengan `owner/name` ialah kepunyaan mirror GitHub: enjin carian menandakan halaman yang meta description-nya bukan 25 hingga 160 aksara, dan setiap hos menambah nama repositori padanya ([sebab](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/repository-settings.md#1-repository-settings)).
+6. **Jalankan sekali secara manual:** Actions, **CD**, Run workflow. Permulaan manual menjalankan setiap job `CD`; penyegerakan milestone ialah larian percubaan melainkan input `dry_run` ditetapkan kepada false. Log job `sync-metadata` mesti berakhir dengan `Synced description and topics to <owner>/<repo>.` dan repositori GitHub mesti menunjukkan penerangan dan topik yang sama. Baris `::warning::[description]` bermaksud penerangan berada di luar panjang dalam langkah 5; larian kekal hijau.
 7. Jika gagal, gunakan [troubleshooting.md](Troubleshooting-ms).
+
+## Bila suntingan sampai ke GitHub
+
+Menyunting penerangan atau topik pada Gitea tidak memulakan sebarang larian. Mirror GitHub mengekalkan teks lama sehingga job `sync-metadata` berjalan semula:
+
+| Apa yang berlaku | Menyalin suntingan |
+| --- | --- |
+| Push ke `main` | Ya |
+| Permulaan manual: Actions, **CD**, Run workflow | Ya; gunakannya sejurus selepas suntingan |
+| Jadual harian (03:17 UTC) yang diisytiharkan oleh `cd.yml` | Belum disahkan: tiada larian berjadual dilihat pada instans ini pada 2026-11-26 |
+
+Job ini menunggu `CI` bagi commit tempat ia berjalan. Status `CI` merah, atau yang masih belum selesai apabila tempoh menunggu tamat, menghentikan larian dan tiada apa-apa disalin, jadi betulkan `CI` dahulu.
 
 ## Menerbitkan wiki (pilihan)
 

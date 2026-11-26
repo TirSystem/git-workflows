@@ -291,6 +291,8 @@ deactivate Scan
 
 A scoped workflow, the publishing half of the pipeline of ADR-0019. `changes` reads the paths the push changed; `wait-for-ci` polls the commit status until `CI / secret-scan`, `CI / validate`, `CI / opengrep` and `CI / release-check` of the same commit are green (the instance gives no event that starts a scoped workflow after another one), up to 600 seconds, which a repository may change with the variable `CD_CI_WAIT_SECONDS`. A red status stops the CD at once; a status still pending after the wait stops it, and so does a missing one on a push, while a schedule or a manual start goes on without a missing one. Then `release` (when `CHANGELOG.md` changed), `sync-milestones` (`docs/milestones/**` or `docs/sqa/reviews/**`), `publish-wiki` (`docs/wiki/**`) and `sync-metadata` (every push) run for their own paths, or all of them on the schedule or a manual start. They keep the scripts, the secrets and the opt-ins of the workflows they replace; the milestone sync is a dry run on a manual start unless `dry_run` is turned off. The statuses are `CD / <job> (<event>)`; the `CD` is not a required check. It replaces the scoped workflows `release.yml`, `sync-milestones.yml`, `publish-wiki-pages.yml` and `sync-github-metadata.yml` of the versions before 4.0.0 ([ADR-0019](docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
 
+`sync-metadata` also warns, without failing the run, when the description is outside the length that search engines accept ([repository settings](guides/repository-settings.md#1-repository-settings)). Editing the description or the topics on Gitea starts no run: the next push to `main` or a manual start of `CD` copies the edit ([onboarding](guides/onboarding.md#when-an-edit-reaches-github)).
+
 #### 🔀 Workflow
 
 ```plantuml
@@ -374,7 +376,7 @@ No dependencies need to be installed; the workflow uses only the Python standard
 
 ## ▶️ Run
 
-Workflows run automatically on push to `main` and on the daily schedule. To run manually, trigger **CD** (the job `sync-metadata` syncs the description and topics) via `workflow_dispatch` from the Actions tab in Gitea.
+Workflows run automatically on push to `main`; `CD` also declares a daily schedule. To run manually, trigger **CD** (the job `sync-metadata` syncs the description and topics) via `workflow_dispatch` from the Actions tab in Gitea, for example after editing the description, which starts no run by itself.
 
 ## 🧪 Tests
 

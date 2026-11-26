@@ -51,6 +51,12 @@ settings.
 synced.` The run succeeds but nothing was synced. Check that the Gitea
 version supports the push mirror API and re-run.
 
+`::warning::[description] The description of <repo> is <n> characters; search
+engines need <min> to <max> for this repository.` The run succeeds and the text
+is copied as it is. Edit the description on Gitea so that it is inside that
+range ([why](repository-settings.md#1-repository-settings)), then start `CD` by
+hand.
+
 `<n> page(s) are in the wiki but not in <folder>/ and were kept ...` The run
 succeeds. Pages that exist only in the wiki are always left alone.
 
@@ -65,3 +71,5 @@ script, the runner image is missing a tool.
 Use **Run workflow** (`workflow_dispatch`) after fixing the cause. The sync is
 safe to repeat: it overwrites the GitHub description and topics with the
 Gitea values.
+An edit of the description or the topics starts no run by itself; see
+[When an edit reaches GitHub](onboarding.md#when-an-edit-reaches-github).

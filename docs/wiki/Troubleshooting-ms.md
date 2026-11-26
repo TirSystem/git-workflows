@@ -1,4 +1,4 @@
-<!-- translation of Troubleshooting.md, source sha256 757937f298cc -->
+<!-- translation of Troubleshooting.md, source sha256 1efa6b80adbe -->
 
 > Ini ialah terjemahan [`Troubleshooting`](Troubleshooting). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -50,6 +50,8 @@ Kategori menunjukkan di mana perlu dilihat. Kegagalan di luar skrip (kerja tidak
 
 `WARNING: Gitea returned an invalid push mirror list; GitHub metadata was not synced.` Larian berjaya tetapi tiada apa-apa disegerakkan. Semak bahawa versi Gitea menyokong API push mirror dan jalankan semula.
 
+`::warning::[description] The description of <repo> is <n> characters; search engines need <min> to <max> for this repository.` Larian berjaya dan teks disalin seadanya. Sunting penerangan pada Gitea supaya berada dalam julat itu ([sebab](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/repository-settings.md#1-repository-settings)), kemudian mulakan `CD` secara manual.
+
 `<n> page(s) are in the wiki but not in <folder>/ and were kept ...` Larian berjaya. Halaman yang hanya ada dalam wiki sentiasa dibiarkan.
 
 ## Masalah runner
@@ -58,4 +60,4 @@ Lihat bahagian [Runners](Onboarding-ms#runners). Ringkasnya: jika larian kekal `
 
 ## Menjalankan semula
 
-Gunakan **Run workflow** (`workflow_dispatch`) selepas puncanya dibetulkan. Penyegerakan selamat diulang: ia menimpa penerangan dan topik GitHub dengan nilai daripada Gitea.
+Gunakan **Run workflow** (`workflow_dispatch`) selepas puncanya dibetulkan. Penyegerakan selamat diulang: ia menimpa penerangan dan topik GitHub dengan nilai daripada Gitea. Suntingan pada penerangan atau topik tidak memulakan larian dengan sendirinya; lihat [Bila suntingan sampai ke GitHub](Onboarding-ms#bila-suntingan-sampai-ke-github).
