@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-21 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-021 row cites the user stories US-001.24 to US-001.26 (RC-112 action item); reviewed (RC-116), accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [c97a4c4] |
-| 2026-11-26 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-023 added (a repository description fits the search engine limit on Gitea and GitHub); reviewed (RC-118), accepted by S01 in chat on 2026-11-26 | pending |
+| 2026-11-26 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-023 added (a repository description fits the search engine limit on Gitea and GitHub); reviewed (RC-118), accepted by S01 in chat on 2026-11-26 | [e68a0dc] |
 
 ---
 
@@ -391,3 +391,4 @@ no tests, no release process.
 [d4901e0]: https://git.tirsystem.com/TirSystem/git-workflows/commit/d4901e026d9fdf0c3a9fb86f46a59bf1f73dc53b
 [4b2740b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4b2740be3c5e85626bda44e1dd1e66d390133c01
 [c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231
+[e68a0dc]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e68a0dc43b0c56d2caeb3002aa564199f40d0e8b

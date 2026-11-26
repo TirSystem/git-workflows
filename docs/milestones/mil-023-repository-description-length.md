@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-26 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version (prevention part of issue 380); reviewed (RC-118), accepted by S01 in chat on 2026-11-26 | pending |
+| 2026-11-26 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version (prevention part of issue 380); reviewed (RC-118), accepted by S01 in chat on 2026-11-26 | [e68a0dc] |
 
 ---
 
@@ -96,3 +96,4 @@ and the date is inside the plan window; accepted by S01 in chat on 2026-11-26.
 [MIL-002]: ./mil-002-onboarding-and-operations.md
 [MIL-021]: ./mil-021-ci-and-cd-scoped-workflows.md
 [RC-118]: ../sqa/reviews/rc-118-mil-023-pp-001.md
+[e68a0dc]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e68a0dc43b0c56d2caeb3002aa564199f40d0e8b

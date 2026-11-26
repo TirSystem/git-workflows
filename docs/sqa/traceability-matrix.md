@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-21 | Deprecated | Jens Tirsvad Nielsen | S01 | Added ADR-0019 and RC-117 (CI and CD as two scoped workflows); accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [fcd8ce2] |
-| 2026-11-26 | Accepted | Jens Tirsvad Nielsen | S01 | Added MIL-023 and RC-118 (repository description length); accepted by S01 in chat on 2026-11-26 | pending |
+| 2026-11-26 | Accepted | Jens Tirsvad Nielsen | S01 | Added MIL-023 and RC-118 (repository description length); accepted by S01 in chat on 2026-11-26 | [e68a0dc] |
 
 ---
 
@@ -378,3 +378,4 @@ updated whenever an artifact instance is created or reviewed.
 [6981d08]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6981d08d82d1399b5145a22ea296725f9f5beed6
 [e9b782d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e9b782dc0bc3984c66629047e00012024fd6ff93
 [fcd8ce2]: https://git.tirsystem.com/TirSystem/git-workflows/commit/fcd8ce2550bf64c05d2e02511835e40193bf5651
+[e68a0dc]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e68a0dc43b0c56d2caeb3002aa564199f40d0e8b
