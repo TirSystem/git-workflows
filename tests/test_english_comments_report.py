@@ -247,6 +247,15 @@ class TestWorkflow:
         assert call["inputs"]["scope"]["default"] == "changed"
         assert call["secrets"]["REPORT_TOKEN"]["required"] is False
 
+    def test_the_default_numpy_pins_match_the_test_requirements(self, document):
+        assert document[True]["workflow_call"]["inputs"]["numpy-version"]["default"] == ""
+        steps = {s.get("name"): s for s in document["jobs"]["english-comments"]["steps"]}
+        requirements = (WORKFLOW.parents[2] / "tests" / "requirements.txt").read_text(encoding="utf-8")
+        pins = [line for line in requirements.splitlines() if line.startswith("numpy==")]
+        assert len(pins) == 2
+        for pin in pins:
+            assert f"'{pin}'" in steps["Install the language detector"]["run"]
+
     def test_permissions_are_explicit_and_small(self, document):
         permissions = document["jobs"]["english-comments"]["permissions"]
         assert permissions == {"contents": "read", "issues": "write", "pull-requests": "write"}
