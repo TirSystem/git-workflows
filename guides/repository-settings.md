@@ -22,6 +22,7 @@ who wrote it; check the open questions at the end first.
 
 | Field | Value | Why |
 | --- | --- | --- |
+| `description` | at least 21 characters and at most the smaller of `157 - len(name)` and `146 - len(owner/name)` | Search engines flag a page whose meta description is not 25 to 160 characters; see below the table. |
 | `default_branch` | `main` | The workflows and the release process assume it. |
 | `private` | decided per repository | A public repository is also published to GitHub by the push mirror; see the open questions. |
 | `has_issues` | `true` | The `sync-milestones` job of `CD` creates the milestone issues. |
@@ -44,6 +45,17 @@ who wrote it; check the open questions at the end first.
 | `allow_rebase_update` | `false` | Updating a branch by rebase rewrites its signed commits. |
 | `default_update_style` | `merge` | |
 | `ignore_whitespace_conflicts` | `false` | |
+
+**Why the description has this length.** The host builds the meta description of a page from the
+repository description and adds text of its own:
+
+| Host | Pages | Meta description | Limit it sets |
+| --- | --- | --- | --- |
+| Gitea | the repository pages | `{name} - {description}` | at most `157 - len(name)` characters |
+| GitHub (the mirror) | the releases page | `{description} - Releases · {owner}/{name}` | at most `146 - len(owner/name)` characters |
+
+`owner/name` is that of the GitHub mirror. The other GitHub pages add less, so the two limits cover
+them. Measure the text that another host adds before applying the rule there.
 
 ## 2. Branch protection
 

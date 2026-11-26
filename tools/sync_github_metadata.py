@@ -9,6 +9,11 @@ environment:
     SOURCE_REPOSITORY      owner/repo of the repository whose metadata is synced
     TOKEN_FOR_GITHUB_REPO  the GitHub token, as clear text
 
+A description that would give a meta description outside what search engines
+accept is reported as ``::warning::[description] message`` with the allowed
+range (MIL-023). It is a warning: the run stays green and the description is
+copied as it is.
+
 Every failure is printed as ``ERROR: [category] message`` with the categories
 configuration, credentials, permissions and api; no secret value is printed.
 """
@@ -19,6 +24,20 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+
+# Search engines flag a meta description of fewer than 25 or more than 160
+# characters. The shortest text any host adds (a one-letter name and " - ")
+# makes 21 the safe minimum.
+META_DESCRIPTION_MAXIMUM = 160
+DESCRIPTION_MINIMUM = 21
+
+# What each host adds to the repository description in the meta description of
+# its longest page. Another host is one more entry here, and its repository in
+# warn_about_description; measure the text it adds before writing it.
+HOST_ADDED_TEXT = {
+    "gitea": "{name} - ",  # repository pages
+    "github": " - Releases · {owner}/{name}",  # releases page
+}
 
 
 class WorkflowError(RuntimeError):
@@ -140,7 +159,42 @@ def find_github_targets(mirrors):
     return targets[0]
 
 
-def main():
+def description_range(
+    repositories: dict[str, tuple[str, str]],
+) -> tuple[int, int]:
+    """Return the shortest and longest description that fit every host.
+
+    ``repositories`` maps a host of HOST_ADDED_TEXT to the (owner, name) it
+    serves.
+    """
+    longest_addition = max(
+        len(HOST_ADDED_TEXT[host].format(owner=owner, name=name))
+        for host, (owner, name) in repositories.items()
+    )
+    return DESCRIPTION_MINIMUM, META_DESCRIPTION_MAXIMUM - longest_addition
+
+
+def warn_about_description(
+    description: str | None,
+    source: tuple[str, str],
+    mirror: tuple[str, str] | None,
+) -> None:
+    """Warn when the description is outside the range."""
+    minimum, maximum = description_range(
+        {"gitea": source, "github": mirror or source}
+    )
+    length = len(description or "")
+    if minimum <= length <= maximum:
+        return
+    # The text itself is not printed: it could be read as a workflow command.
+    print(
+        f"::warning::[description] The description of {'/'.join(source)} is "
+        f"{length} characters; search engines need {minimum} to {maximum} for "
+        "this repository."
+    )
+
+
+def main() -> int:
     gitea_token = parse_gitea_token(os.environ.get("GITEA_CREDENTIALS"))
     source_owner, source_repo = split_repository(
         os.environ.get("SOURCE_REPOSITORY")
@@ -157,6 +211,15 @@ def main():
         f"{source_url}/push_mirrors",
         headers=gitea_headers,
     )
+    target = None
+    try:
+        if isinstance(mirrors, list):
+            target = find_github_targets(mirrors)
+    finally:
+        # Also when the mirrors end the run: Gitea serves the text anyway.
+        warn_about_description(
+            source.get("description"), (source_owner, source_repo), target
+        )
     if not isinstance(mirrors, list):
         print(
             "WARNING: Gitea returned an invalid push mirror list; "
@@ -164,7 +227,6 @@ def main():
         )
         return 0
 
-    target = find_github_targets(mirrors)
     if target is None:
         print(
             "No GitHub push mirror configured for "

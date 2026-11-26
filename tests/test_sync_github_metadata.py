@@ -3,6 +3,7 @@
 import io
 import json
 import urllib.error
+from typing import Any  # the loaded module namespace
 
 import pytest
 
@@ -297,5 +298,147 @@ class TestMain:
         sync["main"]()
 
         output = capsys.readouterr()
+        assert "gh-token" not in output.out + output.err
+        assert "gitea-token" not in output.out + output.err
+
+
+class TestDescriptionRange:
+    def test_the_github_releases_page_sets_the_limit_for_equal_names(
+        self, sync: dict[str, Any]
+    ) -> None:
+        repositories = {"gitea": ("Org", "repo"), "github": ("Org", "repo")}
+        # 160 - len(" - Releases · Org/repo"), shorter than 157 - len("repo")
+        assert sync["description_range"](repositories) == (21, 146 - len("Org/repo"))
+
+    def test_the_gitea_pages_set_the_limit_for_a_much_longer_name(
+        self, sync: dict[str, Any]
+    ) -> None:
+        repositories = {"gitea": ("Org", "n" * 60), "github": ("o", "r")}
+        assert sync["description_range"](repositories) == (21, 157 - 60)
+
+
+MIRROR = [{"remote_address": "git@github.com:Org/repo.git"}]
+LONG_NAME = "n" * 60
+
+
+class TestDescriptionWarning:
+    @staticmethod
+    def run(
+        sync: dict[str, Any], description: str | None, mirrors: object
+    ) -> "FakeApi":
+        api = FakeApi(mirrors, source={"description": description, "topics": []})
+        sync["request_json"] = api
+        assert sync["main"]() == 0
+        return api
+
+    @pytest.mark.parametrize(
+        ("source_name", "maximum"),
+        [
+            ("repo", 146 - len("Org/repo")),  # the GitHub limit is the smaller
+            (LONG_NAME, 157 - len(LONG_NAME)),  # the Gitea limit is the smaller
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("edge", "offset", "warns"),
+        [
+            ("minimum", -1, True),
+            ("minimum", 0, False),
+            ("maximum", 0, False),
+            ("maximum", 1, True),
+        ],
+    )
+    def test_warns_only_outside_the_range(
+        self,
+        sync: dict[str, Any],
+        environment: None,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+        source_name: str,
+        maximum: int,
+        edge: str,
+        offset: int,
+        warns: bool,
+    ) -> None:
+        monkeypatch.setenv("SOURCE_REPOSITORY", f"TirSystem/{source_name}")
+        length = (21 if edge == "minimum" else maximum) + offset
+
+        self.run(sync, "d" * length, MIRROR)
+
+        output = capsys.readouterr().out
+        assert ("::warning::[description]" in output) is warns
+        if warns:
+            assert f"is {length} characters" in output
+            assert f"need 21 to {maximum} " in output
+
+    @pytest.mark.parametrize("description", [None, ""])
+    def test_warns_about_an_empty_description(
+        self,
+        sync: dict[str, Any],
+        environment: None,
+        capsys: pytest.CaptureFixture[str],
+        description: str | None,
+    ) -> None:
+        self.run(sync, description, MIRROR)
+
+        assert "is 0 characters" in capsys.readouterr().out
+
+    def test_takes_the_owner_and_name_of_the_mirror(
+        self,
+        sync: dict[str, Any],
+        environment: None,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        mirrors = [{"remote_address": "https://github.com/A-Longer-Org/a-longer-repo"}]
+
+        self.run(sync, "short", mirrors)
+
+        maximum = 146 - len("A-Longer-Org/a-longer-repo")
+        assert f"need 21 to {maximum} " in capsys.readouterr().out
+
+    @pytest.mark.parametrize("mirrors", [[], {"message": "unexpected"}])
+    def test_checks_a_repository_whose_mirror_is_unknown(
+        self,
+        sync: dict[str, Any],
+        environment: None,
+        capsys: pytest.CaptureFixture[str],
+        mirrors: object,
+    ) -> None:
+        self.run(sync, "short", mirrors)
+
+        maximum = 146 - len("TirSystem/repo")
+        assert f"need 21 to {maximum} " in capsys.readouterr().out
+
+    def test_checks_before_failing_on_several_mirrors(
+        self,
+        sync: dict[str, Any],
+        environment: None,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        api = FakeApi(
+            [
+                {"remote_address": "https://github.com/Org/one.git"},
+                {"remote_address": "https://github.com/Org/two.git"},
+            ]
+        )
+        sync["request_json"] = api
+
+        with pytest.raises(RuntimeError, match="found 2"):
+            sync["main"]()
+
+        assert "::warning::[description]" in capsys.readouterr().out
+
+    def test_copies_a_description_outside_the_range_unchanged(
+        self,
+        sync: dict[str, Any],
+        environment: None,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        description = "d" * 400
+
+        api = self.run(sync, description, MIRROR)
+
+        assert api.calls[3][3] == {"description": description}
+        output = capsys.readouterr()
+        assert description not in output.out
         assert "gh-token" not in output.out + output.err
         assert "gitea-token" not in output.out + output.err

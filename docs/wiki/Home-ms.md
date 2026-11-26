@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 b8cb50fd8ee1 -->
+<!-- translation of Home.md, source sha256 8e466670579f -->
 
 > Ini ialah terjemahan [`Home`](Home). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -286,6 +286,8 @@ deactivate Scan
 
 Aliran kerja scoped, separuh penerbitan daripada saluran paip ADR-0019. `changes` membaca laluan yang diubah oleh push; `wait-for-ci` membaca status commit sehingga `CI / secret-scan`, `CI / validate`, `CI / opengrep` dan `CI / release-check` bagi commit yang sama hijau (instans tidak memberi peristiwa yang memulakan aliran kerja scoped selepas yang lain), sehingga 600 saat, yang boleh diubah oleh repositori dengan pemboleh ubah `CD_CI_WAIT_SECONDS`. Status merah menghentikan CD serta-merta; status yang masih belum selesai selepas menunggu menghentikannya, begitu juga status yang tiada pada push, manakala jadual atau permulaan manual diteruskan tanpa status yang tiada. Kemudian `release` (apabila `CHANGELOG.md` berubah), `sync-milestones` (`docs/milestones/**` atau `docs/sqa/reviews/**`), `publish-wiki` (`docs/wiki/**`) dan `sync-metadata` (setiap push) berjalan untuk laluan masing-masing, atau semuanya pada jadual atau permulaan manual. Ia mengekalkan skrip, rahsia dan pilihan ikut serta aliran kerja yang digantikannya; penyegerakan pencapaian ialah larian percubaan pada permulaan manual melainkan `dry_run` dimatikan. Statusnya ialah `CD / <job> (<event>)`; `CD` bukan semakan yang diwajibkan. Ia menggantikan aliran kerja scoped `release.yml`, `sync-milestones.yml`, `publish-wiki-pages.yml` dan `sync-github-metadata.yml` daripada versi sebelum 4.0.0 ([ADR-0019](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
 
+`sync-metadata` juga memberi amaran, tanpa menggagalkan larian, apabila penerangan berada di luar panjang yang diterima enjin carian ([tetapan repositori](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/repository-settings.md#1-repository-settings)). Menyunting penerangan atau topik pada Gitea tidak memulakan sebarang larian: push seterusnya ke `main` atau permulaan manual `CD` menyalin suntingan itu ([onboarding](Onboarding-ms#bila-suntingan-sampai-ke-github)).
+
 #### Aliran kerja
 
 ```plantuml
@@ -372,7 +374,7 @@ Tiada kebergantungan perlu dipasang; aliran kerja hanya menggunakan pustaka stan
 
 ## Jalankan
 
-Aliran kerja berjalan secara automatik pada push ke `main` dan mengikut jadual harian. Untuk menjalankannya secara manual, cetuskan **Sync GitHub mirror metadata** melalui `workflow_dispatch` dari tab Actions dalam Gitea.
+Aliran kerja berjalan secara automatik pada push ke `main`; `CD` juga mengisytiharkan jadual harian. Untuk menjalankannya secara manual, cetuskan **CD** (job `sync-metadata` menyegerakkan penerangan dan topik) melalui `workflow_dispatch` dari tab Actions dalam Gitea, contohnya selepas menyunting penerangan, yang dengan sendirinya tidak memulakan larian.
 
 
 ## Ujian

@@ -43,13 +43,34 @@ Delivery is automatic, so a repository needs no copy of the workflow. Secrets ar
    target repository, pin the copy to a reviewed version and re-copy when it
    changes.
 5. **Set a description and topics** on the Gitea repository, so there is
-   something to sync.
+   something to sync. The description is at least 21 characters and at most the
+   smaller of `157 - len(name)` and `146 - len(owner/name)`, where `owner/name`
+   is that of the GitHub mirror: search engines flag a page whose meta
+   description is not 25 to 160 characters, and each host adds the repository
+   name to it ([why](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/repository-settings.md#1-repository-settings)).
 6. **Run it once manually:** Actions, **CD**, Run workflow. A manual start
    runs every job of `CD`; the milestone sync is a dry run unless the input
    `dry_run` is set to false. The log of the job `sync-metadata` must end with
    `Synced description and topics to <owner>/<repo>.` and the GitHub repository
-   must show the same description and topics.
+   must show the same description and topics. A line
+   `::warning::[description]` means that the description is outside the length of
+   step 5; the run stays green.
 7. If it fails, use [troubleshooting.md](Troubleshooting).
+
+## When an edit reaches GitHub
+
+Editing the description or the topics on Gitea starts no run. The GitHub mirror
+keeps the old text until the job `sync-metadata` runs again:
+
+| What happens | Copies the edit |
+| --- | --- |
+| A push to `main` | Yes |
+| A manual start: Actions, **CD**, Run workflow | Yes; use this right after an edit |
+| The daily schedule (03:17 UTC) that `cd.yml` declares | Not confirmed: no scheduled run was seen on this instance on 2026-11-26 |
+
+The job waits for the `CI` of the commit it runs on. A red `CI` status, or one
+still pending when the wait ends, stops the run and nothing is copied, so fix
+`CI` first.
 
 ## Publish a wiki (optional)
 
