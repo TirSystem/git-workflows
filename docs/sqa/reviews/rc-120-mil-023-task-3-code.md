@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-26 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; accepted by S01 in chat on 2026-11-26 | pending |
+| 2026-11-26 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; accepted by S01 in chat on 2026-11-26 | [51fd9cf] |
 
 ---
 
@@ -66,3 +66,4 @@ None: no criterion fails and the verdict has no condition.
 [US-001]: ../../user-stories.md
 [RC-119]: ./rc-119-us-001-27.md
 [QC-PY-001]: ../../../framework/qc/code/qc-programming-python.md
+[51fd9cf]: https://git.tirsystem.com/TirSystem/git-workflows/commit/51fd9cf3e4b5076ea1732e3549a83e213abb74cd
