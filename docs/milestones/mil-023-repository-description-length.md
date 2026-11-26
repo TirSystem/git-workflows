@@ -1,0 +1,98 @@
+# MIL-023: A repository description fits the search engine limit on Gitea and GitHub
+
+## Metadata
+| Key | Value |
+| --- | --- |
+| ID | MIL-023 |
+| CrossReference | [BC-001], [US-001], [MIL-002], [MIL-021], [RC-118] |
+
+## Version History
+| Date | Status | Author | Reviewer | Change | Commit |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-26 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version (prevention part of issue 380); reviewed (RC-118), accepted by S01 in chat on 2026-11-26 | pending |
+
+---
+
+## Purpose
+
+Decide that a repository whose description would give a meta description outside 25 to 160
+characters is reported, and that a corrected description is known to reach the GitHub mirror.
+Bing flags such pages. Issue 380 records the cause: Gitea serves `{name} - {description}` and a
+GitHub releases page serves `{description} - Releases · {owner}/{repo}`. The 11 offending
+descriptions on `git.tirsystem.com` were corrected by hand on 2026-11-26, but no check stops a new
+repository from breaking the limit, and `tools/sync_github_metadata.py` copies the text unchecked.
+
+## Deliverable
+
+The length rule in `guides/repository-settings.md` and `guides/onboarding.md`: a description is at
+least 21 characters and at most the smaller of `157 - len(name)` and `146 - len(owner/name)`.
+`tools/sync_github_metadata.py` reports a description outside that range in the job `sync-metadata`
+with the allowed range, with offline tests. A verified answer to how a description edit reaches the
+GitHub mirror, written in the guides. The user story, the wiki pages in three languages, the
+adoption rule, the changelog entry and a minor release.
+
+Not in this milestone: requiring and validating a description before a repository is created
+(that belongs to `TirSystem/repo-foundry`), correcting the descriptions that are still too long
+(host changes by their owner), and an override of the Gitea page template on the instance.
+
+## Go / No-Go Criteria
+
+| # | Criterion (objectively checkable) | Go | No-Go |
+| --- | --- | --- | --- |
+| 1 | Both guides state the rule: `guides/repository-settings.md` has a `description` row in its repository settings and `guides/onboarding.md` states it where it asks for a description | Both give the minimum 21 and both maximum formulas | A guide has no rule or another one |
+| 2 | The check reports an empty, a too short and a too long description with its length and the allowed range of that repository, and is silent inside the range | Tests pass at 20 and 21 characters and at the maximum and one above it, for a case where the Gitea limit is the smaller and one where the GitHub limit is | A boundary is off, or the report gives no range |
+| 3 | The check runs for a repository with and without a GitHub push mirror; the GitHub limit uses the owner and name of the mirror when there is one, else those of the Gitea repository | Tests pass for both | A repository without a mirror is not checked |
+| 4 | The report is a warning: the run stays green, description and topics are copied as before, and no token is printed | Tests pass | A run turns red or a value is not copied because of the length |
+| 5 | A new repository without a valid description is reported on the host after the release | The log of the `sync-metadata` job of a new or scratch repository is read back and shows the warning | No warning in the log |
+| 6 | It is established from the host whether the daily schedule starts the scoped `CD` | The answer and its evidence are written in this milestone | It stays assumed |
+| 7 | A description edited on Gitea is on the GitHub mirror after the documented step | Gitea and GitHub are read back and are equal, and the guides name the step | GitHub keeps the old text, or the step is not written |
+| 8 | The guides, the README, `guides/adoption-rules.md`, the wiki pages in three languages and the changelog describe the check, and none claims a trigger that does not work | The offline tests pass, `python tools/build_wiki.py --check` is clean and `CI` is green | A document contradicts criterion 6, or a check fails |
+| 9 | The change is released as a minor version, made by merging the changelog | The tag, the release page and the major tag `v4` are read back through the API | A release made by hand, or `v4` not moved |
+
+## Dependencies
+
+| Depends on | Reason |
+| --- | --- |
+| Release 4.0.0 of [MIL-021] (delivered 2026-11-22), not its gate decision | The check runs in the job `sync-metadata` of `cd.yml`, which fetches its script at `v4`; it reaches the other repositories only when `v4` moves |
+| [MIL-002] | The onboarding guide that gets the rule |
+| S01 | Edits a description, starts `CD` by hand and creates the scratch repository, or gives the go-ahead for each; these are changes on the host |
+
+## Traceability
+
+| Business Case objective / KPI / user story | Reference |
+| --- | --- |
+| O1 (the metadata sync stays correct, tested and documented) | [BC-001] |
+| O3 (diagnosis documented: the report says what is wrong and what is allowed) | [BC-001] |
+| The mirror shows the Gitea metadata (US-001.01); a story for the report is added by task 1 | [US-001] |
+
+## Ownership
+
+| Role | Stakeholder ID (SA) |
+| --- | --- |
+| Owner | S05 |
+| Approving reviewer | S01 |
+
+## Target Date
+
+2026-12-04 — proposed by the author, one week from 2026-11-30; the Business Case sets no deadline
+and the date is inside the plan window; accepted by S01 in chat on 2026-11-26.
+
+## Tasks
+
+| # | Task | Summary | Needs its own Use Case/User Story? | Reference |
+| --- | --- | --- | --- | --- |
+| 1 | Write the user story for the description length report | US-001.27 in `docs/user-stories.md`: a DevOps professional is told which repository description is outside the range and what the range is, with its review record. | No | [US-001] |
+| 2 | State the description length rule in the guides | Add a `description` row to section 1 of `guides/repository-settings.md` and the rule to step 5 of `guides/onboarding.md`: at least 21 characters, at most the smaller of `157 - len(name)` and `146 - len(owner/name)`, with why (the text each host adds). Say that a new host needs its added text measured first. | No | |
+| 3 | Check the description length in the metadata sync | In `tools/sync_github_metadata.py`, report a description outside the range as a `::warning::` with its length and the allowed range, also when the run ends because there is no GitHub mirror or several; where there is one mirror, take its owner and name for the GitHub limit; then copy as before. Keep what each host adds to the text as one named table, so another host is one entry. Offline tests of criteria 2 to 4. The check is not put in `CI`: a description is not part of a change, so it must not block a pull request. | No | |
+| 4 | Find out whether the daily schedule starts the scoped CD | Of 1,055 runs read on 2026-11-26 in `git-workflows` (726), `sqa-and-qc` (213), `sqa-qc-checklists` (110) and `prime-numbers-c` (6) none is a scheduled one, and the API returns none for the event `schedule`. Look at the instance after 03:17 and at its log, record the answer here; if the schedule does not run, S01 decides whether documenting the manual start is enough or a scheduled job of this repository is planned as new work. | No | |
+| 5 | Confirm a description edit reaches the GitHub mirror | After an edit on Gitea (the corrections of 2026-11-26 can serve), start `CD` by hand and read the description back on both hosts; record whether a push, the schedule and the manual start each copy it, and that a red `CI` of the tip commit stops the copy. A manual start runs every job of `CD`; the milestone sync stays a dry run. | No | [US-001] |
+| 6 | Describe the check and how an edit reaches GitHub | README, `guides/onboarding.md`, `guides/troubleshooting.md`, the `CD` row of `guides/adoption-rules.md`, the wiki pages in three languages and an Added entry in `CHANGELOG.md`: editing a description starts nothing, so name the step that copies it, and correct any claim about the daily schedule that task 4 disproves. | No | |
+| 7 | Release the description check as a minor version | Merge the changelog entry, read the tag, the page and the major tag `v4` back, then try a new repository without a valid description and read the warning from its `CD` log (criteria 5 and 9). | No | |
+
+---
+
+[BC-001]: ../business-case.md
+[US-001]: ../user-stories.md
+[MIL-002]: ./mil-002-onboarding-and-operations.md
+[MIL-021]: ./mil-021-ci-and-cd-scoped-workflows.md
+[RC-118]: ../sqa/reviews/rc-118-mil-023-pp-001.md

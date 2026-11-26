@@ -4,19 +4,19 @@
 | Key | Value |
 | --- | --- |
 | ID | PP-001 |
-| CrossReference | [BC-001], [SA-001], [ADR-0002], [US-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-016], [MIL-017], [MIL-018], [MIL-019], [MIL-020], [MIL-021], [MIL-022], [RC-105], [RC-112], [RC-108], [RC-096], [RC-090] |
+| CrossReference | [BC-001], [SA-001], [ADR-0002], [US-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-016], [MIL-017], [MIL-018], [MIL-019], [MIL-020], [MIL-021], [MIL-022], [MIL-023], [RC-105], [RC-112], [RC-108], [RC-096], [RC-090], [RC-118] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-20 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-022 added (the GitHub token of the metadata workflow is TOKEN_FOR_GITHUB_REPO); reviewed (RC-113), accepted by S01 in chat on 2026-11-20 | [4def421] |
-| 2026-11-21 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-021 row cites the user stories US-001.24 to US-001.26 (RC-112 action item); reviewed (RC-116), accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [c97a4c4] |
+| 2026-11-21 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-021 row cites the user stories US-001.24 to US-001.26 (RC-112 action item); reviewed (RC-116), accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [c97a4c4] |
+| 2026-11-26 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-023 added (a repository description fits the search engine limit on Gitea and GitHub); reviewed (RC-118), accepted by S01 in chat on 2026-11-26 | pending |
 
 ---
 
 ## Purpose
 
-This plan schedules sixteen milestones that move the repository from one
+This plan schedules twenty-three milestones that move the repository from one
 workflow with known defects to a documented, versioned collection of shared
 workflows. The Business Case sets no deadline, so the dates are the plan's own; they were confirmed on 2026-10-10 by S01, standing in for S05 (ADR-0002).
 
@@ -34,6 +34,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 - MIL-020 (release when the changelog changes) runs from 2026-11-06 to its Target Date, 2026-11-13, proposed by the author; it amends ADR-0017 of MIL-018, which was released as 3.0.0 on 2026-10-29, so its dependency is met (the window of MIL-018 was corrected in RC-108). It traces to objective O4. The date is inside the plan window (last decision date 2026-12-26); S01 confirmed it in chat on 2026-11-06 by accepting the milestone (RC-105).
 - MIL-021 (CI and CD as two scoped workflows, with a credential scan first) runs from 2026-11-19 to its Target Date, 2026-12-11, proposed by the author; it needs MIL-016 to MIL-020, which are delivered, and renames every required status check, so it is released as 4.0.0 with a migration of the branch rules. It traces to objectives O4 and O8 and to a new objective O9 (a leaked credential stops the pipeline), added by its task 1. The date is inside the plan window (last decision date 2026-12-26); S01 confirms or moves it.
 - MIL-022 (the GitHub token of the metadata workflow is `TOKEN_FOR_GITHUB_REPO`) runs from 2026-11-23 to its Target Date, 2026-11-27, proposed by the author; it renames the secret `PAT_FOR_GITHUB` after the framework template (v0.25.0) and RepoFoundry, with no fallback, and is done before the metadata job of MIL-021 is written, so that MIL-021 uses the new name. It traces to objective O4. The date is inside the plan window; S01 confirms or moves it.
+- MIL-023 (a repository description fits the search engine limit on Gitea and GitHub) runs from 2026-11-30 to its Target Date, 2026-12-04, proposed by the author; it is a change recorded in issue 380 and needs release 4.0.0 of MIL-021 (delivered 2026-11-22), whose metadata job gets the check, not the gate decision of MIL-021; it runs in parallel with MIL-016, which does not touch that job. It traces to objectives O1 and O3. The date is inside the plan window; accepted by S01 in chat on 2026-11-26.
 - Work on a milestone starts only after its `MIL-*` document is `Accepted`.
 - Dates were confirmed on 2026-10-10 by S01, standing in for S05 (ADR-0002).
 
@@ -63,6 +64,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 | Release when the changelog changes | [MIL-020] | 2026-11-06 to 2026-11-13 | 2026-11-13 | S05 | None (technical tasks); US-001.21 to US-001.23 | The release starts on a push that changes `CHANGELOG.md`, waits for the validation of the same commit, and is a green no-op for a version already tagged; ADR-0017 amended; released by merging | Not created yet (the sync runs after acceptance) |
 | CI and CD as two scoped workflows, with a credential scan first | [MIL-021] | 2026-11-19 to 2026-12-11 | 2026-12-11 | S05 | US-001.24 to US-001.26 | `ci.yml` (credential scan first, then validate, scan and release check) and `cd.yml` (release, milestones, wiki, metadata); the six scoped files removed; ADR-0019; branch rules migrated; released as 4.0.0 | Not created yet (the sync runs after acceptance) |
 | The GitHub token of the metadata workflow is TOKEN_FOR_GITHUB_REPO | [MIL-022] | 2026-11-23 to 2026-11-27 | 2026-11-27 | S05 | None (technical tasks) | `sync-github-metadata` reads the secret `TOKEN_FOR_GITHUB_REPO` and no longer `PAT_FOR_GITHUB`; framework pin v0.25.0; documents and a Breaking changelog entry; the organization secret created by S01 before the merge | Not created yet (the sync runs after acceptance) |
+| A repository description fits the search engine limit | [MIL-023] | 2026-11-30 to 2026-12-04 | 2026-12-04 | S05 | US-001.27 (task 1 writes it) | The length rule in two guides, a warning from the metadata sync, a verified way for an edit to reach the GitHub mirror, released as the next minor | Not created yet (the sync runs after acceptance) |
 
 ```plantuml
 @startgantt
@@ -109,6 +111,8 @@ Project starts 2026-10-05
 [MIL-021 Go/No-Go] happens 2026-12-11
 [MIL-022 Token rename] starts 2026-11-23 and ends 2026-11-27
 [MIL-022 Go/No-Go] happens 2026-11-27
+[MIL-023 Description length] starts 2026-11-30 and ends 2026-12-04
+[MIL-023 Go/No-Go] happens 2026-12-04
 @endgantt
 ```
 
@@ -137,6 +141,7 @@ Project starts 2026-10-05
 | A release is made when the changelog of a repository changes, with no run started by hand | [MIL-020] |
 | The scoped checks run as one CI and one CD pipeline, and a credential stops the CI before its other checks | [MIL-021] |
 | The GitHub token of the metadata workflow has the name the framework gives it, `TOKEN_FOR_GITHUB_REPO` | [MIL-022] |
+| A repository description meets the search engine limit on Gitea and its GitHub mirror, and one that does not is reported | [MIL-023] |
 
 ## Dependencies
 
@@ -155,6 +160,7 @@ MIL-001 → MIL-002 → MIL-003 → MIL-004
                                   MIL-018 → MIL-020
                     MIL-019 + MIL-020 → MIL-021
                   (MIL-022 before the metadata job of MIL-021)
+                     MIL-002 + release 4.0.0 of MIL-021 → MIL-023
 ```
 
 A No-Go moves every later window by the rework time of the failed milestone.
@@ -178,6 +184,7 @@ A No-Go moves every later window by the rework time of the failed milestone.
 | A release started by a push races with the validation of the same commit, or releases an entry nobody meant to publish (MIL-020) | A release from an unchecked commit, or a tag made by a changelog edit | The release waits for `Validate / validate (push)` of the commit and refuses on red or timeout; only a new numbered entry without a tag releases; the pull request check keeps the changelog valid. |
 | Renaming the status checks blocks pull requests in every repository, or the credential scan blocks work on a finding nobody knew about (MIL-021) | Nobody can merge, or a repository is red on the day of the release | MIL-021 tasks 3 and 4 find out how the instance loads the scoped files and stage the switch-over; task 6 counts the findings of every repository before the scan fails anything; task 11 changes the branch rules after a dry run and the user's go-ahead |
 | The metadata workflow runs on `main` before the organization secret `TOKEN_FOR_GITHUB_REPO` exists, or a repository still has only `PAT_FOR_GITHUB` (MIL-022) | The nightly metadata run fails with "missing or empty", and the GitHub mirrors keep an old description | MIL-022 task 5 creates the new secret before the merge and keeps the old one until the run on `main` is green; the message names the new secret. |
+| A description is edited on Gitea and nothing copies it to the GitHub mirror until the next push or manual start, because the daily schedule may not start the scoped CD (MIL-023) | The mirror keeps an old, too long description, and Bing keeps reporting it | MIL-023 task 4 establishes whether the schedule runs and task 5 reads both hosts back; the guides name the step that copies an edit |
 
 ## Open Issues
 
@@ -364,10 +371,12 @@ no tests, no release process.
 [MIL-020]: ./milestones/mil-020-release-on-changelog-change.md
 [MIL-021]: ./milestones/mil-021-ci-and-cd-scoped-workflows.md
 [MIL-022]: ./milestones/mil-022-token-for-github-repo.md
+[MIL-023]: ./milestones/mil-023-repository-description-length.md
 [RC-105]: ./sqa/reviews/rc-105-mil-020-pp-001.md
 [RC-108]: ./sqa/reviews/rc-108-mil-018-window.md
 [RC-112]: ./sqa/reviews/rc-112-mil-021-pp-001.md
 [RC-096]: ./sqa/reviews/rc-096-mil-019-pp-001.md
+[RC-118]: ./sqa/reviews/rc-118-mil-023-pp-001.md
 [Milestone MIL-001]: https://git.tirsystem.com/TirSystem/github-action/milestone/18
 [Milestone MIL-002]: https://git.tirsystem.com/TirSystem/github-action/milestone/19
 [Milestone MIL-003]: https://git.tirsystem.com/TirSystem/github-action/milestone/20
@@ -381,5 +390,4 @@ no tests, no release process.
 [851b24c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/851b24c63a8cd8a054cb380c1396a20de0686161
 [d4901e0]: https://git.tirsystem.com/TirSystem/git-workflows/commit/d4901e026d9fdf0c3a9fb86f46a59bf1f73dc53b
 [4b2740b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4b2740be3c5e85626bda44e1dd1e66d390133c01
-[4def421]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4def421a449501efc3456832510feb0283f7e25a
 [c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231
