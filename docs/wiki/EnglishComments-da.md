@@ -1,4 +1,4 @@
-<!-- translation of EnglishComments.md, source sha256 729ac76dcb58 -->
+<!-- translation of EnglishComments.md, source sha256 46573940f770 -->
 
 > Dette er en oversættelse af [`EnglishComments`](EnglishComments). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -35,7 +35,7 @@ jobs:
 | `allowed-words-file` | | En fil i repositoryet med ord, der aldrig bedømmes, ét pr. linje; `#` starter en kommentar |
 | `threshold` | `0.6` | Sandsynligheden, over 0 og højst 1, hvorfra en kommentar regnes for ikke at være engelsk |
 | `min-words` | `3` | En kommentar med færre ord bedømmes ikke |
-| `langid-version`, `numpy-version` | `1.1.6`, `2.1.3` | De fastlåste pakker, detektoren bruger |
+| `langid-version`, `numpy-version` | `1.1.6`, tom: `2.1.3` under Python 3.11, `2.4.6` fra 3.11 | De fastlåste pakker, detektoren bruger |
 | `tools-ref` | den nuværende hovedversion | Det tag i dette repository, hvis scripts køres; fastlås det sammen med workflowet |
 
 Den valgfri secret `REPORT_TOKEN` er et Gitea-token, der må kommentere på pull

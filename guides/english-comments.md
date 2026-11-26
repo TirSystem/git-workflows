@@ -29,7 +29,7 @@ jobs:
 | `allowed-words-file` | | A file of the repository with words that are never judged, one per line, `#` starts a comment |
 | `threshold` | `0.6` | The probability, above 0 and at most 1, from which a comment counts as not English |
 | `min-words` | `3` | A comment with fewer words is not judged |
-| `langid-version`, `numpy-version` | `1.1.6`, `2.1.3` | The pinned packages the detector needs |
+| `langid-version`, `numpy-version` | `1.1.6`, empty: `2.1.3` below Python 3.11, `2.4.6` from 3.11 | The pinned packages the detector needs |
 | `tools-ref` | the current major | The tag of this repository whose scripts are run; pin it together with the workflow |
 
 The optional secret `REPORT_TOKEN` is a Gitea token that may comment on pull

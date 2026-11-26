@@ -28,6 +28,10 @@ Each release lists its changes in these groups, in this order:
 
 - The scoped `ci.yml` and `cd.yml` fetch their scripts at the major tag `v4` instead of `v3`. The job `sync-metadata` no longer passes `PAT_FOR_GITHUB`: the script of `v4` reads only `TOKEN_FOR_GITHUB_REPO`.
 
+### Fixed
+
+- Installing numpy took minutes on a job image with Python 3.14, because numpy 2.1.3 has no wheel for it and pip compiled it. `english-comments.yml` and `tests/requirements.txt` now take numpy 2.1.3 below Python 3.11 and 2.4.6 from 3.11. The input `numpy-version` defaults to empty, which picks between the two; a version a caller sets is used as before.
+
 ## [4.0.0] - 2026-11-22
 
 ### Breaking

@@ -4,4 +4,5 @@ coverage>=7,<8
 shellcheck-py==0.10.0.1
 shfmt-py==3.11.0.2
 langid==1.1.6
-numpy==2.1.3
+numpy==2.1.3; python_version < "3.11"
+numpy==2.4.6; python_version >= "3.11"

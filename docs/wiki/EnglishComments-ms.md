@@ -1,4 +1,4 @@
-<!-- translation of EnglishComments.md, source sha256 729ac76dcb58 -->
+<!-- translation of EnglishComments.md, source sha256 46573940f770 -->
 
 > Ini ialah terjemahan [`EnglishComments`](EnglishComments). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -36,7 +36,7 @@ jobs:
 | `allowed-words-file` | | Fail dalam repositori dengan perkataan yang tidak pernah dinilai, satu pada setiap baris; `#` memulakan komen |
 | `threshold` | `0.6` | Kebarangkalian, melebihi 0 dan paling banyak 1, yang mulai daripadanya sesuatu komen dianggap bukan bahasa Inggeris |
 | `min-words` | `3` | Komen dengan perkataan yang lebih sedikit tidak dinilai |
-| `langid-version`, `numpy-version` | `1.1.6`, `2.1.3` | Pakej tetap yang diperlukan oleh pengesan |
+| `langid-version`, `numpy-version` | `1.1.6`, kosong: `2.1.3` di bawah Python 3.11, `2.4.6` mulai 3.11 | Pakej tetap yang diperlukan oleh pengesan |
 | `tools-ref` | major semasa | Tag repositori ini yang skripnya dijalankan; tetapkan bersama aliran kerja |
 
 Secret pilihan `REPORT_TOKEN` ialah token Gitea yang boleh memberi komen pada pull
