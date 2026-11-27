@@ -20,6 +20,12 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.1.3] - 2026-11-28
+
+### Fixed
+
+- The milestone sync of a repository without the framework submodule could create duplicate milestones and issues when the git host did not answer (MIL-025). `tools/sync_milestones.py` now clones the framework release `v0.28.0`, whose `sync-project.sh` stops at the first failed request: a lookup that fails no longer reads as "does not exist", and a create or update that the host refuses ends the run instead of going on with the next one. The job was red for a refused request before and stays red; run it again to finish. A repository with its own `framework/` submodule runs its pinned script and gets the fix when it moves that pin to `v0.28.0`.
+
 ## [4.1.2] - 2026-11-27
 
 ### Fixed
