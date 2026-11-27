@@ -64,9 +64,12 @@ The log line names the source and the tag or commit it used.
 | Start | What happens |
 | --- | --- |
 | Push to the default branch that changes `docs/milestones/**` or `docs/sqa/reviews/**` | Publishes (`--apply`) |
-| Daily schedule (03:17 UTC) | Publishes |
 | Manual start of `CD` (Actions, `CD`, Run workflow) with `dry_run` on (the default) | Prints the plan and creates nothing |
 | Manual start with `dry_run` switched off | Publishes |
+
+Nothing publishes on a schedule: `cd.yml` declares a daily one, but Gitea does not
+support `schedule` in a scoped workflow. When a push did not publish an accepted
+milestone, start `CD` by hand with `dry_run` switched off.
 
 A manual start of `CD` runs every job of it; `dry_run` concerns only this job.
 The job starts after `wait-for-ci`, which waits until the four `CI` statuses of the

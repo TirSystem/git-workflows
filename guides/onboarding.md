@@ -60,7 +60,7 @@ keeps the old text until the job `sync-metadata` runs again:
 | --- | --- |
 | A push to `main` | Yes |
 | A manual start: Actions, **CD**, Run workflow | Yes; use this right after an edit |
-| The daily schedule (03:17 UTC) that `cd.yml` declares | Not confirmed: no scheduled run was seen on this instance on 2026-11-26 |
+| The daily schedule (03:17 UTC) that `cd.yml` declares | No: Gitea does not support `schedule` in a scoped workflow |
 
 The job waits for the `CI` of the commit it runs on. A red `CI` status, or one
 still pending when the wait ends, stops the run and nothing is copied, so fix

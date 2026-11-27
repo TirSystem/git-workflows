@@ -1,4 +1,4 @@
-<!-- translation of SyncMilestones.md, source sha256 f23043b4d9fa -->
+<!-- translation of SyncMilestones.md, source sha256 e95609e26b84 -->
 
 > Ini ialah terjemahan [`SyncMilestones`](SyncMilestones). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -66,9 +66,10 @@ Baris log menamakan sumber dan tag atau commit yang digunakan.
 | Permulaan | Apa yang berlaku |
 | --- | --- |
 | Push ke cabang lalai yang mengubah `docs/milestones/**` atau `docs/sqa/reviews/**` | Menerbitkan (`--apply`) |
-| Jadual harian (03:17 UTC) | Menerbitkan |
 | Permulaan manual `CD` (Actions, `CD`, Run workflow) dengan `dry_run` dihidupkan (lalai) | Mencetak pelan dan tidak mencipta apa-apa |
 | Permulaan manual dengan `dry_run` dimatikan | Menerbitkan |
+
+Tiada apa-apa diterbitkan mengikut jadual: `cd.yml` mengisytiharkan jadual harian, tetapi Gitea tidak menyokong `schedule` dalam aliran kerja scoped. Apabila push tidak menerbitkan pencapaian yang diterima, mulakan `CD` secara manual dengan `dry_run` dimatikan.
 
 Permulaan manual `CD` menjalankan setiap job di dalamnya; `dry_run` hanya
 berkaitan job ini. Job bermula selepas `wait-for-ci`, yang menunggu sehingga

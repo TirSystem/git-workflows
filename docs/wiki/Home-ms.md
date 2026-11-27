@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 8e466670579f -->
+<!-- translation of Home.md, source sha256 f39572be4478 -->
 
 > Ini ialah terjemahan [`Home`](Home). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -23,7 +23,7 @@ Terdapat lapan aliran kerja dalam repositori ini. Aliran kerja **scoped** dihant
 | Aliran kerja | Fail | Jenis | Bermula apabila | Tujuan |
 | --- | --- | --- | --- | --- |
 | CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push ke `main`, manual | Separuh semakan daripada saluran paip: `secret-scan` dahulu (Gitleaks; satu dapatan menggagalkan larian dan melangkau yang lain), kemudian `validate`, `opengrep` dan `release-check` serentak; statusnya ialah `CI / <job> (<event>)`. Ia menggantikan enam aliran kerja scoped dalam versi sebelum 4.0.0 (ADR-0019) |
-| CD | [`cd.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/cd.yml) | Scoped | push ke `main`, setiap hari 03:17 UTC, manual (penyegerakan pencapaian ialah larian percubaan secara lalai) | Separuh penerbitan daripada saluran paip: `changes` membaca laluan push, `wait-for-ci` menunggu empat status `CI` bagi commit itu, kemudian `release`, `sync-milestones`, `publish-wiki` dan `sync-metadata` berjalan untuk laluan masing-masing. Statusnya ialah `CD / <job> (<event>)`. Ia menggantikan enam aliran kerja scoped dalam versi sebelum 4.0.0 (ADR-0019) |
+| CD | [`cd.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/cd.yml) | Scoped | push ke `main`, manual (penyegerakan pencapaian ialah larian percubaan secara lalai) | Separuh penerbitan daripada saluran paip: `changes` membaca laluan push, `wait-for-ci` menunggu empat status `CI` bagi commit itu, kemudian `release`, `sync-milestones`, `publish-wiki` dan `sync-metadata` berjalan untuk laluan masing-masing. Statusnya ialah `CD / <job> (<event>)`. Ia menggantikan enam aliran kerja scoped dalam versi sebelum 4.0.0 (ADR-0019) |
 | Quality checks | [`quality-checks.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks.yml) | Boleh guna semula (`workflow_call`) | panggilan daripada repositori lain | Menjalankan ruff, mypy, shellcheck dan shfmt pada fail yang dijejaki dan tidak mengubah apa-apa |
 | Quality checks C++ | [`quality-checks-cpp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-cpp.yml) | Boleh guna semula (`workflow_call`) | panggilan daripada repositori lain | Menjalankan clang-format dan clang-tidy pada versi tepat pada fail C dan C++ yang dijejaki dan tidak mengubah apa-apa |
 | Quality checks C# | [`quality-checks-csharp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-csharp.yml) | Boleh guna semula (`workflow_call`) | panggilan daripada repositori lain | Menjalankan `dotnet format` dan `dotnet build` pada .NET SDK 10 atau lebih baharu yang tepat dan tidak mengubah apa-apa |
@@ -284,7 +284,7 @@ deactivate Scan
 
 ### CD
 
-Aliran kerja scoped, separuh penerbitan daripada saluran paip ADR-0019. `changes` membaca laluan yang diubah oleh push; `wait-for-ci` membaca status commit sehingga `CI / secret-scan`, `CI / validate`, `CI / opengrep` dan `CI / release-check` bagi commit yang sama hijau (instans tidak memberi peristiwa yang memulakan aliran kerja scoped selepas yang lain), sehingga 600 saat, yang boleh diubah oleh repositori dengan pemboleh ubah `CD_CI_WAIT_SECONDS`. Status merah menghentikan CD serta-merta; status yang masih belum selesai selepas menunggu menghentikannya, begitu juga status yang tiada pada push, manakala jadual atau permulaan manual diteruskan tanpa status yang tiada. Kemudian `release` (apabila `CHANGELOG.md` berubah), `sync-milestones` (`docs/milestones/**` atau `docs/sqa/reviews/**`), `publish-wiki` (`docs/wiki/**`) dan `sync-metadata` (setiap push) berjalan untuk laluan masing-masing, atau semuanya pada jadual atau permulaan manual. Ia mengekalkan skrip, rahsia dan pilihan ikut serta aliran kerja yang digantikannya; penyegerakan pencapaian ialah larian percubaan pada permulaan manual melainkan `dry_run` dimatikan. Statusnya ialah `CD / <job> (<event>)`; `CD` bukan semakan yang diwajibkan. Ia menggantikan aliran kerja scoped `release.yml`, `sync-milestones.yml`, `publish-wiki-pages.yml` dan `sync-github-metadata.yml` daripada versi sebelum 4.0.0 ([ADR-0019](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
+Aliran kerja scoped, separuh penerbitan daripada saluran paip ADR-0019. `changes` membaca laluan yang diubah oleh push; `wait-for-ci` membaca status commit sehingga `CI / secret-scan`, `CI / validate`, `CI / opengrep` dan `CI / release-check` bagi commit yang sama hijau (instans tidak memberi peristiwa yang memulakan aliran kerja scoped selepas yang lain), sehingga 600 saat, yang boleh diubah oleh repositori dengan pemboleh ubah `CD_CI_WAIT_SECONDS`. Status merah menghentikan CD serta-merta; status yang masih belum selesai selepas menunggu menghentikannya, begitu juga status yang tiada pada push, manakala permulaan manual diteruskan tanpa status yang tiada. Kemudian `release` (apabila `CHANGELOG.md` berubah), `sync-milestones` (`docs/milestones/**` atau `docs/sqa/reviews/**`), `publish-wiki` (`docs/wiki/**`) dan `sync-metadata` (setiap push) berjalan untuk laluan masing-masing, atau semuanya pada permulaan manual. `cd.yml` juga mengisytiharkan jadual harian, yang tidak pernah memulakan larian: Gitea tidak menyokong `schedule` dalam aliran kerja scoped. Ia mengekalkan skrip, rahsia dan pilihan ikut serta aliran kerja yang digantikannya; penyegerakan pencapaian ialah larian percubaan pada permulaan manual melainkan `dry_run` dimatikan. Statusnya ialah `CD / <job> (<event>)`; `CD` bukan semakan yang diwajibkan. Ia menggantikan aliran kerja scoped `release.yml`, `sync-milestones.yml`, `publish-wiki-pages.yml` dan `sync-github-metadata.yml` daripada versi sebelum 4.0.0 ([ADR-0019](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
 
 `sync-metadata` juga memberi amaran, tanpa menggagalkan larian, apabila penerangan berada di luar panjang yang diterima enjin carian ([tetapan repositori](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/repository-settings.md#1-repository-settings)). Menyunting penerangan atau topik pada Gitea tidak memulakan sebarang larian: push seterusnya ke `main` atau permulaan manual `CD` menyalin suntingan itu ([onboarding](Onboarding-ms#bila-suntingan-sampai-ke-github)).
 
@@ -296,7 +296,7 @@ title CD (scoped workflow)
 
 autonumber
 
-actor "Push to main,\nschedule or\nmanual start" as Event
+actor "Push to main or\nmanual start" as Event
 participant "Gitea Actions\nchanges, wait-for-ci" as Gate
 participant "Gitea Actions\nrelease, sync-milestones,\npublish-wiki, sync-metadata" as Jobs
 participant "Gitea commit status" as Status
@@ -374,7 +374,7 @@ Tiada kebergantungan perlu dipasang; aliran kerja hanya menggunakan pustaka stan
 
 ## Jalankan
 
-Aliran kerja berjalan secara automatik pada push ke `main`; `CD` juga mengisytiharkan jadual harian. Untuk menjalankannya secara manual, cetuskan **CD** (job `sync-metadata` menyegerakkan penerangan dan topik) melalui `workflow_dispatch` dari tab Actions dalam Gitea, contohnya selepas menyunting penerangan, yang dengan sendirinya tidak memulakan larian.
+Aliran kerja berjalan secara automatik pada push ke `main`. Jadual harian yang diisytiharkan oleh `cd.yml` tidak berjalan, kerana Gitea tidak menyokong `schedule` dalam aliran kerja scoped. Untuk menjalankannya secara manual, cetuskan **CD** (job `sync-metadata` menyegerakkan penerangan dan topik) melalui `workflow_dispatch` dari tab Actions dalam Gitea, contohnya selepas menyunting penerangan, yang dengan sendirinya tidak memulakan larian.
 
 
 ## Ujian
