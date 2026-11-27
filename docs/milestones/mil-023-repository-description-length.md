@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-27 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Task 8 and criterion 10: a CD started by hand fails on a commit with no status; fixed in a patch release (RC-122); the user accepted the addition in chat on 2026-11-27 | [37bde07] |
-| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Recorded the answer of task 5 and the evidence of criteria 5, 7, 9 and 10 (RC-124) | pending |
+| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Recorded the answer of task 5 and the evidence of criteria 5, 7, 9 and 10 (RC-124) | [2cd6c7a] |
 
 ---
 
@@ -153,3 +153,4 @@ are not affected. This is not part of this milestone and is left as follow-up wo
 [e68a0dc]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e68a0dc43b0c56d2caeb3002aa564199f40d0e8b
 [52383ec]: https://git.tirsystem.com/TirSystem/git-workflows/commit/52383ec582210d22fcb5de4519b8502033065ad0
 [37bde07]: https://git.tirsystem.com/TirSystem/git-workflows/commit/37bde0761fe758239e01eb361d62abd45b988564
+[2cd6c7a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/2cd6c7a43f59517a182e15980d4b63945534caa8
