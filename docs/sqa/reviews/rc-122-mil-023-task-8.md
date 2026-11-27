@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version | pending |
+| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version | [37bde07] |
 
 ---
 
@@ -46,3 +46,4 @@ None: no criterion fails and the verdict has no condition.
 
 [MIL-023]: ../../milestones/mil-023-repository-description-length.md
 [QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md
+[37bde07]: https://git.tirsystem.com/TirSystem/git-workflows/commit/37bde0761fe758239e01eb361d62abd45b988564

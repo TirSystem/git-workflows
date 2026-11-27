@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-27 | Deprecated | Jens Tirsvad Nielsen | S01 | Recorded the answer of task 4: the schedule does not start a scoped workflow (criterion 6); S01 decided to document the manual start only; accepted by S01 in chat on 2026-11-27 | [52383ec] |
-| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Task 8 and criterion 10: a CD started by hand fails on a commit with no status; fixed in a patch release (RC-122); the user accepted the addition in chat on 2026-11-27 | pending |
+| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Task 8 and criterion 10: a CD started by hand fails on a commit with no status; fixed in a patch release (RC-122); the user accepted the addition in chat on 2026-11-27 | [37bde07] |
 
 ---
 
@@ -122,3 +122,4 @@ manual start. The README, the guides, the wiki, the comments of `cd.yml` and
 [RC-122]: ../sqa/reviews/rc-122-mil-023-task-8.md
 [e68a0dc]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e68a0dc43b0c56d2caeb3002aa564199f40d0e8b
 [52383ec]: https://git.tirsystem.com/TirSystem/git-workflows/commit/52383ec582210d22fcb5de4519b8502033065ad0
+[37bde07]: https://git.tirsystem.com/TirSystem/git-workflows/commit/37bde0761fe758239e01eb361d62abd45b988564
