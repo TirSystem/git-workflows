@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-27 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-125), accepted by S01 in chat on 2026-11-27 | [b99b763] |
-| 2026-11-28 | Accepted | Jens Tirsvad Nielsen | S01 | Recorded the evidence of criteria 1 to 4; for S01 to review in the pull request | pending |
+| 2026-11-28 | Accepted | Jens Tirsvad Nielsen | S01 | Recorded the evidence of criteria 1 to 4; for S01 to review in the pull request | [5432acf] |
 
 ---
 
@@ -103,3 +103,4 @@ The gate decision of this milestone is left to S01.
 [MIL-023]: ./mil-023-repository-description-length.md
 [RC-125]: ../sqa/reviews/rc-125-mil-024-pp-001.md
 [b99b763]: https://git.tirsystem.com/TirSystem/git-workflows/commit/b99b7634b686bd25ed7ccd266772fc2fdd3aa5d6
+[5432acf]: https://git.tirsystem.com/TirSystem/git-workflows/commit/5432acfe58af5d830bc3132eb67f4d9786760383
