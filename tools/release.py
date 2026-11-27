@@ -19,6 +19,11 @@ green and writes nothing, so an edit of the changelog that adds no entry, and a
 second run, are safe. On a push, a commit that is no longer the tip is skipped
 the same way, because the newer commit has its own run.
 
+The changelog is the opt-in. A repository without CHANGELOG.md has nothing to
+release, so when no version and no CHANGELOG_FILE is given the run ends green
+before it asks for the token or calls the API: a manual start of CD runs this
+job in every repository (MIL-024).
+
 It then creates the release page (which creates the tag) from the changelog
 entry. From version 1.0.0 it also moves the major tag vMAJOR to the commit when
 the version is the highest of its major version; a 0.x release makes no major
@@ -305,12 +310,18 @@ def main(request=request_json, sleep=time.sleep, clock=time.monotonic):
     sha = (os.environ.get("RELEASE_SHA") or "").strip()
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise WorkflowError("configuration", "RELEASE_SHA must be the 40-character commit to release.")
+    requested = (os.environ.get("RELEASE_VERSION") or "").strip()
+    named_changelog = os.environ.get("CHANGELOG_FILE")
+    changelog_path = Path(named_changelog or "CHANGELOG.md")
+    # lexists: a broken link or a folder of that name is a fault to report, not a missing opt-in.
+    if not requested and not named_changelog and not os.path.lexists(changelog_path):
+        print(f"Nothing to release: this repository has no {changelog_path}.")
+        return 0
     token = (os.environ.get("RELEASE_CREDENTIALS") or "").strip()
     if not token:
         raise WorkflowError("configuration", "TOKEN_FOR_GITEA_RELEASE is missing or empty.")
     dry_run = (os.environ.get("RELEASE_DRY_RUN") or "true").strip().lower() != "false"
     context = os.environ.get("VALIDATION_CONTEXT") or DEFAULT_CONTEXT
-    changelog_path = Path(os.environ.get("CHANGELOG_FILE") or "CHANGELOG.md")
     event = (os.environ.get("RELEASE_EVENT") or "").strip()
     wait = parse_wait(os.environ.get("RELEASE_VALIDATION_WAIT_SECONDS"))
 
@@ -319,7 +330,6 @@ def main(request=request_json, sleep=time.sleep, clock=time.monotonic):
         text = changelog_path.read_text(encoding="utf-8")
     except OSError as error:
         raise WorkflowError("configuration", f"Cannot read {changelog_path}: {error}") from None
-    requested = (os.environ.get("RELEASE_VERSION") or "").strip()
     derived = not requested
     if derived:
         try:

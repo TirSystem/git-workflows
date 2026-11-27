@@ -82,7 +82,11 @@ status names changed with it, see
    in the Actions tab. A manual start runs the job `release` and also the other
    `CD` jobs (milestone sync, wiki publishing, metadata sync); the milestone sync
    is a dry run by default there (the input `dry_run` is `true`). It releases
-   the newest entry.
+   the newest entry. In a repository without `CHANGELOG.md` the job `release`
+   ends green and says that there is nothing to release: the changelog is the
+   opt-in, so the token is not asked for and nothing is read or written on the
+   host. A repository with the file stays red when it cannot be read, when it
+   has no released entry or when the secret is missing.
 
    What did not change: the opt-in, the secret `TOKEN_FOR_GITEA_RELEASE`, the
    version rules, `tools/release.py` and the criteria of the changelog check.

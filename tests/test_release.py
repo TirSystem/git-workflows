@@ -601,6 +601,52 @@ def test_a_run_by_hand_from_a_commit_that_is_not_the_tip_is_refused(env):
     assert "not the tip" in str(error.value)
 
 
+@pytest.fixture
+def no_changelog(env, tmp_path):
+    """A checkout without CHANGELOG.md, with the settings cd.yml passes: no version, no file name."""
+    folder = tmp_path / "repository"
+    folder.mkdir()
+    env.chdir(folder)
+    env.delenv("CHANGELOG_FILE")
+    env.delenv("RELEASE_VERSION")
+    return env
+
+
+@pytest.mark.parametrize("token", ["t" * 40, ""])
+def test_repository_without_a_changelog_has_nothing_to_release(no_changelog, capsys, token):
+    no_changelog.setenv("RELEASE_CREDENTIALS", token)
+    gitea = FakeGitea()
+    assert release.main(request=gitea) == 0
+    assert gitea.calls == []
+    assert "Nothing to release: this repository has no CHANGELOG.md." in capsys.readouterr().out
+
+
+def test_changelog_that_cannot_be_read_is_a_configuration_error(no_changelog, tmp_path):
+    (tmp_path / "repository" / "CHANGELOG.md").mkdir()
+    with pytest.raises(release.WorkflowError, match="Cannot read CHANGELOG.md") as error:
+        release.main(request=FakeGitea())
+    assert error.value.category == "configuration"
+
+
+def test_repository_with_a_changelog_still_needs_the_token(no_changelog, tmp_path):
+    (tmp_path / "repository" / "CHANGELOG.md").write_text(CHANGELOG, encoding="utf-8")
+    no_changelog.setenv("RELEASE_CREDENTIALS", "")
+    with pytest.raises(release.WorkflowError, match="TOKEN_FOR_GITEA_RELEASE") as error:
+        release.main(request=FakeGitea())
+    assert error.value.category == "configuration"
+
+
+@pytest.mark.parametrize(
+    ("setting", "value"), [("RELEASE_VERSION", "1.1.0"), ("CHANGELOG_FILE", "CHANGELOG.md")]
+)
+def test_named_version_or_changelog_without_the_file_is_an_error(no_changelog, setting, value):
+    no_changelog.setenv(setting, value)
+    gitea = FakeGitea()
+    with pytest.raises(release.WorkflowError, match="Cannot read CHANGELOG.md"):
+        release.main(request=gitea)
+    assert gitea.writes == []
+
+
 def test_a_commit_without_statuses_has_no_validation_run() -> None:
     def request(url: str, headers: dict[str, str]) -> dict[str, None]:
         return {"statuses": None}

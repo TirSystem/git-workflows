@@ -20,6 +20,12 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.1.2] - 2026-11-27
+
+### Fixed
+
+- A manual start of `CD` ended red on a repository without `CHANGELOG.md`: the job `release` failed with `[configuration] Cannot read CHANGELOG.md` (MIL-024). The changelog is the opt-in, so `tools/release.py` now says that there is nothing to release and ends green, before it asks for the token or calls the API. A repository with the file stays red as before, and so does a version or a `CHANGELOG_FILE` named by hand whose changelog is missing.
+
 ## [4.1.1] - 2026-11-27
 
 ### Fixed
