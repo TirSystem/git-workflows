@@ -1,4 +1,4 @@
-<!-- translation of Onboarding.md, source sha256 72a00b9afe50 -->
+<!-- translation of Onboarding.md, source sha256 d7dd1e12da64 -->
 
 > Ini ialah terjemahan [`Onboarding`](Onboarding). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -38,7 +38,7 @@ Menyunting penerangan atau topik pada Gitea tidak memulakan sebarang larian. Mir
 | --- | --- |
 | Push ke `main` | Ya |
 | Permulaan manual: Actions, **CD**, Run workflow | Ya; gunakannya sejurus selepas suntingan |
-| Jadual harian (03:17 UTC) yang diisytiharkan oleh `cd.yml` | Belum disahkan: tiada larian berjadual dilihat pada instans ini pada 2026-11-26 |
+| Jadual harian (03:17 UTC) yang diisytiharkan oleh `cd.yml` | Tidak: Gitea tidak menyokong `schedule` dalam aliran kerja scoped |
 
 Job ini menunggu `CI` bagi commit tempat ia berjalan. Status `CI` merah, atau yang masih belum selesai apabila tempoh menunggu tamat, menghentikan larian dan tiada apa-apa disalin, jadi betulkan `CI` dahulu.
 

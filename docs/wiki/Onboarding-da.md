@@ -1,4 +1,4 @@
-<!-- translation of Onboarding.md, source sha256 72a00b9afe50 -->
+<!-- translation of Onboarding.md, source sha256 d7dd1e12da64 -->
 
 > Dette er en oversættelse af [`Onboarding`](Onboarding). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -38,7 +38,7 @@ En redigering af beskrivelsen eller emnerne på Gitea starter ingen kørsel. Git
 | --- | --- |
 | Et push til `main` | Ja |
 | En manuel start: Actions, **CD**, Run workflow | Ja; brug den lige efter en redigering |
-| Den daglige tidsplan (03:17 UTC), som `cd.yml` angiver | Ikke bekræftet: der blev ikke set nogen planlagt kørsel på denne instans 2026-11-26 |
+| Den daglige tidsplan (03:17 UTC), som `cd.yml` angiver | Nej: Gitea understøtter ikke `schedule` i et scoped workflow |
 
 Jobbet venter på `CI` for den commit, det kører på. En rød `CI`-status, eller en der stadig afventer, når ventetiden udløber, stopper kørslen, og intet kopieres, så ret `CI` først.
 

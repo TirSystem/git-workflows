@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 8e466670579f -->
+<!-- translation of Home.md, source sha256 f39572be4478 -->
 
 > Dette er en oversættelse af [`Home`](Home). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -23,7 +23,7 @@ Der er otte workflows i dette repository. Et **scoped** workflow leveres af inst
 | Workflow | Fil | Type | Starter ved | Formål |
 | --- | --- | --- | --- | --- |
 | CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push til `main`, manual | Den kontrollerende halvdel af pipelinen: først `secret-scan` (Gitleaks; et fund får kørslen til at fejle og springer resten over), derefter `validate`, `opengrep` og `release-check` side om side; statussene er `CI / <job> (<event>)`. De erstatter de seks scoped workflows i versionerne før 4.0.0 (ADR-0019) |
-| CD | [`cd.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/cd.yml) | Scoped | push til `main`, dagligt 03:17 UTC, manual (milepælssynkroniseringen er som standard en prøvekørsel) | Pipelinens udgivende halvdel: `changes` læser pushets stier, `wait-for-ci` venter på de fire `CI`-statusser for committen, derefter kører `release`, `sync-milestones`, `publish-wiki` og `sync-metadata` for deres egne stier. Statussene er `CD / <job> (<event>)`. De erstatter de seks scoped workflows i versionerne før 4.0.0 (ADR-0019) |
+| CD | [`cd.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/cd.yml) | Scoped | push til `main`, manual (milepælssynkroniseringen er som standard en prøvekørsel) | Pipelinens udgivende halvdel: `changes` læser pushets stier, `wait-for-ci` venter på de fire `CI`-statusser for committen, derefter kører `release`, `sync-milestones`, `publish-wiki` og `sync-metadata` for deres egne stier. Statussene er `CD / <job> (<event>)`. De erstatter de seks scoped workflows i versionerne før 4.0.0 (ADR-0019) |
 | Quality checks | [`quality-checks.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks.yml) | Genbrugeligt (`workflow_call`) | et kald fra et andet repository | Kører ruff, mypy, shellcheck og shfmt på de sporede filer og ændrer intet |
 | Quality checks C++ | [`quality-checks-cpp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-cpp.yml) | Genbrugeligt (`workflow_call`) | et kald fra et andet repository | Kører clang-format og clang-tidy i præcise versioner på de sporede C- og C++-filer og ændrer intet |
 | Quality checks C# | [`quality-checks-csharp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-csharp.yml) | Genbrugeligt (`workflow_call`) | et kald fra et andet repository | Kører `dotnet format` og `dotnet build` på et præcist .NET SDK 10 eller nyere og ændrer intet |
@@ -284,7 +284,7 @@ deactivate Scan
 
 ### CD
 
-Et scoped workflow, den udgivende halvdel af pipelinen i ADR-0019. `changes` læser de stier, pushet ændrede; `wait-for-ci` aflæser committens status, til `CI / secret-scan`, `CI / validate`, `CI / opengrep` og `CI / release-check` for samme commit er grønne (instansen giver ingen hændelse, der starter et scoped workflow efter et andet), i op til 600 sekunder, som et repository kan ændre med variablen `CD_CI_WAIT_SECONDS`. En rød status stopper CD med det samme; en status, der stadig afventer efter ventetiden, stopper den, og det samme gør en manglende status ved et push, mens en tidsplan eller en manuel start fortsætter uden en manglende status. Derefter kører `release` (når `CHANGELOG.md` er ændret), `sync-milestones` (`docs/milestones/**` eller `docs/sqa/reviews/**`), `publish-wiki` (`docs/wiki/**`) og `sync-metadata` (hvert push) for deres egne stier, eller alle ved tidsplanen eller en manuel start. De bevarer scripts, hemmeligheder og tilvalg fra de workflows, de afløser; milepælssynkroniseringen er en prøvekørsel ved en manuel start, medmindre `dry_run` slås fra. Statussene er `CD / <job> (<event>)`; `CD` er ikke et krævet tjek. Det erstatter de scopede workflows `release.yml`, `sync-milestones.yml`, `publish-wiki-pages.yml` og `sync-github-metadata.yml` fra versionerne før 4.0.0 ([ADR-0019](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
+Et scoped workflow, den udgivende halvdel af pipelinen i ADR-0019. `changes` læser de stier, pushet ændrede; `wait-for-ci` aflæser committens status, til `CI / secret-scan`, `CI / validate`, `CI / opengrep` og `CI / release-check` for samme commit er grønne (instansen giver ingen hændelse, der starter et scoped workflow efter et andet), i op til 600 sekunder, som et repository kan ændre med variablen `CD_CI_WAIT_SECONDS`. En rød status stopper CD med det samme; en status, der stadig afventer efter ventetiden, stopper den, og det samme gør en manglende status ved et push, mens en manuel start fortsætter uden en manglende status. Derefter kører `release` (når `CHANGELOG.md` er ændret), `sync-milestones` (`docs/milestones/**` eller `docs/sqa/reviews/**`), `publish-wiki` (`docs/wiki/**`) og `sync-metadata` (hvert push) for deres egne stier, eller alle ved en manuel start. `cd.yml` angiver også en daglig tidsplan, som aldrig starter en kørsel: Gitea understøtter ikke `schedule` i et scoped workflow. De bevarer scripts, hemmeligheder og tilvalg fra de workflows, de afløser; milepælssynkroniseringen er en prøvekørsel ved en manuel start, medmindre `dry_run` slås fra. Statussene er `CD / <job> (<event>)`; `CD` er ikke et krævet tjek. Det erstatter de scopede workflows `release.yml`, `sync-milestones.yml`, `publish-wiki-pages.yml` og `sync-github-metadata.yml` fra versionerne før 4.0.0 ([ADR-0019](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
 
 `sync-metadata` advarer også, uden at kørslen fejler, når beskrivelsen er uden for den længde, søgemaskiner accepterer ([repositoryindstillinger](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/repository-settings.md#1-repository-settings)). En redigering af beskrivelsen eller emnerne på Gitea starter ingen kørsel: det næste push til `main` eller en manuel start af `CD` kopierer ændringen ([onboarding](Onboarding-da#hvornår-en-ændring-når-github)).
 
@@ -296,7 +296,7 @@ title CD (scoped workflow)
 
 autonumber
 
-actor "Push to main,\nschedule or\nmanual start" as Event
+actor "Push to main or\nmanual start" as Event
 participant "Gitea Actions\nchanges, wait-for-ci" as Gate
 participant "Gitea Actions\nrelease, sync-milestones,\npublish-wiki, sync-metadata" as Jobs
 participant "Gitea commit status" as Status
@@ -374,7 +374,7 @@ Der skal ikke installeres afhængigheder; workflowet bruger kun Pythons standard
 
 ## Kørsel
 
-Workflows kører automatisk ved push til `main`; `CD` angiver også en daglig tidsplan. For at køre manuelt skal du starte **CD** (jobbet `sync-metadata` synkroniserer beskrivelsen og emnerne) via `workflow_dispatch` fra fanen Actions i Gitea, for eksempel efter en redigering af beskrivelsen, som ikke selv starter en kørsel.
+Workflows kører automatisk ved push til `main`. Den daglige tidsplan, som `cd.yml` angiver, kører ikke, fordi Gitea ikke understøtter `schedule` i et scoped workflow. For at køre manuelt skal du starte **CD** (jobbet `sync-metadata` synkroniserer beskrivelsen og emnerne) via `workflow_dispatch` fra fanen Actions i Gitea, for eksempel efter en redigering af beskrivelsen, som ikke selv starter en kørsel.
 
 
 ## Tests

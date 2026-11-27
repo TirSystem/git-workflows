@@ -1,4 +1,4 @@
-<!-- translation of SyncMilestones.md, source sha256 f23043b4d9fa -->
+<!-- translation of SyncMilestones.md, source sha256 e95609e26b84 -->
 
 > Dette er en oversættelse af [`SyncMilestones`](SyncMilestones). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -63,9 +63,10 @@ Loglinjen nævner kilden og det tag eller den commit, der blev brugt.
 | Start | Hvad der sker |
 | --- | --- |
 | Push til standardgrenen, der ændrer `docs/milestones/**` eller `docs/sqa/reviews/**` | Publicerer (`--apply`) |
-| Dagligt skema (03:17 UTC) | Publicerer |
 | Manuel start af `CD` (Actions, `CD`, Run workflow) med `dry_run` slået til (standard) | Skriver planen og opretter intet |
 | Manuel start med `dry_run` slået fra | Publicerer |
+
+Intet publiceres efter en tidsplan: `cd.yml` angiver en daglig, men Gitea understøtter ikke `schedule` i et scoped workflow. Når et push ikke publicerede en accepteret milepæl, så start `CD` manuelt med `dry_run` slået fra.
 
 En manuel start af `CD` kører alle dets jobs; `dry_run` gælder kun dette job.
 Jobbet starter efter `wait-for-ci`, som venter, til de fire `CI`-statusser for

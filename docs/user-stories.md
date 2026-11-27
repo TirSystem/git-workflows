@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-21 | Deprecated | Jens Tirsvad Nielsen | S01 | Added US-001.24 to US-001.26 (a credential found before anything else, the pipeline shown as CI and CD, a push that concerns only some jobs; MIL-021 task 2); reviewed (RC-116), accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [c97a4c4] |
-| 2026-11-26 | Accepted | Jens Tirsvad Nielsen | S01 | Added US-001.27 (a description that search engines reject is reported, MIL-023 task 1); reviewed (RC-119), accepted by S01 in chat on 2026-11-26 | [51fd9cf] |
+| 2026-11-26 | Deprecated | Jens Tirsvad Nielsen | S01 | Added US-001.27 (a description that search engines reject is reported, MIL-023 task 1); reviewed (RC-119), accepted by S01 in chat on 2026-11-26 | [51fd9cf] |
+| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | S01 | US-001.26: the daily schedule is gone from its criteria, because it never starts a run (MIL-023 task 4); accepted by S01 in chat on 2026-11-27 | [52383ec] |
 
 ---
 
@@ -366,7 +366,7 @@ search engines accept (US-001.27). Stories for the wiki (MIL-005, MIL-006) are n
 **Acceptance Criteria**
 
 - Given a push that changes only `docs/wiki/**`, when the CD runs, then only the wiki job runs and the other jobs are shown as skipped.
-- Given the daily schedule or a manual start, when the CD runs, then every job runs, and a manual start of one job still works, with the preview mode of the milestone sync kept.
+- Given a manual start, when the CD runs, then every job runs, and a manual start of one job still works, with the preview mode of the milestone sync kept.
 
 | Traces to | Size | INVEST exceptions |
 | --- | --- | --- |
@@ -425,5 +425,5 @@ behaviour is tested rather than built.
 [RC-119]: ./sqa/reviews/rc-119-us-001-27.md
 [RC-106]: ./sqa/reviews/rc-106-us-001-21-23.md
 [1bc56f8]: https://git.tirsystem.com/TirSystem/github-action/commit/1bc56f8b771531f221f218fc00b147ecc73c051e
-[c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231
 [51fd9cf]: https://git.tirsystem.com/TirSystem/git-workflows/commit/51fd9cf3e4b5076ea1732e3549a83e213abb74cd
+[52383ec]: https://git.tirsystem.com/TirSystem/git-workflows/commit/52383ec582210d22fcb5de4519b8502033065ad0

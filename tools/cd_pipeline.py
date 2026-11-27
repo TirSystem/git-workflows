@@ -11,7 +11,8 @@ The workflow fetches this file into shared-scripts/ and runs one command per job
 changes: a push runs a job only when a path of that job changed (CHANGELOG.md for the release,
 docs/milestones/ and docs/sqa/reviews/ for the milestones, docs/wiki/ for the wiki); the metadata
 sync runs on every push. A schedule, a manual start, or a push whose changed files cannot be read
-(a force push) runs every job; the jobs are idempotent, so that is safe.
+(a force push) runs every job; the jobs are idempotent, so that is safe. cd.yml declares a
+schedule, but Gitea does not run it for a scoped workflow.
 
 wait: the contexts "CI / secret-scan", "CI / validate", "CI / opengrep" and "CI / release-check"
 (event push) of the commit are read from the commit status until each is green or the time is up.

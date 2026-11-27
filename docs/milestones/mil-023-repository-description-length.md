@@ -9,7 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-26 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version (prevention part of issue 380); reviewed (RC-118), accepted by S01 in chat on 2026-11-26 | [e68a0dc] |
+| 2026-11-26 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version (prevention part of issue 380); reviewed (RC-118), accepted by S01 in chat on 2026-11-26 | [e68a0dc] |
+| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | S01 | Recorded the answer of task 4: the schedule does not start a scoped workflow (criterion 6); S01 decided to document the manual start only; accepted by S01 in chat on 2026-11-27 | [52383ec] |
 
 ---
 
@@ -89,6 +90,25 @@ and the date is inside the plan window; accepted by S01 in chat on 2026-11-26.
 | 6 | Describe the check and how an edit reaches GitHub | README, `guides/onboarding.md`, `guides/troubleshooting.md`, the `CD` row of `guides/adoption-rules.md`, the wiki pages in three languages and an Added entry in `CHANGELOG.md`: editing a description starts nothing, so name the step that copies it, and correct any claim about the daily schedule that task 4 disproves. | No | |
 | 7 | Release the description check as a minor version | Merge the changelog entry, read the tag, the page and the major tag `v4` back, then try a new repository without a valid description and read the warning from its `CD` log (criteria 5 and 9). | No | |
 
+## Answer of task 4: the daily schedule does not start the scoped CD
+
+Read on 2026-11-27 after 05:00 UTC, so after that day's 03:17 UTC, on Gitea 28.3.0.
+
+| Evidence | Result |
+| --- | --- |
+| [Gitea documentation of scoped workflows](https://docs.gitea.com/usage/actions/scoped-workflows), section "Limitations" (28.x documentation, not the page of 28.3.0 itself) | "`on: schedule` and `on: workflow_run` are currently not supported as scoped workflow triggers." |
+| The runs of the 140 repositories the token sees, 8,201 in all | 18 were started by a schedule, none of them of a scoped workflow |
+| Those 18 | `.gitea/workflows/sync-github-metadata.yml`, a workflow of the repository itself, in `Tirsvad-Udemy-100-days-of-code/001-band-name-generator`, daily from 2026-10-28 to 2026-11-14 (the folder is gone now) |
+
+So the instance runs schedules, but not one declared in a scoped workflow: the `schedule` of
+`cd.yml` does nothing. The log of the host was not read.
+
+Decided by S01 in chat on 2026-11-27: document the manual start only; no scheduled job is
+planned. The trigger stays declared in `cd.yml`, where a comment says it never starts a run.
+Anything left to it, such as publishing an accepted milestone that no push published, needs a
+manual start. The README, the guides, the wiki, the comments of `cd.yml` and
+`tools/cd_pipeline.py`, ADR-0019, [US-001] and UC-001 say so.
+
 ---
 
 [BC-001]: ../business-case.md
@@ -97,3 +117,4 @@ and the date is inside the plan window; accepted by S01 in chat on 2026-11-26.
 [MIL-021]: ./mil-021-ci-and-cd-scoped-workflows.md
 [RC-118]: ../sqa/reviews/rc-118-mil-023-pp-001.md
 [e68a0dc]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e68a0dc43b0c56d2caeb3002aa564199f40d0e8b
+[52383ec]: https://git.tirsystem.com/TirSystem/git-workflows/commit/52383ec582210d22fcb5de4519b8502033065ad0
