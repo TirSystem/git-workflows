@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-21 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-117), accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [fcd8ce2] |
-| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: the daily schedule never starts a run, because Gitea does not support it in a scoped workflow (MIL-023 task 4); accepted by S01 in chat on 2026-11-27 | pending |
+| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: the daily schedule never starts a run, because Gitea does not support it in a scoped workflow (MIL-023 task 4); accepted by S01 in chat on 2026-11-27 | [52383ec] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -168,3 +168,4 @@ The rules that follow from it:
 [MIL-023]: ../milestones/mil-023-repository-description-length.md
 [RC-117]: ../sqa/reviews/rc-117-adr-0019.md
 [fcd8ce2]: https://git.tirsystem.com/TirSystem/git-workflows/commit/fcd8ce2550bf64c05d2e02511835e40193bf5651
+[52383ec]: https://git.tirsystem.com/TirSystem/git-workflows/commit/52383ec582210d22fcb5de4519b8502033065ad0

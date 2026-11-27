@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; accepted by S01 in chat on 2026-11-27 | pending |
+| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; accepted by S01 in chat on 2026-11-27 | [52383ec] |
 
 ---
 
@@ -74,3 +74,4 @@ None: no criterion fails and the verdict has no condition.
 [QC-ADR-001]: ../../../framework/qc/artifacts/qc-adr.md
 [QC-US-001]: ../../../framework/qc/artifacts/qc-user-story.md
 [QC-UC-001]: ../../../framework/qc/artifacts/qc-use-case.md
+[52383ec]: https://git.tirsystem.com/TirSystem/git-workflows/commit/52383ec582210d22fcb5de4519b8502033065ad0

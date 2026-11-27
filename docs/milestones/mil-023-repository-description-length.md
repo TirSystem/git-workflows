@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-26 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version (prevention part of issue 380); reviewed (RC-118), accepted by S01 in chat on 2026-11-26 | [e68a0dc] |
-| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | S01 | Recorded the answer of task 4: the schedule does not start a scoped workflow (criterion 6); S01 decided to document the manual start only; accepted by S01 in chat on 2026-11-27 | pending |
+| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | S01 | Recorded the answer of task 4: the schedule does not start a scoped workflow (criterion 6); S01 decided to document the manual start only; accepted by S01 in chat on 2026-11-27 | [52383ec] |
 
 ---
 
@@ -117,3 +117,4 @@ manual start. The README, the guides, the wiki, the comments of `cd.yml` and
 [MIL-021]: ./mil-021-ci-and-cd-scoped-workflows.md
 [RC-118]: ../sqa/reviews/rc-118-mil-023-pp-001.md
 [e68a0dc]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e68a0dc43b0c56d2caeb3002aa564199f40d0e8b
+[52383ec]: https://git.tirsystem.com/TirSystem/git-workflows/commit/52383ec582210d22fcb5de4519b8502033065ad0

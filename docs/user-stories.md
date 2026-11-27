@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-26 | Deprecated | Jens Tirsvad Nielsen | S01 | Added US-001.27 (a description that search engines reject is reported, MIL-023 task 1); reviewed (RC-119), accepted by S01 in chat on 2026-11-26 | [51fd9cf] |
-| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | S01 | US-001.26: the daily schedule is gone from its criteria, because it never starts a run (MIL-023 task 4); accepted by S01 in chat on 2026-11-27 | pending |
+| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | S01 | US-001.26: the daily schedule is gone from its criteria, because it never starts a run (MIL-023 task 4); accepted by S01 in chat on 2026-11-27 | [52383ec] |
 
 ---
 
@@ -426,3 +426,4 @@ behaviour is tested rather than built.
 [RC-106]: ./sqa/reviews/rc-106-us-001-21-23.md
 [1bc56f8]: https://git.tirsystem.com/TirSystem/github-action/commit/1bc56f8b771531f221f218fc00b147ecc73c051e
 [51fd9cf]: https://git.tirsystem.com/TirSystem/git-workflows/commit/51fd9cf3e4b5076ea1732e3549a83e213abb74cd
+[52383ec]: https://git.tirsystem.com/TirSystem/git-workflows/commit/52383ec582210d22fcb5de4519b8502033065ad0
