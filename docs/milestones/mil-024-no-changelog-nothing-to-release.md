@@ -9,7 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-125), accepted by S01 in chat on 2026-11-27 | [b99b763] |
+| 2026-11-27 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-125), accepted by S01 in chat on 2026-11-27 | [b99b763] |
+| 2026-11-28 | Accepted | Jens Tirsvad Nielsen | S01 | Recorded the evidence of criteria 1 to 4; for S01 to review in the pull request | [5432acf] |
 
 ---
 
@@ -77,6 +78,24 @@ and the date is inside the plan window; accepted by S01 in chat on 2026-11-27.
 
 ---
 
+## Evidence of tasks 1 and 2
+
+Read on 2026-11-27.
+
+| Criterion | Evidence |
+| --- | --- |
+| 1, 2 | The offline tests of `tests/test_release.py`, green in `CI` of pull request 407 |
+| 3 | `guides/release-process.md` and the changelog entry of 4.1.2; `python tools/build_wiki.py --check` was clean and the `CI` checks of pull request 407 were green. The README and the wiki pages had no claim to correct |
+| 4 | Pull request 407 merged at `2a17b79`. The tag `v4.1.2`, its release page and `v4` read back at that commit. Run 11135 of `iac-node-forge-winui3`, attempt 2, is green in all six jobs; the job `release` checks out `v4` at `2a17b79` and logs `Nothing to release: this repository has no CHANGELOG.md.` |
+
+Attempt 2 of criterion 4 is a rerun, not a new start by hand: the API of the host answered 404 to a
+dispatch of the scoped `cd.yml`. The rerun repeats the manual start of attempt 1 (the red run of
+the Purpose) on the same commit `f853248`, with the scripts fetched again at `v4`.
+
+The gate decision of this milestone is left to S01.
+
+---
+
 [BC-001]: ../business-case.md
 [US-001]: ../user-stories.md
 [MIL-020]: ./mil-020-release-on-changelog-change.md
@@ -84,3 +103,4 @@ and the date is inside the plan window; accepted by S01 in chat on 2026-11-27.
 [MIL-023]: ./mil-023-repository-description-length.md
 [RC-125]: ../sqa/reviews/rc-125-mil-024-pp-001.md
 [b99b763]: https://git.tirsystem.com/TirSystem/git-workflows/commit/b99b7634b686bd25ed7ccd266772fc2fdd3aa5d6
+[5432acf]: https://git.tirsystem.com/TirSystem/git-workflows/commit/5432acfe58af5d830bc3132eb67f4d9786760383
