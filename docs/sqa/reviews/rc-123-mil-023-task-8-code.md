@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version | pending |
+| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version | [f5eddbc] |
 
 ---
 
@@ -59,3 +59,4 @@ None: no criterion fails and the verdict has no condition.
 [MIL-023]: ../../milestones/mil-023-repository-description-length.md
 [QC-PY-001]: ../../../framework/qc/code/qc-programming-python.md
 [RC-122]: ./rc-122-mil-023-task-8.md
+[f5eddbc]: https://git.tirsystem.com/TirSystem/git-workflows/commit/f5eddbc1d50395f0127a5882e847f213d77892f0
