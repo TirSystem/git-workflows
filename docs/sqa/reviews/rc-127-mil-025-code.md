@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-28 | Proposed | Jens Tirsvad Nielsen | S01 | Initial version | pending |
+| 2026-11-28 | Proposed | Jens Tirsvad Nielsen | S01 | Initial version | [fe3d210] |
 
 ---
 
@@ -60,3 +60,4 @@ None: no criterion fails and the verdict has no condition.
 [MIL-025]: ../../milestones/mil-025-milestone-sync-framework-v0-28-0.md
 [QC-PY-001]: ../../../framework/qc/code/qc-programming-python.md
 [RC-126]: ./rc-126-mil-025-pp-001.md
+[fe3d210]: https://git.tirsystem.com/TirSystem/git-workflows/commit/fe3d210a3e5e13ff44ea5f2d851e265e21ae6da4

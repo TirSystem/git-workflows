@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-28 | Accepted | Jens Tirsvad Nielsen | S01 | Added MIL-025 and RC-126; accepted by S01 in chat on 2026-11-28 | pending |
-| 2026-11-28 | Proposed | Jens Tirsvad Nielsen | S01 | Added RC-127 (the code of MIL-025) | pending |
+| 2026-11-28 | Accepted | Jens Tirsvad Nielsen | S01 | Added MIL-025 and RC-126; accepted by S01 in chat on 2026-11-28 | [fe3d210] |
+| 2026-11-28 | Proposed | Jens Tirsvad Nielsen | S01 | Added RC-127 (the code of MIL-025) | [fe3d210] |
 
 ---
 
@@ -394,3 +394,4 @@ updated whenever an artifact instance is created or reviewed.
 [6981d08]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6981d08d82d1399b5145a22ea296725f9f5beed6
 [e9b782d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e9b782dc0bc3984c66629047e00012024fd6ff93
 [51fd9cf]: https://git.tirsystem.com/TirSystem/git-workflows/commit/51fd9cf3e4b5076ea1732e3549a83e213abb74cd
+[fe3d210]: https://git.tirsystem.com/TirSystem/git-workflows/commit/fe3d210a3e5e13ff44ea5f2d851e265e21ae6da4

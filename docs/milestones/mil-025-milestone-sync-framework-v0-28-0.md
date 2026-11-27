@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-28 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-126), accepted by S01 in chat on 2026-11-28 | pending |
+| 2026-11-28 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-126), accepted by S01 in chat on 2026-11-28 | [fe3d210] |
 
 ---
 
@@ -79,3 +79,4 @@ and the date is inside the plan window; accepted by S01 in chat on 2026-11-28.
 [BC-001]: ../business-case.md
 [PP-001]: ../project-plan.md
 [MIL-019]: ./mil-019-scoped-milestone-sync.md
+[fe3d210]: https://git.tirsystem.com/TirSystem/git-workflows/commit/fe3d210a3e5e13ff44ea5f2d851e265e21ae6da4
