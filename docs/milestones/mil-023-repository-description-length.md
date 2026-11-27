@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | MIL-023 |
-| CrossReference | [BC-001], [US-001], [MIL-002], [MIL-021], [RC-118], [RC-122] |
+| CrossReference | [BC-001], [US-001], [MIL-002], [MIL-021], [RC-118], [RC-122], [RC-124] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-27 | Deprecated | Jens Tirsvad Nielsen | S01 | Recorded the answer of task 4: the schedule does not start a scoped workflow (criterion 6); S01 decided to document the manual start only; accepted by S01 in chat on 2026-11-27 | [52383ec] |
-| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Task 8 and criterion 10: a CD started by hand fails on a commit with no status; fixed in a patch release (RC-122); the user accepted the addition in chat on 2026-11-27 | [37bde07] |
+| 2026-11-27 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Task 8 and criterion 10: a CD started by hand fails on a commit with no status; fixed in a patch release (RC-122); the user accepted the addition in chat on 2026-11-27 | [37bde07] |
+| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Recorded the answer of task 5 and the evidence of criteria 5, 7, 9 and 10 (RC-124) | [2cd6c7a] |
 
 ---
 
@@ -112,6 +112,35 @@ Anything left to it, such as publishing an accepted milestone that no push publi
 manual start. The README, the guides, the wiki, the comments of `cd.yml` and
 `tools/cd_pipeline.py`, ADR-0019, [US-001] and UC-001 say so.
 
+## Answer of task 5: how an edit on Gitea reaches the GitHub mirror
+
+Read on 2026-11-27.
+
+| Trigger | Copies the edit | Evidence |
+| --- | --- | --- |
+| A push to `main` | Yes | Run 11118 of `git-workflows`: `sync-metadata` logs `Synced description and topics to TirSystem/git-workflows.` |
+| A manual start of `CD` | Yes, from release 4.1.1 | Run 11135 of `iac-node-forge-winui3`; see below |
+| The daily schedule | No | The answer of task 4 |
+| A red `CI` of the tip commit | Stops the copy | Run 11122 of `scratch-ci-probe`, with a deliberately broken shell script: `wait-for-ci` fails on `CI / validate (push)` and `sync-metadata` is skipped. Reverted; run 11124 is green |
+
+`iac-node-forge-winui3` got its description in the corrections of 2026-11-26 (issue 380), and its
+GitHub mirror still had none on 2026-11-27: an edit alone copies nothing. After the manual start,
+Gitea and GitHub were read back and are equal (description and topics). `iac-node-forge` and
+`iac-node-forge-py` had no description on GitHub either and were left as they are.
+
+## Evidence of tasks 7 and 8
+
+| Criterion | Evidence |
+| --- | --- |
+| 5 | Run 11120 of `scratch-ci-probe`, its description emptied for the test and restored after it: `::warning::[description] The description of TirSystem/scratch-ci-probe is 0 characters; search engines need 21 to 120 for this repository.` The run is green |
+| 7 | The answer of task 5; the guides name the push and the manual start (`guides/onboarding.md`) |
+| 9 | Release 4.1.0: tag `v4.1.0`, its release page and `v4` read back at `aafc257`. The patch 4.1.1 (task 8) was released the same way at `4fd369a` |
+| 10 | Before: run 11126 of `iac-node-forge-winui3` stops in `wait-for-ci` with `TypeError: 'NoneType' object is not iterable`. After 4.1.1: run 11135 reports the four `CI` statuses as not reported, `wait-for-ci` is green and `sync-metadata` copies |
+
+Run 11135 still ends red: on a manual start the job `release` runs also where there is no
+`CHANGELOG.md` and fails with `Cannot read CHANGELOG.md`. Nothing is released and the other jobs
+are not affected. This is not part of this milestone and is left as follow-up work.
+
 ---
 
 [BC-001]: ../business-case.md
@@ -120,6 +149,8 @@ manual start. The README, the guides, the wiki, the comments of `cd.yml` and
 [MIL-021]: ./mil-021-ci-and-cd-scoped-workflows.md
 [RC-118]: ../sqa/reviews/rc-118-mil-023-pp-001.md
 [RC-122]: ../sqa/reviews/rc-122-mil-023-task-8.md
+[RC-124]: ../sqa/reviews/rc-124-mil-023-evidence.md
 [e68a0dc]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e68a0dc43b0c56d2caeb3002aa564199f40d0e8b
 [52383ec]: https://git.tirsystem.com/TirSystem/git-workflows/commit/52383ec582210d22fcb5de4519b8502033065ad0
 [37bde07]: https://git.tirsystem.com/TirSystem/git-workflows/commit/37bde0761fe758239e01eb361d62abd45b988564
+[2cd6c7a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/2cd6c7a43f59517a182e15980d4b63945534caa8
