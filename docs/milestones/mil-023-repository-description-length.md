@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | MIL-023 |
-| CrossReference | [BC-001], [US-001], [MIL-002], [MIL-021], [RC-118] |
+| CrossReference | [BC-001], [US-001], [MIL-002], [MIL-021], [RC-118], [RC-122] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-26 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version (prevention part of issue 380); reviewed (RC-118), accepted by S01 in chat on 2026-11-26 | [e68a0dc] |
-| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | S01 | Recorded the answer of task 4: the schedule does not start a scoped workflow (criterion 6); S01 decided to document the manual start only; accepted by S01 in chat on 2026-11-27 | [52383ec] |
+| 2026-11-27 | Deprecated | Jens Tirsvad Nielsen | S01 | Recorded the answer of task 4: the schedule does not start a scoped workflow (criterion 6); S01 decided to document the manual start only; accepted by S01 in chat on 2026-11-27 | [52383ec] |
+| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Task 8 and criterion 10: a CD started by hand fails on a commit with no status; fixed in a patch release (RC-122); the user accepted the addition in chat on 2026-11-27 | [37bde07] |
 
 ---
 
@@ -30,7 +30,8 @@ least 21 characters and at most the smaller of `157 - len(name)` and `146 - len(
 `tools/sync_github_metadata.py` reports a description outside that range in the job `sync-metadata`
 with the allowed range, with offline tests. A verified answer to how a description edit reaches the
 GitHub mirror, written in the guides. The user story, the wiki pages in three languages, the
-adoption rule, the changelog entry and a minor release.
+adoption rule, the changelog entry and a minor release. A fix, released as a patch, so that a start
+by hand of `CD` also works on a commit that has no status (task 8, added 2026-11-27).
 
 Not in this milestone: requiring and validating a description before a repository is created
 (that belongs to `TirSystem/repo-foundry`), correcting the descriptions that are still too long
@@ -49,6 +50,7 @@ Not in this milestone: requiring and validating a description before a repositor
 | 7 | A description edited on Gitea is on the GitHub mirror after the documented step | Gitea and GitHub are read back and are equal, and the guides name the step | GitHub keeps the old text, or the step is not written |
 | 8 | The guides, the README, `guides/adoption-rules.md`, the wiki pages in three languages and the changelog describe the check, and none claims a trigger that does not work | The offline tests pass, `python tools/build_wiki.py --check` is clean and `CI` is green | A document contradicts criterion 6, or a check fails |
 | 9 | The change is released as a minor version, made by merging the changelog | The tag, the release page and the major tag `v4` are read back through the API | A release made by hand, or `v4` not moved |
+| 10 | A `CD` started by hand on a repository whose tip commit has no status reaches `sync-metadata`, and the release script reads such a commit as not validated | Tests pass for the `null` list of both scripts, and after the patch release the log of a manual run on such a repository is read back with a green `wait-for-ci` | A script stops with a traceback, or the description is not copied |
 
 ## Dependencies
 
@@ -89,6 +91,7 @@ and the date is inside the plan window; accepted by S01 in chat on 2026-11-26.
 | 5 | Confirm a description edit reaches the GitHub mirror | After an edit on Gitea (the corrections of 2026-11-26 can serve), start `CD` by hand and read the description back on both hosts; record whether a push, the schedule and the manual start each copy it, and that a red `CI` of the tip commit stops the copy. A manual start runs every job of `CD`; the milestone sync stays a dry run. | No | [US-001] |
 | 6 | Describe the check and how an edit reaches GitHub | README, `guides/onboarding.md`, `guides/troubleshooting.md`, the `CD` row of `guides/adoption-rules.md`, the wiki pages in three languages and an Added entry in `CHANGELOG.md`: editing a description starts nothing, so name the step that copies it, and correct any claim about the daily schedule that task 4 disproves. | No | |
 | 7 | Release the description check as a minor version | Merge the changelog entry, read the tag, the page and the major tag `v4` back, then try a new repository without a valid description and read the warning from its `CD` log (criteria 5 and 9). | No | |
+| 8 | Read a commit without statuses in the CD scripts | Gitea answers `"statuses": null` for a commit that has none, and `tools/cd_pipeline.py` and `tools/release.py` stop with a `TypeError` (run 11126 of `iac-node-forge-winui3`). Read it as an empty list, with a test for each script, release as a patch and start `CD` by hand on that repository again (criteria 7 and 10). | No | [US-001] |
 
 ## Answer of task 4: the daily schedule does not start the scoped CD
 
@@ -116,5 +119,7 @@ manual start. The README, the guides, the wiki, the comments of `cd.yml` and
 [MIL-002]: ./mil-002-onboarding-and-operations.md
 [MIL-021]: ./mil-021-ci-and-cd-scoped-workflows.md
 [RC-118]: ../sqa/reviews/rc-118-mil-023-pp-001.md
+[RC-122]: ../sqa/reviews/rc-122-mil-023-task-8.md
 [e68a0dc]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e68a0dc43b0c56d2caeb3002aa564199f40d0e8b
 [52383ec]: https://git.tirsystem.com/TirSystem/git-workflows/commit/52383ec582210d22fcb5de4519b8502033065ad0
+[37bde07]: https://git.tirsystem.com/TirSystem/git-workflows/commit/37bde0761fe758239e01eb361d62abd45b988564

@@ -189,7 +189,8 @@ def ci_state(statuses: list[dict[str, Any]], job: str) -> tuple[str | None, str 
 
 def read_statuses(api: str, sha: str, headers: dict[str, str], request: Request) -> list[dict[str, Any]]:
     answer = request(f"{api}/commits/{sha}/status?limit={STATUS_PAGE_SIZE}", headers) or {}
-    statuses = answer.get("statuses", []) if isinstance(answer, dict) else []
+    # Gitea answers null, not an empty list, for a commit without statuses.
+    statuses = (answer.get("statuses") or []) if isinstance(answer, dict) else []
     return [item for item in statuses if isinstance(item, dict)]
 
 

@@ -203,7 +203,8 @@ def tip_of(api, headers, request, branch):
 def find_validation(api, headers, request, sha, context):
     """Return (context as reported, state) of the validation run, or (None, None)."""
     status = request(f"{api}/commits/{sha}/status", headers=headers) or {}
-    for item in status.get("statuses", []):
+    # Gitea answers null, not an empty list, for a commit without statuses.
+    for item in status.get("statuses") or []:
         # A scoped workflow reports as "<owner>/<repository>: <context>" in the repository it runs in.
         found = item.get("context") or ""
         if found == context or found.endswith(f": {context}"):

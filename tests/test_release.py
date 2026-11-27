@@ -599,3 +599,10 @@ def test_a_run_by_hand_from_a_commit_that_is_not_the_tip_is_refused(env):
     with pytest.raises(release.WorkflowError) as error:
         run(gitea)
     assert "not the tip" in str(error.value)
+
+
+def test_a_commit_without_statuses_has_no_validation_run() -> None:
+    def request(url: str, headers: dict[str, str]) -> dict[str, None]:
+        return {"statuses": None}
+
+    assert release.find_validation("https://host/api/v1/repos/o/r", {}, request, SHA, CONTEXT) == (None, None)

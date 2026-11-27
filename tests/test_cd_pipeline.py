@@ -375,7 +375,7 @@ def test_read_statuses_asks_for_the_commit_and_returns_the_dicts(cd: Any) -> Non
     assert calls == [(f"{API}/commits/{AFTER}/status?limit=100", headers)]
 
 
-@pytest.mark.parametrize("reply", [None, [], "text", 5, {}, {"other": 1}])
+@pytest.mark.parametrize("reply", [None, [], "text", 5, {}, {"other": 1}, {"statuses": None}])
 def test_read_statuses_non_dict_or_empty_answers_give_nothing(cd: Any, reply: Any) -> None:
     assert cd.read_statuses(API, AFTER, {}, lambda url, headers: reply) == []
 
@@ -441,6 +441,12 @@ def test_wait_for_ci_missing_on_a_push_waits_for_the_late_status(cd: Any) -> Non
     timeline = Timeline([answer(), answer(*all_green())])
     assert run_wait(cd, timeline) == []
     assert timeline.sleeps == [15]
+
+
+def test_wait_for_ci_manual_start_on_a_commit_without_statuses_reports_every_job(cd: Any) -> None:
+    timeline = Timeline([{"statuses": None}])
+    assert run_wait(cd, timeline, event="workflow_dispatch") == list(cd.CI_JOBS)
+    assert timeline.sleeps == []
 
 
 @pytest.mark.parametrize("event", ["schedule", "workflow_dispatch", ""])
