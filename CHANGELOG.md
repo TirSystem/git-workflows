@@ -20,6 +20,8 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-11-27
+
 ### Added
 
 - The job `sync-metadata` of the scoped `cd.yml` reports a repository description outside the length that search engines accept as `::warning::[description]` with its length and the allowed range: at least 21 characters and at most the smaller of `157 - len(name)` and `146 - len(owner/name)` of the GitHub mirror (MIL-023). The run stays green and description and topics are copied as before; a repository without a mirror is checked too. The `CD` row of `guides/adoption-rules.md` names it. Editing a description starts no run: the next push to `main` or a manual start of `CD` copies it (`guides/onboarding.md`). Credentials: no new secret; no token and no description text is printed.
@@ -31,6 +33,7 @@ Each release lists its changes in these groups, in this order:
 ### Fixed
 
 - Installing numpy took minutes on a job image with Python 3.14, because numpy 2.1.3 has no wheel for it and pip compiled it. `english-comments.yml` and `tests/requirements.txt` now take numpy 2.1.3 below Python 3.11 and 2.4.6 from 3.11. The input `numpy-version` defaults to empty, which picks between the two; a version a caller sets is used as before.
+- The documentation and the comments said that the daily schedule of the scoped `cd.yml` runs it. It never did: Gitea does not support `schedule` in a scoped workflow. What no push published needs a manual start of `CD` (MIL-023). The trigger stays declared and nothing behaves differently.
 
 ## [4.0.0] - 2026-11-22
 
