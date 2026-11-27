@@ -20,6 +20,12 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.1.1] - 2026-11-27
+
+### Fixed
+
+- A manual start of `CD` stopped in `wait-for-ci` with a `TypeError` on a repository whose tip commit has no status, so nothing after it ran and an edited description did not reach the GitHub mirror (MIL-023 task 8). Gitea answers `"statuses": null` for such a commit. `tools/cd_pipeline.py` and `tools/release.py` read it as an empty list: a manual start reports the missing `CI` statuses and goes on, and the release counts the validation run as not reported.
+
 ## [4.1.0] - 2026-11-27
 
 ### Added
