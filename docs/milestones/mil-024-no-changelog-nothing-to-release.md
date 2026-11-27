@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-125), accepted by S01 in chat on 2026-11-27 | pending |
+| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-125), accepted by S01 in chat on 2026-11-27 | [b99b763] |
 
 ---
 
@@ -83,3 +83,4 @@ and the date is inside the plan window; accepted by S01 in chat on 2026-11-27.
 [MIL-021]: ./mil-021-ci-and-cd-scoped-workflows.md
 [MIL-023]: ./mil-023-repository-description-length.md
 [RC-125]: ../sqa/reviews/rc-125-mil-024-pp-001.md
+[b99b763]: https://git.tirsystem.com/TirSystem/git-workflows/commit/b99b7634b686bd25ed7ccd266772fc2fdd3aa5d6

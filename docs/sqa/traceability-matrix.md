@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-27 | Deprecated | Jens Tirsvad Nielsen | S01 | Added RC-121 (the schedule that never runs, MIL-023 task 4); accepted by S01 in chat on 2026-11-27 | [52383ec] |
-| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | S01 | Added MIL-024 and RC-125; accepted by S01 in chat on 2026-11-27 | pending |
+| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | S01 | Added MIL-024 and RC-125; accepted by S01 in chat on 2026-11-27 | [b99b763] |
 
 ---
 
@@ -389,3 +389,4 @@ updated whenever an artifact instance is created or reviewed.
 [e9b782d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e9b782dc0bc3984c66629047e00012024fd6ff93
 [51fd9cf]: https://git.tirsystem.com/TirSystem/git-workflows/commit/51fd9cf3e4b5076ea1732e3549a83e213abb74cd
 [52383ec]: https://git.tirsystem.com/TirSystem/git-workflows/commit/52383ec582210d22fcb5de4519b8502033065ad0
+[b99b763]: https://git.tirsystem.com/TirSystem/git-workflows/commit/b99b7634b686bd25ed7ccd266772fc2fdd3aa5d6
