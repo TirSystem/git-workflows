@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-27 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-125), accepted by S01 in chat on 2026-11-27 | [b99b763] |
-| 2026-11-28 | Accepted | Jens Tirsvad Nielsen | S01 | Recorded the evidence of criteria 1 to 4; for S01 to review in the pull request | [5432acf] |
+| 2026-11-28 | Deprecated | Jens Tirsvad Nielsen | S01 | Recorded the evidence of criteria 1 to 4; for S01 to review in the pull request | [5432acf] |
+| 2026-11-28 | Accepted | Jens Tirsvad Nielsen | S01 | Gate decision Go, given by S01 in chat on 2026-11-28 | [bb21793] |
 
 ---
 
@@ -92,7 +92,10 @@ Attempt 2 of criterion 4 is a rerun, not a new start by hand: the API of the hos
 dispatch of the scoped `cd.yml`. The rerun repeats the manual start of attempt 1 (the red run of
 the Purpose) on the same commit `f853248`, with the scripts fetched again at `v4`.
 
-The gate decision of this milestone is left to S01.
+## Gate decision
+
+**Go**, decided by S01 in chat on 2026-11-28. Criteria 1 to 4 are met as the evidence above shows.
+S01 accepts for criterion 4 the rerun of run 11135 in place of a new start by hand.
 
 ---
 
@@ -102,5 +105,5 @@ The gate decision of this milestone is left to S01.
 [MIL-021]: ./mil-021-ci-and-cd-scoped-workflows.md
 [MIL-023]: ./mil-023-repository-description-length.md
 [RC-125]: ../sqa/reviews/rc-125-mil-024-pp-001.md
-[b99b763]: https://git.tirsystem.com/TirSystem/git-workflows/commit/b99b7634b686bd25ed7ccd266772fc2fdd3aa5d6
 [5432acf]: https://git.tirsystem.com/TirSystem/git-workflows/commit/5432acfe58af5d830bc3132eb67f4d9786760383
+[bb21793]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bb21793f6c2b04b04a1029deb40fafbbf25b4a0f
