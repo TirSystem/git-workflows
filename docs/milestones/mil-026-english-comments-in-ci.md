@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-02 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; plan only, reviewed (RC-128), accepted by S01 in chat on 2026-12-02 with report-only mode and the opt-out file | [56be276] |
 | 2026-12-02 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 1 (criterion 1): the callers and the required checks, read from the host<br>Criterion 9 and task 6 reduced to the guide, because the patterns of the rules already require the job; accepted by S01 in chat on 2026-12-02 | [31f5444] |
+| 2026-12-02 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of task 2 (criterion 2): the probe run on `repo-foundry`, read from the host; the probe removed | [f2226c3] |
 
 ---
 
@@ -157,6 +157,32 @@ What follows from it:
   2026-12-02 that task 6 only brings the guide in line with the rules on the host: no rule and no
   `tools/migrate_required_checks.py` change.
 
+## Evidence of task 2
+
+Run on 2026-12-02 with a temporary scoped workflow, `.gitea/scoped_workflows/probe-english-comments.yaml`
+(pull request 425, merged as `26aaf66`), on `TirSystem/repo-foundry`, which S01 chose as the scratch
+repository. The probe started only for the base branch `probe-english-comments`, created from `main`
+for this, and its job also tested the repository name, so no other repository ran it. Test pull
+request 209 (`probe-english-comments-test` into `probe-english-comments`) added a Python file with one
+Danish comment; a second commit added another. The pull request is closed unmerged.
+
+| Fact | What the host showed |
+| --- | --- |
+| The event fields | `gitea.event.pull_request.number` 209, `gitea.event.pull_request.user.login` `Tirsvad`, `gitea.base_ref` `probe-english-comments`, `gitea.api_url` `https://git.tirsystem.com/api/v1` |
+| The checkout with the base branch | `actions/checkout@v4.2.2` with `fetch-depth: 0` fetched both branches; `english_comments.py check --scope changed --base origin/probe-english-comments` saw only the changed file |
+| The check | `probe_english_comments.py:4: looks Danish (1.0)` as an `::error::` line; on the second commit lines 4 and 9 |
+| Report-only | The check step ended `failure`, the warning step printed `check outcome failure`, and the job ended `success` |
+| One comment, written and updated | `english_comments_report.py` with `REPORT_TOKEN: ${{ gitea.token }}` and `pull-requests: write` wrote one comment as `gitea-actions`, mentioning `@Tirsvad`, with the marker `<!-- english-comments-check -->`; the second run updated the same comment (created 14:25:56, updated 15:11:13) to 2 findings, and no second comment was written |
+| The status name | `TirSystem/git-workflows: Probe English comments / english-comments (pull_request)`, so the job in `ci.yml` gets `TirSystem/git-workflows: CI / english-comments (pull_request)` |
+| The skip on a push | Creating the branch started run 11318 (`push`, `probe-english-comments`), which ended `skipped` by the job's `if` |
+| The time | About 45 seconds a run from the job start to its end; the checkouts, the install of the detector and the check take about 30 seconds of it |
+| One comment or two | Answered by task 1: no repository other than this one calls the reusable workflow, and both use the same marker, so a repository gets one comment |
+
+What follows from it: a scoped job can do on a pull request what the reusable workflow does, with
+the run's own token and no secret, so task 4 needs no `REPORT_TOKEN` for the job. The other checks of
+`ci.yml` ran beside the probe on pull request 209 and were all green, which shows the probe did not
+change them.
+
 ---
 
 [BC-001]: ../business-case.md
@@ -168,5 +194,5 @@ What follows from it:
 [ADR-0010]: ../adr/adr-0010-code-metrics-badges-contract.md
 [ADR-0012]: ../adr/adr-0012-english-comment-detection.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
-[56be276]: https://git.tirsystem.com/TirSystem/git-workflows/commit/56be2761d40418f476cb8cec1336e56dc249eb94
 [31f5444]: https://git.tirsystem.com/TirSystem/git-workflows/commit/31f5444655cb03d421a4c825d81983311ac04566
+[f2226c3]: https://git.tirsystem.com/TirSystem/git-workflows/commit/f2226c31d7be122beb7817569f47ed69a08e4566
