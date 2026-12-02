@@ -20,6 +20,13 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-03
+
+### Added
+
+- `tools/english_comments_job.py`, the steps of the coming English comments job of the scoped `CI` (MIL-026 task 4, the amendment of ADR-0019 of 2026-12-03). `install` puts the pinned language detector in a virtual environment; `run` checks the comments a pull request adds with `tools/english_comments.py` and tells the author with `tools/english_comments_report.py`, with the defaults of ADR-0012. A scoped job has no inputs, so the settings are files at the root of the checked repository: `.english-comments-off` (not checked; its first line says why), `.english-comments-exclude` (one path pattern per line) and `.english-comments-words` (one allowed word per line). `ENGLISH_COMMENTS_MODE=report`, the default, turns a finding, a setting error or a failed install into a warning and ends green. Nothing calls the script yet: it is released first so that `v4` has it before a later release adds the job to `ci.yml`. Credentials: no new secret; no token and no source text other than the comment line of a finding is printed.
+- `tools/english_comments.py check` takes `--annotation warning` to print its findings as `::warning` instead of `::error`; the default is unchanged.
+
 ## [4.1.3] - 2026-11-28
 
 ### Fixed
