@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-28 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-025 added (the milestone sync clones framework v0.28.0); reviewed (RC-126), accepted by S01 in chat on 2026-11-28 | [fe3d210] |
-| 2026-12-02 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-026 added (the English comments check is a job of the scoped CI); plan only, reviewed (RC-128), accepted by S01 in chat on 2026-12-02 | pending |
+| 2026-12-02 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-026 added (the English comments check is a job of the scoped CI); plan only, reviewed (RC-128), accepted by S01 in chat on 2026-12-02 | [56be276] |
 
 ---
 
@@ -418,3 +418,4 @@ no tests, no release process.
 [4b2740b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4b2740be3c5e85626bda44e1dd1e66d390133c01
 [c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231
 [fe3d210]: https://git.tirsystem.com/TirSystem/git-workflows/commit/fe3d210a3e5e13ff44ea5f2d851e265e21ae6da4
+[56be276]: https://git.tirsystem.com/TirSystem/git-workflows/commit/56be2761d40418f476cb8cec1336e56dc249eb94

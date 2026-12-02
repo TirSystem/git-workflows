@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-02 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; plan only, reviewed (RC-128), accepted by S01 in chat on 2026-12-02 with report-only mode and the opt-out file | pending |
+| 2026-12-02 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; plan only, reviewed (RC-128), accepted by S01 in chat on 2026-12-02 with report-only mode and the opt-out file | [56be276] |
 
 ---
 
@@ -128,3 +128,4 @@ and the date is inside the plan window, whose last decision is 2026-12-26 ([PP-0
 [ADR-0010]: ../adr/adr-0010-code-metrics-badges-contract.md
 [ADR-0012]: ../adr/adr-0012-english-comment-detection.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
+[56be276]: https://git.tirsystem.com/TirSystem/git-workflows/commit/56be2761d40418f476cb8cec1336e56dc249eb94
