@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-02 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; plan only, reviewed (RC-128), accepted by S01 in chat on 2026-12-02 with report-only mode and the opt-out file | [56be276] |
-| 2026-12-02 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 1 (criterion 1): the callers and the required checks, read from the host<br>Criterion 9 and task 6 reduced to the guide, because the patterns of the rules already require the job; accepted by S01 in chat on 2026-12-02 | pending |
+| 2026-12-02 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 1 (criterion 1): the callers and the required checks, read from the host<br>Criterion 9 and task 6 reduced to the guide, because the patterns of the rules already require the job; accepted by S01 in chat on 2026-12-02 | [31f5444] |
 
 ---
 
@@ -169,3 +169,4 @@ What follows from it:
 [ADR-0012]: ../adr/adr-0012-english-comment-detection.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [56be276]: https://git.tirsystem.com/TirSystem/git-workflows/commit/56be2761d40418f476cb8cec1336e56dc249eb94
+[31f5444]: https://git.tirsystem.com/TirSystem/git-workflows/commit/31f5444655cb03d421a4c825d81983311ac04566
