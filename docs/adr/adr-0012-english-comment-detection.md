@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-10-19 | Proposed | Jens Tirsvad Nielsen | S01 | Initial version | [1988305] |
-| 2026-12-03 | Proposed | Jens Tirsvad Nielsen | S01 | Pointer to the amendment of ADR-0019 of 2026-12-03: the check also runs as the job `english-comments` of the scoped `CI`, with the method of this ADR unchanged (MIL-026 task 3) | pending |
+| 2026-12-03 | Proposed | Jens Tirsvad Nielsen | S01 | Pointer to the amendment of ADR-0019 of 2026-12-03: the check also runs as the job `english-comments` of the scoped `CI`, with the method of this ADR unchanged (MIL-026 task 3) | [006ce9c] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -92,3 +92,4 @@ The rules of the pre-filter came from the build, not from the first measurement.
 [ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
 [MIL-026]: ../milestones/mil-026-english-comments-in-ci.md
 [1988305]: https://git.tirsystem.com/TirSystem/git-workflows/commit/198830588caa5047ff2cee4382b8f2a9bd391bff
+[006ce9c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/006ce9c1ee8936bb87112add6a96dadde0d19252

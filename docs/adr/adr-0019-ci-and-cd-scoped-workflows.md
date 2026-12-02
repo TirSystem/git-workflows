@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-27 | Deprecated | Jens Tirsvad Nielsen | S01 | Amendment: the daily schedule never starts a run, because Gitea does not support it in a scoped workflow (MIL-023 task 4); accepted by S01 in chat on 2026-11-27 | [52383ec] |
-| 2026-12-03 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: the English comments check becomes the fifth `CI` job, report-only, with an opt-out file and two settings files (MIL-026 task 3); reviewed in RC-129, accepted by S01 in chat on 2026-12-03 with the three file names | pending |
+| 2026-12-03 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: the English comments check becomes the fifth `CI` job, report-only, with an opt-out file and two settings files (MIL-026 task 3); reviewed in RC-129, accepted by S01 in chat on 2026-12-03 with the three file names | [006ce9c] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -243,3 +243,4 @@ The rules that follow from it:
 [ADR-0012]: ./adr-0012-english-comment-detection.md
 [RC-129]: ../sqa/reviews/rc-129-adr-0019-adr-0012.md
 [52383ec]: https://git.tirsystem.com/TirSystem/git-workflows/commit/52383ec582210d22fcb5de4519b8502033065ad0
+[006ce9c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/006ce9c1ee8936bb87112add6a96dadde0d19252
