@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | TM-001 |
-| CrossReference | [BC-001], [SA-001], [PP-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-017], [MIL-018], [MIL-019], [ADR-0011], [ADR-0012], [ADR-0013], [UC-008], [RC-001], [RC-002], [RC-003], [RC-004], [RC-005], [RC-006], [RC-007], [RC-008], [RC-009], [RC-010], [RC-011], [RC-012], [RC-013], [RC-014], [RC-015], [RC-016], [RC-017], [RC-018], [RC-019], [RC-020], [RC-021], [RC-022], [RC-023], [RC-024], [RC-025], [RC-026], [RC-027], [RC-028], [RC-029], [RC-030], [RC-031], [RC-032], [RC-033], [RC-034], [RC-035], [RC-036], [RC-037], [RC-038], [RC-039], [RC-040], [RC-041], [RC-042], [RC-043], [RC-044], [RC-045], [RC-046], [RC-047], [RC-048], [RC-049], [RC-050], [RC-051], [RC-052], [RC-053], [RC-054], [RC-055], [RC-056], [RC-057], [RC-058], [RC-059], [RC-060], [RC-061], [RC-062], [RC-063], [RC-064], [RC-065], [RC-066], [RC-067], [RC-068], [RC-069], [RC-070], [RC-071], [RC-072], [RC-073], [RC-074], [RC-075], [RC-076], [RC-077], [RC-078], [RC-079], [RC-080], [RC-081], [RC-082], [RC-083], [RC-084], [RC-085], [ADR-0007], [ADR-0008], [ADR-0009], [ADR-0010], [UC-007], [UC-006], [ADR-0006], [UC-005], [ADR-0005], [UCD-001], [US-001], [UC-001], [UC-002], [UC-003], [UC-004], [ADR-0001], [ADR-0002], [ADR-0003], [ADR-0004], [RC-096], [RC-103], [RC-104], [MIL-023], [RC-118], [RC-119], [RC-120], [RC-121], [MIL-024], [RC-125], [MIL-025], [MIL-026], [RC-126], [RC-127] |
+| CrossReference | [BC-001], [SA-001], [PP-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-017], [MIL-018], [MIL-019], [ADR-0011], [ADR-0012], [ADR-0013], [UC-008], [RC-001], [RC-002], [RC-003], [RC-004], [RC-005], [RC-006], [RC-007], [RC-008], [RC-009], [RC-010], [RC-011], [RC-012], [RC-013], [RC-014], [RC-015], [RC-016], [RC-017], [RC-018], [RC-019], [RC-020], [RC-021], [RC-022], [RC-023], [RC-024], [RC-025], [RC-026], [RC-027], [RC-028], [RC-029], [RC-030], [RC-031], [RC-032], [RC-033], [RC-034], [RC-035], [RC-036], [RC-037], [RC-038], [RC-039], [RC-040], [RC-041], [RC-042], [RC-043], [RC-044], [RC-045], [RC-046], [RC-047], [RC-048], [RC-049], [RC-050], [RC-051], [RC-052], [RC-053], [RC-054], [RC-055], [RC-056], [RC-057], [RC-058], [RC-059], [RC-060], [RC-061], [RC-062], [RC-063], [RC-064], [RC-065], [RC-066], [RC-067], [RC-068], [RC-069], [RC-070], [RC-071], [RC-072], [RC-073], [RC-074], [RC-075], [RC-076], [RC-077], [RC-078], [RC-079], [RC-080], [RC-081], [RC-082], [RC-083], [RC-084], [RC-085], [ADR-0007], [ADR-0008], [ADR-0009], [ADR-0010], [UC-007], [UC-006], [ADR-0006], [UC-005], [ADR-0005], [UCD-001], [US-001], [UC-001], [UC-002], [UC-003], [UC-004], [ADR-0001], [ADR-0002], [ADR-0003], [ADR-0004], [RC-096], [RC-103], [RC-104], [MIL-023], [RC-118], [RC-119], [RC-120], [RC-121], [MIL-024], [RC-125], [MIL-025], [MIL-026], [RC-126], [RC-127], [RC-128], [RC-129] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-28 | Deprecated | Jens Tirsvad Nielsen | S01 | Added RC-127 (the code of MIL-025) | [fe3d210] |
-| 2026-12-02 | Accepted | Jens Tirsvad Nielsen | S01 | Added MIL-026 and RC-128; accepted by S01 in chat on 2026-12-02 | [56be276] |
+| 2026-12-02 | Deprecated | Jens Tirsvad Nielsen | S01 | Added MIL-026 and RC-128; accepted by S01 in chat on 2026-12-02 | [56be276] |
+| 2026-12-03 | Accepted | Jens Tirsvad Nielsen | S01 | Added RC-129 (the English comments amendment of ADR-0019, MIL-026 task 3); ADR-0012 and ADR-0019 rows updated; accepted by S01 in chat on 2026-12-03 | pending |
 
 ---
 
@@ -33,14 +33,14 @@ updated whenever an artifact instance is created or reviewed.
 | [MIL-004] | MIL | [BC-001], [PP-001], [MIL-003] | - | [RC-007], [RC-029], [RC-034], [RC-048] |
 | [ADR-0010] | ADR | [MIL-010], [UC-008], [US-001], [ADR-0005], [ADR-0006] | - | [RC-072], [RC-073] |
 | [ADR-0011] | ADR | [MIL-012], [ADR-0005], [ADR-0006] | - | - |
-| [ADR-0012] | ADR | [MIL-013], [ADR-0005], [ADR-0010] | - | - |
+| [ADR-0012] | ADR | [MIL-013], [ADR-0005], [ADR-0010], [ADR-0019], [MIL-026] | - | [RC-129] |
 | [ADR-0013] | ADR | [MIL-014], [ADR-0009], [ADR-0004] | [ADR-0009] | [RC-086] |
 | [ADR-0014] | ADR | [MIL-014], [ADR-0001] | - | [RC-095] |
 | [ADR-0015] | ADR | [MIL-016], [ADR-0005], [ADR-0013] | - | [RC-098], [RC-110] |
 | [ADR-0016] | ADR | [MIL-017], [MIL-018], [ADR-0005], [ADR-0015] | - | [RC-100] |
 | [ADR-0017] | ADR | [MIL-018], [MIL-017], [ADR-0006], [ADR-0007], [ADR-0016] | - | [RC-101] |
 | [ADR-0018] | ADR | [MIL-019], [ADR-0013], [ADR-0005], [MIL-015] | - | [RC-102] |
-| [ADR-0019] | ADR | [MIL-021], [BC-001], [ADR-0013], [ADR-0015], [ADR-0016], [ADR-0017], [ADR-0018], [MIL-023] | - | [RC-117], [RC-121] |
+| [ADR-0019] | ADR | [MIL-021], [BC-001], [ADR-0013], [ADR-0015], [ADR-0016], [ADR-0017], [ADR-0018], [MIL-023], [MIL-026], [ADR-0012] | - | [RC-117], [RC-121], [RC-129] |
 | [RC-001] | RC | [BC-001] | - | - |
 | [RC-002] | RC | [PP-001] | - | - |
 | [RC-003] | RC | [MIL-001] | - | - |
@@ -202,6 +202,7 @@ updated whenever an artifact instance is created or reviewed.
 | [RC-126] | RC | [MIL-025], [PP-001] | - | - |
 | [RC-127] | RC | [MIL-025], [RC-126] | - | - |
 | [RC-128] | RC | [MIL-026], [PP-001] | - | - |
+| [RC-129] | RC | [ADR-0019], [ADR-0012], [MIL-026], [RC-117], [RC-121] | - | - |
 
 ## Coverage Notes
 
@@ -384,6 +385,7 @@ updated whenever an artifact instance is created or reviewed.
 [RC-126]: ./reviews/rc-126-mil-025-pp-001.md
 [RC-127]: ./reviews/rc-127-mil-025-code.md
 [RC-128]: ./reviews/rc-128-mil-026-pp-001.md
+[RC-129]: ./reviews/rc-129-adr-0019-adr-0012.md
 [ADR-0008]: ../adr/adr-0008-cpp-csharp-quality-check-contract.md
 [ADR-0009]: ../adr/adr-0009-wiki-publishing-reusable-workflow.md
 [ADR-0007]: ../adr/adr-0007-release-publish-destination.md
@@ -398,5 +400,4 @@ updated whenever an artifact instance is created or reviewed.
 [6981d08]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6981d08d82d1399b5145a22ea296725f9f5beed6
 [e9b782d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e9b782dc0bc3984c66629047e00012024fd6ff93
 [51fd9cf]: https://git.tirsystem.com/TirSystem/git-workflows/commit/51fd9cf3e4b5076ea1732e3549a83e213abb74cd
-[fe3d210]: https://git.tirsystem.com/TirSystem/git-workflows/commit/fe3d210a3e5e13ff44ea5f2d851e265e21ae6da4
 [56be276]: https://git.tirsystem.com/TirSystem/git-workflows/commit/56be2761d40418f476cb8cec1336e56dc249eb94

@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | ADR-0019 |
-| CrossReference | [MIL-021], [ADR-0015], [ADR-0016], [ADR-0017], [ADR-0018], [ADR-0013], [BC-001], [MIL-023], [RC-117] |
+| CrossReference | [MIL-021], [ADR-0015], [ADR-0016], [ADR-0017], [ADR-0018], [ADR-0013], [BC-001], [MIL-023], [RC-117], [MIL-026], [ADR-0012], [RC-129] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-21 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; reviewed (RC-117), accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [fcd8ce2] |
-| 2026-11-27 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: the daily schedule never starts a run, because Gitea does not support it in a scoped workflow (MIL-023 task 4); accepted by S01 in chat on 2026-11-27 | [52383ec] |
+| 2026-11-27 | Deprecated | Jens Tirsvad Nielsen | S01 | Amendment: the daily schedule never starts a run, because Gitea does not support it in a scoped workflow (MIL-023 task 4); accepted by S01 in chat on 2026-11-27 | [52383ec] |
+| 2026-12-03 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: the English comments check becomes the fifth `CI` job, report-only, with an opt-out file and two settings files (MIL-026 task 3); reviewed in RC-129, accepted by S01 in chat on 2026-12-03 with the three file names | pending |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -51,6 +51,27 @@ Options for the layout:
 3. **Two files, the CD started by `workflow_run`.** Does not work for a scoped file (see above).
 4. **Two files, the CD polls the commit status of the CI.** `CI` and `CD` as two names, the same
    wait `release.py` uses today, no event the instance does not deliver.
+
+Amendment of 2026-12-03, the English comments check ([MIL-026]). The check of [ADR-0012] is a
+reusable workflow that a repository calls by `uses:`. Only this repository calls it (task 1 of
+[MIL-026], read from the host on 2026-12-02), so the other thirteen repositories are not checked,
+and here it shows as two entries outside `CI`. Eleven repositories require `TirSystem/git-workflows: *`
+and `repo-foundry` requires `*CI / *(pull_request)`; both patterns match any new `CI` job, so such a
+job is a required check in twelve repositories from its merge. A probe on `repo-foundry` (task 2 of
+[MIL-026], 2026-12-02) showed that a scoped job sees the pull request number, author and base branch,
+fetches the base branch, and writes and then updates one comment with the run's own token, with no
+secret; the status name follows the workflow and job names; a push is skipped by a job `if:`. The
+forces are the same as above: a red scoped job blocks every merge in twelve repositories at once, and
+the changelog counts a changed meaning of pass or fail as Breaking. The options:
+
+1. **Keep the reusable workflow only.** Nothing changes; the check stays where someone wrote a
+   caller, which is one repository.
+2. **A job of `ci.yml`, blocking.** Every repository is checked; the first Danish or Malay comment
+   anywhere blocks that repository's merges, and the release is a major version.
+3. **A job of `ci.yml`, report-only.** Every repository is checked and told; the job ends green, and
+   a later milestone makes it block after the reports have been read.
+4. **A third scoped file, `english-comments.yaml`.** The same reach as 2 or 3, but its status is
+   `English comments / english-comments`, outside `CI`, and it cannot `need` the credential scan.
 
 ## Decision
 
@@ -124,6 +145,32 @@ The rules that follow from it:
   opt-in and the settings; the start moves to `cd.yml`. Each of these ADRs gets a row that points
   here when its file is removed (task 9), not before, so none points at a layout that does not
   exist yet.
+- **The English comments job** (amendment of 2026-12-03, option 3 of the amendment, decided by S01
+  on 2026-12-02 with [MIL-026]). `ci.yml` gets a fifth job, `english-comments`, with
+  `needs: secret-scan`, run on pull requests only (a push shows it as skipped), with
+  `permissions: contents: read, issues: write, pull-requests: write` and the run's own token. It runs
+  the check of [ADR-0012] on the lines the pull request adds, with the defaults of that ADR, and
+  writes or updates the one comment that mentions the author (marker
+  `<!-- english-comments-check -->`). It is **report-only**: a finding is a warning and the comment,
+  and the job ends green; the mode is one setting of the job, which a later milestone changes, as a
+  major version. Its status is `CI / english-comments (pull_request)`. The rest follows from it:
+  - **Who is checked.** Every repository. A repository opts out with a tracked file
+    `.english-comments-off` at its root (one line saying why); the job then ends green as "not
+    checked". Two optional files at the root replace the inputs of the reusable workflow:
+    `.english-comments-exclude` (one path pattern per line, the `exclude` input) and
+    `.english-comments-words` (one allowed word per line, the `allowed-words-file` input). The
+    threshold and the minimum of words are not settable by a repository; they are the values of
+    [ADR-0012].
+  - **One implementation.** The job and the reusable workflow call one script under `tools/` with one
+    set of defaults; the reusable workflow keeps its inputs, so a caller at `v2`, `v3` or `v4` behaves
+    as before. It is not removed in this milestone. A repository that still calls it gets two checks
+    but one comment, because both write under the same marker.
+  - **This repository.** The call in `validate-workflows.yml` is removed in the pull request that adds
+    the job, so a pull request here shows one `english-comments` check.
+  - **The CD.** `wait-for-ci` keeps waiting for the four push statuses of the rules above; the new job
+    has no push status that counts, so a release never waits for it.
+  - **Branch rules.** No rule is changed: the patterns on the host already require the job.
+    `guides/repository-settings.md` is brought in line with the patterns ([MIL-026] task 6).
 
 ## Consequences
 
@@ -150,11 +197,36 @@ The rules that follow from it:
 - Job outputs between jobs and the path filter by a `changes` job rest on a fact task 10 verifies;
   if it fails, the path decision moves into each job.
 
+**The English comments job (amendment of 2026-12-03):**
+
+- Positive: every pull request in the organization is checked without a caller file, inside `CI`,
+  after the credential scan, so a credential in a comment is never sent to the comment of the check.
+- Positive: report-only mode keeps every repository's merges open while the reports are read, and the
+  release is a minor version.
+- Positive: the run's own token is enough, so no secret is added to any repository.
+- Negative: report-only means a non-English comment can still be merged; the author is told, nothing
+  stops it, until a later milestone makes the job block.
+- Negative: the job is required in twelve repositories from its merge. A defect that makes it red or
+  hang blocks every merge there until it is fixed forward; `continue-on-error` on the check and the
+  comment steps and a timeout of 15 minutes limit that to a defect of the job itself.
+- Negative: each pull request in every repository spends about 45 seconds of a runner on it
+  (measured in task 2), and the install of the detector reaches the package index on every run; a
+  failed install is the one cause that has turned this check red before (pull request 389).
+- Negative (security): the job has `issues: write` and `pull-requests: write` on the run's token in
+  every repository. It writes one comment and nothing else, and it prints no token and no source text
+  beyond the comment line of a finding ([MIL-026] criterion 4). A pull request from a fork may get a
+  token that cannot comment; the comment step then fails without failing the job.
+- Negative: the settings move from inputs to three files that each repository must know about; a
+  repository with a different language rule has to add `.english-comments-off`.
+
 ## Affected Artifacts
 
 - [MIL-021] — the milestone this decision belongs to; its tasks 5 to 13 build what is decided here.
 - [BC-001] — objective O9 and success criterion 9.
 - [ADR-0013], [ADR-0015], [ADR-0016], [ADR-0017], [ADR-0018] — the file layout is replaced; what stays is listed above.
+- [MIL-026] — the milestone of the English comments amendment; its tasks 4 to 8 build it.
+- [ADR-0012] — the detection method the job runs, unchanged; it gets a row that points here.
+- [RC-129] — the review of the English comments amendment.
 
 ---
 
@@ -167,5 +239,7 @@ The rules that follow from it:
 [BC-001]: ../business-case.md
 [MIL-023]: ../milestones/mil-023-repository-description-length.md
 [RC-117]: ../sqa/reviews/rc-117-adr-0019.md
-[fcd8ce2]: https://git.tirsystem.com/TirSystem/git-workflows/commit/fcd8ce2550bf64c05d2e02511835e40193bf5651
+[MIL-026]: ../milestones/mil-026-english-comments-in-ci.md
+[ADR-0012]: ./adr-0012-english-comment-detection.md
+[RC-129]: ../sqa/reviews/rc-129-adr-0019-adr-0012.md
 [52383ec]: https://git.tirsystem.com/TirSystem/git-workflows/commit/52383ec582210d22fcb5de4519b8502033065ad0
