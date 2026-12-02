@@ -9,7 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-02 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; plan only, reviewed (RC-128), accepted by S01 in chat on 2026-12-02 with report-only mode and the opt-out file | [56be276] |
+| 2026-12-02 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; plan only, reviewed (RC-128), accepted by S01 in chat on 2026-12-02 with report-only mode and the opt-out file | [56be276] |
+| 2026-12-02 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 1 (criterion 1): the callers and the required checks, read from the host<br>Criterion 9 and task 6 reduced to the guide, because the patterns of the rules already require the job; accepted by S01 in chat on 2026-12-02 | pending |
 
 ---
 
@@ -48,9 +49,8 @@ Two questions are the user's to decide, and the plan carries a recommendation fo
 - A job `english-comments` in `ci.yml`: `needs: secret-scan`, pull requests only, side by side with
   `validate`, `opengrep` and `release-check`, and its script as a file under `tools/` that the
   reusable workflow shares, so there is one implementation.
-- The call in `validate-workflows.yml` removed, and the required check names updated in
-  `guides/repository-settings.md` and `tools/migrate_required_checks.py`, applied only with the user's
-  go-ahead.
+- The call in `validate-workflows.yml` removed, and `guides/repository-settings.md` describing the
+  required checks as the patterns of the rules on the host, which already cover the new job.
 - Offline tests, the guides, the README, `guides/adoption-rules.md`, the wiki pages in three languages,
   the changelog entry and a release.
 
@@ -70,7 +70,7 @@ Not in this milestone: making the job blocking, removing the reusable workflow (
 | 6 | The reusable workflow and the job use one script and one set of defaults; an existing caller at `v2`, `v3` and `v4` behaves as before | The existing offline tests of [MIL-013] pass unchanged, and a new test compares the two defaults | The two differ, or an old test had to change |
 | 7 | `cd.yml` is unaffected: `CD / wait-for-ci` waits for the same four push statuses, and a `CD` run on `main` after the merge is green | The run is read back, and `tests/test_cd_workflow.py` passes unchanged | `CD` waits for, or fails on, the new job |
 | 8 | The call in `validate-workflows.yml` is removed in the same pull request as the job, so this repository's pull requests show one `english-comments` check, not two | A pull request of this repository shows `CI / english-comments (pull_request)` only | Two entries, or none |
-| 9 | The required check names are updated: `guides/repository-settings.md` names the fifth check, `tools/migrate_required_checks.py` adds it in a dry run for every repository listed in criterion 1, and nothing is applied without S01's go-ahead | The dry run output is in this document, and no repository is blocked by a check that cannot run | A branch protection is changed without the go-ahead, or a required check names a job that does not exist yet |
+| 9 | `guides/repository-settings.md` describes the required checks as the rules on the host have them: the patterns `TirSystem/git-workflows: *` and `*CI / *(pull_request)`, which cover the new job, and no branch protection is changed | The guide matches the rules listed under task 1, and the rules read back unchanged after the release | The guide names checks one by one that no rule names, or a rule is changed |
 | 10 | The guides, the README table and count, `guides/adoption-rules.md` (the rows English comments and CI), the wiki pages in three languages and the changelog describe the job, its opt-out and the report-only mode, and none claims that a repository must write a caller | The offline tests pass, `python tools/build_wiki.py --check` is clean and `CI` is green | A document contradicts the behaviour, or a check fails |
 | 11 | The change is released as a minor version by merging the changelog | The tag, the release page and the major tag `v4` are read back through the API | A release made by hand, or `v4` not moved |
 
@@ -82,7 +82,7 @@ Not in this milestone: making the job blocking, removing the reusable workflow (
 | [MIL-021], release 4.0.0 (delivered 2026-11-22) | `ci.yml`, its jobs and status names, and the staged switch-over that this milestone follows in small |
 | [ADR-0019] | The layout of `CI`, the facts about scoped workflows, and the rule that a merge changes every repository at once |
 | [MIL-023] | The model for a check that warns and stays green, and for the facts to find out first |
-| S01 | Decides questions 1 and 2, provides the scratch repository, gives the go-ahead for the branch protection changes and merges the changelog entry |
+| S01 | Decides questions 1 and 2, provides the scratch repository and merges the changelog entry |
 
 ## Traceability
 
@@ -113,9 +113,49 @@ and the date is inside the plan window, whose last decision is 2026-12-26 ([PP-0
 | 3 | Decide and record | With the facts of tasks 1 and 2, write the amendment of [ADR-0019] and the pointer row in [ADR-0012]: where the job lives, report-only or blocking, the opt-out file and the settings files, the fate of the reusable workflow, and the effect on the other repositories. Review it and wait for S01 to accept it before any workflow change. | No | |
 | 4 | Share one script between the reusable workflow and the job | Move the steps of `english-comments.yml` (install the detector in a virtual environment, run the check, tell the author, set the exit status) into a file under `tools/`, read the settings files, and make the reusable workflow call it, with no change for an existing caller. Offline tests for criteria 4 to 6; no long `run:` block (`QC-WF-001` criterion 20). | No | |
 | 5 | Add the job and remove the duplicate call | Add `english-comments` to `ci.yml` (`needs: secret-scan`, pull requests only, the permissions of the reusable workflow, the script fetched at `v4`), remove the call in `validate-workflows.yml`, and extend the workflow tests. Run it on the scratch repository for criterion 3, and check that `CD` is unchanged (criteria 7 and 8). | No | |
-| 6 | Update the required checks, with a dry run | Name the fifth check in `guides/repository-settings.md` and in `tools/migrate_required_checks.py`; show the dry run for the repositories of task 1. Apply only with S01's go-ahead (criterion 9). | No | |
+| 6 | Update the required checks, with a dry run | Describe in `guides/repository-settings.md` the patterns the rules use (`TirSystem/git-workflows: *`, `*CI / *(pull_request)`) instead of the four names, and that a new `CI` job is required by them from its merge. No branch protection and no `tools/migrate_required_checks.py` change (criterion 9). | No | |
 | 7 | Describe it | `guides/english-comments.md`, the README table and count, `guides/adoption-rules.md`, the wiki pages in three languages, the project plan row and the changelog entry under Added (criterion 10). | No | |
 | 8 | Release a minor version | Merging the changelog entry releases it; read the tag, the release page and `v4` back, and open a pull request on the scratch repository and one on this repository to see the check run (criterion 11). | No | |
+
+## Evidence of task 1
+
+Read on 2026-12-02 through the API, with a token that sees the 14 repositories of the organisation
+`TirSystem` (7 of them are public). For each repository the files under `.gitea/workflows/` and
+`.github/workflows/` of the default branch were searched for a call of `english-comments.yml`, and
+the branch protection rules were read.
+
+| Repository | Calls `english-comments.yml` | Required status checks of the default branch |
+| --- | --- | --- |
+| `git-workflows` | `validate-workflows.yml`, at `@v3`, no inputs | `TirSystem/git-workflows: *` |
+| `iac-node-forge` | no | `TirSystem/git-workflows: *` |
+| `iac-node-forge-py` | no | `TirSystem/git-workflows: *` |
+| `iac-node-forge-winui3` | no | `TirSystem/git-workflows: *` |
+| `IaC.server-setup-4-linux` | no | no rule |
+| `license-key-guard` | no | `TirSystem/git-workflows: *` |
+| `repo-foundry` | no | `*CI / *(pull_request)` |
+| `repo-foundry-c` (archived) | no | `TirSystem/git-workflows: *` |
+| `sitemap-c` | no | `TirSystem/git-workflows: *` |
+| `sports-club-management` | no | `TirSystem/git-workflows: *` |
+| `sqa-and-qc` | no | `TirSystem/git-workflows: *` (rule `main`; a second rule, `Protect main branch`, checks no status) |
+| `sqa-qc-checklists` | no | `TirSystem/git-workflows: *` |
+| `sqa-qc-framework` | no | `TirSystem/git-workflows: *` |
+| `Tirsitemap4Win` | no | no rule |
+
+What follows from it:
+
+- **One caller, no double run elsewhere.** Only this repository calls the check, from the job that
+  task 5 removes. No other repository can get two comments, and no inputs other than the defaults are
+  in use, so the settings files of task 4 have no existing values to carry over.
+- **The check is required at once where the rules use a pattern.** Eleven repositories require
+  `TirSystem/git-workflows: *` and `repo-foundry` requires `*CI / *(pull_request)`; both patterns
+  match `TirSystem/git-workflows: CI / english-comments (pull_request)`. The job is therefore a
+  required check in twelve repositories from the merge of task 5, with no change to a rule. A red job
+  would block every merge there, which makes report-only mode (question 1) a condition of task 5,
+  not only a preference.
+- **Criterion 9 and task 6.** No rule names the four `CI` checks one by one, as
+  `guides/repository-settings.md` describes; the patterns already cover a fifth job. S01 decided on
+  2026-12-02 that task 6 only brings the guide in line with the rules on the host: no rule and no
+  `tools/migrate_required_checks.py` change.
 
 ---
 
