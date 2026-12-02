@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-03 | Proposed | Jens Tirsvad Nielsen | S01 | Initial version; verdict proposed, S01 decides by merging the pull request | pending |
+| 2026-12-03 | Proposed | Jens Tirsvad Nielsen | S01 | Initial version; verdict proposed, S01 decides by merging the pull request | [66ab9a8] |
 
 ---
 
@@ -62,3 +62,4 @@ None: no criterion fails and the verdict has no condition.
 [MIL-026]: ../../milestones/mil-026-english-comments-in-ci.md
 [ADR-0019]: ../../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [QC-PY-001]: ../../../framework/qc/code/qc-programming-python.md
+[66ab9a8]: https://git.tirsystem.com/TirSystem/git-workflows/commit/66ab9a8070cef4aa9a5e6696b11de6f53e828a6a

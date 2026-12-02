@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-03 | Accepted | Jens Tirsvad Nielsen | S01 | Added RC-129 (the English comments amendment of ADR-0019, MIL-026 task 3); ADR-0012 and ADR-0019 rows updated; accepted by S01 in chat on 2026-12-03 | [006ce9c] |
-| 2026-12-03 | Proposed | Jens Tirsvad Nielsen | S01 | Added RC-130 (the code of MIL-026 task 4); MIL-026 row updated | pending |
+| 2026-12-03 | Proposed | Jens Tirsvad Nielsen | S01 | Added RC-130 (the code of MIL-026 task 4); MIL-026 row updated | [66ab9a8] |
 
 ---
 
@@ -403,3 +403,4 @@ updated whenever an artifact instance is created or reviewed.
 [e9b782d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e9b782dc0bc3984c66629047e00012024fd6ff93
 [51fd9cf]: https://git.tirsystem.com/TirSystem/git-workflows/commit/51fd9cf3e4b5076ea1732e3549a83e213abb74cd
 [006ce9c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/006ce9c1ee8936bb87112add6a96dadde0d19252
+[66ab9a8]: https://git.tirsystem.com/TirSystem/git-workflows/commit/66ab9a8070cef4aa9a5e6696b11de6f53e828a6a

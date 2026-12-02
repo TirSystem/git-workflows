@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-02 | Deprecated | Jens Tirsvad Nielsen | S01 | Evidence of task 2 (criterion 2): the probe run on `repo-foundry`, read from the host; the probe removed | [f2226c3] |
-| 2026-12-03 | Accepted | Jens Tirsvad Nielsen | S01 | Task 4 narrowed, decided and accepted by S01 in chat on 2026-12-03: the reusable workflow is not changed, and the job script shares the check, the report and the defaults with it (criterion 6)<br>Task 4 is released on its own as a minor version before task 5, so `v4` has the script before `ci.yml` calls it (criterion 11, task 8) | pending |
+| 2026-12-03 | Accepted | Jens Tirsvad Nielsen | S01 | Task 4 narrowed, decided and accepted by S01 in chat on 2026-12-03: the reusable workflow is not changed, and the job script shares the check, the report and the defaults with it (criterion 6)<br>Task 4 is released on its own as a minor version before task 5, so `v4` has the script before `ci.yml` calls it (criterion 11, task 8) | [66ab9a8] |
 
 ---
 
@@ -195,3 +195,4 @@ change them.
 [ADR-0012]: ../adr/adr-0012-english-comment-detection.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [f2226c3]: https://git.tirsystem.com/TirSystem/git-workflows/commit/f2226c31d7be122beb7817569f47ed69a08e4566
+[66ab9a8]: https://git.tirsystem.com/TirSystem/git-workflows/commit/66ab9a8070cef4aa9a5e6696b11de6f53e828a6a
