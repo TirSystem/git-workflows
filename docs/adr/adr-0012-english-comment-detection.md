@@ -4,12 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | ADR-0012 |
-| CrossReference | [MIL-013], [ADR-0005], [ADR-0010] |
+| CrossReference | [MIL-013], [ADR-0005], [ADR-0010], [ADR-0019], [MIL-026] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-10-19 | Proposed | Jens Tirsvad Nielsen | S01 | Initial version | [1988305] |
+| 2026-12-03 | Proposed | Jens Tirsvad Nielsen | S01 | Pointer to the amendment of ADR-0019 of 2026-12-03: the check also runs as the job `english-comments` of the scoped `CI`, with the method of this ADR unchanged (MIL-026 task 3) | [006ce9c] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -81,10 +82,14 @@ The rules of the pre-filter came from the build, not from the first measurement.
 - [MIL-013] — the decision behind tasks 3, 4 and 7, and criterion 1.
 - [ADR-0005] — the tools are pinned and installed in the job's environment, like the quality-check tools.
 - [ADR-0010] — the comment scanner of the code counter is reused to extract the comments.
+- [ADR-0019] — its amendment of 2026-12-03 runs this method in every repository as the job `english-comments` of the scoped `CI`, report-only, with the threshold and the minimum of words above; the method is not changed there ([MIL-026]).
 
 ---
 
 [MIL-013]: ../milestones/mil-013-english-comments-check.md
 [ADR-0005]: ./adr-0005-quality-check-contract.md
 [ADR-0010]: ./adr-0010-code-metrics-badges-contract.md
+[ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
+[MIL-026]: ../milestones/mil-026-english-comments-in-ci.md
 [1988305]: https://git.tirsystem.com/TirSystem/git-workflows/commit/198830588caa5047ff2cee4382b8f2a9bd391bff
+[006ce9c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/006ce9c1ee8936bb87112add6a96dadde0d19252
