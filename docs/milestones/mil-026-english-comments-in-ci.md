@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-02 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 1 (criterion 1): the callers and the required checks, read from the host<br>Criterion 9 and task 6 reduced to the guide, because the patterns of the rules already require the job; accepted by S01 in chat on 2026-12-02 | [31f5444] |
-| 2026-12-02 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of task 2 (criterion 2): the probe run on `repo-foundry`, read from the host; the probe removed | pending |
+| 2026-12-02 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of task 2 (criterion 2): the probe run on `repo-foundry`, read from the host; the probe removed | [f2226c3] |
 
 ---
 
@@ -195,3 +195,4 @@ change them.
 [ADR-0012]: ../adr/adr-0012-english-comment-detection.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [31f5444]: https://git.tirsystem.com/TirSystem/git-workflows/commit/31f5444655cb03d421a4c825d81983311ac04566
+[f2226c3]: https://git.tirsystem.com/TirSystem/git-workflows/commit/f2226c31d7be122beb7817569f47ed69a08e4566
