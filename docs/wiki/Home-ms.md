@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 f39572be4478 -->
+<!-- translation of Home.md, source sha256 9bf0628a1b0f -->
 
 > Ini ialah terjemahan [`Home`](Home). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -13,7 +13,7 @@ Koleksi aliran kerja (workflow) Gitea Actions yang boleh digunakan semula untuk 
 
 Repositori ini ialah koleksi pusat bagi automasi yang boleh digunakan semula untuk repositori TirSystem. Repositori utama berada di `git.tirsystem.com` (Gitea) dan dicerminkan dengan push ke GitHub.
 
-Ia mengandungi lapan aliran kerja: `CI` scoped (mula-mula imbasan rahsia, kemudian pengesahan fail aliran kerja, imbasan OpenGrep dan semakan changelog) dan `CD` scoped (keluaran, penerbitan milestone yang diterima, halaman wiki serta penerangan dan topik cermin GitHub, masing-masing hanya untuk laluannya sendiri), semakan kualiti bersama yang boleh guna semula untuk Python dan shell, untuk C dan C++ serta untuk C#, metrik kod dan lencana liputan, semakan bahawa komen ditulis dalam bahasa Inggeris, dan pengesahan repositori sendiri. Ia disenaraikan dengan tujuan dan rajah di bawah [Aliran kerja](#aliran-kerja).
+Ia mengandungi lapan aliran kerja: `CI` scoped (mula-mula imbasan rahsia, kemudian pengesahan fail aliran kerja, imbasan OpenGrep, semakan changelog dan laporan komen yang tidak ditulis dalam bahasa Inggeris) dan `CD` scoped (keluaran, penerbitan milestone yang diterima, halaman wiki serta penerangan dan topik cermin GitHub, masing-masing hanya untuk laluannya sendiri), semakan kualiti bersama yang boleh guna semula untuk Python dan shell, untuk C dan C++ serta untuk C#, metrik kod dan lencana liputan, semakan bahawa komen ditulis dalam bahasa Inggeris, dan pengesahan repositori sendiri. Ia disenaraikan dengan tujuan dan rajah di bawah [Aliran kerja](#aliran-kerja).
 
 
 ## Aliran kerja
@@ -22,13 +22,13 @@ Terdapat lapan aliran kerja dalam repositori ini. Aliran kerja **scoped** dihant
 
 | Aliran kerja | Fail | Jenis | Bermula apabila | Tujuan |
 | --- | --- | --- | --- | --- |
-| CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push ke `main`, manual | Separuh semakan daripada saluran paip: `secret-scan` dahulu (Gitleaks; satu dapatan menggagalkan larian dan melangkau yang lain), kemudian `validate`, `opengrep` dan `release-check` serentak; statusnya ialah `CI / <job> (<event>)`. Ia menggantikan enam aliran kerja scoped dalam versi sebelum 4.0.0 (ADR-0019) |
+| CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push ke `main`, manual | Separuh semakan daripada saluran paip: `secret-scan` dahulu (Gitleaks; satu dapatan menggagalkan larian dan melangkau yang lain), kemudian `validate`, `opengrep`, `release-check` dan, pada pull request, `english-comments` (laporan sahaja) serentak; statusnya ialah `CI / <job> (<event>)`. Ia menggantikan enam aliran kerja scoped dalam versi sebelum 4.0.0 (ADR-0019) |
 | CD | [`cd.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/cd.yml) | Scoped | push ke `main`, manual (penyegerakan pencapaian ialah larian percubaan secara lalai) | Separuh penerbitan daripada saluran paip: `changes` membaca laluan push, `wait-for-ci` menunggu empat status `CI` bagi commit itu, kemudian `release`, `sync-milestones`, `publish-wiki` dan `sync-metadata` berjalan untuk laluan masing-masing. Statusnya ialah `CD / <job> (<event>)`. Ia menggantikan enam aliran kerja scoped dalam versi sebelum 4.0.0 (ADR-0019) |
 | Quality checks | [`quality-checks.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks.yml) | Boleh guna semula (`workflow_call`) | panggilan daripada repositori lain | Menjalankan ruff, mypy, shellcheck dan shfmt pada fail yang dijejaki dan tidak mengubah apa-apa |
 | Quality checks C++ | [`quality-checks-cpp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-cpp.yml) | Boleh guna semula (`workflow_call`) | panggilan daripada repositori lain | Menjalankan clang-format dan clang-tidy pada versi tepat pada fail C dan C++ yang dijejaki dan tidak mengubah apa-apa |
 | Quality checks C# | [`quality-checks-csharp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-csharp.yml) | Boleh guna semula (`workflow_call`) | panggilan daripada repositori lain | Menjalankan `dotnet format` dan `dotnet build` pada .NET SDK 10 atau lebih baharu yang tepat dan tidak mengubah apa-apa |
 | Code metrics | [`code-metrics.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/code-metrics.yml) | Boleh guna semula (`workflow_call`) | panggilan daripada repositori lain | Mengira fail kod dan baris kod (tanpa baris komen dan baris kosong), membaca laporan liputan Cobertura dan melakukan commit tiga lencana SVG ke cabang `badges` |
-| English comments | [`english-comments.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/english-comments.yml) | Boleh guna semula (`workflow_call`) | panggilan daripada repositori lain, pada pull request | Menilai bahasa komen dan docstring yang ditambah oleh pull request, menggagalkan larian apabila ada yang bukan bahasa Inggeris dan menulis satu komen pada pull request yang menyebut penulisnya |
+| English comments | [`english-comments.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/english-comments.yml) | Boleh guna semula (`workflow_call`) | panggilan daripada repositori lain, pada pull request | Menilai bahasa komen dan docstring yang ditambah oleh pull request, menggagalkan larian apabila ada yang bukan bahasa Inggeris dan menulis satu komen pada pull request yang menyebut penulisnya. Kerja `english-comments` dalam `CI` melaporkan perkara yang sama tanpa pemanggil |
 | Validate workflows | [`validate-workflows.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/validate-workflows.yml) | Repositori ini sahaja | pull request, push ke `main`, manual | Menghurai setiap aliran kerja sebagai YAML dan menjalankan ujian luar talian |
 
 ### Semakan kualiti
@@ -213,7 +213,7 @@ deactivate Workflow
 
 ### Komen dalam bahasa Inggeris
 
-Aliran kerja boleh guna semula yang menyemak bahawa komen dan docstring yang ditambah oleh pull request ditulis dalam bahasa Inggeris, menggagalkan larian apabila ada yang tidak, dan menulis satu komen pada pull request yang menyebut penulisnya. Ia tidak mengubah sebarang fail dan tidak menghantar teks sumber keluar daripada instans; menandakan semakan sebagai wajib dalam perlindungan cabang ialah yang menyekat penggabungan ([panduan](EnglishComments-ms), ADR-0012).
+Aliran kerja boleh guna semula yang menyemak bahawa komen dan docstring yang ditambah oleh pull request ditulis dalam bahasa Inggeris, menggagalkan larian apabila ada yang tidak, dan menulis satu komen pada pull request yang menyebut penulisnya. Ia tidak mengubah sebarang fail dan tidak menghantar teks sumber keluar daripada instans; menandakan semakan sebagai wajib dalam perlindungan cabang ialah yang menyekat penggabungan ([panduan](EnglishComments-ms), ADR-0012). Repositori tidak memerlukan pemanggil untuk disemak: kerja `english-comments` dalam `CI` scoped menjalankan semakan yang sama pada setiap pull request dan melaporkan tanpa menyekat; repositori memanggil aliran kerja ini hanya apabila sesuatu penemuan mesti menggagalkan larian.
 
 #### Aliran kerja
 
@@ -250,7 +250,7 @@ deactivate Workflow
 
 ### CI
 
-Aliran kerja scoped, separuh semakan daripada saluran paip ADR-0019. Kerja pertama, `secret-scan`, membaca commit yang ditambah oleh perubahan (pull request, push, atau seluruh sejarah pada permulaan manual) dengan binari Gitleaks tetap yang checksum-nya disemak, dan gagal apabila ia menemui kelayakan; ia menyebut peraturan, fail dan baris, tidak pernah nilainya. Apabila merah, tiga kerja lain dilangkau; apabila hijau, `validate`, `opengrep` dan `release-check` berjalan serentak, setiap satu hanya memerlukan `secret-scan`, dan mengekalkan kelakuan aliran kerja yang digantikannya. Statusnya ialah `CI / secret-scan`, `CI / validate`, `CI / opengrep` dan `CI / release-check`, masing-masing dengan peristiwa dalam kurungan. Setiap kerja mempunyai `permissions: contents: read` dan had masa; tiada kerja mempunyai rahsia. Ia menggantikan aliran kerja scoped `validate.yml`, `opengrep.yml` dan semakan changelog dalam `release.yml` daripada versi sebelum 4.0.0 ([ADR-0019](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
+Aliran kerja scoped, separuh semakan daripada saluran paip ADR-0019. Kerja pertama, `secret-scan`, membaca commit yang ditambah oleh perubahan (pull request, push, atau seluruh sejarah pada permulaan manual) dengan binari Gitleaks tetap yang checksum-nya disemak, dan gagal apabila ia menemui kelayakan; ia menyebut peraturan, fail dan baris, tidak pernah nilainya. Apabila merah, kerja-kerja lain dilangkau; apabila hijau, `validate`, `opengrep`, `release-check` dan `english-comments` berjalan serentak, setiap satu hanya memerlukan `secret-scan`. Tiga yang pertama mengekalkan kelakuan aliran kerja yang digantikannya. `english-comments` berjalan pada pull request sahaja: ia menyemak komen yang ditambah oleh pull request, memaklumkan penulis dalam satu komen dan melaporkan tanpa menyekat, jadi penemuan ialah amaran dan kerja kekal hijau; repositori menarik diri dengan `.english-comments-off` serta menetapkan laluan dan perkataannya dengan `.english-comments-exclude` dan `.english-comments-words` ([panduan](EnglishComments-ms)). Statusnya ialah `CI / secret-scan`, `CI / validate`, `CI / opengrep`, `CI / release-check` dan `CI / english-comments`, masing-masing dengan peristiwa dalam kurungan; pada push, `english-comments` melaporkan `skipped`. Setiap kerja mempunyai had masa dan tiada rahsia; setiap kerja mempunyai `permissions: contents: read`, dan `english-comments` juga `issues: write` dan `pull-requests: write` untuk komennya, yang ditulis dengan token larian. Ia menggantikan aliran kerja scoped `validate.yml`, `opengrep.yml` dan semakan changelog dalam `release.yml` daripada versi sebelum 4.0.0 ([ADR-0019](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
 
 #### Aliran kerja
 
@@ -262,7 +262,7 @@ autonumber
 
 actor "Pull request or push\nto main" as Event
 participant "Gitea Actions\nsecret-scan" as Scan
-participant "Gitea Actions\nvalidate, opengrep,\nrelease-check" as Checks
+participant "Gitea Actions\nvalidate, opengrep,\nrelease-check,\nenglish-comments" as Checks
 
 Event -> Scan: Start in every repository
 activate Scan
@@ -270,11 +270,11 @@ Scan -> Scan: Install Gitleaks and read the commits of the change
 
 alt a credential is found
   Scan --> Event: run failed with rule, file and line, no value
-  note right of Checks: the three other jobs are skipped
+  note right of Checks: the other jobs are skipped
 else no credential
-  Scan -> Checks: Start the three jobs side by side
+  Scan -> Checks: Start the jobs side by side\n(english-comments on a pull request only)
   activate Checks
-  Checks --> Event: one status each, red jobs do not hide each other
+  Checks --> Event: one status each, red jobs do not hide each other;\nenglish-comments reports and stays green
   deactivate Checks
 end
 

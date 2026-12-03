@@ -13,7 +13,7 @@ A collection of reusable Gitea Actions workflows for DevOps professionals and so
 
 This repository is the central collection of reusable automation for TirSystem repositories. The primary repository lives at `git.tirsystem.com` (Gitea) and is push-mirrored to GitHub.
 
-It contains eight workflows: the scoped `CI` (a credential scan first, then the validation of the workflow files, an OpenGrep scan and the changelog check) and the scoped `CD` (the release, the publishing of accepted milestones, the wiki pages and the description and topics of the GitHub mirror, each only for its own paths), the reusable shared quality checks for Python and shell, for C and C++ and for C#, code metrics and coverage badges, a check that comments are in English, and the repository's own validation. They are listed with their purpose and a diagram under [Workflows](#workflows).
+It contains eight workflows: the scoped `CI` (a credential scan first, then the validation of the workflow files, an OpenGrep scan, the changelog check and a report of the comments that are not in English) and the scoped `CD` (the release, the publishing of accepted milestones, the wiki pages and the description and topics of the GitHub mirror, each only for its own paths), the reusable shared quality checks for Python and shell, for C and C++ and for C#, code metrics and coverage badges, a check that comments are in English, and the repository's own validation. They are listed with their purpose and a diagram under [Workflows](#workflows).
 
 
 ## Workflows
@@ -24,13 +24,13 @@ Eight workflows live in this repository. A **scoped** workflow is delivered by t
 
 | Workflow | File | Kind | Starts on | Purpose |
 | --- | --- | --- | --- | --- |
-| CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push to `main`, manual | The checking half of the pipeline: `secret-scan` first (Gitleaks, a finding fails the run and skips the rest), then `validate`, `opengrep` and `release-check` side by side; the statuses are `CI / <job> (<event>)`. They replace the six scoped workflows of the versions before 4.0.0 (ADR-0019) |
+| CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push to `main`, manual | The checking half of the pipeline: `secret-scan` first (Gitleaks, a finding fails the run and skips the rest), then `validate`, `opengrep`, `release-check` and, on a pull request, `english-comments` (report-only) side by side; the statuses are `CI / <job> (<event>)`. They replace the six scoped workflows of the versions before 4.0.0 (ADR-0019) |
 | CD | [`cd.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/cd.yml) | Scoped | push to `main`, manual (the milestone sync is a dry run by default) | The publishing half of the pipeline: `changes` reads the paths of the push, `wait-for-ci` waits for the four `CI` statuses of the commit, then `release`, `sync-milestones`, `publish-wiki` and `sync-metadata` run for their own paths. The statuses are `CD / <job> (<event>)`. They replace the six scoped workflows of the versions before 4.0.0 (ADR-0019) |
 | Quality checks | [`quality-checks.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks.yml) | Reusable (`workflow_call`) | a call from another repository | Runs ruff, mypy, shellcheck and shfmt on the tracked files and changes nothing |
 | Quality checks C++ | [`quality-checks-cpp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-cpp.yml) | Reusable (`workflow_call`) | a call from another repository | Runs clang-format and clang-tidy at exact versions on the tracked C and C++ files and changes nothing |
 | Quality checks C# | [`quality-checks-csharp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-csharp.yml) | Reusable (`workflow_call`) | a call from another repository | Runs `dotnet format` and `dotnet build` on an exact .NET SDK 10 or later and changes nothing |
 | Code metrics | [`code-metrics.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/code-metrics.yml) | Reusable (`workflow_call`) | a call from another repository | Counts the code files and the lines of code (without comment and blank lines), reads a Cobertura coverage report and commits three SVG badges to a `badges` branch |
-| English comments | [`english-comments.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/english-comments.yml) | Reusable (`workflow_call`) | a call from another repository, on a pull request | Judges the language of the comments and docstrings a pull request adds, fails the run when one is not English and writes one comment on the pull request that mentions the author |
+| English comments | [`english-comments.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/english-comments.yml) | Reusable (`workflow_call`) | a call from another repository, on a pull request | Judges the language of the comments and docstrings a pull request adds, fails the run when one is not English and writes one comment on the pull request that mentions the author. The job `english-comments` of `CI` reports the same without a caller |
 | Validate workflows | [`validate-workflows.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/validate-workflows.yml) | This repository only | pull request, push to `main`, manual | Parses every workflow and runs the offline tests |
 
 ### Quality checks
@@ -215,7 +215,7 @@ deactivate Workflow
 
 ### English comments
 
-A reusable workflow that checks that the comments and docstrings a pull request adds are written in English, fails the run when one is not, and writes one comment on the pull request that mentions the author. It changes no file and sends no source text outside the instance; marking the check as required in the branch protection is what blocks the merge ([guide](EnglishComments), ADR-0012).
+A reusable workflow that checks that the comments and docstrings a pull request adds are written in English, fails the run when one is not, and writes one comment on the pull request that mentions the author. It changes no file and sends no source text outside the instance; marking the check as required in the branch protection is what blocks the merge ([guide](EnglishComments), ADR-0012). A repository needs no caller to be checked: the job `english-comments` of the scoped `CI` runs the same check on every pull request and reports without blocking; a repository calls this workflow only when a finding must fail the run.
 
 #### Workflow
 
@@ -252,7 +252,7 @@ deactivate Workflow
 
 ### CI
 
-A scoped workflow, the checking half of the pipeline of ADR-0019. The first job, `secret-scan`, reads the commits the change adds (a pull request, a push, or the whole history on a manual start) with a pinned, checksum-verified Gitleaks binary and fails when it finds a credential, naming the rule, the file and the line and never the value. When it is red the three other jobs are skipped; when it is green `validate`, `opengrep` and `release-check` run side by side, each needing only `secret-scan`, and keep the behaviour of the workflows they replace. The statuses are `CI / secret-scan`, `CI / validate`, `CI / opengrep` and `CI / release-check`, each with the event in brackets. Every job has `permissions: contents: read` and a timeout; no job has a secret. It replaces the scoped workflows `validate.yml`, `opengrep.yml` and the changelog check of `release.yml` of the versions before 4.0.0 ([ADR-0019](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
+A scoped workflow, the checking half of the pipeline of ADR-0019. The first job, `secret-scan`, reads the commits the change adds (a pull request, a push, or the whole history on a manual start) with a pinned, checksum-verified Gitleaks binary and fails when it finds a credential, naming the rule, the file and the line and never the value. When it is red the other jobs are skipped; when it is green `validate`, `opengrep`, `release-check` and `english-comments` run side by side, each needing only `secret-scan`. The first three keep the behaviour of the workflows they replace. `english-comments` runs on pull requests only: it checks the comments the pull request adds, tells the author in one comment and reports without blocking, so a finding is a warning and the job stays green; a repository opts out with `.english-comments-off` and sets its paths and words with `.english-comments-exclude` and `.english-comments-words` ([guide](EnglishComments)). The statuses are `CI / secret-scan`, `CI / validate`, `CI / opengrep`, `CI / release-check` and `CI / english-comments`, each with the event in brackets; on a push `english-comments` reports `skipped`. Every job has a timeout and no secret; every job has `permissions: contents: read`, and `english-comments` also `issues: write` and `pull-requests: write` for its comment, written with the token of the run. It replaces the scoped workflows `validate.yml`, `opengrep.yml` and the changelog check of `release.yml` of the versions before 4.0.0 ([ADR-0019](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
 
 #### Workflow
 
@@ -264,7 +264,7 @@ autonumber
 
 actor "Pull request or push\nto main" as Event
 participant "Gitea Actions\nsecret-scan" as Scan
-participant "Gitea Actions\nvalidate, opengrep,\nrelease-check" as Checks
+participant "Gitea Actions\nvalidate, opengrep,\nrelease-check,\nenglish-comments" as Checks
 
 Event -> Scan: Start in every repository
 activate Scan
@@ -272,11 +272,11 @@ Scan -> Scan: Install Gitleaks and read the commits of the change
 
 alt a credential is found
   Scan --> Event: run failed with rule, file and line, no value
-  note right of Checks: the three other jobs are skipped
+  note right of Checks: the other jobs are skipped
 else no credential
-  Scan -> Checks: Start the three jobs side by side
+  Scan -> Checks: Start the jobs side by side\n(english-comments on a pull request only)
   activate Checks
-  Checks --> Event: one status each, red jobs do not hide each other
+  Checks --> Event: one status each, red jobs do not hide each other;\nenglish-comments reports and stays green
   deactivate Checks
 end
 

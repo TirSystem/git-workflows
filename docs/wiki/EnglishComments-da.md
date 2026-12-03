@@ -1,4 +1,4 @@
-<!-- translation of EnglishComments.md, source sha256 46573940f770 -->
+<!-- translation of EnglishComments.md, source sha256 6cd876725d1b -->
 
 > Dette er en oversættelse af [`EnglishComments`](EnglishComments). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -6,13 +6,64 @@
 
 # Kommentarer i kildekoden på engelsk
 
-Sådan kalder en softwareudvikler det fælles workflow, der kontrollerer, at
-kommentarerne og docstrings i en pull request er skrevet på engelsk. Workflowet
-lader kørslen fejle, når én ikke er det, og skriver én kommentar på pull
-requesten, der nævner forfatteren. Det ændrer ingen fil og sender ingen
-kildetekst ud af instansen. Beslutningen bag er ADR-0012 i dette repository.
+Sådan kontrolleres det, at kommentarerne og docstrings i en pull request er på
+engelsk. Kontrollen skriver én kommentar på pull requesten, der nævner
+forfatteren. Den ændrer ingen fil og sender ingen kildetekst ud af instansen.
+Beslutningen bag er ADR-0012 i dette repository; jobbet i det scopede `CI` er
+tillægget til ADR-0019 af 2026-12-03.
 
-## Kald af workflowet
+Kontrollen kan køres på to måder:
+
+- **Jobbet `english-comments` i det scopede `CI`.** Det kører på hver pull
+  request i hvert repository i organisationen, uden at der skal skrives nogen
+  fil. Det rapporterer kun: et fund er en advarsel, og jobbet forbliver grønt.
+- **Det genbrugelige workflow `english-comments.yml`.** Et repository kalder det
+  fra et af sine egne workflows. Det lader kørslen fejle ved et fund, og dets
+  inputs styrer omfanget, tærsklen og de fastlåste versioner.
+
+Et repository behøver ingen kalder for at blive kontrolleret. Kald kun det
+genbrugelige workflow, når et fund skal få kørslen til at fejle, eller når en
+af jobbets standardværdier ikke passer. Hvornår et repository bruger det ene
+eller det andet, står i rækkerne English comments og CI i
+[adoptionsreglerne](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/adoption-rules.md).
+
+## Jobbet i det scopede CI
+
+`english-comments` kører efter `secret-scan`, side om side med `validate`,
+`opengrep` og `release-check`, og kun på pull requests. Dets status er
+`CI / english-comments (pull_request)`; ved et push melder det `skipped`, så `CD`
+ikke venter på det. Er `secret-scan` rødt, springes det over. Det kører
+`tools/english_comments_job.py` fra dette repository på hovedversionstagget `v4`
+og kontrollerer kommentarerne på de linjer, pull requesten tilføjer, med
+standardværdierne i tabellen nedenfor.
+
+Det rapporterer kun: et fund skrives som `::warning` og i loggen som
+`file:line: looks Danish (0.93): "the comment"`, kommentaren på pull requesten
+opregner fundene og nævner forfatteren, og jobbet slutter grønt. En mislykket
+installation eller en indstilling, der ikke kan læses, giver også kun en
+advarsel. En senere milepæl kan gøre jobbet blokerende; indtil da stopper et
+fund ikke en sammenfletning.
+
+Et scoped job har ingen inputs, så dets indstillinger er filer i roden af
+repositoryet. Hver fil har én post pr. linje; `#` starter en kommentar:
+
+| Fil | Virkning |
+| --- | --- |
+| `.english-comments-off` | Repositoryet kontrolleres ikke: jobbet slutter grønt med meddelelsen `not checked` og citerer filens første linje. Skriv begrundelsen der, for eksempel at projektets sprogregel tillader kommentarer på andre sprog |
+| `.english-comments-exclude` | Stimønstre, der ikke kontrolleres, som inputtet `exclude` (`*` og `**` er jokertegn) |
+| `.english-comments-words` | Ord, der aldrig bedømmes, som filen i inputtet `allowed-words-file` |
+
+Uden nogen af filerne kontrolleres repositoryet uden undtagelser og uden
+tilladte ord. Jobbet skriver sin kommentar med kørslens eget token, som ikke
+kræver nogen secret; på en pull request fra en fork har det token kun
+læseadgang, så der skrives ingen kommentar, og fundene står kun i loggen.
+
+Et repository, der også kalder det genbrugelige workflow, kører kontrollen to
+gange. Begge leder efter den samme kommentar på pull requesten, så der stadig er
+én kommentar, men pull requesten viser to kontroller. Fjern kalderen, medmindre
+kørslen skal fejle ved et fund.
+
+## Kald af det genbrugelige workflow
 
 ```yaml
 name: English comments
@@ -61,10 +112,11 @@ i filen med tilladte ord. En blok med færre end `min-words` ord tilbage
 bedømmes ikke, så en kort kommentar slipper igennem. Kommentarer, der
 konfigurerer et værktøj (`noqa`, `type:`, `pragma`, `shellcheck`), læses ikke.
 
-## Når kontrollen fejler
+## Når kontrollen finder en kommentar
 
-Kørslen fejler, hvert fund vises som en annotation (`::error file=...,line=...`)
-og i loggen som `file:line: looks Danish (0.93): "the comment"`, og én kommentar
+Jobbet i `CI` slutter grønt med advarsler, som beskrevet ovenfor. Det
+genbrugelige workflow lader kørslen fejle: hvert fund vises som en annotation
+(`::error file=...,line=...`) og i loggen som `file:line: looks Danish (0.93): "the comment"`, og én kommentar
 på pull requesten opregner dem og nævner forfatteren. En ny kørsel opdaterer den
 kommentar; når pull requesten består, markeres kommentaren som løst og nævner
 ikke længere nogen.
@@ -72,11 +124,17 @@ ikke længere nogen.
 Ret det ved at skrive kommentaren om på engelsk. For et citat eller et navn, der
 ikke er engelsk, kan du enten skrive `english-comments: ignore` i kommentaren
 (det springer hele den kommentarblok over, den står i), eller tilføje ordet til
-filen med tilladte ord.
+filen med tilladte ord (`.english-comments-words` for jobbet i `CI`).
 
 ## Blokering af sammenfletningen
 
-En fejlende kørsel blokerer ikke i sig selv en sammenfletning. Markér kontrollen
+Jobbet i `CI` rapporterer kun, så et fund blokerer aldrig en sammenfletning,
+selv om reglerne i grenbeskyttelsen kræver jobbet med mønsteret
+`TirSystem/git-workflows: *` ([repository-indstillinger](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/repository-settings.md)).
+Kald det genbrugelige workflow for at blokere sammenfletningen ved et fund.
+
+En fejlende kørsel af det genbrugelige workflow blokerer ikke i sig selv en
+sammenfletning. Markér kontrollen
 som påkrævet i grenbeskyttelsen af målgrenen: kør workflowet én gang på en pull
 request og vælg dets post på listen over statuskontroller (det præcise navn
 dannes af det kaldende workflow, dets job og hændelsen). At indstille
@@ -105,4 +163,7 @@ grænser:
 | `[configuration] git diff failed` | Basisgrenen findes ikke i checkout; workflowet henter hele historikken, så tjek at pull requesten har en målgren |
 | `[configuration] langid is not installed` | Installationstrinnet fejlede; tjek de fastlåste versioner |
 | `[permissions] ... may not comment on pull requests` | Tokenet må ikke kommentere; giv `REPORT_TOKEN` skriveadgang til issues og pull requests |
+| `not checked: .english-comments-off says '...'` | Jobbet i `CI` fandt fravalgsfilen; slet den for at få repositoryet kontrolleret |
+| `The language detector is not installed, so nothing was checked.` | Installationstrinnet i jobbet i `CI` fejlede: dets advarsel `could not be installed` og outputtet fra pip over den viser årsagen. Jobbet rapporterer kun og slutter grønt |
+| `the comment on the pull request could not be written` | Kørslens token må ikke kommentere, for eksempel på en pull request fra en fork; fundene står i jobbets log |
 | Et fund, der ikke er et fund | Tilføj ordene til filen med tilladte ord, eller `english-comments: ignore` til kommentaren |

@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-28 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-025 added (the milestone sync clones framework v0.28.0); reviewed (RC-126), accepted by S01 in chat on 2026-11-28 | [fe3d210] |
 | 2026-12-02 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-026 added (the English comments check is a job of the scoped CI); plan only, reviewed (RC-128), accepted by S01 in chat on 2026-12-02 | [56be276] |
+| 2026-12-03 | Proposed | Jens Tirsvad Nielsen | S01 | MIL-026 row: released as two minor versions, the script first and then the job (S01, 2026-12-03, task 4 of MIL-026) | pending |
 
 ---
 
@@ -70,7 +70,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 | A repository description fits the search engine limit | [MIL-023] | 2026-11-30 to 2026-12-04 | 2026-12-04 | S05 | US-001.27 (task 1 writes it) | The length rule in two guides, a warning from the metadata sync, a verified way for an edit to reach the GitHub mirror, released as the next minor | Not created yet (the sync runs after acceptance) |
 | A repository without a changelog ends the release job green | [MIL-024] | 2026-11-27 to 2026-12-04 | 2026-12-04 | S05 | None (technical tasks) | The job `release` ends green with a message where there is no `CHANGELOG.md`, released as a patch | Not created yet (the sync runs after acceptance) |
 | The milestone sync creates no duplicates | [MIL-025] | 2026-11-30 to 2026-12-04 | 2026-12-04 | S05 | None (technical tasks) | The scoped sync clones framework v0.28.0 where there is no submodule, released as a patch | Not created yet (the sync runs after acceptance) |
-| The English comments check is a job of the scoped CI | [MIL-026] | 2026-12-02 to 2026-12-11 | 2026-12-11 | S05 | None (technical tasks) | A job `english-comments` in `ci.yml` after `secret-scan`, report-only, with a file to opt out, one script shared with the reusable workflow, released as a minor version | Not created yet (the sync runs after acceptance) |
+| The English comments check is a job of the scoped CI | [MIL-026] | 2026-12-02 to 2026-12-11 | 2026-12-11 | S05 | None (technical tasks) | A job `english-comments` in `ci.yml` after `secret-scan`, report-only, with a file to opt out, one script shared with the reusable workflow, released as two minor versions (the script, then the job) | Not created yet (the sync runs after acceptance) |
 
 ```plantuml
 @startgantt
@@ -417,5 +417,4 @@ no tests, no release process.
 [d4901e0]: https://git.tirsystem.com/TirSystem/git-workflows/commit/d4901e026d9fdf0c3a9fb86f46a59bf1f73dc53b
 [4b2740b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4b2740be3c5e85626bda44e1dd1e66d390133c01
 [c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231
-[fe3d210]: https://git.tirsystem.com/TirSystem/git-workflows/commit/fe3d210a3e5e13ff44ea5f2d851e265e21ae6da4
 [56be276]: https://git.tirsystem.com/TirSystem/git-workflows/commit/56be2761d40418f476cb8cec1336e56dc249eb94

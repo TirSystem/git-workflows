@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 f39572be4478 -->
+<!-- translation of Home.md, source sha256 9bf0628a1b0f -->
 
 > Dette er en oversættelse af [`Home`](Home). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -13,7 +13,7 @@ En samling af genbrugelige Gitea Actions-workflows til DevOps-professionelle og 
 
 Dette repository er den centrale samling af genbrugelig automatisering til TirSystems repositories. Det primære repository ligger på `git.tirsystem.com` (Gitea) og spejles med push til GitHub.
 
-Det indeholder otte workflows: de scopede `CI` (først en scanning for hemmeligheder, derefter validering af workflowfilerne, en OpenGrep-scanning og changelog-kontrollen) og `CD` (udgivelsen, publicering af accepterede milepæle, wiki-siderne og beskrivelsen og emnerne på GitHub-spejlet, hver kun for sine egne stier), de genbrugelige fælles kvalitetskontroller for Python og shell, for C og C++ og for C#, kodemålinger og dækningsbadges, en kontrol af, at kommentarer er på engelsk, og repositoryets egen validering. De er listet med formål og diagram under [Workflows](#workflows).
+Det indeholder otte workflows: de scopede `CI` (først en scanning for hemmeligheder, derefter validering af workflowfilerne, en OpenGrep-scanning, changelog-kontrollen og en rapport over de kommentarer, der ikke er på engelsk) og `CD` (udgivelsen, publicering af accepterede milepæle, wiki-siderne og beskrivelsen og emnerne på GitHub-spejlet, hver kun for sine egne stier), de genbrugelige fælles kvalitetskontroller for Python og shell, for C og C++ og for C#, kodemålinger og dækningsbadges, en kontrol af, at kommentarer er på engelsk, og repositoryets egen validering. De er listet med formål og diagram under [Workflows](#workflows).
 
 
 ## Workflows
@@ -22,13 +22,13 @@ Der er otte workflows i dette repository. Et **scoped** workflow leveres af inst
 
 | Workflow | Fil | Type | Starter ved | Formål |
 | --- | --- | --- | --- | --- |
-| CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push til `main`, manual | Den kontrollerende halvdel af pipelinen: først `secret-scan` (Gitleaks; et fund får kørslen til at fejle og springer resten over), derefter `validate`, `opengrep` og `release-check` side om side; statussene er `CI / <job> (<event>)`. De erstatter de seks scoped workflows i versionerne før 4.0.0 (ADR-0019) |
+| CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push til `main`, manual | Den kontrollerende halvdel af pipelinen: først `secret-scan` (Gitleaks; et fund får kørslen til at fejle og springer resten over), derefter `validate`, `opengrep`, `release-check` og, på en pull request, `english-comments` (kun rapporterende) side om side; statussene er `CI / <job> (<event>)`. De erstatter de seks scoped workflows i versionerne før 4.0.0 (ADR-0019) |
 | CD | [`cd.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/cd.yml) | Scoped | push til `main`, manual (milepælssynkroniseringen er som standard en prøvekørsel) | Pipelinens udgivende halvdel: `changes` læser pushets stier, `wait-for-ci` venter på de fire `CI`-statusser for committen, derefter kører `release`, `sync-milestones`, `publish-wiki` og `sync-metadata` for deres egne stier. Statussene er `CD / <job> (<event>)`. De erstatter de seks scoped workflows i versionerne før 4.0.0 (ADR-0019) |
 | Quality checks | [`quality-checks.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks.yml) | Genbrugeligt (`workflow_call`) | et kald fra et andet repository | Kører ruff, mypy, shellcheck og shfmt på de sporede filer og ændrer intet |
 | Quality checks C++ | [`quality-checks-cpp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-cpp.yml) | Genbrugeligt (`workflow_call`) | et kald fra et andet repository | Kører clang-format og clang-tidy i præcise versioner på de sporede C- og C++-filer og ændrer intet |
 | Quality checks C# | [`quality-checks-csharp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-csharp.yml) | Genbrugeligt (`workflow_call`) | et kald fra et andet repository | Kører `dotnet format` og `dotnet build` på et præcist .NET SDK 10 eller nyere og ændrer intet |
 | Code metrics | [`code-metrics.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/code-metrics.yml) | Genbrugeligt (`workflow_call`) | et kald fra et andet repository | Tæller kodefilerne og kodelinjerne (uden kommentar- og tomme linjer), læser en Cobertura-dækningsrapport og committer tre SVG-badges til en `badges`-gren |
-| English comments | [`english-comments.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/english-comments.yml) | Genbrugeligt (`workflow_call`) | et kald fra et andet repository, på en pull request | Bedømmer sproget i de kommentarer og docstrings, en pull request tilføjer, lader kørslen fejle, når én ikke er engelsk, og skriver én kommentar på pull requesten, der nævner forfatteren |
+| English comments | [`english-comments.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/english-comments.yml) | Genbrugeligt (`workflow_call`) | et kald fra et andet repository, på en pull request | Bedømmer sproget i de kommentarer og docstrings, en pull request tilføjer, lader kørslen fejle, når én ikke er engelsk, og skriver én kommentar på pull requesten, der nævner forfatteren. Jobbet `english-comments` i `CI` rapporterer det samme uden en kalder |
 | Validate workflows | [`validate-workflows.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/validate-workflows.yml) | Kun dette repository | pull request, push til `main`, manuelt | Læser hvert workflow som YAML og kører offline-testene |
 
 ### Kvalitetskontrol
@@ -213,7 +213,7 @@ deactivate Workflow
 
 ### Engelske kommentarer
 
-Et genbrugeligt workflow, der kontrollerer, at de kommentarer og docstrings, en pull request tilføjer, er skrevet på engelsk, lader kørslen fejle, når én ikke er det, og skriver én kommentar på pull requesten, der nævner forfatteren. Det ændrer ingen fil og sender ingen kildetekst ud af instansen; at markere kontrollen som påkrævet i grenbeskyttelsen er det, der blokerer sammenfletningen ([vejledning](EnglishComments-da), ADR-0012).
+Et genbrugeligt workflow, der kontrollerer, at de kommentarer og docstrings, en pull request tilføjer, er skrevet på engelsk, lader kørslen fejle, når én ikke er det, og skriver én kommentar på pull requesten, der nævner forfatteren. Det ændrer ingen fil og sender ingen kildetekst ud af instansen; at markere kontrollen som påkrævet i grenbeskyttelsen er det, der blokerer sammenfletningen ([vejledning](EnglishComments-da), ADR-0012). Et repository behøver ingen kalder for at blive kontrolleret: jobbet `english-comments` i det scopede `CI` kører samme kontrol på hver pull request og rapporterer uden at blokere; et repository kalder kun dette workflow, når et fund skal få kørslen til at fejle.
 
 #### Workflow
 
@@ -250,7 +250,7 @@ deactivate Workflow
 
 ### CI
 
-Et scoped workflow, den kontrollerende halvdel af pipelinen i ADR-0019. Det første job, `secret-scan`, læser de commits, ændringen tilføjer (en pull request, et push eller hele historikken ved en manuel start), med en fastlåst Gitleaks-binær, hvis kontrolsum er tjekket, og fejler, når det finder en adgangskode eller nøgle; det nævner reglen, filen og linjen, aldrig værdien. Er det rødt, springes de tre andre job over; er det grønt, kører `validate`, `opengrep` og `release-check` side om side, hver kun med `secret-scan` som forudsætning, og de bevarer opførslen fra de workflows, de afløser. Statussene er `CI / secret-scan`, `CI / validate`, `CI / opengrep` og `CI / release-check`, hver med begivenheden i parentes. Hvert job har `permissions: contents: read` og en tidsgrænse; intet job har en hemmelighed. Det erstatter de scopede workflows `validate.yml`, `opengrep.yml` og changelog-kontrollen i `release.yml` fra versionerne før 4.0.0 ([ADR-0019](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
+Et scoped workflow, den kontrollerende halvdel af pipelinen i ADR-0019. Det første job, `secret-scan`, læser de commits, ændringen tilføjer (en pull request, et push eller hele historikken ved en manuel start), med en fastlåst Gitleaks-binær, hvis kontrolsum er tjekket, og fejler, når det finder en adgangskode eller nøgle; det nævner reglen, filen og linjen, aldrig værdien. Er det rødt, springes de andre job over; er det grønt, kører `validate`, `opengrep`, `release-check` og `english-comments` side om side, hver kun med `secret-scan` som forudsætning. De tre første bevarer opførslen fra de workflows, de afløser. `english-comments` kører kun på pull requests: det kontrollerer de kommentarer, pull requesten tilføjer, giver forfatteren besked i én kommentar og rapporterer uden at blokere, så et fund er en advarsel, og jobbet forbliver grønt; et repository fravælger det med `.english-comments-off` og angiver sine stier og ord med `.english-comments-exclude` og `.english-comments-words` ([vejledning](EnglishComments-da)). Statussene er `CI / secret-scan`, `CI / validate`, `CI / opengrep`, `CI / release-check` og `CI / english-comments`, hver med begivenheden i parentes; ved et push melder `english-comments` `skipped`. Hvert job har en tidsgrænse og ingen hemmelighed; hvert job har `permissions: contents: read`, og `english-comments` desuden `issues: write` og `pull-requests: write` til sin kommentar, som skrives med kørslens eget token. Det erstatter de scopede workflows `validate.yml`, `opengrep.yml` og changelog-kontrollen i `release.yml` fra versionerne før 4.0.0 ([ADR-0019](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
 
 #### Workflow
 
@@ -262,7 +262,7 @@ autonumber
 
 actor "Pull request or push\nto main" as Event
 participant "Gitea Actions\nsecret-scan" as Scan
-participant "Gitea Actions\nvalidate, opengrep,\nrelease-check" as Checks
+participant "Gitea Actions\nvalidate, opengrep,\nrelease-check,\nenglish-comments" as Checks
 
 Event -> Scan: Start in every repository
 activate Scan
@@ -270,11 +270,11 @@ Scan -> Scan: Install Gitleaks and read the commits of the change
 
 alt a credential is found
   Scan --> Event: run failed with rule, file and line, no value
-  note right of Checks: the three other jobs are skipped
+  note right of Checks: the other jobs are skipped
 else no credential
-  Scan -> Checks: Start the three jobs side by side
+  Scan -> Checks: Start the jobs side by side\n(english-comments on a pull request only)
   activate Checks
-  Checks --> Event: one status each, red jobs do not hide each other
+  Checks --> Event: one status each, red jobs do not hide each other;\nenglish-comments reports and stays green
   deactivate Checks
 end
 
