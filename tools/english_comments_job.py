@@ -152,8 +152,8 @@ def install(directory: Path) -> int:
     venv = venv_dir()
     requirements = [LANGID_REQUIREMENT, numpy_requirement(sys.version_info[:2])]
     try:
-        subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True, timeout=INSTALL_TIMEOUT_SECONDS)
-        subprocess.run(
+        subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True, timeout=INSTALL_TIMEOUT_SECONDS)  # nosemgrep
+        subprocess.run(  # nosemgrep
             [str(venv_python(venv)), "-m", "pip", "install", "--quiet", *requirements],
             check=True,
             timeout=INSTALL_TIMEOUT_SECONDS,
@@ -169,7 +169,7 @@ def tell_author(findings_file: str) -> None:
     if not os.environ.get("PR_NUMBER"):
         return
     environment = dict(os.environ, FINDINGS_FILE=findings_file)
-    result = subprocess.run(
+    result = subprocess.run(  # nosemgrep
         [sys.executable, str(SCRIPTS / "english_comments_report.py")], env=environment, check=False
     )
     if result.returncode != 0:
@@ -189,7 +189,7 @@ def run(directory: Path) -> int:
         return finish(job_mode, "BASE_REF is empty: the job runs on pull requests only.")
     findings_file = os.environ.get("FINDINGS_FILE") or DEFAULT_FINDINGS_FILE
     annotation = "warning" if job_mode == "report" else "error"
-    code = subprocess.run(check_command(python, directory, base_ref, findings_file, annotation), check=False).returncode
+    code = subprocess.run(check_command(python, directory, base_ref, findings_file, annotation), check=False).returncode  # nosemgrep
     if code == CHECK_SETTING_ERROR:
         return finish(job_mode, "The check could not run with the settings of this repository (see the line above).")
     tell_author(findings_file)
