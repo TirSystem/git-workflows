@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-02 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-026 added (the English comments check is a job of the scoped CI); plan only, reviewed (RC-128), accepted by S01 in chat on 2026-12-02 | [56be276] |
-| 2026-12-03 | Proposed | Jens Tirsvad Nielsen | S01 | MIL-026 row: released as two minor versions, the script first and then the job (S01, 2026-12-03, task 4 of MIL-026) | pending |
+| 2026-12-03 | Proposed | Jens Tirsvad Nielsen | S01 | MIL-026 row: released as two minor versions, the script first and then the job (S01, 2026-12-03, task 4 of MIL-026) | [d77d33c] |
 
 ---
 
@@ -418,3 +418,4 @@ no tests, no release process.
 [4b2740b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4b2740be3c5e85626bda44e1dd1e66d390133c01
 [c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231
 [56be276]: https://git.tirsystem.com/TirSystem/git-workflows/commit/56be2761d40418f476cb8cec1336e56dc249eb94
+[d77d33c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/d77d33ca9b87384a510d5f3f803598c536e61e90
