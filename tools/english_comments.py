@@ -11,7 +11,7 @@ not missed. A text with fewer than ``--min-words`` words left is not judged.
 Usage:
     python tools/english_comments.py check [--directory DIR] [--scope changed|all]
         [--base REF] [--exclude PATTERNS] [--allowed-words FILE]
-        [--threshold P] [--min-words N] [--output FILE]
+        [--threshold P] [--min-words N] [--output FILE] [--annotation error|warning]
 
 With ``--scope changed`` (the default) only the comments on lines that the
 current branch added since ``--base`` (a git ref, for example ``origin/main``)
@@ -368,6 +368,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD)
     parser.add_argument("--min-words", type=int, default=DEFAULT_MIN_WORDS)
     parser.add_argument("--output", default="")
+    # the scoped CI job reports without blocking, so its findings are annotated as warnings
+    parser.add_argument("--annotation", choices=["error", "warning"], default="error")
     args = parser.parse_args(argv)
     try:
         if not 0.0 < args.threshold <= 1.0 or args.min_words < 1:
@@ -390,7 +392,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     for finding in findings:
         message = describe(finding)
-        print(f"::error file={finding.path},line={finding.line}::[english-comments] {message}")
+        print(f"::{args.annotation} file={finding.path},line={finding.line}::[english-comments] {message}")
         print(f"{finding.path}:{finding.line}: {message}")
     if args.output:
         Path(args.output).write_text(
