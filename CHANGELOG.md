@@ -20,6 +20,8 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.3.0] - 2026-12-03
+
 ### Added
 
 - The scoped `CI` has a fifth job, `english-comments` (MIL-026 task 5, the amendment of ADR-0019 of 2026-12-03): on every pull request of every repository, after `secret-scan`, it checks the comments the pull request adds with `tools/english_comments_job.py` at `v4` and tells the author in one comment, written with the token of the run. It is report-only: a finding is a warning and the job ends green. Its status is `CI / english-comments (pull_request)`; it does not run on a push, so `CD` waits for the same four statuses as before. A repository opts out with `.english-comments-off` and sets its paths and words with `.english-comments-exclude` and `.english-comments-words`; no caller is needed. Like every scoped job it applies from its merge, before the release. This repository no longer calls the reusable workflow from `validate-workflows.yml`; its exclude moved to `.english-comments-exclude`. The reusable workflow `english-comments.yml` is not changed. The rows CI and English comments of `guides/adoption-rules.md` say when a repository uses the job and when it opts out. Credentials: no new secret; the run's token comments on the pull request.
@@ -28,6 +30,7 @@ Each release lists its changes in these groups, in this order:
 ### Changed
 
 - `guides/repository-settings.md` sets the required checks of the branch rule as the pattern `TirSystem/git-workflows: *`, as the rules on the host already do, instead of naming the four `CI` checks (MIL-026 task 6). The pattern requires a new `CI` job from its merge, with no change to a rule; the guide says so, and that a repository's own workflows report without the prefix. No branch protection and no script is changed.
+- `guides/release-process.md` says the branch protection requires `CI / release-check` with the other `CI` jobs through the pattern `TirSystem/git-workflows: *`, instead of asking to mark it required with "the other three" jobs, which no longer matched the five jobs of `CI` (MIL-026 task 8).
 
 ## [4.2.0] - 2026-12-03
 
