@@ -73,7 +73,7 @@ only when the project really maintains old versions, with the same values as `ma
 | `enable_force_push` | `false` | History is never rewritten. |
 | `enable_force_push_allowlist` | `false` | |
 | `enable_status_check` | `true` | A pull request merges only on green checks. Missing in `006`. |
-| `status_check_contexts` | `TirSystem/git-workflows: CI / secret-scan (pull_request)`, `TirSystem/git-workflows: CI / validate (pull_request)`, `TirSystem/git-workflows: CI / opengrep (pull_request)`, `TirSystem/git-workflows: CI / release-check (pull_request)` | Four explicit names make each check of the `CI` workflow mandatory ([ADR-0019](../docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)). The `CD` is not required. The names `Validate / *`, `OpenGrep / *` and `Release / *` of the six old scoped workflows are gone with release 4.0.0; `tools/migrate_required_checks.py` moves an existing rule (see the upgrading guide). A single `TirSystem/git-workflows: *` also works: every status that matches it must be green, so one failing check blocks the merge (shown on 2026-11-21 by a failing `CI / secret-scan`). |
+| `status_check_contexts` | `TirSystem/git-workflows: *` | One pattern requires every status the scoped workflows report on a pull request: every status that matches it must be green, so one failing check blocks the merge (shown on 2026-11-21 by a failing `CI / secret-scan`). It covers the five jobs of `CI` ([ADR-0019](../docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)): `secret-scan`, `validate`, `opengrep`, `release-check` and `english-comments`, each as `TirSystem/git-workflows: CI / <job> (pull_request)`. See below the table. |
 | `required_approvals` | `0` for one-person repositories, `1` when a second person exists | Gitea does not let an author approve their own pull request; with one person a required approval blocks every merge. |
 | `block_on_rejected_reviews` | `true` | |
 | `block_on_official_review_requests` | `true` | |
@@ -84,6 +84,30 @@ only when the project really maintains old versions, with the same values as `ma
 | `enable_bypass_allowlist` | `false` | |
 | `enable_merge_whitelist` | `false`, or `true` with the owner and the release account | Optional: limits who presses merge. |
 | `protected_file_patterns` | empty | With no push allowlist a pattern such as `.gitea/workflows/**` would block every merge. |
+
+**Why a pattern, not the names of the checks.** The rules on the host use a pattern: on 2026-12-02,
+eleven repositories of `TirSystem` required `TirSystem/git-workflows: *` and `repo-foundry` required
+`*CI / *(pull_request)`; none named the checks one by one ([MIL-026](../docs/milestones/mil-026-english-comments-in-ci.md),
+evidence of task 1). Both patterns match every job of `CI` on a pull request, so:
+
+- **A new `CI` job is required from its merge.** A scoped workflow runs from `main` of
+  `git-workflows`, and the pattern matches the new status at once, in every repository, with no change
+  to a rule. `english-comments` was required this way from 2026-12-03; it is report-only, so a finding
+  does not block the merge ([ADR-0019](../docs/adr/adr-0019-ci-and-cd-scoped-workflows.md), the
+  amendment of 2026-12-03).
+- **A red `secret-scan` stops the rest.** The other jobs are skipped, and the red `secret-scan`
+  blocks the merge (read on `repo-foundry` on 2026-12-03, MIL-026 evidence of task 5).
+- **`CD` is not required.** Its statuses come from a push to `main`, after the merge; so does the
+  `skipped` status that `english-comments` reports on a push.
+- **A rule from before 4.0.0** that names `Validate / *`, `OpenGrep / *` or `Release / *` of the six
+  old scoped workflows is moved by `tools/migrate_required_checks.py` (see the upgrading guide); the
+  pattern above needs no such move when a job is added.
+
+The prefix `TirSystem/git-workflows:` belongs to the scoped workflows only. A workflow of the
+repository itself, a caller of a reusable workflow included, reports under its own name
+(`Validate workflows / validate (pull_request)`), so neither pattern requires it; add its name to
+the list when it must block the merge. `*CI / *(pull_request)` would also match a workflow of the
+repository that is named `CI`; `TirSystem/git-workflows: *` does not.
 
 ## 3. Tag protection
 
