@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-03 | Deprecated | Jens Tirsvad Nielsen | S01 | Task 4 narrowed, decided and accepted by S01 in chat on 2026-12-03: the reusable workflow is not changed, and the job script shares the check, the report and the defaults with it (criterion 6)<br>Task 4 is released on its own as a minor version before task 5, so `v4` has the script before `ci.yml` calls it (criterion 11, task 8) | [66ab9a8] |
-| 2026-12-03 | Accepted | Jens Tirsvad Nielsen | S01 | Criterion 7 narrowed, decided and accepted by S01 in chat on 2026-12-03: `cd.yml` and `tools/cd_pipeline.py` are unchanged, and the test of the jobs `CD` waits for compares them with the jobs of `ci.yml` that run on a push, so a pull-request-only job is left out | pending |
+| 2026-12-03 | Accepted | Jens Tirsvad Nielsen | S01 | Criterion 7 narrowed, decided and accepted by S01 in chat on 2026-12-03: `cd.yml` and `tools/cd_pipeline.py` are unchanged, and the test of the jobs `CD` waits for compares them with the jobs of `ci.yml` that run on a push, so a pull-request-only job is left out | [b037a37] |
 
 ---
 
@@ -195,3 +195,4 @@ change them.
 [ADR-0012]: ../adr/adr-0012-english-comment-detection.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [66ab9a8]: https://git.tirsystem.com/TirSystem/git-workflows/commit/66ab9a8070cef4aa9a5e6696b11de6f53e828a6a
+[b037a37]: https://git.tirsystem.com/TirSystem/git-workflows/commit/b037a37cbac6673b077d041e4ea0e48a6bc449df

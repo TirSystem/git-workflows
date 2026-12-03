@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-03 | Proposed | Jens Tirsvad Nielsen | S01 | Added RC-130 (the code of MIL-026 task 4); MIL-026 row updated | [66ab9a8] |
-| 2026-12-03 | Proposed | Jens Tirsvad Nielsen | S01 | Added RC-131 (the workflow change of MIL-026 task 5); MIL-026 row updated | pending |
+| 2026-12-03 | Proposed | Jens Tirsvad Nielsen | S01 | Added RC-131 (the workflow change of MIL-026 task 5); MIL-026 row updated | [b037a37] |
 
 ---
 
@@ -405,3 +405,4 @@ updated whenever an artifact instance is created or reviewed.
 [e9b782d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e9b782dc0bc3984c66629047e00012024fd6ff93
 [51fd9cf]: https://git.tirsystem.com/TirSystem/git-workflows/commit/51fd9cf3e4b5076ea1732e3549a83e213abb74cd
 [66ab9a8]: https://git.tirsystem.com/TirSystem/git-workflows/commit/66ab9a8070cef4aa9a5e6696b11de6f53e828a6a
+[b037a37]: https://git.tirsystem.com/TirSystem/git-workflows/commit/b037a37cbac6673b077d041e4ea0e48a6bc449df

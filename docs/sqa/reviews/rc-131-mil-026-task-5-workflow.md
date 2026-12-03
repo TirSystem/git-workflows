@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-03 | Proposed | Jens Tirsvad Nielsen | S01 | Initial version; verdict proposed, S01 decides by merging the pull request | pending |
+| 2026-12-03 | Proposed | Jens Tirsvad Nielsen | S01 | Initial version; verdict proposed, S01 decides by merging the pull request | [b037a37] |
 
 ---
 
@@ -74,3 +74,4 @@ None: no criterion fails and the verdict has no condition.
 [ADR-0019]: ../../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [QC-WF-001]: ../../../framework/qc/code/qc-workflow.md
 [QC-YML-001]: ../../../framework/qc/code/qc-yaml.md
+[b037a37]: https://git.tirsystem.com/TirSystem/git-workflows/commit/b037a37cbac6673b077d041e4ea0e48a6bc449df
