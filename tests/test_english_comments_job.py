@@ -12,7 +12,14 @@ from types import SimpleNamespace
 
 import pytest
 import yaml
-from workflow_source import REPO_ROOT, load_script
+from workflow_source import (
+    CI_WORKFLOW,
+    REPO_ROOT,
+    job_of,
+    load_script,
+    load_workflow,
+    step_of,
+)
 
 job = load_script(REPO_ROOT / "tools" / "english_comments_job.py", "english_comments_job")
 ec = load_script(REPO_ROOT / "tools" / "english_comments.py", "english_comments")
@@ -21,6 +28,11 @@ REQUIREMENTS = REPO_ROOT / "tests" / "requirements.txt"
 TOKEN = "sentinel-token-" + "s" * 30
 CHECK_SCRIPT = "english_comments.py"
 REPORT_SCRIPT = "english_comments_report.py"
+VALIDATE_WORKFLOWS = REPO_ROOT / ".gitea" / "workflows" / "validate-workflows.yml"
+# The variables english_comments_report.py refuses to run without; the job script sets FINDINGS_FILE.
+REPORT_ENVIRONMENT = ("GITEA_API_URL", "SOURCE_REPOSITORY", "PR_NUMBER", "PR_AUTHOR", "REPORT_TOKEN")
+INSTALL_STEP = "Install the language detector"
+RUN_STEP = "Check the comments the pull request adds and tell the author"
 JOB_ENVIRONMENT = (
     "ENGLISH_COMMENTS_MODE", "ENGLISH_COMMENTS_VENV", "BASE_REF", "FINDINGS_FILE",
     "PR_NUMBER", "GITHUB_STEP_SUMMARY", "REPORT_TOKEN",
@@ -430,3 +442,73 @@ class TestNoTokenIsPrinted:
         job.main(["run"])
         captured = capsys.readouterr()
         assert TOKEN not in captured.out and TOKEN not in captured.err
+
+
+# The english-comments job of the scoped workflow ci.yml (MIL-026 task 5, ADR-0019).
+
+
+@pytest.fixture(scope="module")
+def ci_job() -> dict[str, object]:
+    return job_of(CI_WORKFLOW, "english-comments")
+
+
+def ci_step(ci_job: dict[str, object], name: str) -> dict[str, object]:
+    return step_of(ci_job, name)  # type: ignore[arg-type]  # YAML has no fixed shape
+
+
+class TestCiJob:
+    def test_the_job_needs_the_secret_scan(self, ci_job: dict[str, object]) -> None:
+        assert ci_job["needs"] == "secret-scan"
+
+    def test_the_job_runs_on_pull_requests_only(self, ci_job: dict[str, object]) -> None:
+        assert ci_job["if"] == "${{ gitea.event_name == 'pull_request' }}"
+
+    def test_the_permissions_equal_the_reusable_workflow(
+        self, ci_job: dict[str, object], workflow: dict[object, object],
+    ) -> None:
+        expected = {"contents": "read", "issues": "write", "pull-requests": "write"}
+        assert ci_job["permissions"] == expected
+        assert workflow["jobs"]["english-comments"]["permissions"] == expected  # type: ignore[index]  # YAML has no fixed shape
+
+    def test_the_job_has_a_timeout_and_a_runner(self, ci_job: dict[str, object]) -> None:
+        assert isinstance(ci_job.get("timeout-minutes"), int)
+        assert ci_job.get("runs-on")
+
+    def test_the_checkout_has_the_whole_history(self, ci_job: dict[str, object]) -> None:
+        checkout = ci_step(ci_job, "Check out the repository with its history")
+        assert checkout["with"] == {"fetch-depth": 0}
+
+    def test_the_scripts_are_fetched_at_the_major_tag(self, ci_job: dict[str, object]) -> None:
+        fetch = ci_step(ci_job, "Fetch the shared script")
+        assert fetch["with"] == {"repository": "TirSystem/git-workflows", "ref": "v4", "path": "shared-scripts"}
+
+    @pytest.mark.parametrize(("step", "command"), [(INSTALL_STEP, "install"), (RUN_STEP, "run")])
+    def test_the_steps_run_the_job_script(self, ci_job: dict[str, object], step: str, command: str) -> None:
+        assert ci_step(ci_job, step)["run"] == f"python3 shared-scripts/tools/english_comments_job.py {command}"
+
+    def test_the_mode_is_report_and_known_to_the_script(self, ci_job: dict[str, object]) -> None:
+        mode = ci_job["env"]["ENGLISH_COMMENTS_MODE"]  # type: ignore[index]  # YAML has no fixed shape
+        assert mode == "report"
+        assert mode in job.MODES
+
+    def test_the_base_ref_is_the_base_of_the_pull_request(self, ci_job: dict[str, object]) -> None:
+        assert ci_job["env"]["BASE_REF"] == "${{ gitea.base_ref }}"  # type: ignore[index]  # YAML has no fixed shape
+
+    def test_the_run_step_sets_every_variable_the_report_needs(self, ci_job: dict[str, object]) -> None:
+        environment = ci_step(ci_job, RUN_STEP)["env"]
+        assert isinstance(environment, dict)
+        assert set(REPORT_ENVIRONMENT) <= set(environment)
+        assert "FINDINGS_FILE" not in environment
+
+    def test_the_report_token_is_the_token_of_the_run(self, ci_job: dict[str, object]) -> None:
+        assert ci_step(ci_job, RUN_STEP)["env"]["REPORT_TOKEN"] == "${{ gitea.token }}"  # type: ignore[index]  # YAML has no fixed shape
+        assert "secrets." not in str(ci_job)
+
+    def test_validate_workflows_no_longer_runs_the_check(self) -> None:
+        document = load_workflow(VALIDATE_WORKFLOWS)
+        assert "english-comments" not in document["jobs"]
+        assert "english-comments.yml" not in str(document)
+
+    def test_the_fixtures_are_excluded_by_the_root_file(self) -> None:
+        assert (REPO_ROOT / job.EXCLUDE_FILE).is_file()
+        assert "tests/fixtures/**" in job.exclude_patterns(REPO_ROOT)

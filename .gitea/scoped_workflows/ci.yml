@@ -3,14 +3,16 @@ name: CI
 # Scoped workflow (ADR-0019, MIL-021): it runs in every repository of an organization, so there
 # is no caller and no input. It is the checking half of the pipeline; cd.yml is the other half.
 # The first job, secret-scan, reads what the change adds for a credential (Gitleaks, a pinned and
-# checksum-verified binary) and fails before anything else runs. validate, opengrep and
-# release-check each need only secret-scan, so they run side by side and one red job does not
-# hide another; when secret-scan is red the three are skipped. Each job keeps the behaviour, the
-# scripts and the opt-ins of the workflow it replaces (ADR-0016 validate.yml, ADR-0015
-# opengrep.yml, the pull request check of ADR-0017 release.yml). The statuses are
-# "CI / secret-scan", "CI / validate", "CI / opengrep" and "CI / release-check", each with the
-# event in brackets; cd.yml reads them before it releases or publishes. The scripts are files of
-# TirSystem/git-workflows (tools/), fetched at the major tag v4.
+# checksum-verified binary) and fails before anything else runs. validate, opengrep,
+# release-check and english-comments each need only secret-scan, so they run side by side and one
+# red job does not hide another; when secret-scan is red the others are skipped. Each job keeps the
+# behaviour, the scripts and the opt-ins of the workflow it replaces (ADR-0016 validate.yml,
+# ADR-0015 opengrep.yml, the pull request check of ADR-0017 release.yml, ADR-0012
+# english-comments.yml). The statuses are "CI / secret-scan", "CI / validate", "CI / opengrep",
+# "CI / release-check" and "CI / english-comments", each with the event in brackets; cd.yml reads
+# the first four on a push before it releases or publishes. english-comments runs on pull requests
+# only and reports without blocking (the amendment of ADR-0019 of 2026-12-03, MIL-026). The
+# scripts are files of TirSystem/git-workflows (tools/), fetched at the major tag v4.
 on:
   pull_request:
   push:
@@ -113,3 +115,44 @@ jobs:
         run: |
           [ -f CHANGELOG.md ] || { echo "No CHANGELOG.md in this repository; nothing to check."; exit 0; }
           python3 shared-scripts/tools/changelog.py check
+
+  english-comments:
+    name: english-comments
+    needs: secret-scan
+    # A pull request adds the comments to check; a push has no base to compare with.
+    if: ${{ gitea.event_name == 'pull_request' }}
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # report: a finding is a warning and the job ends green; a later milestone sets block
+      ENGLISH_COMMENTS_MODE: report
+      BASE_REF: ${{ gitea.base_ref }}
+    steps:
+      - name: Check out the repository with its history
+        uses: actions/checkout@v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Fetch the shared script
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: TirSystem/git-workflows
+          ref: v4
+          path: shared-scripts
+
+      - name: Install the language detector
+        run: python3 shared-scripts/tools/english_comments_job.py install
+
+      - name: Check the comments the pull request adds and tell the author
+        env:
+          GITEA_API_URL: ${{ gitea.api_url }}
+          SOURCE_REPOSITORY: ${{ gitea.repository }}
+          PR_NUMBER: ${{ gitea.event.pull_request.number }}
+          PR_AUTHOR: ${{ gitea.event.pull_request.user.login }}
+          RUN_URL: ${{ gitea.server_url }}/${{ gitea.repository }}/actions/runs/${{ gitea.run_id }}
+          REPORT_TOKEN: ${{ gitea.token }}
+        run: python3 shared-scripts/tools/english_comments_job.py run

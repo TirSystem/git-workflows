@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-02 | Deprecated | Jens Tirsvad Nielsen | S01 | Evidence of task 2 (criterion 2): the probe run on `repo-foundry`, read from the host; the probe removed | [f2226c3] |
-| 2026-12-03 | Accepted | Jens Tirsvad Nielsen | S01 | Task 4 narrowed, decided and accepted by S01 in chat on 2026-12-03: the reusable workflow is not changed, and the job script shares the check, the report and the defaults with it (criterion 6)<br>Task 4 is released on its own as a minor version before task 5, so `v4` has the script before `ci.yml` calls it (criterion 11, task 8) | [66ab9a8] |
+| 2026-12-03 | Deprecated | Jens Tirsvad Nielsen | S01 | Task 4 narrowed, decided and accepted by S01 in chat on 2026-12-03: the reusable workflow is not changed, and the job script shares the check, the report and the defaults with it (criterion 6)<br>Task 4 is released on its own as a minor version before task 5, so `v4` has the script before `ci.yml` calls it (criterion 11, task 8) | [66ab9a8] |
+| 2026-12-03 | Accepted | Jens Tirsvad Nielsen | S01 | Criterion 7 narrowed, decided and accepted by S01 in chat on 2026-12-03: `cd.yml` and `tools/cd_pipeline.py` are unchanged, and the test of the jobs `CD` waits for compares them with the jobs of `ci.yml` that run on a push, so a pull-request-only job is left out | [b037a37] |
 
 ---
 
@@ -68,7 +68,7 @@ Not in this milestone: making the job blocking, removing the reusable workflow (
 | 4 | The decision of question 1 holds: in report-only mode a finding leaves the run green, copies nothing, prints no token and no source text beyond the comment line of the finding; the mode is one line of the file that a later milestone changes | Offline tests and the scratch run show a green job with the warning | A run turns red, or a token or a comment text outside a finding is printed |
 | 5 | A repository can opt out and set its words without a caller: a repository with the opt-out file has no run of the job (green, "not checked"), and the excluded paths and allowed words of its files change the result as the inputs did | Offline tests for each of the three files and for none | A setting is ignored, or a repository without a file is not checked |
 | 6 | The reusable workflow and the job run the same check and report scripts with one set of defaults, and the reusable workflow is not changed; an existing caller at `v2`, `v3` and `v4` behaves as before | The existing offline tests of [MIL-013] pass unchanged, and a new test compares the defaults and the pins of the two | The two differ, or an old test had to change |
-| 7 | `cd.yml` is unaffected: `CD / wait-for-ci` waits for the same four push statuses, and a `CD` run on `main` after the merge is green | The run is read back, and `tests/test_cd_workflow.py` passes unchanged | `CD` waits for, or fails on, the new job |
+| 7 | `cd.yml` is unaffected: `CD / wait-for-ci` waits for the same four push statuses, and a `CD` run on `main` after the merge is green | The run is read back; `cd.yml` and `tools/cd_pipeline.py` are unchanged, and `tests/test_cd_workflow.py` compares the jobs `CD` waits for with the jobs of `ci.yml` that run on a push | `CD` waits for, or fails on, the new job |
 | 8 | The call in `validate-workflows.yml` is removed in the same pull request as the job, so this repository's pull requests show one `english-comments` check, not two | A pull request of this repository shows `CI / english-comments (pull_request)` only | Two entries, or none |
 | 9 | `guides/repository-settings.md` describes the required checks as the rules on the host have them: the patterns `TirSystem/git-workflows: *` and `*CI / *(pull_request)`, which cover the new job, and no branch protection is changed | The guide matches the rules listed under task 1, and the rules read back unchanged after the release | The guide names checks one by one that no rule names, or a rule is changed |
 | 10 | The guides, the README table and count, `guides/adoption-rules.md` (the rows English comments and CI), the wiki pages in three languages and the changelog describe the job, its opt-out and the report-only mode, and none claims that a repository must write a caller | The offline tests pass, `python tools/build_wiki.py --check` is clean and `CI` is green | A document contradicts the behaviour, or a check fails |
@@ -194,5 +194,5 @@ change them.
 [ADR-0010]: ../adr/adr-0010-code-metrics-badges-contract.md
 [ADR-0012]: ../adr/adr-0012-english-comment-detection.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
-[f2226c3]: https://git.tirsystem.com/TirSystem/git-workflows/commit/f2226c31d7be122beb7817569f47ed69a08e4566
 [66ab9a8]: https://git.tirsystem.com/TirSystem/git-workflows/commit/66ab9a8070cef4aa9a5e6696b11de6f53e828a6a
+[b037a37]: https://git.tirsystem.com/TirSystem/git-workflows/commit/b037a37cbac6673b077d041e4ea0e48a6bc449df
