@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-03 | Deprecated | Jens Tirsvad Nielsen | S01 | Task 4 narrowed, decided and accepted by S01 in chat on 2026-12-03: the reusable workflow is not changed, and the job script shares the check, the report and the defaults with it (criterion 6)<br>Task 4 is released on its own as a minor version before task 5, so `v4` has the script before `ci.yml` calls it (criterion 11, task 8) | [66ab9a8] |
 | 2026-12-03 | Accepted | Jens Tirsvad Nielsen | S01 | Criterion 7 narrowed, decided and accepted by S01 in chat on 2026-12-03: `cd.yml` and `tools/cd_pipeline.py` are unchanged, and the test of the jobs `CD` waits for compares them with the jobs of `ci.yml` that run on a push, so a pull-request-only job is left out | [b037a37] |
+| 2026-12-03 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of task 5 (criteria 3, 7 and 8): the job read back on `repo-foundry` and the `CD` run on `main` after the merge; the test pull requests closed and their branches deleted | [4250d2c] |
 
 ---
 
@@ -183,6 +183,26 @@ the run's own token and no secret, so task 4 needs no `REPORT_TOKEN` for the job
 `ci.yml` ran beside the probe on pull request 209 and were all green, which shows the probe did not
 change them.
 
+
+## Evidence of task 5
+
+Read on 2026-12-03, after pull request 429 was merged as `3a3097d`. The job `english-comments` of
+`ci.yml` ran from `main` on `TirSystem/repo-foundry`, the scratch repository, which has none of the
+three settings files. Two test pull requests into `main` added a Python file; both are closed
+unmerged and their branches deleted.
+
+| Case | What the host showed |
+| --- | --- |
+| A Danish comment (pull request 234, `ab6715b`) | `CI / english-comments (pull_request)` green in 55 s; the log has `Installed langid==1.1.6 numpy==2.4.6`, `::warning::probe_english_comments.py:4: [english-comments] looks Danish (0.98): "..."` and `::warning::[english-comments] The pull request adds comments that do not look like English (listed above). The job is report-only and ends green.`; one comment (23777) by `gitea-actions` mentions `@Tirsvad` and lists `probe_english_comments.py`, line 4, `da 0.98`. The other four jobs were green |
+| The comment rewritten in English (pull request 234, `fda17e3`) | The job green in 54 s; the same comment 23777 updated to "The **English comments** check passes: every checked comment is in English.", with no mention and no second comment |
+| A red `secret-scan` (pull request 237, `4589036`, a made-up `ghp_` token and a Danish comment) | `CI / secret-scan` failed; `english-comments`, `validate`, `opengrep` and `release-check` skipped; no comment was written |
+| `CD` on `main` after the merge (criterion 7) | `CD / wait-for-ci` waited for `CI / secret-scan`, `validate`, `opengrep` and `release-check` of `3a3097d` and was green; every `CD` job ended green or skipped. `CI / english-comments (push)` reported `skipped` |
+| One check in this repository (criterion 8) | `validate-workflows.yml` no longer has the job; the pull request that records this evidence is the first one of this repository after the merge, and its checks are read there: `CI / english-comments (pull_request)` only. The rule `TirSystem/git-workflows: *` requires it |
+
+What follows from it: the job behaves as the reusable workflow does, report-only, with the run's token
+(criterion 3), and `CD` is unaffected (criterion 7). The opt-out file has offline tests (criterion 5);
+it is not read back on the host here.
+
 ---
 
 [BC-001]: ../business-case.md
@@ -194,5 +214,5 @@ change them.
 [ADR-0010]: ../adr/adr-0010-code-metrics-badges-contract.md
 [ADR-0012]: ../adr/adr-0012-english-comment-detection.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
-[66ab9a8]: https://git.tirsystem.com/TirSystem/git-workflows/commit/66ab9a8070cef4aa9a5e6696b11de6f53e828a6a
 [b037a37]: https://git.tirsystem.com/TirSystem/git-workflows/commit/b037a37cbac6673b077d041e4ea0e48a6bc449df
+[4250d2c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4250d2c7a4cb74dfaac2b6980558382b29e3cff8
