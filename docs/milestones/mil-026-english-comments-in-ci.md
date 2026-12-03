@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-03 | Accepted | Jens Tirsvad Nielsen | S01 | Criterion 7 narrowed, decided and accepted by S01 in chat on 2026-12-03: `cd.yml` and `tools/cd_pipeline.py` are unchanged, and the test of the jobs `CD` waits for compares them with the jobs of `ci.yml` that run on a push, so a pull-request-only job is left out | [b037a37] |
-| 2026-12-03 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of task 5 (criteria 3, 7 and 8): the job read back on `repo-foundry` and the `CD` run on `main` after the merge; the test pull requests closed and their branches deleted | pending |
+| 2026-12-03 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of task 5 (criteria 3, 7 and 8): the job read back on `repo-foundry` and the `CD` run on `main` after the merge; the test pull requests closed and their branches deleted | [4250d2c] |
 
 ---
 
@@ -215,3 +215,4 @@ it is not read back on the host here.
 [ADR-0012]: ../adr/adr-0012-english-comment-detection.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [b037a37]: https://git.tirsystem.com/TirSystem/git-workflows/commit/b037a37cbac6673b077d041e4ea0e48a6bc449df
+[4250d2c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4250d2c7a4cb74dfaac2b6980558382b29e3cff8
