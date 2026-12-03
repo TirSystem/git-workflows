@@ -37,12 +37,23 @@ def test_cd_workflow_outputs_come_from_the_plan_step() -> None:
     assert "plan" in step_ids
 
 
-def test_cd_script_waits_for_the_four_jobs_of_ci_yml() -> None:
+def is_pull_request_only(job: dict[str, Any]) -> bool:
+    """A job whose `if` limits it to pull requests never reports a status on a push."""
+    return "gitea.event_name == 'pull_request'" in str(job.get("if", ""))
+
+
+def test_cd_script_waits_for_the_push_jobs_of_ci_yml() -> None:
     ci = load_workflow(CI_WORKFLOW)
-    names = [job["name"] for job in ci["jobs"].values()]
+    names = [job["name"] for job in ci["jobs"].values() if not is_pull_request_only(job)]
     assert sorted(cd.CI_JOBS) == sorted(names)
     assert cd.CI_EVENT == "push"
     assert ci["name"] == "CI"
+
+
+def test_cd_script_does_not_wait_for_the_pull_request_only_english_comments_job() -> None:
+    job = load_workflow(CI_WORKFLOW)["jobs"]["english-comments"]
+    assert is_pull_request_only(job)
+    assert job["name"] not in cd.CI_JOBS
 
 
 def test_every_cd_job_has_permissions_timeout_and_runner() -> None:

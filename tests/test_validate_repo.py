@@ -687,7 +687,7 @@ def test_own_ci_workflow_has_the_documented_shape() -> None:
     assert document["name"] == "CI"
     assert set(triggers) == {"pull_request", "push", "workflow_dispatch"}
     assert triggers["push"]["branches"] == ["main"]
-    assert list(document["jobs"]) == ["secret-scan", "validate", "opengrep", "release-check"]
+    assert list(document["jobs"]) == ["secret-scan", "validate", "opengrep", "release-check", "english-comments"]
     job = document["jobs"]["validate"]
     assert job["needs"] == "secret-scan"
     assert "secrets." not in str(job)
