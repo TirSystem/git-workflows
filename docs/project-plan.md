@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-03 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-026 row: released as two minor versions, the script first and then the job (S01, 2026-12-03, task 4 of MIL-026) | [d77d33c] |
-| 2026-12-04 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-027 added (every published wiki has the framework footer, S01, 2026-12-04): assumption, gateway row, Gantt, scope, dependency and risk; Go in RC-132 | pending |
+| 2026-12-04 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-027 added (every published wiki has the framework footer, S01, 2026-12-04): assumption, gateway row, Gantt, scope, dependency and risk; Go in RC-132 | [ccbb0d4] |
 
 ---
 
@@ -426,3 +426,4 @@ no tests, no release process.
 [4b2740b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4b2740be3c5e85626bda44e1dd1e66d390133c01
 [c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231
 [d77d33c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/d77d33ca9b87384a510d5f3f803598c536e61e90
+[ccbb0d4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ccbb0d443648df1f77ba2261f4e53b4a55f8fa2b
