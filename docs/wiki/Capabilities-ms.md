@@ -1,4 +1,4 @@
-<!-- translation of Capabilities.md, source sha256 56d44473ff20 -->
+<!-- translation of Capabilities.md, source sha256 37f1f42f8c72 -->
 
 > Ini ialah terjemahan [`Capabilities`](Capabilities). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -20,5 +20,6 @@ Baris yang menyatakan Dilaksanakan atau Panduan telah ditulis wujud hari ini. Se
 | Imbasan keselamatan statik | Dilaksanakan sebagai job `opengrep` bagi aliran kerja scoped `.gitea/scoped_workflows/ci.yml` dengan OpenGrep, skrip dan ujian luar talian; belum dijalankan pada instans (MIL-016) ([panduan](OpenGrep-ms)) |
 | Pengesahan setiap repositori | Dilaksanakan sebagai job `validate` bagi aliran kerja scoped `.gitea/scoped_workflows/ci.yml` dengan skrip dan ujian luar talian; belum dijalankan pada instans (MIL-017) ([panduan](Validate-ms)) |
 | Penerbitan milestone yang diterima | Dilaksanakan sebagai job `sync-milestones` bagi aliran kerja scoped `.gitea/scoped_workflows/cd.yml` dengan skrip dan ujian luar talian; secret dan framework persendirian dalam larian scoped belum disahkan pada instans (MIL-019) ([panduan](SyncMilestones-ms)) |
+| Binaan dan ujian C# dengan liputan | Dilaksanakan sebagai job `csharp-tests` dan `csharp-coverage` bagi aliran kerja scoped `.gitea/scoped_workflows/ci.yml` dengan skrip `tools/csharp_tests_job.py` dan ujian luar talian; ia berjalan hanya dalam repositori C# dan menyimpan liputan pada cabang `coverage` (MIL-028, ADR-0020) |
 | Komen dalam bahasa Inggeris | Dilaksanakan sebagai aliran kerja boleh guna semula `.gitea/workflows/english-comments.yml` dengan pengekstrak komen, pengesan bahasa yang diukur pada korpus (ADR-0012), komen pada pull request dan ujian luar talian (MIL-013), serta sebagai job laporan sahaja `english-comments` bagi aliran kerja scoped `.gitea/scoped_workflows/ci.yml`, yang berjalan pada setiap pull request di setiap repositori tanpa pemanggil dan telah disemak semula pada instans (MIL-026) ([panduan](EnglishComments-ms)) |
 | Keluaran berversi dan penerbitan | Proses keluaran, changelog dan panduan naik taraf telah ditakrifkan; aliran kerja keluaran sudah ada dan `v1.0.0` telah dikeluarkan (MIL-004) ([panduan](Upgrading-ms)) |
