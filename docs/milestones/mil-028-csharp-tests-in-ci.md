@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: a C# build-and-test job with coverage in the scoped CI, run only in a C# repository, the result kept on the branch `badges` (S01 asked in chat on 2026-12-05); decisions 1 to 4 as recommended; Go in RC-133 | pending |
+| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: a C# build-and-test job with coverage in the scoped CI, run only in a C# repository, the result kept on the branch `badges` (S01 asked in chat on 2026-12-05); decisions 1 to 4 as recommended; Go in RC-133 | [973ae54] |
 
 ---
 
@@ -128,3 +128,4 @@ sets no deadline, and the date is inside the plan window, whose last decision is
 [MIL-026]: ./mil-026-english-comments-in-ci.md
 [ADR-0010]: ../adr/adr-0010-code-metrics-badges-contract.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
+[973ae54]: https://git.tirsystem.com/TirSystem/git-workflows/commit/973ae54507bf2930054a4009117e4d29ee5d65b2

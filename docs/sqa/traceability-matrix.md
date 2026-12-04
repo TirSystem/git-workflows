@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-04 | Proposed | Jens Tirsvad Nielsen | S01 | Added MIL-027 (every published wiki has the framework footer) and RC-132; BC-001 and PP-001 rows updated | [ccbb0d4] |
-| 2026-12-05 | Proposed | Jens Tirsvad Nielsen | S01 | Added MIL-028 (a C# build-and-test job with coverage in the scoped CI) and RC-133; BC-001 and PP-001 rows updated | pending |
+| 2026-12-05 | Proposed | Jens Tirsvad Nielsen | S01 | Added MIL-028 (a C# build-and-test job with coverage in the scoped CI) and RC-133; BC-001 and PP-001 rows updated | [973ae54] |
 
 ---
 
@@ -413,3 +413,4 @@ updated whenever an artifact instance is created or reviewed.
 [e9b782d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e9b782dc0bc3984c66629047e00012024fd6ff93
 [51fd9cf]: https://git.tirsystem.com/TirSystem/git-workflows/commit/51fd9cf3e4b5076ea1732e3549a83e213abb74cd
 [ccbb0d4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ccbb0d443648df1f77ba2261f4e53b4a55f8fa2b
+[973ae54]: https://git.tirsystem.com/TirSystem/git-workflows/commit/973ae54507bf2930054a4009117e4d29ee5d65b2
