@@ -65,7 +65,8 @@ jobs:
         run: |
           export PATH="$DOTNET_ROOT:$PATH"
           start=$(date +%s)
-          "$RUNNER_TEMP/tools/dotnet-coverage" collect "dotnet test Probe.sln --nologo" -f cobertura -o "$RUNNER_TEMP/coverage.xml"
+          ls; dpkg -s libxml2 2>/dev/null | grep -E "^(Package|Version)" || echo "libxml2 not installed"
+          "$RUNNER_TEMP/tools/dotnet-coverage" collect "dotnet test --nologo" -f cobertura -o "$RUNNER_TEMP/coverage.xml"
           echo "test and coverage seconds: $(( $(date +%s) - start ))"
           head -c 600 "$RUNNER_TEMP/coverage.xml"; echo
 
