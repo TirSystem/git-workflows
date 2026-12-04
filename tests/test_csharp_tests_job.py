@@ -1,0 +1,944 @@
+"""Offline tests for tools/csharp_tests_job.py (MIL-028, ADR-0020).
+
+The detect and publish steps run against real git repositories in tmp_path, with a bare
+repository on disk as `origin`. The run step gets a fake runner that answers for curl, bash,
+dotnet and dotnet-coverage, so no SDK is installed and no host is contacted.
+"""
+
+import shutil
+import subprocess
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+
+import pytest
+from workflow_source import REPO_ROOT, load_script, load_workflow, triggers_of
+
+job = load_script(REPO_ROOT / "tools" / "csharp_tests_job.py", "csharp_tests_job")
+badges = load_script(REPO_ROOT / "tools" / "badges.py", "badges_for_csharp_tests")
+QUALITY_CHECKS_CSHARP = REPO_ROOT / ".gitea" / "workflows" / "quality-checks-csharp.yml"
+GIT = shutil.which("git")
+JOB_ENVIRONMENT = (
+    "GITHUB_OUTPUT",
+    "RUNNER_TEMP",
+    "CSHARP_COVERAGE_DIR",
+    "COVERAGE_BRANCH",
+)
+
+pytestmark = pytest.mark.skipif(
+    GIT is None, reason="git is needed for the detect and publish steps"
+)
+
+PORTABLE_PROJECT = (
+    '<Project Sdk="Microsoft.NET.Sdk">\n'
+    "  <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>\n"
+    "</Project>\n"
+)
+WINDOWS_PROJECT = (
+    '<Project Sdk="Microsoft.NET.Sdk">\n'
+    "  <PropertyGroup><TargetFramework>net10.0-windows10.0.19041.0</TargetFramework></PropertyGroup>\n"
+    "</Project>\n"
+)
+TEST_PROJECT = (
+    '<Project Sdk="Microsoft.NET.Sdk">\n'
+    "  <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>\n"
+    '  <ItemGroup><PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.0" /></ItemGroup>\n'
+    "</Project>\n"
+)
+REPORT = (
+    '<?xml version="1.0" encoding="utf-8"?>\n'
+    '<coverage line-rate="0.6" branch-rate="1" version="1.9" timestamp="1764950400" '
+    'lines-covered="3" lines-valid="5" branches-covered="0" branches-valid="0">\n'
+    "  <packages>\n"
+    '    <package name="Calc" line-rate="0.5">\n'
+    "      <classes>\n"
+    '        <class name="Calc.Adder" filename="src/Calc/Adder.cs" line-rate="0.5">\n'
+    '          <methods><method name="Add"><lines><line number="3" hits="1" /></lines></method></methods>\n'
+    '          <lines><line number="3" hits="1" /><line number="4" hits="0" /></lines>\n'
+    "        </class>\n"
+    '        <class name="Calc.Adder/Inner" filename="src/Calc/Adder.cs" line-rate="0.5">\n'
+    '          <lines><line number="3" hits="0" /><line number="9" hits="0" /></lines>\n'
+    "        </class>\n"
+    "      </classes>\n"
+    "    </package>\n"
+    '    <package name="Calc.Format" line-rate="1">\n'
+    "      <classes>\n"
+    '        <class name="Calc.Format.Text" filename="src/Format/Text.cs" line-rate="1">\n'
+    '          <lines><line number="1" hits="2" /><line number="2" hits="5" /></lines>\n'
+    "        </class>\n"
+    "      </classes>\n"
+    "    </package>\n"
+    "  </packages>\n"
+    "</coverage>\n"
+)
+
+
+def git(*args: str, cwd: Path) -> str:
+    result = subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@t", *args],
+        cwd=cwd, text=True, capture_output=True, check=True,
+    )  # fmt: skip
+    return result.stdout.strip()
+
+
+def write(root: Path, name: str, text: str) -> Path:
+    path = root / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+    return path
+
+
+@pytest.fixture(autouse=True)
+def clean_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in JOB_ENVIRONMENT:
+        monkeypatch.delenv(name, raising=False)
+
+
+@pytest.fixture()
+def repo(tmp_path: Path) -> Path:
+    """An empty git repository with one commit on main."""
+    root = tmp_path / "repo"
+    root.mkdir()
+    git("init", "-q", "-b", "main", cwd=root)
+    write(root, "README.md", "readme\n")
+    git("add", "-A", cwd=root)
+    git("commit", "-q", "-m", "init", cwd=root)
+    return root
+
+
+def track(root: Path, files: Mapping[str, str]) -> None:
+    for name, text in files.items():
+        write(root, name, text)
+    git("add", "-A", cwd=root)
+
+
+def detect_in(root: Path, capsys: pytest.CaptureFixture[str]) -> tuple[int, str]:
+    code = job.detect(job.run_command, root)
+    return code, capsys.readouterr().out
+
+
+# --- detect ---------------------------------------------------------------------------------
+
+
+class TestDetect:
+    def test_detect_is_false_without_csharp(
+        self, repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        code, out = detect_in(repo, capsys)
+        assert code == 0
+        assert out.strip() == "csharp=false"
+
+    @pytest.mark.parametrize("name", ["App.sln", "App.slnx", "src/App/App.csproj"])
+    def test_detect_is_true_with_a_solution_or_project(
+        self, repo: Path, capsys: pytest.CaptureFixture[str], name: str
+    ) -> None:
+        track(repo, {name: PORTABLE_PROJECT})
+        code, out = detect_in(repo, capsys)
+        assert (code, out.splitlines()[-1]) == (0, "csharp=true")
+
+    def test_detect_reads_tracked_files_only(
+        self, repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        write(repo, "App.csproj", PORTABLE_PROJECT)
+        _, out = detect_in(repo, capsys)
+        assert out.strip() == "csharp=false"
+
+    @pytest.mark.parametrize("prefix", ["framework/", "shared-scripts/"])
+    def test_detect_ignores_framework_and_fetched_scripts(
+        self, repo: Path, capsys: pytest.CaptureFixture[str], prefix: str
+    ) -> None:
+        track(
+            repo,
+            {f"{prefix}tool/Tool.csproj": PORTABLE_PROJECT, f"{prefix}Tool.sln": ""},
+        )
+        _, out = detect_in(repo, capsys)
+        assert out.strip() == "csharp=false"
+
+    def test_detect_is_false_with_the_opt_out_file_and_tells_why(
+        self, repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(
+            repo,
+            {
+                "App.sln": "",
+                ".csharp-tests-off": "\nTested by the vendor's pipeline\nmore\n",
+            },
+        )
+        _, out = detect_in(repo, capsys)
+        assert (
+            "::notice::[csharp-tests] not tested: .csharp-tests-off says 'Tested by the vendor's pipeline'."
+            in out
+        )
+        assert out.splitlines()[-1] == "csharp=false"
+
+    def test_detect_opt_out_without_a_reason_says_so(
+        self, repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(repo, {"App.sln": "", ".csharp-tests-off": ""})
+        _, out = detect_in(repo, capsys)
+        assert "says 'no reason given'" in out
+
+    def test_detect_warns_when_every_project_targets_only_windows(
+        self, repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        multi = WINDOWS_PROJECT.replace(
+            "<TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>",
+            "<TargetFrameworks>net10.0-windows;net9.0-windows</TargetFrameworks>",
+        )
+        track(repo, {"App.sln": "", "a/A.csproj": WINDOWS_PROJECT, "b/B.csproj": multi})
+        _, out = detect_in(repo, capsys)
+        assert (
+            "::warning::[csharp-tests] every project targets only Windows (a/A.csproj, b/B.csproj)"
+            in out
+        )
+        assert out.splitlines()[-1] == "csharp=false"
+
+    @pytest.mark.parametrize(
+        "frameworks",
+        [
+            "<TargetFramework>net10.0</TargetFramework>",
+            "<TargetFrameworks>net10.0;net10.0-windows</TargetFrameworks>",
+        ],
+    )
+    def test_detect_is_true_when_one_target_is_portable(
+        self, repo: Path, capsys: pytest.CaptureFixture[str], frameworks: str
+    ) -> None:
+        portable = f'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup>{frameworks}</PropertyGroup></Project>\n'
+        track(repo, {"win/Win.csproj": WINDOWS_PROJECT, "lib/Lib.csproj": portable})
+        _, out = detect_in(repo, capsys)
+        assert "::warning::" not in out
+        assert out.splitlines()[-1] == "csharp=true"
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "<Project><PropertyGroup>",
+            "",
+            '<Project Sdk="Microsoft.NET.Sdk" />\n',
+            '<!DOCTYPE x [<!ENTITY a "b">]><x/>',
+        ],
+        ids=["unparsable", "empty", "no-target-framework", "entity"],
+    )
+    def test_detect_counts_an_unreadable_project_as_not_windows_only(
+        self, repo: Path, capsys: pytest.CaptureFixture[str], text: str
+    ) -> None:
+        track(repo, {"App.csproj": text})
+        code, out = detect_in(repo, capsys)
+        assert (code, out.splitlines()[-1]) == (0, "csharp=true")
+
+    def test_detect_appends_to_github_output(
+        self,
+        repo: Path,
+        tmp_path: Path,
+        capsys: pytest.CaptureFixture[str],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        output = write(tmp_path, "output.txt", "earlier=1\n")
+        monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+        track(repo, {"App.slnx": ""})
+        detect_in(repo, capsys)
+        assert output.read_bytes() == b"earlier=1\ncsharp=true\n"
+
+    def test_detect_never_fails_outside_a_repository(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        plain = tmp_path / "plain"
+        plain.mkdir()
+        code, out = detect_in(plain, capsys)
+        assert code == 0
+        assert "::warning::[csharp-tests] the repository could not be read" in out
+        assert out.splitlines()[-1] == "csharp=false"
+
+
+# --- choice of the target and of the SDK ----------------------------------------------------
+
+
+class TestTarget:
+    def test_the_configured_project_wins(self, tmp_path: Path) -> None:
+        write(tmp_path, "src/App/App.csproj", "")
+        write(tmp_path, ".csharp-tests-project", "\nsrc/App/App.csproj\n")
+        assert job.choose_target(tmp_path, ["A.sln", "B.sln"]) == "src/App/App.csproj"
+
+    @pytest.mark.parametrize(
+        "target", ["/etc/App.csproj", "../App.csproj", "src/../../App.csproj", ""]
+    )
+    def test_a_configured_path_outside_the_repository_is_refused(
+        self, tmp_path: Path, target: str
+    ) -> None:
+        write(tmp_path, ".csharp-tests-project", target + "\n")
+        with pytest.raises(job.JobError, match="must name a relative path"):
+            job.choose_target(tmp_path, [])
+
+    def test_a_configured_path_that_does_not_exist_is_refused(
+        self, tmp_path: Path
+    ) -> None:
+        write(tmp_path, ".csharp-tests-project", "Missing.sln\n")
+        with pytest.raises(job.JobError, match="'Missing.sln', which does not exist"):
+            job.choose_target(tmp_path, ["App.sln"])
+
+    @pytest.mark.parametrize(
+        ("files", "target"),
+        [
+            (["App.slnx", "src/A.csproj", "tests/B.csproj"], "App.slnx"),
+            (["App.sln", "src/A.csproj"], "App.sln"),
+            (["src/A.csproj"], "src/A.csproj"),
+        ],
+    )
+    def test_the_only_solution_else_the_only_project_is_chosen(
+        self, tmp_path: Path, files: list[str], target: str
+    ) -> None:
+        assert job.choose_target(tmp_path, files) == target
+
+    @pytest.mark.parametrize(
+        ("files", "candidates"),
+        [
+            (["A.sln", "B.slnx", "src/C.csproj"], "candidates: A.sln, B.slnx"),
+            (
+                ["src/A.csproj", "tests/B.csproj"],
+                "candidates: src/A.csproj, tests/B.csproj",
+            ),
+            ([], "candidates: none"),
+        ],
+    )
+    def test_no_single_candidate_is_an_error_naming_them_and_the_file(
+        self, tmp_path: Path, files: list[str], candidates: str
+    ) -> None:
+        with pytest.raises(job.JobError, match=candidates) as raised:
+            job.choose_target(tmp_path, files)
+        assert ".csharp-tests-project" in str(raised.value)
+
+
+class TestSdkVersion:
+    def test_the_default_equals_the_default_of_quality_checks_csharp(self) -> None:
+        inputs = triggers_of(load_workflow(QUALITY_CHECKS_CSHARP))["workflow_call"][
+            "inputs"
+        ]
+        assert job.DEFAULT_SDK_VERSION == inputs["dotnet-sdk-version"]["default"]
+
+    def test_the_exact_version_of_global_json_is_used(self, tmp_path: Path) -> None:
+        write(
+            tmp_path,
+            "global.json",
+            '{"sdk": {"version": "10.0.100", "rollForward": "disable"}}\n',
+        )
+        assert job.sdk_version(tmp_path) == "10.0.100"
+
+    def test_without_global_json_the_default_is_used(self, tmp_path: Path) -> None:
+        assert job.sdk_version(tmp_path) == job.DEFAULT_SDK_VERSION
+
+    @pytest.mark.parametrize(
+        "text",
+        ['{"sdk": {"version": "10.0.x"}}', '{"sdk": {"version": "10.0"}}', '{"sdk": {}}', '{"sdk": "10.0.100"}', "[]",
+         '{"sdk": {"version": 10}}'],
+    )  # fmt: skip
+    def test_a_version_that_is_not_exact_gives_the_default(
+        self, tmp_path: Path, text: str, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        write(tmp_path, "global.json", text)
+        assert job.sdk_version(tmp_path) == job.DEFAULT_SDK_VERSION
+        assert (
+            "::notice::[csharp-tests] global.json has no exact sdk.version"
+            in capsys.readouterr().out
+        )
+
+    def test_an_unparsable_global_json_gives_the_default_with_a_warning(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        write(tmp_path, "global.json", "{ not json")
+        assert job.sdk_version(tmp_path) == job.DEFAULT_SDK_VERSION
+        assert (
+            "::warning::[csharp-tests] global.json cannot be read"
+            in capsys.readouterr().out
+        )
+
+
+# --- test projects and the settings file ----------------------------------------------------
+
+
+class TestTestProjects:
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            (TEST_PROJECT, True),
+            (
+                "<Project><PropertyGroup><IsTestProject> true </IsTestProject></PropertyGroup></Project>",
+                True,
+            ),
+            (
+                "<Project><PropertyGroup><IsTestProject>false</IsTestProject></PropertyGroup></Project>",
+                False,
+            ),
+            (
+                '<Project><ItemGroup><PackageReference Include="xunit" /></ItemGroup></Project>',
+                False,
+            ),
+            (PORTABLE_PROJECT, False),
+            ("<Project>", False),
+        ],
+        ids=[
+            "test-sdk",
+            "is-test-project",
+            "is-test-project-false",
+            "other-package",
+            "library",
+            "unparsable",
+        ],
+    )
+    def test_a_test_project_is_recognised(
+        self, tmp_path: Path, text: str, expected: bool
+    ) -> None:
+        assert job.is_test_project(write(tmp_path, "P.csproj", text)) is expected
+
+    def test_an_old_project_with_a_namespace_is_read(self, tmp_path: Path) -> None:
+        text = TEST_PROJECT.replace(
+            "<Project ",
+            '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ',
+        )
+        assert job.is_test_project(write(tmp_path, "P.csproj", text))
+
+    @pytest.mark.parametrize(
+        ("properties", "name"),
+        [
+            ("<AssemblyName>Calc.UnitTests</AssemblyName>", "Calc.UnitTests"),
+            ("", "Calc.Tests"),
+            ("<AssemblyName>$(MSBuildProjectName).X</AssemblyName>", "Calc.Tests"),
+            ("<AssemblyName> </AssemblyName>", "Calc.Tests"),
+        ],
+    )
+    def test_the_assembly_name_is_the_property_else_the_file_name(
+        self, tmp_path: Path, properties: str, name: str
+    ) -> None:
+        path = write(
+            tmp_path,
+            "Calc.Tests.csproj",
+            f"<Project><PropertyGroup>{properties}</PropertyGroup></Project>",
+        )
+        assert job.assembly_name(path) == name
+
+    def test_only_test_assemblies_are_excluded(self, tmp_path: Path) -> None:
+        write(tmp_path, "src/Calc/Calc.csproj", PORTABLE_PROJECT)
+        write(tmp_path, "tests/Calc.Tests/Calc.Tests.csproj", TEST_PROJECT)
+        files = ["src/Calc/Calc.csproj", "tests/Calc.Tests/Calc.Tests.csproj"]
+        assert job.excluded_assemblies(tmp_path, files) == ["Calc.Tests"]
+
+    def test_the_settings_exclude_each_test_assembly_by_an_escaped_pattern(
+        self,
+    ) -> None:
+        settings = job.coverage_settings(["Calc.Tests", "A+B.Tests", "Calc.Tests"])
+        assert settings.count("<ModulePath>") == 2
+        assert r"<ModulePath>.*[\\/]Calc\.Tests\.dll$</ModulePath>" in settings
+        assert r"<ModulePath>.*[\\/]A\+B\.Tests\.dll$</ModulePath>" in settings
+        assert settings.startswith(
+            '<?xml version="1.0" encoding="utf-8"?>\n<Configuration>\n  <CodeCoverage>\n'
+        )
+
+    def test_the_settings_without_test_projects_exclude_nothing(self) -> None:
+        assert "<ModulePaths>" not in job.coverage_settings([])
+
+
+# --- run ------------------------------------------------------------------------------------
+
+
+class FakeRunner:
+    """Runs git for real and stands in for curl, bash, dotnet and dotnet-coverage."""
+
+    def __init__(
+        self, test_code: int = 0, report: str | None = REPORT, failing: str = ""
+    ) -> None:
+        self.test_code = test_code
+        self.report = report
+        self.failing = failing
+        self.calls: list[tuple[list[str], Mapping[str, str] | None]] = []
+
+    def __call__(
+        self,
+        command: Sequence[str],
+        *,
+        cwd: Path | None = None,
+        env: Mapping[str, str] | None = None,
+        capture: bool = False,
+    ) -> object:
+        if command[0] == "git":
+            return job.run_command(command, cwd=cwd, env=env, capture=capture)
+        self.calls.append((list(command), env))
+        if self.failing and self.failing in command[0]:
+            return job.CommandResult(1)
+        if command[1:2] == ["collect"]:
+            if self.report is not None and self.test_code == 0:
+                output = Path(command[command.index("-o") + 1])
+                output.write_text(self.report, encoding="utf-8", newline="\n")
+            return job.CommandResult(self.test_code)
+        return job.CommandResult(0)
+
+    def command(self, program: str) -> list[str]:
+        return next(
+            command for command, _ in self.calls if Path(command[0]).name == program
+        )
+
+    def environment(self, subcommand: str) -> Mapping[str, str]:
+        found = next(env for command, env in self.calls if command[1:2] == [subcommand])
+        assert found is not None
+        return found
+
+
+@pytest.fixture()
+def csharp_repo(repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A C# repository as the working directory, with the runner's folders in tmp_path."""
+    track(
+        repo,
+        {
+            "Calc.slnx": "<Solution />\n",
+            "src/Calc/Calc.csproj": PORTABLE_PROJECT,
+            "tests/Calc.Tests/Calc.Tests.csproj": TEST_PROJECT,
+        },
+    )
+    monkeypatch.setenv("RUNNER_TEMP", str(tmp_path / "runner-temp"))
+    monkeypatch.chdir(repo)
+    return repo
+
+
+def output_dir(tmp_path: Path) -> Path:
+    return tmp_path / "runner-temp" / "csharp-coverage"
+
+
+class TestRun:
+    def test_run_installs_the_pinned_sdk_and_tool_and_collects_coverage(
+        self, csharp_repo: Path, tmp_path: Path
+    ) -> None:
+        runner = FakeRunner()
+        assert job.main(["run"], runner) == 0
+        work = tmp_path / "runner-temp" / "csharp-tests"
+        assert runner.command("curl") == [
+            "curl",
+            "-fsSL",
+            job.DOTNET_INSTALL_URL,
+            "-o",
+            str(work / "dotnet-install.sh"),
+        ]
+        assert runner.command("bash")[2:] == [
+            "--version",
+            "10.0.401",
+            "--install-dir",
+            str(work / "dotnet"),
+            "--no-path",
+        ]
+        assert runner.command("dotnet")[1:] == [
+            "tool", "install", "dotnet-coverage", "--version", "18.12.0", "--tool-path", str(work / "tools"),
+        ]  # fmt: skip
+        assert runner.command("dotnet-coverage")[1:] == [
+            "collect", "dotnet test Calc.slnx --nologo", "-f", "cobertura",
+            "-o", str(work / "coverage.cobertura.xml"), "--settings", str(work / "coverage.settings.xml"),
+        ]  # fmt: skip
+        environment = runner.environment("collect")
+        assert environment["DOTNET_ROOT"] == str(work / "dotnet")
+        assert environment["PATH"].split(job.os.pathsep)[0] == str(work / "dotnet")
+        settings = (work / "coverage.settings.xml").read_text(encoding="utf-8")
+        assert r".*[\\/]Calc\.Tests\.dll$" in settings
+
+    def test_run_uses_the_sdk_of_global_json(self, csharp_repo: Path) -> None:
+        track(csharp_repo, {"global.json": '{"sdk": {"version": "10.0.100"}}'})
+        runner = FakeRunner()
+        assert job.main(["run"], runner) == 0
+        assert runner.command("bash")[3] == "10.0.100"
+
+    def test_a_failed_build_or_test_is_red_and_names_the_target(
+        self, csharp_repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        assert job.main(["run"], FakeRunner(test_code=1)) == 1
+        out = capsys.readouterr().out
+        assert (
+            "::error::[csharp-tests] the build or a test of 'Calc.slnx' failed (exit code 1)."
+            in out
+        )
+        assert not output_dir(tmp_path).exists()
+
+    @pytest.mark.parametrize(
+        ("failing", "message"),
+        [
+            ("curl", "the download of dotnet-install.sh failed"),
+            ("bash", "the install of the .NET SDK 10.0.401 failed"),
+            ("dotnet", "the install of dotnet-coverage 18.12.0 failed"),
+        ],
+    )
+    def test_a_failed_install_is_red(
+        self,
+        csharp_repo: Path,
+        failing: str,
+        message: str,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        runner = FakeRunner(failing=failing)
+        assert job.main(["run"], runner) == 1
+        assert f"::error::[csharp-tests] {message}" in capsys.readouterr().out
+        assert not any(command[1:2] == ["collect"] for command, _ in runner.calls)
+
+    def test_passing_tests_without_a_report_are_red(
+        self, csharp_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        assert job.main(["run"], FakeRunner(report=None)) == 1
+        assert "passed but dotnet-coverage wrote no report" in capsys.readouterr().out
+
+    def test_a_report_with_no_valid_lines_is_red(
+        self, csharp_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        empty = '<coverage lines-covered="0" lines-valid="0" timestamp="5"><packages /></coverage>\n'
+        assert job.main(["run"], FakeRunner(report=empty)) == 1
+        assert "has no valid lines" in capsys.readouterr().out
+
+    def test_no_single_target_is_red_before_anything_is_installed(
+        self, csharp_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(csharp_repo, {"Other.sln": ""})
+        runner = FakeRunner()
+        assert job.main(["run"], runner) == 1
+        assert "candidates: Calc.slnx, Other.sln" in capsys.readouterr().out
+        assert runner.calls == []
+
+    def test_run_writes_the_three_files_and_prints_the_coverage(
+        self, csharp_repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        assert job.main(["run"], FakeRunner()) == 0
+        assert sorted(path.name for path in output_dir(tmp_path).iterdir()) == sorted(
+            job.COVERAGE_FILES
+        )
+        assert (
+            "line coverage of 'Calc.slnx': 3 of 5 lines (60%); there is no minimum."
+            in capsys.readouterr().out
+        )
+
+    def test_run_writes_to_the_configured_folder(
+        self, csharp_repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("CSHARP_COVERAGE_DIR", str(tmp_path / "chosen"))
+        assert job.main(["run"], FakeRunner()) == 0
+        assert (tmp_path / "chosen" / "coverage.svg").is_file()
+
+    def test_the_report_timestamp_is_zeroed_and_nothing_else_changes(
+        self, csharp_repo: Path, tmp_path: Path
+    ) -> None:
+        assert job.main(["run"], FakeRunner()) == 0
+        written = (output_dir(tmp_path) / "coverage.xml").read_text(encoding="utf-8")
+        assert written == REPORT.replace('timestamp="1764950400"', 'timestamp="0"')
+
+    def test_a_second_run_with_the_same_coverage_gives_the_same_bytes(
+        self, csharp_repo: Path, tmp_path: Path
+    ) -> None:
+        assert job.main(["run"], FakeRunner()) == 0
+        first = {
+            name: (output_dir(tmp_path) / name).read_bytes()
+            for name in job.COVERAGE_FILES
+        }
+        later = REPORT.replace("1764950400", "1764999999")
+        assert job.main(["run"], FakeRunner(report=later)) == 0
+        assert {
+            name: (output_dir(tmp_path) / name).read_bytes()
+            for name in job.COVERAGE_FILES
+        } == first
+
+    def test_the_summary_has_the_total_and_one_row_per_assembly(
+        self, csharp_repo: Path, tmp_path: Path
+    ) -> None:
+        assert job.main(["run"], FakeRunner()) == 0
+        summary = (output_dir(tmp_path) / "coverage.md").read_bytes().decode("utf-8")
+        assert summary == (
+            "# C# coverage\n"
+            "\n"
+            "Line coverage: **60%** (3 of 5 lines).\n"
+            "\n"
+            "| Assembly | Lines covered | Lines valid | Coverage |\n"
+            "| --- | ---: | ---: | ---: |\n"
+            "| Calc | 1 | 3 | 33% |\n"
+            "| Calc.Format | 2 | 2 | 100% |\n"
+        )
+
+    def test_the_badge_is_the_coverage_badge_of_badges_py(
+        self, csharp_repo: Path, tmp_path: Path
+    ) -> None:
+        assert job.main(["run"], FakeRunner()) == 0
+        badge = (output_dir(tmp_path) / "coverage.svg").read_text(encoding="utf-8")
+        assert badge == badges.render("coverage", "60%", badges.YELLOW)
+
+    @pytest.mark.parametrize(
+        ("percent", "color"),
+        [
+            (59, "RED"),
+            (60, "YELLOW"),
+            (79, "YELLOW"),
+            (80, "GREEN"),
+            (0, "RED"),
+            (100, "GREEN"),
+        ],
+    )
+    def test_the_badge_colour_follows_the_default_limits(
+        self, percent: int, color: str
+    ) -> None:
+        assert f'fill="{badges[color]}"' in job.badge_svg(percent)
+
+    @pytest.mark.parametrize(
+        ("covered", "valid", "text"),
+        [
+            (0, 0, "n/a"),
+            (0, 3, "0%"),
+            (1, 200, "1%"),
+            (1, 201, "0%"),
+            (2, 3, "67%"),
+            (3, 3, "100%"),
+        ],
+    )
+    def test_a_package_percentage_is_rounded_half_up(
+        self, covered: int, valid: int, text: str
+    ) -> None:
+        assert job.percent_text(covered, valid) == text
+
+    def test_a_package_name_with_a_bar_is_escaped(self) -> None:
+        coverage = job.Coverage(1, 1, 100, (job.PackageCoverage("A|B", 1, 1),))
+        assert "| A\\|B | 1 | 1 | 100% |" in job.summary_markdown(coverage)
+
+
+# --- publish --------------------------------------------------------------------------------
+
+
+@pytest.fixture()
+def remote(tmp_path: Path) -> Path:
+    path = tmp_path / "remote.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(path)], check=True)
+    return path
+
+
+@pytest.fixture()
+def checkout(
+    repo: Path, remote: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Path:
+    """The repository with origin, coverage files ready and as the working directory."""
+    git("remote", "add", "origin", str(remote), cwd=repo)
+    git("push", "-q", "origin", "main", cwd=repo)
+    files = tmp_path / "coverage-files"
+    write(files, "coverage.xml", REPORT)
+    write(files, "coverage.md", "# C# coverage\n")
+    write(files, "coverage.svg", "<svg/>\n")
+    monkeypatch.setenv("CSHARP_COVERAGE_DIR", str(files))
+    monkeypatch.chdir(repo)
+    return repo
+
+
+def remote_files(remote: Path, branch: str = "coverage") -> list[str]:
+    return sorted(
+        git(
+            "--git-dir", str(remote), "ls-tree", "-r", "--name-only", branch, cwd=remote
+        ).split()
+    )
+
+
+def remote_head(remote: Path, branch: str = "coverage") -> str:
+    result = subprocess.run(
+        ["git", "--git-dir", str(remote), "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}"],
+        text=True, capture_output=True, check=False,
+    )  # fmt: skip
+    return result.stdout.strip()
+
+
+def worktrees(repo: Path) -> int:
+    return git("worktree", "list", "--porcelain", cwd=repo).count("worktree ")
+
+
+def push_branch(
+    tmp_path: Path, remote: Path, files: Mapping[str, str], branch: str = "coverage"
+) -> None:
+    """Push a commit to the branch from another clone, as another run would."""
+    other = tmp_path / f"other-{len(list(tmp_path.glob('other-*')))}"
+    git("clone", "-q", str(remote), str(other), cwd=tmp_path)
+    if remote_head(remote, branch):
+        git("checkout", "-q", branch, cwd=other)
+    else:
+        git("checkout", "-q", "--orphan", branch, cwd=other)
+        git("rm", "-rfq", "--ignore-unmatch", ".", cwd=other)
+    track(other, files)
+    git("commit", "-q", "-m", "other", cwd=other)
+    git("push", "-q", "origin", f"HEAD:refs/heads/{branch}", cwd=other)
+
+
+class TestPublish:
+    def test_publish_creates_an_orphan_branch_with_the_three_files(
+        self, checkout: Path, remote: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        assert job.main(["publish"]) == 0
+        assert remote_files(remote) == sorted(job.COVERAGE_FILES)
+        assert (
+            git("--git-dir", str(remote), "rev-list", "--count", "coverage", cwd=remote)
+            == "1"
+        )
+        author = git(
+            "--git-dir",
+            str(remote),
+            "log",
+            "-1",
+            "--format=%an <%ae>|%cn",
+            "coverage",
+            cwd=remote,
+        )
+        assert author == "csharp-coverage <csharp-coverage@invalid>|csharp-coverage"
+        assert (
+            "published the coverage to the branch coverage" in capsys.readouterr().out
+        )
+        assert worktrees(checkout) == 1
+
+    def test_publish_with_the_same_files_commits_nothing(
+        self, checkout: Path, remote: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        assert job.main(["publish"]) == 0
+        head = remote_head(remote)
+        assert job.main(["publish"]) == 0
+        assert remote_head(remote) == head
+        assert "Coverage is current; nothing to commit." in capsys.readouterr().out
+        assert worktrees(checkout) == 1
+
+    def test_publish_with_changed_files_adds_one_commit(
+        self, checkout: Path, remote: Path, tmp_path: Path
+    ) -> None:
+        assert job.main(["publish"]) == 0
+        write(tmp_path / "coverage-files", "coverage.md", "# C# coverage\n\nchanged\n")
+        assert job.main(["publish"]) == 0
+        assert (
+            git("--git-dir", str(remote), "rev-list", "--count", "coverage", cwd=remote)
+            == "2"
+        )
+        assert git(
+            "--git-dir", str(remote), "show", "coverage:coverage.md", cwd=remote
+        ).endswith("changed")
+
+    def test_a_branch_with_a_foreign_file_is_refused_and_nothing_is_pushed(
+        self,
+        checkout: Path,
+        remote: Path,
+        tmp_path: Path,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        push_branch(tmp_path, remote, {"coverage.md": "old\n", "notes.txt": "mine\n"})
+        head = remote_head(remote)
+        assert job.main(["publish"]) == 1
+        out = capsys.readouterr().out
+        assert (
+            "::error::[csharp-tests] the branch 'coverage' holds files other than"
+            in out
+        )
+        assert "(notes.txt)" in out
+        assert remote_head(remote) == head
+        assert worktrees(checkout) == 1
+
+    def test_a_rejected_push_is_fetched_again_and_retried_once(
+        self,
+        checkout: Path,
+        remote: Path,
+        tmp_path: Path,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        push_branch(tmp_path, remote, {"coverage.md": "old\n"})
+        pushes: list[int] = []
+
+        def racing(command: Sequence[str], **options: object) -> object:
+            if "push" in command:
+                if not pushes:
+                    # another run publishes between this run's fetch and its push
+                    push_branch(
+                        tmp_path, remote, {"coverage.svg": "<svg>other</svg>\n"}
+                    )
+                pushes.append(1)
+            return job.run_command(command, **options)
+
+        assert job.main(["publish"], racing) == 0
+        assert len(pushes) == 2
+        assert (
+            "was rejected; fetching it again and retrying once"
+            in capsys.readouterr().out
+        )
+        assert remote_files(remote) == sorted(job.COVERAGE_FILES)
+        assert (
+            git("--git-dir", str(remote), "show", "coverage:coverage.svg", cwd=remote)
+            == "<svg/>"
+        )
+        assert (
+            git("--git-dir", str(remote), "rev-list", "--count", "coverage", cwd=remote)
+            == "3"
+        )
+
+    def test_two_rejected_pushes_are_red(
+        self, checkout: Path, remote: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        def rejecting(command: Sequence[str], **options: object) -> object:
+            if "push" in command:
+                return job.CommandResult(
+                    1, "", "! [rejected] https://user:secret-token@host/repo.git"
+                )
+            return job.run_command(command, **options)
+
+        assert job.main(["publish"], rejecting) == 1
+        out = capsys.readouterr().out
+        assert "::error::[csharp-tests] the push to 'coverage' failed 2 times" in out
+        assert "secret-token" not in out
+        assert remote_head(remote) == ""
+        assert worktrees(checkout) == 1
+
+    @pytest.mark.parametrize(
+        ("branch", "message"),
+        [
+            ("main", "must not be a default branch"),
+            ("master", "must not be a default branch"),
+            ("HEAD", "must not be a default branch"),
+            ("", "must not be a default branch"),
+            ("a b", "is not a valid branch name"),
+            ("x..y", "is not a valid branch name"),
+            ("-coverage", "is not a valid branch name"),
+        ],
+    )
+    def test_a_refused_branch_name_writes_nothing(
+        self,
+        checkout: Path,
+        remote: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+        branch: str,
+        message: str,
+    ) -> None:
+        monkeypatch.setenv("COVERAGE_BRANCH", branch)
+        main_head = remote_head(remote, "main")
+        assert job.main(["publish"]) == 1
+        assert message in capsys.readouterr().out
+        assert remote_head(remote, "main") == main_head
+        assert git(
+            "--git-dir", str(remote), "branch", "--list", cwd=remote
+        ).split() == ["main"]
+
+    def test_publish_uses_the_configured_branch(
+        self, checkout: Path, remote: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("COVERAGE_BRANCH", "csharp/coverage")
+        assert job.main(["publish"]) == 0
+        assert remote_files(remote, "csharp/coverage") == sorted(job.COVERAGE_FILES)
+
+    def test_publish_without_the_files_is_red(
+        self, checkout: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        (tmp_path / "coverage-files" / "coverage.svg").unlink()
+        assert job.main(["publish"]) == 1
+        assert "coverage.svg missing in" in capsys.readouterr().out
+
+
+# --- entry point ----------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("argv", [[], ["bogus"], ["run", "extra"], ["Detect"]])
+def test_a_wrong_subcommand_is_a_configuration_error(
+    argv: list[str], capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert job.main(argv) == 1
+    assert (
+        capsys.readouterr().out.strip()
+        == "::error::[configuration] usage: csharp_tests_job.py detect|run|publish"
+    )
+
+
+def test_the_script_runs_as_a_process(repo: Path) -> None:
+    result = subprocess.run(
+        [job.sys.executable, str(REPO_ROOT / "tools" / "csharp_tests_job.py"), "detect"],
+        cwd=repo, text=True, capture_output=True, check=False,
+    )  # fmt: skip
+    assert (result.returncode, result.stdout.strip()) == (0, "csharp=false")
