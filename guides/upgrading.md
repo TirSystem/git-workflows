@@ -16,6 +16,11 @@ repository, tags `vMAJOR.MINOR.PATCH` and a moving major tag `vMAJOR`.
 A breaking release gets a new major version (`v2`), so a pipeline on `@v1`
 never receives it until you change the line yourself.
 
+The current major is `v4`; `v3` is still supported. `v1` and `v2` are
+unsupported from 2026-12-04: their tags stay, so a pipeline pinned to them still
+runs, but they get no fix, security fixes included. Move such a pipeline to
+`@v4` with the steps below.
+
 The quality-checks workflows (`quality-checks.yml`, `quality-checks-cpp.yml` and
 `quality-checks-csharp.yml`) and the code-metrics workflow (`code-metrics.yml`)
 fetch their scripts at their input `tools-ref`, which defaults to the current major tag (`v4`). To pin one completely, call it at an exact tag and set

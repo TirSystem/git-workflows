@@ -1,4 +1,4 @@
-<!-- translation of Upgrading.md, source sha256 a5c7cbe31a7b -->
+<!-- translation of Upgrading.md, source sha256 30b770d98a11 -->
 
 > Dette er en oversættelse af [`Upgrading`](Upgrading). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -17,6 +17,8 @@ Sådan tager en softwareudvikler en ny udgivelse af de fælles workflows i brug 
 | `@main` | alt, også uudgivet | aldrig; kun til dette repositorys egne tests |
 
 En udgivelse, der bryder kompatibiliteten, får en ny major-version (`v2`), så en pipeline på `@v1` aldrig modtager den, før du selv ændrer linjen.
+
+Den aktuelle major-version er `v4`; `v3` understøttes stadig. `v1` og `v2` understøttes ikke fra 2026-12-04: deres tags bliver, så en pipeline, der er fastlåst til dem, kører stadig, men de får ingen rettelser, heller ikke sikkerhedsrettelser. Flyt sådan en pipeline til `@v4` med trinene nedenfor.
 
 Kvalitetskontrol-workflowene (`quality-checks.yml`, `quality-checks-cpp.yml` og `quality-checks-csharp.yml`) og kodemålings-workflowet (`code-metrics.yml`) henter deres scripts ved deres input `tools-ref`, som som standard er det aktuelle major-tag (`v4`). For at fastlåse et helt skal du kalde det ved et præcist tag og sætte `tools-ref` til samme tag; ellers følger scriptet major-tagget.
 

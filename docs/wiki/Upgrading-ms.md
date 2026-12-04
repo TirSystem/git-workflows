@@ -1,4 +1,4 @@
-<!-- translation of Upgrading.md, source sha256 a5c7cbe31a7b -->
+<!-- translation of Upgrading.md, source sha256 30b770d98a11 -->
 
 > Ini ialah terjemahan [`Upgrading`](Upgrading). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -17,6 +17,8 @@ Cara seorang jurutera perisian menerima keluaran baharu aliran kerja bersama den
 | `@main` | semuanya, termasuk yang belum dikeluarkan | jangan sekali-kali; hanya untuk ujian repositori ini sendiri |
 
 Keluaran yang memecahkan keserasian mendapat versi major baharu (`v2`), jadi saluran paip pada `@v1` tidak menerimanya sehingga anda sendiri menukar baris itu.
+
+Versi major semasa ialah `v4`; `v3` masih disokong. `v1` dan `v2` tidak lagi disokong mulai 2026-12-04: tagnya kekal, jadi saluran paip yang disematkan padanya masih berjalan, tetapi ia tidak menerima sebarang pembetulan, termasuk pembetulan keselamatan. Pindahkan saluran paip sedemikian ke `@v4` dengan langkah di bawah.
 
 Aliran kerja semakan kualiti (`quality-checks.yml`, `quality-checks-cpp.yml` dan `quality-checks-csharp.yml`) dan aliran kerja metrik kod (`code-metrics.yml`) mengambil skripnya pada inputnya `tools-ref`, yang lalai ialah tag major semasa (`v4`). Untuk menyematkan satu sepenuhnya, panggil pada tag tepat dan tetapkan `tools-ref` kepada tag yang sama; jika tidak, skrip mengikuti tag major.
 
