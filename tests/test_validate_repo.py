@@ -687,7 +687,15 @@ def test_own_ci_workflow_has_the_documented_shape() -> None:
     assert document["name"] == "CI"
     assert set(triggers) == {"pull_request", "push", "workflow_dispatch"}
     assert triggers["push"]["branches"] == ["main"]
-    assert list(document["jobs"]) == ["secret-scan", "validate", "opengrep", "release-check", "english-comments"]
+    assert list(document["jobs"]) == [
+        "secret-scan",
+        "validate",
+        "opengrep",
+        "release-check",
+        "english-comments",
+        "csharp-tests",
+        "csharp-coverage",
+    ]
     job = document["jobs"]["validate"]
     assert job["needs"] == "secret-scan"
     assert "secrets." not in str(job)
@@ -701,3 +709,52 @@ def test_own_ci_workflow_has_the_documented_shape() -> None:
         "python3 shared-scripts/tools/validate_repo.py install",
         ".validate-venv/bin/python shared-scripts/tools/validate_repo.py run",
     ]
+
+
+CSHARP_SCRIPT = "python3 shared-scripts/tools/csharp_tests_job.py"
+PUSH_TO_MAIN = "gitea.event_name == 'push' && gitea.ref == 'refs/heads/main'"
+
+
+def commands_of(job: dict[str, Any]) -> list[str]:
+    return [step["run"] for step in job["steps"] if "run" in step]
+
+
+def shared_script_refs_of(job: dict[str, Any]) -> list[tuple[str, str]]:
+    fetch = [step["with"] for step in job["steps"] if step.get("with", {}).get("repository")]
+    return [(found["repository"], found["ref"]) for found in fetch]
+
+
+def test_own_ci_workflow_job_names_have_no_space() -> None:
+    for key, job in load_workflow(CI_WORKFLOW)["jobs"].items():
+        assert " " not in job["name"], key
+
+
+def test_own_ci_secret_scan_detects_csharp_with_a_read_only_token() -> None:
+    job = load_workflow(CI_WORKFLOW)["jobs"]["secret-scan"]
+    assert job["permissions"] == {"contents": "read"}
+    assert job["outputs"] == {"csharp": "${{ steps.csharp.outputs.csharp }}"}
+    detect = [step for step in job["steps"] if step.get("id") == "csharp"]
+    assert [step["run"] for step in detect] == [f"{CSHARP_SCRIPT} detect"]
+
+
+def test_own_ci_csharp_tests_runs_only_in_a_csharp_repository_with_a_read_only_token() -> None:
+    job = load_workflow(CI_WORKFLOW)["jobs"]["csharp-tests"]
+    assert job["needs"] == "secret-scan"
+    assert "needs.secret-scan.outputs.csharp == 'true'" in job["if"]
+    assert job["permissions"] == {"contents": "read"}
+    assert "secrets." not in str(job)
+    assert shared_script_refs_of(job) == [("TirSystem/git-workflows", "v4")]
+    assert commands_of(job) == [f"{CSHARP_SCRIPT} run"]
+    uploads = [step for step in job["steps"] if str(step.get("uses", "")).startswith("actions/upload-artifact@")]
+    assert len(uploads) == 1
+    assert PUSH_TO_MAIN in uploads[0]["if"]
+
+
+def test_own_ci_csharp_coverage_only_publishes_on_a_push_to_main() -> None:
+    job = load_workflow(CI_WORKFLOW)["jobs"]["csharp-coverage"]
+    assert job["needs"] == "csharp-tests"
+    assert PUSH_TO_MAIN in job["if"]
+    assert job["permissions"] == {"contents": "write"}
+    assert "secrets." not in str(job)
+    assert shared_script_refs_of(job) == [("TirSystem/git-workflows", "v4")]
+    assert commands_of(job) == [f"{CSHARP_SCRIPT} publish"]

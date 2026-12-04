@@ -11,8 +11,12 @@ name: CI
 # english-comments.yml). The statuses are "CI / secret-scan", "CI / validate", "CI / opengrep",
 # "CI / release-check" and "CI / english-comments", each with the event in brackets; cd.yml reads
 # the first four on a push before it releases or publishes. english-comments runs on pull requests
-# only and reports without blocking (the amendment of ADR-0019 of 2026-12-03, MIL-026). The
-# scripts are files of TirSystem/git-workflows (tools/), fetched at the major tag v4.
+# only and reports without blocking (the amendment of ADR-0019 of 2026-12-03, MIL-026).
+# csharp-tests and csharp-coverage (ADR-0020, MIL-028) run only in a C# repository, which a step
+# of secret-scan finds out: csharp-tests builds and tests it with coverage on a read-only token,
+# and on a push to main csharp-coverage, the only job that may write, commits the coverage to the
+# branch "coverage" without running any code of the repository. cd.yml does not wait for them.
+# The scripts are files of TirSystem/git-workflows (tools/), fetched at the major tag v4.
 on:
   pull_request:
   push:
@@ -26,6 +30,9 @@ jobs:
       contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      # "true" in a C# repository; csharp-tests runs only then (ADR-0020)
+      csharp: ${{ steps.csharp.outputs.csharp }}
     steps:
       - name: Check out the repository with its history
         uses: actions/checkout@v4.2.2
@@ -44,6 +51,10 @@ jobs:
 
       - name: Scan the commits of the change for a credential
         run: python3 shared-scripts/tools/secret_scan.py run
+
+      - name: Find out whether the repository is a C# project
+        id: csharp
+        run: python3 shared-scripts/tools/csharp_tests_job.py detect
 
   validate:
     name: validate
@@ -156,3 +167,64 @@ jobs:
           RUN_URL: ${{ gitea.server_url }}/${{ gitea.repository }}/actions/runs/${{ gitea.run_id }}
           REPORT_TOKEN: ${{ gitea.token }}
         run: python3 shared-scripts/tools/english_comments_job.py run
+
+  csharp-tests:
+    name: csharp-tests
+    needs: secret-scan
+    # Only in a C# repository; everywhere else the job is skipped and installs nothing.
+    if: ${{ needs.secret-scan.outputs.csharp == 'true' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4.2.2
+
+      - name: Fetch the shared script
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: TirSystem/git-workflows
+          ref: v4
+          path: shared-scripts
+
+      - name: Build and test with coverage
+        run: python3 shared-scripts/tools/csharp_tests_job.py run
+
+      - name: Keep the coverage files for csharp-coverage
+        if: ${{ gitea.event_name == 'push' && gitea.ref == 'refs/heads/main' }}
+        # Version 4 of the artifact actions is not supported by this git host.
+        uses: actions/upload-artifact@v3.2.1
+        with:
+          name: csharp-coverage
+          path: ${{ runner.temp }}/csharp-coverage
+
+  csharp-coverage:
+    name: csharp-coverage
+    needs: csharp-tests
+    # The only job that may write: a push to main only, after green tests, running no code of
+    # the repository.
+    if: ${{ gitea.event_name == 'push' && gitea.ref == 'refs/heads/main' }}
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4.2.2
+
+      - name: Fetch the shared script
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: TirSystem/git-workflows
+          ref: v4
+          path: shared-scripts
+
+      - name: Get the coverage files of csharp-tests
+        uses: actions/download-artifact@v3.1.0
+        with:
+          name: csharp-coverage
+          path: ${{ runner.temp }}/csharp-coverage
+
+      - name: Commit the coverage to the branch coverage
+        run: python3 shared-scripts/tools/csharp_tests_job.py publish

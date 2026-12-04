@@ -42,9 +42,25 @@ def is_pull_request_only(job: dict[str, Any]) -> bool:
     return "gitea.event_name == 'pull_request'" in str(job.get("if", ""))
 
 
+def reads_a_job_output(job: dict[str, Any]) -> bool:
+    """A job whose `if` reads another job's output runs only where that output says so."""
+    return re.search(r"needs\.[\w-]+\.outputs\.", str(job.get("if", ""))) is not None
+
+
+def runs_only_in_some_repositories(jobs: dict[str, dict[str, Any]], key: str) -> bool:
+    """A job that reads a job's output, or needs such a job, is skipped in the other repositories."""
+    job = jobs[key]
+    return reads_a_job_output(job) or any(runs_only_in_some_repositories(jobs, need) for need in needs_of(job))
+
+
+def always_reports_a_push_status(jobs: dict[str, dict[str, Any]], key: str) -> bool:
+    return not is_pull_request_only(jobs[key]) and not runs_only_in_some_repositories(jobs, key)
+
+
 def test_cd_script_waits_for_the_push_jobs_of_ci_yml() -> None:
     ci = load_workflow(CI_WORKFLOW)
-    names = [job["name"] for job in ci["jobs"].values() if not is_pull_request_only(job)]
+    jobs = ci["jobs"]
+    names = [job["name"] for key, job in jobs.items() if always_reports_a_push_status(jobs, key)]
     assert sorted(cd.CI_JOBS) == sorted(names)
     assert cd.CI_EVENT == "push"
     assert ci["name"] == "CI"
@@ -54,6 +70,13 @@ def test_cd_script_does_not_wait_for_the_pull_request_only_english_comments_job(
     job = load_workflow(CI_WORKFLOW)["jobs"]["english-comments"]
     assert is_pull_request_only(job)
     assert job["name"] not in cd.CI_JOBS
+
+
+def test_cd_script_does_not_wait_for_the_csharp_jobs_that_run_only_in_a_csharp_repository() -> None:
+    jobs = load_workflow(CI_WORKFLOW)["jobs"]
+    for key in ("csharp-tests", "csharp-coverage"):
+        assert runs_only_in_some_repositories(jobs, key)
+        assert jobs[key]["name"] not in cd.CI_JOBS
 
 
 def test_every_cd_job_has_permissions_timeout_and_runner() -> None:
