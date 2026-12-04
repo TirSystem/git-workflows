@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-03 | Accepted | Jens Tirsvad Nielsen | S01 | Criterion 7 narrowed, decided and accepted by S01 in chat on 2026-12-03: `cd.yml` and `tools/cd_pipeline.py` are unchanged, and the test of the jobs `CD` waits for compares them with the jobs of `ci.yml` that run on a push, so a pull-request-only job is left out | [b037a37] |
 | 2026-12-03 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of task 5 (criteria 3, 7 and 8): the job read back on `repo-foundry` and the `CD` run on `main` after the merge; the test pull requests closed and their branches deleted | [4250d2c] |
+| 2026-12-04 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of task 8 (criteria 9 and 11): release 4.3.0 and 4.2.0 read back, the branch rules read back unchanged, the job read back on `repo-foundry` at 4.3.0 | [a17b681] |
 
 ---
 
@@ -203,6 +203,27 @@ What follows from it: the job behaves as the reusable workflow does, report-only
 (criterion 3), and `CD` is unaffected (criterion 7). The opt-out file has offline tests (criterion 5);
 it is not read back on the host here.
 
+## Evidence of task 8
+
+Read on 2026-12-04 through the API, after pull request 433 (the changelog entry of 4.3.0) was merged
+as `8e1b86b`. The job `release` of `CD` made the release; nothing was tagged or published by hand.
+
+| Fact | What the host showed |
+| --- | --- |
+| Release 4.3.0 (criterion 11) | The tag `v4.3.0` and the major tag `v4` both point to `8e1b86b`; the release page `v4.3.0` is published (not a draft, not a pre-release) at 05:57:36 with the text of the 4.3.0 entry. `CD / wait-for-ci` waited for the green `CI` run 11538 of `8e1b86b`, then `CD / release (push)` was green |
+| Release 4.2.0, the first of this milestone (criterion 11) | The tag `v4.2.0` points to `0796622`; its release page is published (not a draft, not a pre-release) on 2026-12-03 at 03:45:47. `v4` has since moved on to 4.3.0 |
+| The branch rules (criterion 9) | The 14 repositories of the evidence of task 1 have the same rules: `TirSystem/git-workflows: *` in eleven, `*CI / *(pull_request)` in `repo-foundry`, none in two (now named `iac-server-setup-4-linux` and `tirsitemap-4-win`). A fifteenth repository, `schema-json`, created after task 1, requires `*CI / *(pull_request)`, which also covers the job. No rule was changed by this milestone |
+| The job at 4.3.0 on `repo-foundry` | Test pull request 282 (`1c551ad`) added a Python file with one Danish comment; the repository has none of the three settings files. `CI / english-comments (pull_request)` was green in 1 min 7 s; the log has `Installed langid==1.1.6 numpy==2.4.6`, `::warning::mil026_task8_test.py:5: [english-comments] looks Danish (1.0): "..."` and the report-only line; one comment by `gitea-actions` mentions `@Tirsvad` and lists the file, line 5, `da 1.0`. The other four jobs were green. The pull request is closed unmerged |
+| The job in this repository | The pull request that records this evidence shows `CI / english-comments (pull_request)`, read there |
+
+One thing seen on both release commits, not caused by this milestone: when `CD` pushes the release
+tags, the host writes a `skipped` status without a run link for every job of `CI` on that commit,
+over the green ones. `CD` reads the statuses before the tags exist, so the release is not affected.
+
+What follows from it: the change is released by merging the changelog, as two minor versions, and
+`v4` moved each time (criterion 11); the rules on the host match `guides/repository-settings.md` and
+are unchanged (criterion 9).
+
 ---
 
 [BC-001]: ../business-case.md
@@ -214,5 +235,5 @@ it is not read back on the host here.
 [ADR-0010]: ../adr/adr-0010-code-metrics-badges-contract.md
 [ADR-0012]: ../adr/adr-0012-english-comment-detection.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
-[b037a37]: https://git.tirsystem.com/TirSystem/git-workflows/commit/b037a37cbac6673b077d041e4ea0e48a6bc449df
 [4250d2c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4250d2c7a4cb74dfaac2b6980558382b29e3cff8
+[a17b681]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a17b681f3eeb184fd467d444c766aff944c0c3a9
