@@ -1,0 +1,83 @@
+name: Probe C# tests
+
+# Temporary probe of MIL-028 task 1, removed by the pull request that records its result. A file in
+# this folder runs in every repository of the organization, read live from main, so it starts only
+# on a push to the branch probe-csharp-tests of TirSystem/repo-foundry, the scratch repository. It
+# finds out what the job csharp-tests depends on: the time to install the exact .NET SDK and the
+# coverage tool on the runner image, a Cobertura report from the tests of a small solution made in
+# the run, and a push to another branch of the repository with the token of the run.
+# It changes nothing outside that repository; it writes only the branch probe-csharp-badges.
+# The probe lives for one run and is removed with its result, so its steps stay inline here instead
+# of in a script file under tools/:
+# validate-ignore-file: WF-20
+on:
+  push:
+    branches: [ probe-csharp-tests ]
+
+jobs:
+  csharp-tests:
+    name: csharp-tests
+    if: ${{ gitea.repository == 'TirSystem/repo-foundry' }}
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DOTNET_ROOT: ${{ runner.temp }}/dotnet
+      DOTNET_SDK_VERSION: "10.0.401"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4.2.2
+
+      - name: Install the .NET SDK
+        run: |
+          start=$(date +%s)
+          curl -fsSL https://dot.net/v1/dotnet-install.sh -o "$RUNNER_TEMP/dotnet-install.sh"
+          bash "$RUNNER_TEMP/dotnet-install.sh" --version "$DOTNET_SDK_VERSION" --install-dir "$DOTNET_ROOT" --no-path
+          "$DOTNET_ROOT/dotnet" --version
+          echo "sdk install seconds: $(( $(date +%s) - start ))"
+
+      - name: Install the coverage tool
+        run: |
+          start=$(date +%s)
+          "$DOTNET_ROOT/dotnet" tool install dotnet-coverage --tool-path "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/dotnet-coverage" --version
+          echo "coverage tool install seconds: $(( $(date +%s) - start ))"
+
+      - name: Make a small solution with one test
+        working-directory: ${{ runner.temp }}
+        run: |
+          export PATH="$DOTNET_ROOT:$PATH"
+          mkdir probe && cd probe
+          dotnet new sln -n Probe
+          dotnet new classlib -n Calc -o Calc
+          dotnet new xunit -n Calc.Tests -o Calc.Tests
+          dotnet add Calc.Tests reference Calc
+          dotnet sln add Calc Calc.Tests
+          printf 'namespace Calc;\npublic static class Maths\n{\n    public static int Add(int a, int b) => a + b;\n    public static int Twice(int a) => a * 2;\n}\n' > Calc/Class1.cs
+          printf 'namespace Calc.Tests;\npublic class MathsTests\n{\n    [Fact]\n    public void AddsTwoNumbers() => Assert.Equal(3, Calc.Maths.Add(1, 2));\n}\n' > Calc.Tests/UnitTest1.cs
+          grep -o 'coverlet[^"]*"[^"]*"' Calc.Tests/Calc.Tests.csproj || echo "no coverlet reference"
+
+      - name: Run the tests with coverage
+        working-directory: ${{ runner.temp }}/probe
+        run: |
+          export PATH="$DOTNET_ROOT:$PATH"
+          start=$(date +%s)
+          "$RUNNER_TEMP/tools/dotnet-coverage" collect "dotnet test Probe.sln --nologo" -f cobertura -o "$RUNNER_TEMP/coverage.xml"
+          echo "test and coverage seconds: $(( $(date +%s) - start ))"
+          head -c 600 "$RUNNER_TEMP/coverage.xml"; echo
+
+      - name: Push the report to another branch with the token of the run
+        run: |
+          git config user.name "gitea-actions"
+          git config user.email "gitea-actions@localhost"
+          git switch --orphan probe-csharp-badges
+          git rm -rq --cached . || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          mkdir csharp && cp "$RUNNER_TEMP/coverage.xml" csharp/coverage.xml
+          git add csharp/coverage.xml
+          git commit -qm "Probe: coverage report of the run ${{ gitea.run_id }}"
+          git push origin probe-csharp-badges
+          git log --oneline -1
