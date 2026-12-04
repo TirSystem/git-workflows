@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-03 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of task 5 (criteria 3, 7 and 8): the job read back on `repo-foundry` and the `CD` run on `main` after the merge; the test pull requests closed and their branches deleted | [4250d2c] |
-| 2026-12-04 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of task 8 (criteria 9 and 11): release 4.3.0 and 4.2.0 read back, the branch rules read back unchanged, the job read back on `repo-foundry` at 4.3.0 | pending |
+| 2026-12-04 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of task 8 (criteria 9 and 11): release 4.3.0 and 4.2.0 read back, the branch rules read back unchanged, the job read back on `repo-foundry` at 4.3.0 | [a17b681] |
 
 ---
 
@@ -236,3 +236,4 @@ are unchanged (criterion 9).
 [ADR-0012]: ../adr/adr-0012-english-comment-detection.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [4250d2c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4250d2c7a4cb74dfaac2b6980558382b29e3cff8
+[a17b681]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a17b681f3eeb184fd467d444c766aff944c0c3a9
