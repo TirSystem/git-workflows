@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: a C# build-and-test job with coverage in the scoped CI, run only in a C# repository, the result kept on the branch `badges` (S01 asked in chat on 2026-12-05); decisions 1 to 4 as recommended; Go in RC-133 | [973ae54] |
-| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 1; decision 1 changed by S01 to the branch `coverage`; the result committed by a second job, `csharp-coverage`, so a pull request runs with a read-only token; Go in RC-134 | pending |
+| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 1; decision 1 changed by S01 to the branch `coverage`; the result committed by a second job, `csharp-coverage`, so a pull request runs with a read-only token; Go in RC-134 | [5c9be06] |
 
 ---
 
@@ -161,3 +161,4 @@ S01's step).
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
 [RC-134]: ../sqa/reviews/rc-134-adr-0020-mil-028.md
 [973ae54]: https://git.tirsystem.com/TirSystem/git-workflows/commit/973ae54507bf2930054a4009117e4d29ee5d65b2
+[5c9be06]: https://git.tirsystem.com/TirSystem/git-workflows/commit/5c9be064f831138ea227839934198e8efccda1ac

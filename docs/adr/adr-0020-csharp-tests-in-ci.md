@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: two jobs of the scoped CI, `csharp-tests` and `csharp-coverage`, after a detection step in `secret-scan`; the result on the branch `coverage` (MIL-028 task 2); reviewed in RC-134, accepted by S01 in chat on 2026-12-05 | pending |
+| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: two jobs of the scoped CI, `csharp-tests` and `csharp-coverage`, after a detection step in `secret-scan`; the result on the branch `coverage` (MIL-028 task 2); reviewed in RC-134, accepted by S01 in chat on 2026-12-05 | [5c9be06] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -162,3 +162,4 @@ Model yet, so no control or entry is named.
 [ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0010]: ./adr-0010-code-metrics-badges-contract.md
 [BC-001]: ../business-case.md
+[5c9be06]: https://git.tirsystem.com/TirSystem/git-workflows/commit/5c9be064f831138ea227839934198e8efccda1ac
