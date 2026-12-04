@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode, the pull request merged by the AI when its checks are green; open to challenge by S01 in the run summary | pending |
+| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode, the pull request merged by the AI when its checks are green; open to challenge by S01 in the run summary | [14bf51b] |
 
 ---
 
@@ -78,3 +78,4 @@ None: no criterion fails and the verdict has no condition.
 [ADR-0019]: ../../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [QC-WF-001]: ../../../framework/qc/code/qc-workflow.md
 [QC-YML-001]: ../../../framework/qc/code/qc-yaml.md
+[14bf51b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/14bf51b4548a8fea34eba74d1054056f3dc52bf6
