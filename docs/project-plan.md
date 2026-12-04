@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-028 added (a C# build-and-test job with coverage in the scoped CI, S01 asked in chat on 2026-12-05): assumption, gateway row, Gantt, scope, dependency and risk; Go in RC-133 | [973ae54] |
-| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-028 rows follow ADR-0020: two jobs, `csharp-tests` and `csharp-coverage`, and the branch `coverage` instead of `badges` (S01, 2026-12-05, after task 1); issues #446 to #452 (MIL-028 task 6); Go in RC-136 | pending |
+| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-028 rows follow ADR-0020: two jobs, `csharp-tests` and `csharp-coverage`, and the branch `coverage` instead of `badges` (S01, 2026-12-05, after task 1); issues #446 to #452 (MIL-028 task 6); Go in RC-136 | [131d76a] |
 
 ---
 
@@ -434,3 +434,4 @@ no tests, no release process.
 [4b2740b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4b2740be3c5e85626bda44e1dd1e66d390133c01
 [c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231
 [973ae54]: https://git.tirsystem.com/TirSystem/git-workflows/commit/973ae54507bf2930054a4009117e4d29ee5d65b2
+[131d76a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/131d76a21fb8cd24435d407f3027259dc6ffb688
