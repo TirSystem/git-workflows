@@ -1,0 +1,164 @@
+# ADR-0020: C# build and test with coverage as jobs of the scoped CI
+
+## Metadata
+| Key | Value |
+| --- | --- |
+| ID | ADR-0020 |
+| CrossReference | [MIL-028], [ADR-0019], [ADR-0010], [BC-001] |
+
+## Version History
+| Date | Status | Author | Reviewer | Change | Commit |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: two jobs of the scoped CI, `csharp-tests` and `csharp-coverage`, after a detection step in `secret-scan`; the result on the branch `coverage` (MIL-028 task 2); reviewed in RC-134, accepted by S01 in chat on 2026-12-05 | pending |
+
+Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
+
+---
+
+## Context
+
+[MIL-028] asks for a C# build and test with coverage in the scoped `CI` ([ADR-0019]), run only when
+the repository is a C# project, with the result kept in the repository. A file of
+`.gitea/scoped_workflows/` runs in every repository of the organisation, read live from `main`, and
+its checks are required everywhere through the pattern `TirSystem/git-workflows: *`. Objectives O4
+and O5 of [BC-001] trace to it.
+
+S01 decided four questions with the milestone on 2026-12-05 and changed the first after task 1:
+
+1. The result is kept on a push to `main` only, in the root of the branch `coverage`: not in the
+   folder `csharp/` of `badges`, because `tools/code-metrics.sh` ([ADR-0010]) refuses a `badges`
+   branch that holds any file but its own four.
+2. A failed build or test makes the check red; coverage has no minimum.
+3. It runs on every pull request and on a push to `main`.
+4. A C# project is a `.sln`, `.slnx` or `.csproj` outside `framework/`, with no `.csharp-tests-off`;
+   a project that targets only Windows is left out with a warning.
+
+What the instance and the runner do, found out on 2026-12-05 (the evidence of task 1 in [MIL-028]):
+the exact .NET SDK installs in about 30 s and `dotnet-coverage` 18.12.0 in about 5 s on the runner
+image; `dotnet-coverage collect "dotnet test"` writes a Cobertura report, and counts the test
+assembly too unless it is excluded; on .NET 10 `dotnet new sln` writes a `.slnx`; a scoped job with
+`contents: write` can push a branch with the token of the run; a `skipped` status satisfies the
+required pattern.
+
+The forces:
+
+- **Least privilege.** `permissions:` of a job cannot depend on the event. A job that both runs the
+  tests and commits the result would run a pull request's own code with a token that can write.
+- **Nothing in other repositories.** A job runs in every repository, so a repository that is not C#
+  must not pay for the SDK, and its status must say that nothing ran.
+- **One script, offline tests** (`QC-WF-001` criterion 20): the logic is a file under `tools/`,
+  fetched at `v4` like the scripts of the other jobs.
+- **A run with the same result changes nothing:** the committed files are byte for byte the same
+  when the coverage is the same.
+
+Options considered:
+
+| Option | Why not chosen |
+| --- | --- |
+| One job that tests and commits | The token of every pull request run could write to the repository |
+| The detection as a job of its own | One more container in every run of every repository, for a few file names |
+| The detection as the first step of `csharp-tests`, the rest skipped by step | The job is never `skipped`, so a repository that is not C# shows a green test job that did nothing |
+| Coverage with `coverlet.collector` (`dotnet test --collect "XPlat Code Coverage"`) | Works only where every test project references the package; `dotnet-coverage` needs nothing in the repository |
+| The folder `csharp/` on the branch `badges` | Breaks `code-metrics.sh` in a repository that also uses it; changed by S01 |
+
+## Decision
+
+The scoped `CI` builds and tests every C# repository in a read-only job, `csharp-tests`, after a
+detection step in `secret-scan`, and on a push to `main` a second job, `csharp-coverage`, commits the
+coverage to the branch `coverage`; in any other repository both jobs are skipped.
+
+**Detection.** The job `secret-scan` gets one more step, after its scan:
+`python3 shared-scripts/tools/csharp_tests_job.py detect`. It reads the tracked files
+(`git ls-files`), ignores everything under `framework/` and `shared-scripts/`, and writes the job
+output `csharp`:
+
+- `false` when the root has `.csharp-tests-off`, or no `.sln`, `.slnx` or `.csproj` is tracked;
+- `false`, with a warning, when every `.csproj` targets only Windows (every target framework ends in
+  `-windows`);
+- `true` otherwise.
+
+The step never fails the scan: an unreadable project file counts as not Windows-only.
+
+**The job `csharp-tests`** (`name: csharp-tests`; a job's name has no space, `QC-WF-001` criterion 5)
+needs `secret-scan`, runs when `needs.secret-scan.outputs.csharp == 'true'`, on a pull request and on a
+push to `main`, with `contents: read` and a timeout of 30 minutes. It runs
+`csharp_tests_job.py run`, which:
+
+1. Chooses what to test: the path in `.csharp-tests-project` when the root has that file; otherwise the
+   only `.slnx` or `.sln` of the repository; otherwise the only `.csproj`. Anything else is red with a
+   message that names the candidates and the file `.csharp-tests-project`.
+2. Installs the exact .NET SDK of `global.json` (`sdk.version`, when it is an exact `x.y.z`), else
+   10.0.401, the default of `quality-checks-csharp.yml`; an offline test keeps the two defaults equal.
+   It uses `dotnet-install.sh` into the runner's temporary folder, as `quality-checks-csharp.sh` does.
+3. Installs `dotnet-coverage` at the pinned version 18.12.0 as a tool in a temporary folder.
+4. Runs `dotnet-coverage collect "dotnet test <target> --nologo" -f cobertura` with a settings file that
+   excludes the assemblies of the test projects (a `.csproj` that references `Microsoft.NET.Test.Sdk`
+   or sets `IsTestProject` to `true`; the assembly name is its `AssemblyName`, else the file name).
+5. Makes the check red when the build or a test fails, with `::error::` naming the target; it prints the
+   line coverage (`lines-covered` of `lines-valid`, and the percentage rounded as `tools/badges.py`
+   rounds it) and has no minimum.
+6. Writes `coverage.xml` (the Cobertura report with its `timestamp` set to `0`), `coverage.md` (the
+   total and one row per assembly, with no date and no commit) and `coverage.svg` (the badge of
+   [ADR-0010], label `coverage`, its colours and limits), so the same coverage gives the same bytes.
+7. On a push to `main` only, keeps the three files as the run artifact `csharp-coverage`
+   (`actions/upload-artifact@v3.2.1`, the version this instance supports).
+
+**The job `csharp-coverage`** (`name: csharp-coverage`) needs `csharp-tests`, runs only on a push to
+`main` when `csharp-tests` succeeded, with `contents: write`. It runs none of the repository's code:
+it downloads the artifact (`actions/download-artifact@v3.1.0`) and runs `csharp_tests_job.py publish`,
+which commits the three files to the root of the branch `coverage` as `csharp-coverage
+<csharp-coverage@invalid>` with the token of the run:
+
+- it creates the branch as an orphan when it does not exist;
+- it is red, and writes nothing, when the branch holds a file other than the three;
+- it commits nothing when the files are unchanged;
+- after a rejected push it fetches the branch again and tries once more.
+
+**Statuses.** `CI / csharp-tests` and `CI / csharp-coverage`, each with the event in brackets. In a
+repository that is not C#, or with `.csharp-tests-off`, both are `skipped`; on a pull request
+`csharp-coverage` is `skipped`. `CD` does not wait for them; `wait-for-ci` keeps reading the four jobs
+of [ADR-0019].
+
+**Release.** The script is released first (a minor version), because the jobs fetch it at `v4`; the
+jobs follow in the next minor version.
+
+## Consequences
+
+**Positive:**
+
+- Every C# repository is built and tested on each pull request, with no workflow of its own and no
+  package to add; a red build or test blocks the merge through the existing pattern.
+- A pull request's code never runs with a token that can write; the job that writes runs no code of
+  the repository.
+- A repository that is not C# runs nothing more: both jobs are `skipped`.
+- The coverage of `main` is a stable file set on its own branch, with a badge a README can show.
+
+**Negative:**
+
+- A C# repository's run takes about 1 min 30 s longer, mostly the SDK install, on every pull request.
+- The SDK and the coverage tool are downloaded from Microsoft on every run; an outage there makes the
+  check red. The SDK default and the tool version are pinned and must be moved by hand.
+- A project that targets only Windows is not tested; a repository that mixes Windows-only and portable
+  projects needs `.csharp-tests-project` or `.csharp-tests-off`.
+- `secret-scan` gets a second purpose, a detection step; its scan and its status are unchanged.
+
+**Security:** the trust boundary is the token of the run. A pull request's code (its build and tests)
+runs with `contents: read`; `contents: write` is given only to `csharp-coverage`, on a push to `main`,
+which runs no code of the repository and writes only the branch `coverage`. The SDK and the tool come
+from Microsoft's download sites at pinned versions. This project has no Security Baseline or Threat
+Model yet, so no control or entry is named.
+
+## Affected Artifacts
+
+- [MIL-028] — the milestone this decision belongs to; its tasks 3 to 7 build what is decided here.
+- [ADR-0019] — `ci.yml` gets two jobs and a step in `secret-scan`; the four jobs that `CD` waits for are
+  unchanged, so it is not amended.
+- [ADR-0010] — the badge format and `tools/badges.py` are reused; its branch `badges` is not touched.
+- [BC-001] — objectives O4 and O5.
+
+---
+
+[MIL-028]: ../milestones/mil-028-csharp-tests-in-ci.md
+[ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
+[ADR-0010]: ./adr-0010-code-metrics-badges-contract.md
+[BC-001]: ../business-case.md
