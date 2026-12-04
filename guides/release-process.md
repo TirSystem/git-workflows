@@ -45,8 +45,9 @@ status names changed with it, see
    A pull request runs the job `release-check` of **CI**, a check that
    writes nothing and needs no secret: it runs `changelog.py check`, so a
    changelog that cannot be cut into a release fails before the merge. Its
-   status is `CI / release-check (pull_request)`; mark it required in the
-   branch protection of the default branch, with the other three `CI` jobs. A repository without
+   status is `CI / release-check (pull_request)`; the branch protection of the
+   default branch requires it with the other `CI` jobs through the pattern
+   `TirSystem/git-workflows: *` (`guides/repository-settings.md`). A repository without
    `CHANGELOG.md` ends green.
 5. **Merge the changelog; the CD workflow does the rest.** Merging the
    pull request of step 4 is the release: **CD** starts on the push to the
