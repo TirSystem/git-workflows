@@ -1,0 +1,130 @@
+# C# build and test with coverage in the scoped CI
+
+## Metadata
+| Key | Value |
+| --- | --- |
+| ID | MIL-028 |
+| CrossReference | [BC-001], [US-001], [MIL-021], [MIL-026], [ADR-0010], [ADR-0019] |
+
+## Version History
+| Date | Status | Author | Reviewer | Change | Commit |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: a C# build-and-test job with coverage in the scoped CI, run only in a C# repository, the result kept on the branch `badges` (S01 asked in chat on 2026-12-05); decisions 1 to 4 as recommended; Go in RC-133 | pending |
+
+---
+
+## Purpose
+
+Decide how the scoped `CI` (`.gitea/scoped_workflows/ci.yml`) builds and tests a C# repository and
+keeps its coverage, which S01 asked for in chat on 2026-12-05: a job of the scoped CI, not a reusable
+workflow that each repository calls, that runs only when the repository is a C# project and keeps the
+coverage result in the repository.
+
+Today a C# repository can call the reusable `quality-checks-csharp.yml` (`dotnet format` and
+`dotnet build`, no tests) and the reusable `code-metrics.yml`, which commits a coverage badge to the
+branch `badges` from a Cobertura report that the caller makes itself ([ADR-0010]). Nothing runs the
+tests of a C# repository unless the repository writes its own workflow. A job of `ci.yml` runs in
+every repository of the organisation ([ADR-0019]), so it has to find out that a repository is a C#
+project and do nothing in any other.
+
+Four questions were S01's to decide. S01 did not answer them one by one; S01 accepted this milestone
+with the author's recommendations below in chat on 2026-12-05, so they are decided:
+
+1. **Where the result is kept.** `main` is protected, so the job cannot commit to it. Recommendation:
+   on a push to `main`, commit the Cobertura report, a short Markdown summary and a coverage badge to
+   the folder `csharp/` of the branch `badges`, the branch [ADR-0010] already uses, so a README can
+   link to them. A pull request keeps nothing; its coverage is in the log.
+2. **What blocks a merge.** The checks of the scoped CI are required in every repository through the
+   pattern `TirSystem/git-workflows: *`. Recommendation: a failed build or a failed test makes the job
+   red; coverage is reported with no minimum. A minimum is a later change if S01 wants one.
+3. **When it runs.** Recommendation: on every pull request and on a push to `main`; only the push to
+   `main` keeps the result.
+4. **What counts as a C# project.** Recommendation: the repository has a `.sln`, `.slnx` or `.csproj`
+   outside `framework/`, and has no file `.csharp-tests-off` in its root. A project that only targets
+   Windows (a target framework ending in `-windows`) cannot build on the Linux runner; it is left out
+   with a warning, and the job is green when nothing is left to build.
+
+The job's name has no space (`csharp-tests`): the runner gives the job container the job's name as a
+DNS alias, and a space in it broke the DNS of the job's network on 2026-12-04 (`QC-WF-001`
+criterion 5).
+
+## Deliverable
+
+- The decisions, recorded as ADR-0020 (to be written): when the job runs, how a C# project is found, the coverage
+  tool, what blocks a merge, and the folder and files on the branch `badges`.
+- A script under `tools/` that finds the C# project, installs the exact .NET SDK (from `global.json`,
+  else the default of `quality-checks-csharp.yml`), builds, runs the tests with coverage, writes the
+  summary and the badge, and on a push to `main` commits them to `badges`, with offline tests.
+- The job `csharp-tests` in `ci.yml`, after `secret-scan`, which ends at once in a repository that is
+  not a C# project.
+- The README, `guides/adoption-rules.md`, the wiki pages in three languages, the project plan row and
+  the changelog.
+- Two minor releases, as in [MIL-026]: the script first, because the job fetches the script at `v4`,
+  then the job.
+
+Not in this milestone: a coverage minimum, a comment on the pull request, Windows-only projects, C++,
+and a change to `quality-checks-csharp.yml` or `code-metrics.yml`.
+
+## Go / No-Go Criteria
+
+| # | Criterion (objectively checkable) | Go | No-Go |
+| --- | --- | --- | --- |
+| 1 | The facts the job depends on are found out on the scratch repository: a job whose steps all skip, or a job skipped by `if:`, still satisfies the required pattern `TirSystem/git-workflows: *`; the .NET SDK and the coverage tool install on the runner image; a scoped job with `contents: write` and the token of the run can push to the branch `badges` on a push to `main` | Each fact has a run and its evidence written here, dated | A fact is assumed |
+| 2 | S01 has decided questions 1 to 4, and ADR-0020 (to be written) records the decisions | ADR-0020 is `Accepted` with a `Go` review before the script changes | The script is written before the decision |
+| 3 | In a repository with no `.sln`, `.slnx` or `.csproj`, or with `.csharp-tests-off`, the job installs nothing and is green (or skipped) within one minute, and a pull request there can still be merged | A run read back on a repository that is not C#, and one with the opt-out file | The job installs the SDK, turns red, or blocks a merge |
+| 4 | In a C# repository, a failing build or a failing test makes the job red, and the log names the project and the failing test; passing tests leave it green with the line coverage in the log | Offline tests, and two runs read back on the scratch repository | A failure is green, or the log names no project or test |
+| 5 | On a push to `main` the branch `badges` gets `csharp/coverage.xml`, `csharp/coverage.md` and `csharp/coverage.svg`; a run with the same coverage changes nothing on the branch; a pull request writes nothing; no token is printed | The branch read back after two pushes, and the log of a pull request run | A pull request writes to `badges`, a second run makes an empty commit, or a token is printed |
+| 6 | Every job of `ci.yml` that existed before keeps its name, its order after `secret-scan` and its behaviour | The existing tests of the scoped workflows pass unchanged | An old test had to change |
+| 7 | The README, `guides/adoption-rules.md`, the wiki pages in three languages and the changelog describe the job, the opt-out file and where the result is kept | `python tools/build_wiki.py --check` is clean and `CI` is green | A document contradicts the behaviour, or a check fails |
+| 8 | Both changes are released by merging their changelog entries as minor versions, and the job is seen working in one C# repository of the organisation and skipped in one that is not | The tags, the release pages and `v4` read back through the API, and the two repositories' runs and the branch `badges` read back | A release made by hand, `v4` not moved, or a repository not read back |
+
+## Dependencies
+
+| Depends on | Reason |
+| --- | --- |
+| [MIL-021], release 4.0.0 (delivered 2026-11-22) | The scoped `ci.yml` and the job `secret-scan` the new job runs after |
+| [MIL-026], release 4.3.0 (delivered 2026-12-03) | The pattern of a job of the scoped CI that fetches its script at `v4`, released in two steps |
+| [ADR-0010] | The branch `badges` and its badge format |
+| S01 | Decides questions 1 to 4, provides the scratch repository and merges the changelog entries |
+| S03 | The runner: the .NET SDK and the coverage tool must install on it, and job names must keep their DNS working |
+
+## Traceability
+
+| Business Case objective / KPI / user story | Reference |
+| --- | --- |
+| O4 (shared quality-check workflows), O5 (code metrics and coverage) | [BC-001] |
+| User stories | [US-001] (no new story: the tasks are technical; S02 sees the result in every C# repository) |
+
+## Ownership
+
+| Role | Stakeholder ID (SA) |
+| --- | --- |
+| Owner | S05 |
+| Approving reviewer | S01 |
+
+## Target Date
+
+2026-12-18, proposed by the author: thirteen days from 2026-12-05 for two releases. The Business Case
+sets no deadline, and the date is inside the plan window, whose last decision is 2026-12-26 ([PP-001]).
+
+## Tasks
+
+| # | Task | Summary | Needs its own Use Case/User Story? | Reference |
+| --- | --- | --- | --- | --- |
+| 1 | Find out what the job depends on | On the scratch repository, with a temporary scoped job: whether a job skipped by `if:` and a job whose steps all skip satisfy the required pattern; installing the exact .NET SDK and the coverage tool on the runner image, with their times; pushing to `badges` with `contents: write` and the token of the run on a push to `main` (criterion 1). Needs S01 for the scratch repository. | No | |
+| 2 | Decide and record | With the result of task 1 and S01's decisions on questions 1 to 4, write ADR-0020 (to be written): the detection, the opt-out file, the SDK version, the coverage tool, what blocks a merge, and the files on `badges`. Review it and wait for S01 to accept it before the script is written (criterion 2). | No | |
+| 3 | Write the script | Under `tools/`, the script that finds the C# project, installs the SDK, builds, tests with coverage, writes the summary and the badge (reusing `tools/badges.py`) and on a push to `main` commits them to `badges`, with offline tests for criteria 3 to 5. | No | |
+| 4 | Release the script | The changelog entry under Added; merging it releases a minor version; read the tag, the release page and `v4` back. | No | |
+| 5 | Add the job to the scoped CI | The job `csharp-tests` in `ci.yml` after `secret-scan`, fetching the script at `v4`, with `contents: write` only on a push to `main`; the existing jobs unchanged (criterion 6). | No | |
+| 6 | Describe it | The README, `guides/adoption-rules.md` (a row for the job), the wiki pages in three languages, the project plan row and the changelog entry (criterion 7). | No | |
+| 7 | Release the job and read it back | Merging the changelog entry releases the second minor; read the tag, the release page and `v4` back, then the job in one C# repository (the result on `badges`) and in one that is not (criterion 8). | No | |
+
+---
+
+[BC-001]: ../business-case.md
+[US-001]: ../user-stories.md
+[PP-001]: ../project-plan.md
+[MIL-021]: ./mil-021-ci-and-cd-scoped-workflows.md
+[MIL-026]: ./mil-026-english-comments-in-ci.md
+[ADR-0010]: ../adr/adr-0010-code-metrics-badges-contract.md
+[ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
