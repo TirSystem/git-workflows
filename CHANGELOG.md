@@ -20,6 +20,8 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.4.0] - 2026-12-05
+
 ### Added
 
 - `tools/csharp_tests_job.py`, the script of the coming C# jobs of the scoped `CI` (ADR-0020, MIL-028): `detect` tells whether a repository is a C# project (a tracked `.sln`, `.slnx` or `.csproj` outside `framework/`, no `.csharp-tests-off`, not only Windows targets); `run` installs the exact .NET SDK (of `global.json`, else 10.0.401) and `dotnet-coverage` 18.12.0, builds and tests the only solution or project (or the one in `.csharp-tests-project`) with coverage, leaves the test assemblies out, and writes `coverage.xml`, `coverage.md` and `coverage.svg`; `publish` commits the three files to the branch `coverage`. No workflow calls it yet. `tools/badges.py` names its default coverage limits once.
