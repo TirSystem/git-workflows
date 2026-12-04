@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | PP-001 |
-| CrossReference | [BC-001], [SA-001], [ADR-0002], [US-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-016], [MIL-017], [MIL-018], [MIL-019], [MIL-020], [MIL-021], [MIL-022], [MIL-023], [MIL-024], [MIL-025], [MIL-026], [RC-105], [RC-112], [RC-108], [RC-096], [RC-090], [RC-118], [RC-125], [RC-128] |
+| CrossReference | [BC-001], [SA-001], [ADR-0002], [US-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-016], [MIL-017], [MIL-018], [MIL-019], [MIL-020], [MIL-021], [MIL-022], [MIL-023], [MIL-024], [MIL-025], [MIL-026], [MIL-027], [RC-105], [RC-112], [RC-108], [RC-096], [RC-090], [RC-118], [RC-125], [RC-128] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-02 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-026 added (the English comments check is a job of the scoped CI); plan only, reviewed (RC-128), accepted by S01 in chat on 2026-12-02 | [56be276] |
-| 2026-12-03 | Proposed | Jens Tirsvad Nielsen | S01 | MIL-026 row: released as two minor versions, the script first and then the job (S01, 2026-12-03, task 4 of MIL-026) | [d77d33c] |
+| 2026-12-03 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-026 row: released as two minor versions, the script first and then the job (S01, 2026-12-03, task 4 of MIL-026) | [d77d33c] |
+| 2026-12-04 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-027 added (every published wiki has the framework footer, S01, 2026-12-04): assumption, gateway row, Gantt, scope, dependency and risk; Go in RC-132 | [ccbb0d4] |
 
 ---
 
@@ -38,6 +38,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 - MIL-024 (a repository without a changelog ends the release job green) runs from 2026-11-27 to its Target Date, 2026-12-04, proposed by the author; it is a fix of the job `release` found while finishing MIL-023 and needs release 4.1.1, not the gate decision of MIL-023. It traces to objective O4. The date is inside the plan window; accepted by S01 in chat on 2026-11-27.
 - MIL-025 (the milestone sync of a project without the submodule creates no duplicates) runs from 2026-11-30 to its Target Date, 2026-12-04, proposed by the author; it is a fix of the scoped sync of MIL-019, for duplicate issues and a duplicate milestone made on 2026-11-27, and needs release 3.0.0, which delivered that sync, and framework release v0.28.0 (published 2026-11-27), not the gate decision of MIL-019. It traces to objective O4. The date is inside the plan window; accepted by S01 in chat on 2026-11-28.
 - MIL-026 (the English comments check is a job of the scoped CI) runs from 2026-12-02 to its Target Date, 2026-12-11, proposed by the author; it moves the reusable check of MIL-013 into the CI of MIL-021 and needs release 4.0.0 of MIL-021 (delivered 2026-11-22). It traces to objectives O7 and O9. The date is inside the plan window of MIL-021; accepted by S01 in chat on 2026-12-02.
+- MIL-027 (every published wiki has the framework footer) runs from 2026-12-04 to its Target Date, 2026-12-11, proposed by the author; S01 asked for the footer in chat on 2026-12-04. It changes the script of the job `publish-wiki` of MIL-014 and needs release 4.0.0 of MIL-021 (delivered 2026-11-22), whose `cd.yml` runs that job. It traces to objective O2. The date is inside the plan window; accepted by S01 in chat on 2026-12-04.
 - Work on a milestone starts only after its `MIL-*` document is `Accepted`.
 - Dates were confirmed on 2026-10-10 by S01, standing in for S05 (ADR-0002).
 
@@ -71,6 +72,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 | A repository without a changelog ends the release job green | [MIL-024] | 2026-11-27 to 2026-12-04 | 2026-12-04 | S05 | None (technical tasks) | The job `release` ends green with a message where there is no `CHANGELOG.md`, released as a patch | Not created yet (the sync runs after acceptance) |
 | The milestone sync creates no duplicates | [MIL-025] | 2026-11-30 to 2026-12-04 | 2026-12-04 | S05 | None (technical tasks) | The scoped sync clones framework v0.28.0 where there is no submodule, released as a patch | Not created yet (the sync runs after acceptance) |
 | The English comments check is a job of the scoped CI | [MIL-026] | 2026-12-02 to 2026-12-11 | 2026-12-11 | S05 | None (technical tasks) | A job `english-comments` in `ci.yml` after `secret-scan`, report-only, with a file to opt out, one script shared with the reusable workflow, released as two minor versions (the script, then the job) | Not created yet (the sync runs after acceptance) |
+| Every published wiki has the framework footer | [MIL-027] | 2026-12-04 to 2026-12-11 | 2026-12-11 | S05 | None (technical tasks) | The job `publish-wiki` publishes the framework footer as the page `_Footer` where a repository has none, ADR-0013 amended, released as the next minor | Not created yet (the sync runs after acceptance) |
 
 ```plantuml
 @startgantt
@@ -125,6 +127,8 @@ Project starts 2026-10-05
 [MIL-025 Go/No-Go] happens 2026-12-04
 [MIL-026 English comments in CI] starts 2026-12-02 and ends 2026-12-11
 [MIL-026 Go/No-Go] happens 2026-12-11
+[MIL-027 Wiki footer] starts 2026-12-04 and ends 2026-12-11
+[MIL-027 Go/No-Go] happens 2026-12-11
 @endgantt
 ```
 
@@ -157,6 +161,7 @@ Project starts 2026-10-05
 | A release is made when the changelog of a repository changes: a repository without one is not released and its pipeline stays green | [MIL-024] |
 | The milestone sync of a repository without the framework submodule creates no duplicate milestone or issue when the host does not answer | [MIL-025] |
 | The comments of a pull request are checked for English by the scoped `CI`, with no caller file, after the credential scan | [MIL-026] |
+| Every wiki published by the scoped `CD` shows the same framework footer, and a repository can replace it | [MIL-027] |
 
 ## Dependencies
 
@@ -179,6 +184,7 @@ MIL-001 → MIL-002 → MIL-003 → MIL-004
           MIL-020 + release 4.1.1 of MIL-023 → MIL-024
        release 3.0.0 of MIL-019 + framework release v0.28.0 → MIL-025
                      MIL-013 + release 4.0.0 of MIL-021 → MIL-026
+                     MIL-014 + release 4.0.0 of MIL-021 → MIL-027
 ```
 
 A No-Go moves every later window by the rework time of the failed milestone.
@@ -206,6 +212,7 @@ A No-Go moves every later window by the rework time of the failed milestone.
 | A repository that means to release has lost or misnamed its `CHANGELOG.md` and the run ends green (MIL-024) | A missing release goes unnoticed | The message in the log says that nothing is released and why; a version named by hand and a `CHANGELOG_FILE` that is set stay red. |
 | The newer sync script stops at the first refused request (MIL-025) | A run leaves the later milestones unpublished until it is run again | The job stays red as before; a new run finishes, because items are matched by title. |
 | A scoped English comments job fails the `CI` of every repository on its first non-English comment, or runs twice where a repository still calls the reusable workflow (MIL-026) | Every pull request in the organisation turns red, or gets two comments | The job reports and ends green until a later milestone makes it block; tasks 1 and 2 list the callers and find out whether one comment or two is written; a repository opts out with a file. |
+| The footer changes every wiki of the organisation at its next publish, or the instance does not show a `_Footer` page or strips its HTML (MIL-027) | A repository gets a footer it did not want, or a footer without its links | Task 1 finds out how the instance shows the page before the script changes; a repository's own `_Footer.md` wins over the default. |
 
 ## Open Issues
 
@@ -396,6 +403,7 @@ no tests, no release process.
 [MIL-024]: ./milestones/mil-024-no-changelog-nothing-to-release.md
 [MIL-025]: ./milestones/mil-025-milestone-sync-framework-v0-28-0.md
 [MIL-026]: ./milestones/mil-026-english-comments-in-ci.md
+[MIL-027]: ./milestones/mil-027-wiki-footer.md
 [RC-105]: ./sqa/reviews/rc-105-mil-020-pp-001.md
 [RC-108]: ./sqa/reviews/rc-108-mil-018-window.md
 [RC-112]: ./sqa/reviews/rc-112-mil-021-pp-001.md
@@ -417,5 +425,5 @@ no tests, no release process.
 [d4901e0]: https://git.tirsystem.com/TirSystem/git-workflows/commit/d4901e026d9fdf0c3a9fb86f46a59bf1f73dc53b
 [4b2740b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4b2740be3c5e85626bda44e1dd1e66d390133c01
 [c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231
-[56be276]: https://git.tirsystem.com/TirSystem/git-workflows/commit/56be2761d40418f476cb8cec1336e56dc249eb94
 [d77d33c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/d77d33ca9b87384a510d5f3f803598c536e61e90
+[ccbb0d4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ccbb0d443648df1f77ba2261f4e53b4a55f8fa2b
