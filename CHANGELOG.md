@@ -20,6 +20,10 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+### Added
+
+- `tools/csharp_tests_job.py`, the script of the coming C# jobs of the scoped `CI` (ADR-0020, MIL-028): `detect` tells whether a repository is a C# project (a tracked `.sln`, `.slnx` or `.csproj` outside `framework/`, no `.csharp-tests-off`, not only Windows targets); `run` installs the exact .NET SDK (of `global.json`, else 10.0.401) and `dotnet-coverage` 18.12.0, builds and tests the only solution or project (or the one in `.csharp-tests-project`) with coverage, leaves the test assemblies out, and writes `coverage.xml`, `coverage.md` and `coverage.svg`; `publish` commits the three files to the branch `coverage`. No workflow calls it yet. `tools/badges.py` names its default coverage limits once.
+
 ### Changed
 
 - The major versions `v1` and `v2` are unsupported from 2026-12-04: they get no fix and no release, security fixes included. Their tags and release pages stay, so a caller pinned to them still runs. `v4` is current and `v3` is still supported. `guides/release-process.md` has a new table of supported major versions, and `guides/upgrading.md` and its wiki pages in three languages say the same.

@@ -27,6 +27,9 @@ LABEL_COLOR = "#555555"
 CHAR_WIDTH = 6
 PADDING = 10
 HEIGHT = 20
+# The default coverage limits of a badge, in percent (ADR-0010).
+DEFAULT_COVERAGE_WARN = 60
+DEFAULT_COVERAGE_GOOD = 80
 
 
 class ConfigurationError(Exception):
@@ -183,8 +186,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--metrics", required=True, help="JSON written by count_loc.py")
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--coverage-report", default="")
-    parser.add_argument("--coverage-warn", default="60")
-    parser.add_argument("--coverage-good", default="80")
+    parser.add_argument("--coverage-warn", default=str(DEFAULT_COVERAGE_WARN))
+    parser.add_argument("--coverage-good", default=str(DEFAULT_COVERAGE_GOOD))
     args = parser.parse_args(argv)
     try:
         warn = _threshold("coverage-warn", args.coverage_warn)
