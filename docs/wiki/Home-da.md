@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 9bf0628a1b0f -->
+<!-- translation of Home.md, source sha256 936bf39745d4 -->
 
 > Dette er en oversættelse af [`Home`](Home). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -13,7 +13,7 @@ En samling af genbrugelige Gitea Actions-workflows til DevOps-professionelle og 
 
 Dette repository er den centrale samling af genbrugelig automatisering til TirSystems repositories. Det primære repository ligger på `git.tirsystem.com` (Gitea) og spejles med push til GitHub.
 
-Det indeholder otte workflows: de scopede `CI` (først en scanning for hemmeligheder, derefter validering af workflowfilerne, en OpenGrep-scanning, changelog-kontrollen og en rapport over de kommentarer, der ikke er på engelsk) og `CD` (udgivelsen, publicering af accepterede milepæle, wiki-siderne og beskrivelsen og emnerne på GitHub-spejlet, hver kun for sine egne stier), de genbrugelige fælles kvalitetskontroller for Python og shell, for C og C++ og for C#, kodemålinger og dækningsbadges, en kontrol af, at kommentarer er på engelsk, og repositoryets egen validering. De er listet med formål og diagram under [Workflows](#workflows).
+Det indeholder otte workflows: de scopede `CI` (først en scanning for hemmeligheder, derefter validering af workflowfilerne, en OpenGrep-scanning, changelog-kontrollen, en rapport over de kommentarer, der ikke er på engelsk, og i et C#-repository bygningen og testene med dækning) og `CD` (udgivelsen, publicering af accepterede milepæle, wiki-siderne og beskrivelsen og emnerne på GitHub-spejlet, hver kun for sine egne stier), de genbrugelige fælles kvalitetskontroller for Python og shell, for C og C++ og for C#, kodemålinger og dækningsbadges, en kontrol af, at kommentarer er på engelsk, og repositoryets egen validering. De er listet med formål og diagram under [Workflows](#workflows).
 
 
 ## Workflows
@@ -22,7 +22,7 @@ Der er otte workflows i dette repository. Et **scoped** workflow leveres af inst
 
 | Workflow | Fil | Type | Starter ved | Formål |
 | --- | --- | --- | --- | --- |
-| CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push til `main`, manual | Den kontrollerende halvdel af pipelinen: først `secret-scan` (Gitleaks; et fund får kørslen til at fejle og springer resten over), derefter `validate`, `opengrep`, `release-check` og, på en pull request, `english-comments` (kun rapporterende) side om side; statussene er `CI / <job> (<event>)`. De erstatter de seks scoped workflows i versionerne før 4.0.0 (ADR-0019) |
+| CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push til `main`, manual | Den kontrollerende halvdel af pipelinen: først `secret-scan` (Gitleaks; et fund får kørslen til at fejle og springer resten over), derefter `validate`, `opengrep`, `release-check` og, på en pull request, `english-comments` (kun rapporterende) side om side; i et C#-repository bygger og tester `csharp-tests` med dækning, og ved et push til `main` committer `csharp-coverage` resultatet til grenen `coverage` (ADR-0020); statussene er `CI / <job> (<event>)`. De erstatter de seks scoped workflows i versionerne før 4.0.0 (ADR-0019) |
 | CD | [`cd.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/cd.yml) | Scoped | push til `main`, manual (milepælssynkroniseringen er som standard en prøvekørsel) | Pipelinens udgivende halvdel: `changes` læser pushets stier, `wait-for-ci` venter på de fire `CI`-statusser for committen, derefter kører `release`, `sync-milestones`, `publish-wiki` og `sync-metadata` for deres egne stier. Statussene er `CD / <job> (<event>)`. De erstatter de seks scoped workflows i versionerne før 4.0.0 (ADR-0019) |
 | Quality checks | [`quality-checks.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks.yml) | Genbrugeligt (`workflow_call`) | et kald fra et andet repository | Kører ruff, mypy, shellcheck og shfmt på de sporede filer og ændrer intet |
 | Quality checks C++ | [`quality-checks-cpp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-cpp.yml) | Genbrugeligt (`workflow_call`) | et kald fra et andet repository | Kører clang-format og clang-tidy i præcise versioner på de sporede C- og C++-filer og ændrer intet |
@@ -252,6 +252,15 @@ deactivate Workflow
 
 Et scoped workflow, den kontrollerende halvdel af pipelinen i ADR-0019. Det første job, `secret-scan`, læser de commits, ændringen tilføjer (en pull request, et push eller hele historikken ved en manuel start), med en fastlåst Gitleaks-binær, hvis kontrolsum er tjekket, og fejler, når det finder en adgangskode eller nøgle; det nævner reglen, filen og linjen, aldrig værdien. Er det rødt, springes de andre job over; er det grønt, kører `validate`, `opengrep`, `release-check` og `english-comments` side om side, hver kun med `secret-scan` som forudsætning. De tre første bevarer opførslen fra de workflows, de afløser. `english-comments` kører kun på pull requests: det kontrollerer de kommentarer, pull requesten tilføjer, giver forfatteren besked i én kommentar og rapporterer uden at blokere, så et fund er en advarsel, og jobbet forbliver grønt; et repository fravælger det med `.english-comments-off` og angiver sine stier og ord med `.english-comments-exclude` og `.english-comments-words` ([vejledning](EnglishComments-da)). Statussene er `CI / secret-scan`, `CI / validate`, `CI / opengrep`, `CI / release-check` og `CI / english-comments`, hver med begivenheden i parentes; ved et push melder `english-comments` `skipped`. Hvert job har en tidsgrænse og ingen hemmelighed; hvert job har `permissions: contents: read`, og `english-comments` desuden `issues: write` og `pull-requests: write` til sin kommentar, som skrives med kørslens eget token. Det erstatter de scopede workflows `validate.yml`, `opengrep.yml` og changelog-kontrollen i `release.yml` fra versionerne før 4.0.0 ([ADR-0019](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
 
+#### C#-tests
+
+To job mere bygger og tester et C#-repository med dækning, uden en kalder og uden en pakke at tilføje ([ADR-0020](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0020-csharp-tests-in-ci.md), MIL-028). Et trin i `secret-scan` afgør, om repositoryet er et C#-projekt: det sporer en `.sln`, `.slnx` eller `.csproj` uden for `framework/`, og dets rod har ingen `.csharp-tests-off`. Et repository, hvor hvert projekt kun er rettet mod Windows (`net10.0-windows`), udelades med en advarsel. I ethvert andet repository melder begge job `skipped`, hvilket opfylder det krævede mønster, og intet installeres.
+
+- `csharp-tests` kører på hver pull request og hvert push til `main`, efter `secret-scan`, med `contents: read`. Det tester den solution eller det projekt, der er angivet i `.csharp-tests-project` i roden, ellers den eneste `.slnx` eller `.sln`, ellers den eneste `.csproj`; er der mere end én, bliver det rødt og nævner kandidaterne. Det installerer den præcise .NET SDK fra `global.json` (ellers 10.0.401) og `dotnet-coverage` 18.12.0, kører `dotnet test` under `dotnet-coverage collect` uden at medregne testassemblies og udskriver linjedækningen. Et mislykket build eller en fejlende test gør det rødt; dækningen har intet minimum.
+- `csharp-coverage` kører kun ved et push til `main` efter grønne tests, med `contents: write`, og kører ingen kode fra repositoryet: det committer `coverage.xml` (Cobertura), `coverage.md` (totalen og én række pr. assembly) og `coverage.svg` (badget) til roden af grenen `coverage` og committer intet, når de ikke er ændret. Grenen oprettes første gang; den holdes adskilt fra `badges`-grenen fra [kodemålinger](CodeMetrics-da). En README viser badget med `![coverage](https://git.tirsystem.com/OWNER/REPO/raw/branch/coverage/coverage.svg)`.
+
+Statussene er `CI / csharp-tests` og `CI / csharp-coverage`, hver med begivenheden i parentes; `CD` venter ikke på dem. Et repository fravælger dem med `.csharp-tests-off`, hvis første linje giver begrundelsen.
+
 #### Workflow
 
 ```plantuml
@@ -263,6 +272,7 @@ autonumber
 actor "Pull request or push\nto main" as Event
 participant "Gitea Actions\nsecret-scan" as Scan
 participant "Gitea Actions\nvalidate, opengrep,\nrelease-check,\nenglish-comments" as Checks
+participant "Gitea Actions\ncsharp-tests,\ncsharp-coverage" as CSharp
 
 Event -> Scan: Start in every repository
 activate Scan
@@ -276,6 +286,15 @@ else no credential
   activate Checks
   Checks --> Event: one status each, red jobs do not hide each other;\nenglish-comments reports and stays green
   deactivate Checks
+  alt a C# repository
+    Scan -> CSharp: Build and test with coverage (read-only token)
+    activate CSharp
+    CSharp -> CSharp: on a push to main, csharp-coverage commits\nthe coverage to the branch coverage
+    CSharp --> Event: red on a failed build or test
+    deactivate CSharp
+  else any other repository
+    note right of CSharp: both jobs are skipped
+  end
 end
 
 deactivate Scan

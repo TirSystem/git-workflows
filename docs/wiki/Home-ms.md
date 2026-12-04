@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 9bf0628a1b0f -->
+<!-- translation of Home.md, source sha256 936bf39745d4 -->
 
 > Ini ialah terjemahan [`Home`](Home). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -13,7 +13,7 @@ Koleksi aliran kerja (workflow) Gitea Actions yang boleh digunakan semula untuk 
 
 Repositori ini ialah koleksi pusat bagi automasi yang boleh digunakan semula untuk repositori TirSystem. Repositori utama berada di `git.tirsystem.com` (Gitea) dan dicerminkan dengan push ke GitHub.
 
-Ia mengandungi lapan aliran kerja: `CI` scoped (mula-mula imbasan rahsia, kemudian pengesahan fail aliran kerja, imbasan OpenGrep, semakan changelog dan laporan komen yang tidak ditulis dalam bahasa Inggeris) dan `CD` scoped (keluaran, penerbitan milestone yang diterima, halaman wiki serta penerangan dan topik cermin GitHub, masing-masing hanya untuk laluannya sendiri), semakan kualiti bersama yang boleh guna semula untuk Python dan shell, untuk C dan C++ serta untuk C#, metrik kod dan lencana liputan, semakan bahawa komen ditulis dalam bahasa Inggeris, dan pengesahan repositori sendiri. Ia disenaraikan dengan tujuan dan rajah di bawah [Aliran kerja](#aliran-kerja).
+Ia mengandungi lapan aliran kerja: `CI` scoped (mula-mula imbasan rahsia, kemudian pengesahan fail aliran kerja, imbasan OpenGrep, semakan changelog, laporan komen yang tidak ditulis dalam bahasa Inggeris dan, dalam repositori C#, binaan dan ujian dengan liputan) dan `CD` scoped (keluaran, penerbitan milestone yang diterima, halaman wiki serta penerangan dan topik cermin GitHub, masing-masing hanya untuk laluannya sendiri), semakan kualiti bersama yang boleh guna semula untuk Python dan shell, untuk C dan C++ serta untuk C#, metrik kod dan lencana liputan, semakan bahawa komen ditulis dalam bahasa Inggeris, dan pengesahan repositori sendiri. Ia disenaraikan dengan tujuan dan rajah di bawah [Aliran kerja](#aliran-kerja).
 
 
 ## Aliran kerja
@@ -22,7 +22,7 @@ Terdapat lapan aliran kerja dalam repositori ini. Aliran kerja **scoped** dihant
 
 | Aliran kerja | Fail | Jenis | Bermula apabila | Tujuan |
 | --- | --- | --- | --- | --- |
-| CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push ke `main`, manual | Separuh semakan daripada saluran paip: `secret-scan` dahulu (Gitleaks; satu dapatan menggagalkan larian dan melangkau yang lain), kemudian `validate`, `opengrep`, `release-check` dan, pada pull request, `english-comments` (laporan sahaja) serentak; statusnya ialah `CI / <job> (<event>)`. Ia menggantikan enam aliran kerja scoped dalam versi sebelum 4.0.0 (ADR-0019) |
+| CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push ke `main`, manual | Separuh semakan daripada saluran paip: `secret-scan` dahulu (Gitleaks; satu dapatan menggagalkan larian dan melangkau yang lain), kemudian `validate`, `opengrep`, `release-check` dan, pada pull request, `english-comments` (laporan sahaja) serentak; dalam repositori C#, `csharp-tests` membina dan menguji dengan liputan, dan pada push ke `main`, `csharp-coverage` melakukan commit hasilnya ke cabang `coverage` (ADR-0020); statusnya ialah `CI / <job> (<event>)`. Ia menggantikan enam aliran kerja scoped dalam versi sebelum 4.0.0 (ADR-0019) |
 | CD | [`cd.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/cd.yml) | Scoped | push ke `main`, manual (penyegerakan pencapaian ialah larian percubaan secara lalai) | Separuh penerbitan daripada saluran paip: `changes` membaca laluan push, `wait-for-ci` menunggu empat status `CI` bagi commit itu, kemudian `release`, `sync-milestones`, `publish-wiki` dan `sync-metadata` berjalan untuk laluan masing-masing. Statusnya ialah `CD / <job> (<event>)`. Ia menggantikan enam aliran kerja scoped dalam versi sebelum 4.0.0 (ADR-0019) |
 | Quality checks | [`quality-checks.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks.yml) | Boleh guna semula (`workflow_call`) | panggilan daripada repositori lain | Menjalankan ruff, mypy, shellcheck dan shfmt pada fail yang dijejaki dan tidak mengubah apa-apa |
 | Quality checks C++ | [`quality-checks-cpp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-cpp.yml) | Boleh guna semula (`workflow_call`) | panggilan daripada repositori lain | Menjalankan clang-format dan clang-tidy pada versi tepat pada fail C dan C++ yang dijejaki dan tidak mengubah apa-apa |
@@ -252,6 +252,15 @@ deactivate Workflow
 
 Aliran kerja scoped, separuh semakan daripada saluran paip ADR-0019. Kerja pertama, `secret-scan`, membaca commit yang ditambah oleh perubahan (pull request, push, atau seluruh sejarah pada permulaan manual) dengan binari Gitleaks tetap yang checksum-nya disemak, dan gagal apabila ia menemui kelayakan; ia menyebut peraturan, fail dan baris, tidak pernah nilainya. Apabila merah, kerja-kerja lain dilangkau; apabila hijau, `validate`, `opengrep`, `release-check` dan `english-comments` berjalan serentak, setiap satu hanya memerlukan `secret-scan`. Tiga yang pertama mengekalkan kelakuan aliran kerja yang digantikannya. `english-comments` berjalan pada pull request sahaja: ia menyemak komen yang ditambah oleh pull request, memaklumkan penulis dalam satu komen dan melaporkan tanpa menyekat, jadi penemuan ialah amaran dan kerja kekal hijau; repositori menarik diri dengan `.english-comments-off` serta menetapkan laluan dan perkataannya dengan `.english-comments-exclude` dan `.english-comments-words` ([panduan](EnglishComments-ms)). Statusnya ialah `CI / secret-scan`, `CI / validate`, `CI / opengrep`, `CI / release-check` dan `CI / english-comments`, masing-masing dengan peristiwa dalam kurungan; pada push, `english-comments` melaporkan `skipped`. Setiap kerja mempunyai had masa dan tiada rahsia; setiap kerja mempunyai `permissions: contents: read`, dan `english-comments` juga `issues: write` dan `pull-requests: write` untuk komennya, yang ditulis dengan token larian. Ia menggantikan aliran kerja scoped `validate.yml`, `opengrep.yml` dan semakan changelog dalam `release.yml` daripada versi sebelum 4.0.0 ([ADR-0019](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
 
+#### Ujian C#
+
+Dua lagi kerja membina dan menguji repositori C# dengan liputan, tanpa pemanggil dan tanpa pakej untuk ditambah ([ADR-0020](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0020-csharp-tests-in-ci.md), MIL-028). Satu langkah dalam `secret-scan` menentukan sama ada repositori ialah projek C#: ia menjejaki `.sln`, `.slnx` atau `.csproj` di luar `framework/`, dan akarnya tiada `.csharp-tests-off`. Repositori yang setiap projeknya hanya menyasarkan Windows (`net10.0-windows`) dikecualikan dengan amaran. Dalam mana-mana repositori lain, kedua-dua kerja melaporkan `skipped`, yang memenuhi corak yang diwajibkan, dan tiada apa-apa yang dipasang.
+
+- `csharp-tests` berjalan pada setiap pull request dan setiap push ke `main`, selepas `secret-scan`, dengan `contents: read`. Ia menguji solution atau projek yang dinamakan dalam `.csharp-tests-project` di akar, jika tiada, satu-satunya `.slnx` atau `.sln`, jika tiada, satu-satunya `.csproj`; jika lebih daripada satu, ia merah dan menamakan calonnya. Ia memasang SDK .NET yang tepat daripada `global.json` (jika tiada, 10.0.401) dan `dotnet-coverage` 18.12.0, menjalankan `dotnet test` di bawah `dotnet-coverage collect` tanpa mengira assembly ujian, dan mencetak liputan baris. Binaan atau ujian yang gagal menjadikannya merah; liputan tiada had minimum.
+- `csharp-coverage` berjalan hanya pada push ke `main` selepas ujian hijau, dengan `contents: write`, dan tidak menjalankan sebarang kod repositori: ia melakukan commit `coverage.xml` (Cobertura), `coverage.md` (jumlah dan satu baris bagi setiap assembly) dan `coverage.svg` (lencana) ke akar cabang `coverage`, dan tidak melakukan commit apa-apa apabila fail itu tidak berubah. Cabang itu dibuat pada kali pertama; ia diasingkan daripada cabang `badges` bagi [metrik kod](CodeMetrics-ms). README memaparkan lencana dengan `![coverage](https://git.tirsystem.com/OWNER/REPO/raw/branch/coverage/coverage.svg)`.
+
+Statusnya ialah `CI / csharp-tests` dan `CI / csharp-coverage`, masing-masing dengan peristiwa dalam kurungan; `CD` tidak menunggunya. Repositori menarik diri dengan `.csharp-tests-off`, yang baris pertamanya memberi sebabnya.
+
 #### Aliran kerja
 
 ```plantuml
@@ -263,6 +272,7 @@ autonumber
 actor "Pull request or push\nto main" as Event
 participant "Gitea Actions\nsecret-scan" as Scan
 participant "Gitea Actions\nvalidate, opengrep,\nrelease-check,\nenglish-comments" as Checks
+participant "Gitea Actions\ncsharp-tests,\ncsharp-coverage" as CSharp
 
 Event -> Scan: Start in every repository
 activate Scan
@@ -276,6 +286,15 @@ else no credential
   activate Checks
   Checks --> Event: one status each, red jobs do not hide each other;\nenglish-comments reports and stays green
   deactivate Checks
+  alt a C# repository
+    Scan -> CSharp: Build and test with coverage (read-only token)
+    activate CSharp
+    CSharp -> CSharp: on a push to main, csharp-coverage commits\nthe coverage to the branch coverage
+    CSharp --> Event: red on a failed build or test
+    deactivate CSharp
+  else any other repository
+    note right of CSharp: both jobs are skipped
+  end
 end
 
 deactivate Scan

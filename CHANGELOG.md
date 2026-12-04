@@ -20,6 +20,11 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+### Added
+
+- The scoped `CI` builds and tests every C# repository with coverage (MIL-028 task 5, ADR-0020). A step of `secret-scan` runs `tools/csharp_tests_job.py detect` and gives the job output `csharp`; the scan and its status are unchanged. The job `csharp-tests` runs in a C# repository on every pull request and push to `main`, with `contents: read`: it builds and tests the solution or project with coverage on the exact .NET SDK, prints the line coverage, and is red when the build or a test fails (no coverage minimum). On a push to `main` the job `csharp-coverage`, the only one with `contents: write`, runs no code of the repository and commits `coverage.xml`, `coverage.md` and `coverage.svg` to the branch `coverage`, or nothing when they did not change. In any other repository both jobs are `skipped`, which satisfies the required pattern, and nothing is installed. The statuses are `CI / csharp-tests` and `CI / csharp-coverage`; `CD` waits for the same four statuses as before. A C# repository whose build or tests fail on the Linux runner now has a red check on its pull requests; it opts out with `.csharp-tests-off`, whose first line gives the reason, and names its target in `.csharp-tests-project` when it has more than one. Like every scoped job it applies from its merge, before the release. The row C# tests of `guides/adoption-rules.md` says when a repository uses the jobs and when it opts out, and the row CI names them. Credentials: no new secret; the run's token pushes the branch `coverage`.
+- The README (the `CI` section, a section C# tests, the workflow table and the capabilities), the wiki pages `Home` and `Capabilities` in English, Danish and Bahasa Malaysia, and the MIL-028 row of the project plan describe the two jobs, the files `.csharp-tests-off` and `.csharp-tests-project`, and the branch `coverage` with its badge (MIL-028 task 6). The number of workflows stays eight: the jobs are part of `CI`.
+
 ## [4.4.0] - 2026-12-05
 
 ### Added

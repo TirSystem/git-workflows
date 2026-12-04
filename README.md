@@ -17,7 +17,7 @@ A collection of reusable Gitea Actions workflows for DevOps professionals and so
 
 This repository is the central collection of reusable automation for TirSystem repositories. The primary repository lives at `git.tirsystem.com` (Gitea) and is push-mirrored to GitHub.
 
-It contains eight workflows: the scoped `CI` (a credential scan first, then the validation of the workflow files, an OpenGrep scan, the changelog check and a report of the comments that are not in English) and the scoped `CD` (the release, the publishing of accepted milestones, the wiki pages and the description and topics of the GitHub mirror, each only for its own paths), the reusable shared quality checks for Python and shell, for C and C++ and for C#, code metrics and coverage badges, a check that comments are in English, and the repository's own validation. They are listed with their purpose and a diagram under [Workflows](#-workflows).
+It contains eight workflows: the scoped `CI` (a credential scan first, then the validation of the workflow files, an OpenGrep scan, the changelog check, a report of the comments that are not in English and, in a C# repository, the build and tests with coverage) and the scoped `CD` (the release, the publishing of accepted milestones, the wiki pages and the description and topics of the GitHub mirror, each only for its own paths), the reusable shared quality checks for Python and shell, for C and C++ and for C#, code metrics and coverage badges, a check that comments are in English, and the repository's own validation. They are listed with their purpose and a diagram under [Workflows](#-workflows).
 
 ## 🔧 Workflows
 
@@ -27,7 +27,7 @@ Eight workflows live in this repository. A **scoped** workflow is delivered by t
 
 | Workflow | File | Kind | Starts on | Purpose |
 | --- | --- | --- | --- | --- |
-| CI | [`ci.yml`](.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push to `main`, manual | The checking half of the pipeline: `secret-scan` first (Gitleaks, a finding fails the run and skips the rest), then `validate`, `opengrep`, `release-check` and, on a pull request, `english-comments` (report-only) side by side; the statuses are `CI / <job> (<event>)`. They replace the six scoped workflows of the versions before 4.0.0 (ADR-0019) |
+| CI | [`ci.yml`](.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push to `main`, manual | The checking half of the pipeline: `secret-scan` first (Gitleaks, a finding fails the run and skips the rest), then `validate`, `opengrep`, `release-check` and, on a pull request, `english-comments` (report-only) side by side; in a C# repository `csharp-tests` builds and tests with coverage, and on a push to `main` `csharp-coverage` commits the result to the branch `coverage` (ADR-0020); the statuses are `CI / <job> (<event>)`. They replace the six scoped workflows of the versions before 4.0.0 (ADR-0019) |
 | CD | [`cd.yml`](.gitea/scoped_workflows/cd.yml) | Scoped | push to `main`, manual (the milestone sync is a dry run by default) | The publishing half of the pipeline: `changes` reads the paths of the push, `wait-for-ci` waits for the four `CI` statuses of the commit, then `release`, `sync-milestones`, `publish-wiki` and `sync-metadata` run for their own paths. The statuses are `CD / <job> (<event>)`. They replace the six scoped workflows of the versions before 4.0.0 (ADR-0019) |
 | Quality checks | [`quality-checks.yml`](.gitea/workflows/quality-checks.yml) | Reusable (`workflow_call`) | a call from another repository | Runs ruff, mypy, shellcheck and shfmt on the tracked files and changes nothing |
 | Quality checks C++ | [`quality-checks-cpp.yml`](.gitea/workflows/quality-checks-cpp.yml) | Reusable (`workflow_call`) | a call from another repository | Runs clang-format and clang-tidy at exact versions on the tracked C and C++ files and changes nothing |
@@ -257,6 +257,15 @@ deactivate Workflow
 
 A scoped workflow, the checking half of the pipeline of ADR-0019. The first job, `secret-scan`, reads the commits the change adds (a pull request, a push, or the whole history on a manual start) with a pinned, checksum-verified Gitleaks binary and fails when it finds a credential, naming the rule, the file and the line and never the value. When it is red the other jobs are skipped; when it is green `validate`, `opengrep`, `release-check` and `english-comments` run side by side, each needing only `secret-scan`. The first three keep the behaviour of the workflows they replace. `english-comments` runs on pull requests only: it checks the comments the pull request adds, tells the author in one comment and reports without blocking, so a finding is a warning and the job stays green; a repository opts out with `.english-comments-off` and sets its paths and words with `.english-comments-exclude` and `.english-comments-words` ([guide](guides/english-comments.md)). The statuses are `CI / secret-scan`, `CI / validate`, `CI / opengrep`, `CI / release-check` and `CI / english-comments`, each with the event in brackets; on a push `english-comments` reports `skipped`. Every job has a timeout and no secret; every job has `permissions: contents: read`, and `english-comments` also `issues: write` and `pull-requests: write` for its comment, written with the token of the run. It replaces the scoped workflows `validate.yml`, `opengrep.yml` and the changelog check of `release.yml` of the versions before 4.0.0 ([ADR-0019](docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)).
 
+#### 🧪 C# tests
+
+Two more jobs build and test a C# repository with coverage, with no caller and no package to add ([ADR-0020](docs/adr/adr-0020-csharp-tests-in-ci.md), MIL-028). A step of `secret-scan` finds out whether the repository is a C# project: it tracks a `.sln`, `.slnx` or `.csproj` outside `framework/`, and its root has no `.csharp-tests-off`. A repository whose every project targets only Windows (`net10.0-windows`) is left out with a warning. In any other repository both jobs are `skipped`, which satisfies the required pattern, and nothing is installed.
+
+- `csharp-tests` runs on every pull request and every push to `main`, after `secret-scan`, with `contents: read`. It tests the solution or project named in `.csharp-tests-project` at the root, else the only `.slnx` or `.sln`, else the only `.csproj`; with more than one it is red and names the candidates. It installs the exact .NET SDK of `global.json` (else 10.0.401) and `dotnet-coverage` 18.12.0, runs `dotnet test` under `dotnet-coverage collect` without counting the test assemblies, and prints the line coverage. A failed build or test makes it red; coverage has no minimum.
+- `csharp-coverage` runs only on a push to `main` after green tests, with `contents: write`, and runs no code of the repository: it commits `coverage.xml` (Cobertura), `coverage.md` (the total and one row per assembly) and `coverage.svg` (the badge) to the root of the branch `coverage`, and commits nothing when they did not change. The branch is made the first time; it is kept apart from the `badges` branch of [code metrics](guides/code-metrics.md). A README shows the badge with `![coverage](https://git.tirsystem.com/OWNER/REPO/raw/branch/coverage/coverage.svg)`.
+
+The statuses are `CI / csharp-tests` and `CI / csharp-coverage`, each with the event in brackets; `CD` does not wait for them. A repository opts out with `.csharp-tests-off`, whose first line gives the reason.
+
 #### 🔀 Workflow
 
 ```plantuml
@@ -268,6 +277,7 @@ autonumber
 actor "Pull request or push\nto main" as Event
 participant "Gitea Actions\nsecret-scan" as Scan
 participant "Gitea Actions\nvalidate, opengrep,\nrelease-check,\nenglish-comments" as Checks
+participant "Gitea Actions\ncsharp-tests,\ncsharp-coverage" as CSharp
 
 Event -> Scan: Start in every repository
 activate Scan
@@ -281,6 +291,15 @@ else no credential
   activate Checks
   Checks --> Event: one status each, red jobs do not hide each other;\nenglish-comments reports and stays green
   deactivate Checks
+  alt a C# repository
+    Scan -> CSharp: Build and test with coverage (read-only token)
+    activate CSharp
+    CSharp -> CSharp: on a push to main, csharp-coverage commits\nthe coverage to the branch coverage
+    CSharp --> Event: red on a failed build or test
+    deactivate CSharp
+  else any other repository
+    note right of CSharp: both jobs are skipped
+  end
 end
 
 deactivate Scan
@@ -410,6 +429,7 @@ Rows that say Implemented or Guides written exist today. The rest is planned and
 | Static security scan | Implemented as the job `opengrep` of the scoped workflow `.gitea/scoped_workflows/ci.yml` with OpenGrep, a script and offline tests; not yet run on the instance (MIL-016) ([guide](guides/opengrep.md)) |
 | Validation of every repository | Implemented as the job `validate` of the scoped workflow `.gitea/scoped_workflows/ci.yml` with a script and offline tests; not yet run on the instance (MIL-017) ([guide](guides/validate.md)) |
 | Publishing of accepted milestones | Implemented as the job `sync-milestones` of the scoped workflow `.gitea/scoped_workflows/cd.yml` with a script and offline tests; the secrets and the private framework in a scoped run are not yet verified on the instance (MIL-019) ([guide](guides/sync-milestones.md)) |
+| C# build and test with coverage | Implemented as the jobs `csharp-tests` and `csharp-coverage` of the scoped workflow `.gitea/scoped_workflows/ci.yml` with the script `tools/csharp_tests_job.py` and offline tests; they run only in a C# repository and keep the coverage on the branch `coverage` (MIL-028, ADR-0020) |
 | English comments | Implemented as the reusable workflow `.gitea/workflows/english-comments.yml` with a comment extractor, a language detector measured on a corpus (ADR-0012), a pull request comment and offline tests (MIL-013), and as the report-only job `english-comments` of the scoped workflow `.gitea/scoped_workflows/ci.yml`, which runs on every pull request of every repository without a caller and was read back on the instance (MIL-026) ([guide](guides/english-comments.md)) |
 | Versioned release and publishing | Release process, changelog and upgrade guide defined; the release workflow exists and `v1.0.0` is released (MIL-004) ([guide](guides/upgrading.md)) |
 

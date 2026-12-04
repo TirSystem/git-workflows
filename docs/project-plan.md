@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-04 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-027 added (every published wiki has the framework footer, S01, 2026-12-04): assumption, gateway row, Gantt, scope, dependency and risk; Go in RC-132 | [ccbb0d4] |
-| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-028 added (a C# build-and-test job with coverage in the scoped CI, S01 asked in chat on 2026-12-05): assumption, gateway row, Gantt, scope, dependency and risk; Go in RC-133 | [973ae54] |
+| 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-028 added (a C# build-and-test job with coverage in the scoped CI, S01 asked in chat on 2026-12-05): assumption, gateway row, Gantt, scope, dependency and risk; Go in RC-133 | [973ae54] |
+| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-028 rows follow ADR-0020: two jobs, `csharp-tests` and `csharp-coverage`, and the branch `coverage` instead of `badges` (S01, 2026-12-05, after task 1); issues #446 to #452 (MIL-028 task 6); Go in RC-136 | [131d76a] |
 
 ---
 
@@ -39,7 +39,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 - MIL-025 (the milestone sync of a project without the submodule creates no duplicates) runs from 2026-11-30 to its Target Date, 2026-12-04, proposed by the author; it is a fix of the scoped sync of MIL-019, for duplicate issues and a duplicate milestone made on 2026-11-27, and needs release 3.0.0, which delivered that sync, and framework release v0.28.0 (published 2026-11-27), not the gate decision of MIL-019. It traces to objective O4. The date is inside the plan window; accepted by S01 in chat on 2026-11-28.
 - MIL-026 (the English comments check is a job of the scoped CI) runs from 2026-12-02 to its Target Date, 2026-12-11, proposed by the author; it moves the reusable check of MIL-013 into the CI of MIL-021 and needs release 4.0.0 of MIL-021 (delivered 2026-11-22). It traces to objectives O7 and O9. The date is inside the plan window of MIL-021; accepted by S01 in chat on 2026-12-02.
 - MIL-027 (every published wiki has the framework footer) runs from 2026-12-04 to its Target Date, 2026-12-11, proposed by the author; S01 asked for the footer in chat on 2026-12-04. It changes the script of the job `publish-wiki` of MIL-014 and needs release 4.0.0 of MIL-021 (delivered 2026-11-22), whose `cd.yml` runs that job. It traces to objective O2. The date is inside the plan window; accepted by S01 in chat on 2026-12-04.
-- MIL-028 (a C# build-and-test job with coverage in the scoped CI) runs from 2026-12-05 to its Target Date, 2026-12-18, proposed by the author; S01 asked for it in chat on 2026-12-05. It adds a job to the `ci.yml` of MIL-021 in the way of MIL-026, and needs release 4.0.0 of MIL-021 (delivered 2026-11-22) and the branch `badges` of ADR-0010. It traces to objectives O4 and O5. The date is inside the plan window; accepted by S01 in chat on 2026-12-05.
+- MIL-028 (a C# build-and-test job with coverage in the scoped CI) runs from 2026-12-05 to its Target Date, 2026-12-18, proposed by the author; S01 asked for it in chat on 2026-12-05. It adds a job to the `ci.yml` of MIL-021 in the way of MIL-026, and needs release 4.0.0 of MIL-021 (delivered 2026-11-22) and the badge format of ADR-0010; its result is kept on its own branch `coverage` (ADR-0020). It traces to objectives O4 and O5. The date is inside the plan window; accepted by S01 in chat on 2026-12-05.
 - Work on a milestone starts only after its `MIL-*` document is `Accepted`.
 - Dates were confirmed on 2026-10-10 by S01, standing in for S05 (ADR-0002).
 
@@ -74,7 +74,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 | The milestone sync creates no duplicates | [MIL-025] | 2026-11-30 to 2026-12-04 | 2026-12-04 | S05 | None (technical tasks) | The scoped sync clones framework v0.28.0 where there is no submodule, released as a patch | Not created yet (the sync runs after acceptance) |
 | The English comments check is a job of the scoped CI | [MIL-026] | 2026-12-02 to 2026-12-11 | 2026-12-11 | S05 | None (technical tasks) | A job `english-comments` in `ci.yml` after `secret-scan`, report-only, with a file to opt out, one script shared with the reusable workflow, released as two minor versions (the script, then the job) | Not created yet (the sync runs after acceptance) |
 | Every published wiki has the framework footer | [MIL-027] | 2026-12-04 to 2026-12-11 | 2026-12-11 | S05 | None (technical tasks) | The job `publish-wiki` publishes the framework footer as the page `_Footer` where a repository has none, ADR-0013 amended, released as the next minor | Not created yet (the sync runs after acceptance) |
-| A C# repository is built and tested by the scoped CI | [MIL-028] | 2026-12-05 to 2026-12-18 | 2026-12-18 | S05 | None (technical tasks) | A job `csharp-tests` in `ci.yml` after `secret-scan` that runs only in a C# repository, fails on a failed build or test, and on a push to `main` keeps the coverage on the branch `badges`; ADR-0020; released as two minor versions (the script, then the job) | Not created yet (the sync runs after acceptance) |
+| A C# repository is built and tested by the scoped CI | [MIL-028] | 2026-12-05 to 2026-12-18 | 2026-12-18 | S05 | None (technical tasks) | The jobs `csharp-tests` (read-only) and `csharp-coverage` in `ci.yml` after `secret-scan` that run only in a C# repository, fail on a failed build or test, and on a push to `main` keep the coverage on the branch `coverage`; ADR-0020; released as two minor versions (the script, then the jobs) | #446 to #452 |
 
 ```plantuml
 @startgantt
@@ -166,7 +166,7 @@ Project starts 2026-10-05
 | The milestone sync of a repository without the framework submodule creates no duplicate milestone or issue when the host does not answer | [MIL-025] |
 | The comments of a pull request are checked for English by the scoped `CI`, with no caller file, after the credential scan | [MIL-026] |
 | Every wiki published by the scoped `CD` shows the same framework footer, and a repository can replace it | [MIL-027] |
-| Every C# repository of the organisation is built and tested on each pull request, and keeps its coverage on the branch `badges` | [MIL-028] |
+| Every C# repository of the organisation is built and tested on each pull request, and keeps its coverage on the branch `coverage` | [MIL-028] |
 
 ## Dependencies
 
@@ -433,5 +433,5 @@ no tests, no release process.
 [d4901e0]: https://git.tirsystem.com/TirSystem/git-workflows/commit/d4901e026d9fdf0c3a9fb86f46a59bf1f73dc53b
 [4b2740b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4b2740be3c5e85626bda44e1dd1e66d390133c01
 [c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231
-[ccbb0d4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ccbb0d443648df1f77ba2261f4e53b4a55f8fa2b
 [973ae54]: https://git.tirsystem.com/TirSystem/git-workflows/commit/973ae54507bf2930054a4009117e4d29ee5d65b2
+[131d76a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/131d76a21fb8cd24435d407f3027259dc6ffb688
