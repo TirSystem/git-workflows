@@ -125,6 +125,20 @@ workflows (`CI` and `CD`) are delivered from `main` by the instance
 and cannot be pinned by a consumer; they fetch their scripts at the major tag
 once `v1` exists.
 
+## Supported major versions
+
+| Major | Status |
+| --- | --- |
+| `v4` | Current: receives every release |
+| `v3` | Supported: a fix may be released as a patch of `v3` |
+| `v2`, `v1` | Unsupported from 2026-12-04: no fix and no release, security fixes included |
+
+An unsupported major keeps its tags and release pages, so a caller pinned to
+it still runs; it only stops receiving changes. A caller moves to the current
+major with the upgrading guide (`guides/upgrading.md`). Marking a major
+unsupported is a line in this table and a changelog entry; no tag or release
+is deleted.
+
 ## Undoing a faulty release
 
 1. Move the major tag back to the previous exact tag:

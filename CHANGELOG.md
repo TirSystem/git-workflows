@@ -20,6 +20,10 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+### Changed
+
+- The major versions `v1` and `v2` are unsupported from 2026-12-04: they get no fix and no release, security fixes included. Their tags and release pages stay, so a caller pinned to them still runs. `v4` is current and `v3` is still supported. `guides/release-process.md` has a new table of supported major versions, and `guides/upgrading.md` and its wiki pages in three languages say the same.
+
 ## [4.3.0] - 2026-12-03
 
 ### Added
