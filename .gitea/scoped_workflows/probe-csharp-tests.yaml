@@ -7,6 +7,9 @@ name: Probe C# tests
 # coverage tool on the runner image, a Cobertura report from the tests of a small solution made in
 # the run, and a push to another branch of the repository with the token of the run.
 # It changes nothing outside that repository; it writes only the branch probe-csharp-badges.
+# The probe lives for one run and is removed with its result, so its steps stay inline here instead
+# of in a script file under tools/:
+# validate-ignore-file: WF-20
 on:
   push:
     branches: [ probe-csharp-tests ]
