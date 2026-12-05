@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: a Python test job with coverage in the scoped CI, run only in a Python repository, in the way of MIL-028 (S01 asked in chat on 2026-12-05); decisions 1 to 5 as recommended, accepted by S01 in chat on 2026-12-06; Go in RC-143 | [1d8ea41] |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 1: the 110 Python repositories run on their `main`, 100 green and 10 red, with the cause of each red one; Go in RC-146 | pending |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 1: the 110 Python repositories run on their `main`, 100 green and 10 red, with the cause of each red one; Go in RC-146 | [7c3826b] |
 
 ---
 
@@ -182,3 +182,4 @@ one instead, is S01's decision before task 2.
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
 [1d8ea41]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1d8ea4158c0d547433d504f2c234084f97dfc9b9
+[7c3826b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/7c3826b556d945425c5c0eaa5ae0a14a6ce993b0
