@@ -1,0 +1,145 @@
+# Python tests with coverage in the scoped CI
+
+## Metadata
+| Key | Value |
+| --- | --- |
+| ID | MIL-030 |
+| CrossReference | [BC-001], [US-001], [MIL-021], [MIL-028], [MIL-031], [MIL-032], [ADR-0010], [ADR-0019], [ADR-0020] |
+
+## Version History
+| Date | Status | Author | Reviewer | Change | Commit |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: a Python test job with coverage in the scoped CI, run only in a Python repository, in the way of MIL-028 (S01 asked in chat on 2026-12-05); decisions 1 to 5 as recommended, accepted by S01 in chat on 2026-12-06; Go in RC-143 | [1d8ea41] |
+
+---
+
+## Purpose
+
+Decide how the scoped `CI` (`.gitea/scoped_workflows/ci.yml`) tests a Python repository and keeps
+its coverage, which S01 asked for in chat on 2026-12-05: scoped test jobs for Python, C, C++ and
+Rust, as [MIL-028] made for C#. This milestone is the Python part; [MIL-031] is C and C++, and
+[MIL-032] is Rust.
+
+Today the reusable `quality-checks.yml` formats, lints and type-checks Python, but runs no test. A
+Python repository that wants its tests run writes its own workflow, and many do: a scan of all 138 repositories of the instance on 2026-12-06 found 110 active repositories with a Python project file in the root, 33 of them with a workflow of their own that runs their tests (most in the organisation `Tirsvad-Udemy-100-days-of-code`). Task 1 runs their tests. A
+job of `ci.yml` runs in every repository of every organisation of the instance ([ADR-0019]). Where a
+branch rule requires its checks (the pattern `TirSystem/git-workflows: *`), a red Python test job
+blocks the merges of that repository; elsewhere it shows red on every pull request.
+
+Five questions are S01's to decide. The author's recommendations:
+
+1. **What counts as a Python project.** Recommendation: the root has `pyproject.toml`, `setup.py`,
+   `setup.cfg` or `requirements*.txt`, the repository tracks a test file (`test_*.py` or `*_test.py`),
+   and the root has no file `.python-tests-off`. A repository with Python files but no test runs
+   nothing: there is nothing to measure.
+2. **How the job installs and runs the tests.** Recommendation: the Python version of
+   `.python-version`, else the lowest version that `requires-python` allows, else 3.13; the
+   dependencies from `uv.lock` (`uv sync`), else `pyproject.toml` with its `test` or `dev` extra,
+   else `requirements*.txt`; then `pytest` with `coverage.py`, which writes the Cobertura report.
+   A repository whose tests need more (a service, a secret, a display) opts out with
+   `.python-tests-off`; its first line is the reason, printed in the log, as for `.csharp-tests-off`.
+3. **Where the result is kept.** Recommendation: on a push to `main`, the branch `coverage`
+   ([ADR-0020]), in the folder `python/` (`coverage.xml`, `coverage.md`, `coverage.svg`), so a
+   repository with both C# and Python keeps both. The C# files stay in the root of the branch, where
+   they are today. A pull request keeps nothing; its coverage is in the log.
+4. **What blocks a merge.** Recommendation: a failed install or a failed test makes the job red;
+   coverage is reported with no minimum, as for C#.
+5. **Minor or major release, and the repositories that already run their tests.** The job turns red
+   every Python repository whose tests fail on the runner, and runs the tests a second time where the
+   repository's own workflow runs them. Recommendation: task 1 lists every Python repository of the
+   instance with the result of the job's command on its `main`; those it would turn red are fixed or
+   given `.python-tests-off` before the job is released, and the release is a minor one. If task 1
+   finds more than S01 wants to handle first, the release is a major one instead. A repository's own
+   test workflow is left alone; removing it is that repository's own change.
+
+The job's names have no space (`python-tests`, `python-coverage`; `QC-WF-001` criterion 5).
+
+## Deliverable
+
+- The decisions, recorded as an ADR: the detection, the install, the coverage tool, what blocks a
+  merge, the opt-out file and the folder `python/` on the branch `coverage`.
+- The shared part of `tools/csharp_tests_job.py` (the publish to the branch `coverage`, the summary and
+  the badge) moved to one module that every language's job uses, with its tests unchanged in
+  behaviour.
+- A script under `tools/` that finds the Python project, installs the Python version and the
+  dependencies, runs the tests with coverage, writes the summary and the badge, and on a push to `main`
+  commits them to the folder `python/` of the branch `coverage`, with offline tests.
+- The jobs `python-tests` (read-only) and `python-coverage` (`contents: write`, a push to `main` only)
+  in `ci.yml`, after `secret-scan`, both skipped in a repository that is not a Python project.
+- The README, `guides/adoption-rules.md`, the wiki pages in three languages, the project plan row and
+  the changelog.
+- Two releases, as in [MIL-028]: the script first, because the job fetches the script at the major
+  tag, then the job.
+
+Not in this milestone: a coverage minimum, a comment on the pull request, a matrix of Python
+versions, tests that need a service or a secret, a change to `quality-checks.yml` or
+`code-metrics.yml`, and the removal of a repository's own test workflow.
+
+## Go / No-Go Criteria
+
+| # | Criterion (objectively checkable) | Go | No-Go |
+| --- | --- | --- | --- |
+| 1 | The Python repositories of the instance that the job would turn red are known before the job is released | A list from task 1: each Python repository with the result of the job's command on its `main`, read on 2026-12-06 or later | The job is released without the list |
+| 2 | S01 has decided questions 1 to 5, and the ADR records the decisions | The ADR is `Accepted` with a `Go` review before the script changes | The script is written before the decision |
+| 3 | In a repository that is not a Python project, or has `.python-tests-off`, the jobs install nothing and are green or skipped, and a pull request there can still be merged | A run read back on a repository that is not Python, and one with the opt-out file | The job installs Python there, turns red, or blocks a merge |
+| 4 | In a Python repository, a failed install or test makes the job red and the log names the failing test; passing tests leave it green with the line coverage in the log | Offline tests, and two runs read back (one red, one green) | A failure is green, or the log names no test |
+| 5 | On a push to `main` the folder `python/` of the branch `coverage` gets the three files, the C# files in its root are untouched, a run with the same coverage commits nothing, a pull request writes nothing and runs with a read-only token, and no token is printed | The branch read back after two pushes, and the log of a pull request run | Any of these fails |
+| 6 | Every job of `ci.yml` that existed before keeps its name, its order after `secret-scan` and its behaviour, and the C# jobs publish as before through the shared module | The existing tests pass; a C# repository's `coverage` branch read back after the change | An old test had to change for another reason than the new jobs |
+| 7 | The README, `guides/adoption-rules.md`, the wiki pages in three languages and the changelog describe the jobs, the opt-out file and where the result is kept | `python tools/build_wiki.py --check` is clean and `CI` is green | A document contradicts the behaviour, or a check fails |
+| 8 | Both changes are released by merging their changelog entries, and the jobs are seen working in one Python repository and skipped in one that is not | The tags, the release pages and the major tag read back through the API, and the runs and the branch `coverage` read back | A release made by hand, the major tag not moved, or a repository not read back |
+
+## Dependencies
+
+| Depends on | Reason |
+| --- | --- |
+| [MIL-021], release 4.0.0 (delivered 2026-11-22) | The scoped `ci.yml` and the job `secret-scan` the new jobs run after |
+| [MIL-028], release 4.5.2 | The branch `coverage`, the publish, the summary and the badge of `tools/csharp_tests_job.py`, which become the shared module |
+| [ADR-0010] | The badge format (`tools/badges.py`) |
+| S01 | Decides questions 1 to 5 and merges the changelog entries |
+| S03 | The runner: the Python versions and `uv` must install on it |
+
+## Traceability
+
+| Business Case objective / KPI / user story | Reference |
+| --- | --- |
+| O4 (shared quality-check workflows), O5 (code metrics and coverage) | [BC-001] |
+| User stories | [US-001] (no new story: the tasks are technical; S02 sees the result in every Python repository) |
+
+## Ownership
+
+| Role | Stakeholder ID (SA) |
+| --- | --- |
+| Owner | S05 |
+| Approving reviewer | S01 |
+
+## Target Date
+
+2026-12-22, proposed by the author: sixteen days from 2026-12-06 for two releases and a list of
+repositories larger than for C#. The Business Case sets no deadline, and the date is inside the plan
+window, whose last decision is 2026-12-26 ([PP-001]).
+
+## Tasks
+
+| # | Task | Summary | Needs its own Use Case/User Story? | Reference |
+| --- | --- | --- | --- | --- |
+| 1 | Find the repositories it would turn red | For each Python repository of the instance (decision 1), run the recommended install and `pytest` with coverage on its `main` in the runner image, and list the result, the time and the repositories that already run their tests (criterion 1). Read only; nothing is pushed. | No | |
+| 2 | Decide and record | With the list of task 1 and S01's decisions on questions 1 to 5, write the ADR. Review it and wait for S01 to accept it before the script is written (criterion 2). | No | |
+| 3 | Share the publish of the coverage | Move the publish to the branch `coverage`, the summary and the badge out of `tools/csharp_tests_job.py` into one module with a folder per language, the C# files staying in the root; the C# tests pass unchanged (criterion 6). | No | |
+| 4 | Write the script | Under `tools/`, the script that finds the Python project, installs it, runs `pytest` with coverage and publishes through the shared module, with offline tests for criteria 3 to 5. | No | |
+| 5 | Release the script | The changelog entry; merging it releases the version decided in task 2; read the tag, the release page and the major tag back. | No | |
+| 6 | Add the jobs and describe them | The jobs `python-tests` and `python-coverage` in `ci.yml` after `secret-scan`, fetching the script at the major tag; the README, `guides/adoption-rules.md`, the wiki pages in three languages, the project plan row and the changelog entry (criteria 6 and 7). | No | |
+| 7 | Release the jobs and read them back | Merging the changelog entry releases the second version; read the tag, the release page and the major tag back, then the jobs in one Python repository and in one that is not, and the branch `coverage` after two pushes (criteria 5 and 8). | No | |
+
+---
+
+[BC-001]: ../business-case.md
+[US-001]: ../user-stories.md
+[PP-001]: ../project-plan.md
+[MIL-021]: ./mil-021-ci-and-cd-scoped-workflows.md
+[MIL-028]: ./mil-028-csharp-tests-in-ci.md
+[MIL-031]: ./mil-031-cpp-tests-in-ci.md
+[MIL-032]: ./mil-032-rust-tests-in-ci.md
+[ADR-0010]: ../adr/adr-0010-code-metrics-badges-contract.md
+[ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
+[ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
+[1d8ea41]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1d8ea4158c0d547433d504f2c234084f97dfc9b9
