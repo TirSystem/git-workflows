@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go | pending |
+| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go | [09fd92f] |
 
 ---
 
@@ -52,3 +52,4 @@ None: no criterion fails and the verdict has no condition.
 [ADR-0021]: ../../adr/adr-0021-csharp-format-in-ci.md
 [RC-139]: ./rc-139-mil-029.md
 [QC-PP-001]: ../../../framework/qc/artifacts/qc-project-plan.md
+[09fd92f]: https://git.tirsystem.com/TirSystem/git-workflows/commit/09fd92f01fa0a7e27df03ce9373efb820baeb19c

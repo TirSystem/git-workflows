@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-05 | Proposed | Jens Tirsvad Nielsen | S01 | Added ADR-0021 and RC-140 (ADR-0021 and the task 1 evidence of MIL-029); MIL-029 row updated | [f7ee0d4] |
-| 2026-12-05 | Proposed | Jens Tirsvad Nielsen | S01 | Added RC-141 (the MIL-029 rows of the Project Plan after task 1); PP-001 and MIL-029 rows updated | pending |
+| 2026-12-05 | Proposed | Jens Tirsvad Nielsen | S01 | Added RC-141 (the MIL-029 rows of the Project Plan after task 1); PP-001 and MIL-029 rows updated | [09fd92f] |
 
 ---
 
@@ -435,3 +435,4 @@ updated whenever an artifact instance is created or reviewed.
 [e9b782d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e9b782dc0bc3984c66629047e00012024fd6ff93
 [51fd9cf]: https://git.tirsystem.com/TirSystem/git-workflows/commit/51fd9cf3e4b5076ea1732e3549a83e213abb74cd
 [f7ee0d4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/f7ee0d417f5703ecfd2308ff7e365a7a983279dc
+[09fd92f]: https://git.tirsystem.com/TirSystem/git-workflows/commit/09fd92f01fa0a7e27df03ce9373efb820baeb19c
