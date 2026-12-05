@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: two jobs of the scoped CI, `csharp-tests` and `csharp-coverage`, after a detection step in `secret-scan`; the result on the branch `coverage` (MIL-028 task 2); reviewed in RC-134, accepted by S01 in chat on 2026-12-05 | [5c9be06] |
-| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Decision step 2: the runtimes of the target frameworks are installed beside the SDK, after the read-back of task 7 on `repo-foundry` (SDK 11, tests on `net10.0`); fix chosen by S01 in chat on 2026-12-05; Go in RC-137 | [4a00b36] |
+| 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Decision step 2: the runtimes of the target frameworks are installed beside the SDK, after the read-back of task 7 on `repo-foundry` (SDK 11, tests on `net10.0`); fix chosen by S01 in chat on 2026-12-05; Go in RC-137 | [4a00b36] |
+| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Decision step 6: the packages of `coverage.xml` are put in order of name, after the read-back of task 7 on `repo-foundry` (a re-run of the same push committed again); Go in RC-138 | [65c215c] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -103,7 +103,8 @@ push to `main`, with `contents: read` and a timeout of 30 minutes. It runs
 5. Makes the check red when the build or a test fails, with `::error::` naming the target; it prints the
    line coverage (`lines-covered` of `lines-valid`, and the percentage rounded as `tools/badges.py`
    rounds it) and has no minimum.
-6. Writes `coverage.xml` (the Cobertura report with its `timestamp` set to `0`), `coverage.md` (the
+6. Writes `coverage.xml` (the Cobertura report with its `timestamp` set to `0` and its packages in order of name, since
+   the test projects run in parallel and the tool lists them in the order they finish), `coverage.md` (the
    total and one row per assembly, with no date and no commit) and `coverage.svg` (the badge of
    [ADR-0010], label `coverage`, its colours and limits), so the same coverage gives the same bytes.
 7. On a push to `main` only, keeps the three files as the run artifact `csharp-coverage`
@@ -171,5 +172,5 @@ Model yet, so no control or entry is named.
 [ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0010]: ./adr-0010-code-metrics-badges-contract.md
 [BC-001]: ../business-case.md
-[5c9be06]: https://git.tirsystem.com/TirSystem/git-workflows/commit/5c9be064f831138ea227839934198e8efccda1ac
 [4a00b36]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4a00b36d4787750d70008b889b7697bb5fc70ef7
+[65c215c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/65c215ce4d7f8269c426fe8a07a24961f0f7dc31

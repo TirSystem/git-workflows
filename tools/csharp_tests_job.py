@@ -84,8 +84,18 @@ SUMMARY_FILE = "coverage.md"
 BADGE_FILE = "coverage.svg"
 COVERAGE_FILES = (REPORT_FILE, SUMMARY_FILE, BADGE_FILE)
 BADGE_LABEL = "coverage"
-# the root timestamp is the only part of a report that changes when the coverage does not
+# Two parts of a report change when the coverage does not: the root timestamp, and the
+# order of the <package> elements, because the test projects run in parallel.
 REPORT_TIMESTAMP = re.compile(rb'(<coverage\b[^>]*?\stimestamp=")[^"]*(")')
+# an attribute value may hold ">", so a start tag is read one quoted value at a time
+_TAG_BODY = rb"""(?:[^>"']|"[^"]*"|'[^']*')*"""
+REPORT_PACKAGES = re.compile(
+    rb"(<packages(?:\s" + _TAG_BODY + rb")?(?<!/)>)(.*?)(</packages>)", re.DOTALL
+)
+REPORT_PACKAGE = re.compile(
+    rb"<package\b(" + _TAG_BODY + rb")(?:/>|>.*?</package>)", re.DOTALL
+)
+PACKAGE_NAME = re.compile(rb"""\sname=(?:"([^"]*)"|'([^']*)')""")
 
 DEFAULT_COVERAGE_BRANCH = "coverage"
 REFUSED_BRANCHES = ("main", "master", "HEAD", "")
@@ -569,9 +579,39 @@ def collect_command(tool: Path, target: str, report: Path, settings: Path) -> li
     ]  # fmt: skip
 
 
+def _package_name(package: re.Match[bytes]) -> bytes:
+    name = PACKAGE_NAME.search(package.group(1))
+    if name is None:
+        return b""
+    return name.group(1) if name.group(1) is not None else name.group(2)
+
+
+def _sorted_packages(packages: re.Match[bytes]) -> bytes:
+    # each block keeps the text before it (its indentation), so the layout is unchanged
+    body = packages.group(2)
+    blocks: list[tuple[bytes, bytes]] = []
+    start = 0
+    for package in REPORT_PACKAGE.finditer(body):
+        blocks.append((_package_name(package), body[start : package.end()]))
+        start = package.end()
+    ordered = sorted(blocks, key=lambda block: block[0])
+    return b"".join(
+        (
+            packages.group(1),
+            *(text for _, text in ordered),
+            body[start:],
+            packages.group(3),
+        )
+    )
+
+
 def normalized_report(data: bytes) -> bytes:
-    """The report with its root timestamp set to 0, so the same coverage gives the same bytes."""
-    return REPORT_TIMESTAMP.sub(rb"\g<1>0\g<2>", data, count=1)
+    """The report with its root timestamp set to 0 and its packages in order of name.
+
+    The same coverage then gives the same bytes; everything else in the report is kept.
+    """
+    stamped = REPORT_TIMESTAMP.sub(rb"\g<1>0\g<2>", data, count=1)
+    return REPORT_PACKAGES.sub(_sorted_packages, stamped)
 
 
 def _package_coverage(package: ElementTree.Element) -> PackageCoverage:
