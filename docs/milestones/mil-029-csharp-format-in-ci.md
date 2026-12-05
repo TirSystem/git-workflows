@@ -4,12 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | MIL-029 |
-| CrossReference | [BC-001], [US-001], [MIL-021], [MIL-026], [MIL-028], [ADR-0019], [ADR-0020] |
+| CrossReference | [BC-001], [US-001], [MIL-021], [MIL-026], [MIL-028], [ADR-0019], [ADR-0020], [ADR-0021] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: a C# format check in the scoped CI, run only in a C# repository (S01 asked in chat on 2026-12-05); decisions 1 to 4 as recommended, accepted by S01 in chat on 2026-12-05; Go in RC-139 | [bfdd98d] |
+| 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: a C# format check in the scoped CI, run only in a C# repository (S01 asked in chat on 2026-12-05); decisions 1 to 4 as recommended, accepted by S01 in chat on 2026-12-05; Go in RC-139 | [bfdd98d] |
+| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 1: no C# repository of the organisation is turned red by the check, so decision 4 is a minor release; ADR-0021 records the decisions (task 2); Go in RC-140 | pending |
 
 ---
 
@@ -123,6 +124,28 @@ decision is 2026-12-26 ([PP-001]).
 | 6 | Describe it | The README, `guides/adoption-rules.md` (a row for the job and the opt-out file), the wiki pages in three languages, the project plan row and the changelog entry (criterion 7). | No | |
 | 7 | Release the job and read it back | Merging the changelog entry releases the second version; read the tag, the release page and the major tag back, then the job in one C# repository and in one that is not (criterion 8). | No | |
 
+## Evidence of task 1
+
+Read on 2026-12-05. The repositories of the organisation were listed through the API (17, one of them
+archived), and the tree of each `main` was searched for a `.sln`, `.slnx` or `.csproj` outside
+`framework/`. Three are C# projects and none has `.csharp-tests-off`. Each was cloned at its `main` and
+checked on the author's PC with its own `global.json` SDK, its own `.editorconfig` and nuget.org as
+the only package source (a `nuget.config` with `<clear />` beside the clones, so no source of the PC
+took part):
+
+| Repository | Commit of `main` | Target | SDK | `dotnet format --verify-no-changes` |
+| --- | --- | --- | --- | --- |
+| `repo-foundry` | `54b834b` | `RepoFoundry.slnx` | 11.0.100 | exit 0, 9 s |
+| `sports-club-management` | `9967b8f` | `SportsClubManagement.slnx` | 10.0.404 (`10.0.401`, `latestFeature`) | exit 0, 15 s |
+| `website-shop-tirsystem-com` | `ffbdf84` | `TirSystem.Shop.slnx` | 10.0.404 | exit 0, 9 s |
+
+A control on the shop, its first `.cs` file with three spaces before `namespace`, exited 2 and named
+the file and the line (`EditionDto.cs(1,1): error WHITESPACE`); the file was restored after.
+
+What follows from it: the check turns no repository red today, so decision 4 is a minor release
+([ADR-0021]). `repo-foundry` sets a Windows target framework only when `StoreBuild` is `true`, so the
+Linux runner loads its projects as portable ones, as `csharp-tests` already does there.
+
 ---
 
 [BC-001]: ../business-case.md
@@ -133,4 +156,5 @@ decision is 2026-12-26 ([PP-001]).
 [MIL-028]: ./mil-028-csharp-tests-in-ci.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
+[ADR-0021]: ../adr/adr-0021-csharp-format-in-ci.md
 [bfdd98d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bfdd98d6fffc30136a9bb6a307312a5252540953
