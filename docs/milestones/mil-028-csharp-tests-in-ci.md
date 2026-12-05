@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | S01 | Evidence of task 1; decision 1 changed by S01 to the branch `coverage`; the result committed by a second job, `csharp-coverage`, so a pull request runs with a read-only token; Go in RC-134 | [5c9be06] |
-| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 7: the releases 4.5.0 to 4.5.2, the read-back in two C# repositories, one that is not and one with the opt-out file; two defects fixed on the way (RC-137, RC-138); Go in RC-142 | pending |
+| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 7: the releases 4.5.0 to 4.5.2, the read-back in two C# repositories, one that is not and one with the opt-out file; two defects fixed on the way (RC-137, RC-138); Go in RC-142 | [f19c8ac] |
 
 ---
 
@@ -192,3 +192,4 @@ signed-in reader on a private repository such as `repo-foundry` (HTTP 404 withou
 [RC-138]: ../sqa/reviews/rc-138-mil-028-report-order-fix.md
 [RC-142]: ../sqa/reviews/rc-142-mil-028-task-7.md
 [5c9be06]: https://git.tirsystem.com/TirSystem/git-workflows/commit/5c9be064f831138ea227839934198e8efccda1ac
+[f19c8ac]: https://git.tirsystem.com/TirSystem/git-workflows/commit/f19c8ac48ba2c28536d612206bd17c39f35582fd
