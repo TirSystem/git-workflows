@@ -435,6 +435,109 @@ class TestTestProjects:
         assert "<ModulePaths>" not in job.coverage_settings([])
 
 
+# --- runtimes of the target frameworks ------------------------------------------------------
+
+
+def project_with(frameworks: str) -> str:
+    return f'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup>{frameworks}</PropertyGroup></Project>\n'
+
+
+BUILD_PROPS = (
+    "<Project>\n"
+    "  <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>\n"
+    "  <PropertyGroup Condition=\"'$(OS)' == 'Windows_NT'\">\n"
+    "    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>\n"
+    "  </PropertyGroup>\n"
+    "</Project>\n"
+)
+PROJECT_WITHOUT_FRAMEWORK = '<Project Sdk="Microsoft.NET.Sdk" />\n'
+
+
+class TestRuntimeChannels:
+    def channels(
+        self, root: Path, files: Mapping[str, str], version: str = "11.0.100"
+    ) -> list[str]:
+        for name, text in files.items():
+            write(root, name, text)
+        return job.runtime_channels(root, list(files), version)
+
+    def test_the_channel_of_directory_build_props_is_found(
+        self, tmp_path: Path
+    ) -> None:
+        files = {
+            "Directory.Build.props": BUILD_PROPS,
+            "src/App/App.csproj": PROJECT_WITHOUT_FRAMEWORK,
+        }
+        assert self.channels(tmp_path, files) == ["10.0"]
+
+    def test_the_channel_of_directory_build_targets_is_found(
+        self, tmp_path: Path
+    ) -> None:
+        files = {
+            "src/Directory.Build.targets": project_with(
+                "<TargetFramework>net9.0</TargetFramework>"
+            )
+        }
+        assert self.channels(tmp_path, files) == ["9.0"]
+
+    def test_the_channels_of_csproj_files_are_found(self, tmp_path: Path) -> None:
+        files = {
+            "src/A/A.csproj": project_with("<TargetFramework>net8.0</TargetFramework>"),
+            "src/B/B.csproj": project_with("<TargetFrameworks>net9.0;net11.0</TargetFrameworks>"),
+        }  # fmt: skip
+        assert self.channels(tmp_path, files) == ["8.0", "9.0"]
+
+    def test_a_windows_target_counts_by_its_major(self, tmp_path: Path) -> None:
+        files = {"App.csproj": WINDOWS_PROJECT}
+        assert self.channels(tmp_path, files) == ["10.0"]
+
+    def test_a_target_of_the_sdk_major_needs_no_runtime(self, tmp_path: Path) -> None:
+        files = {"Directory.Build.props": BUILD_PROPS, "App.csproj": PORTABLE_PROJECT}
+        assert self.channels(tmp_path, files, "10.0.401") == []
+
+    def test_several_majors_are_sorted_and_unique(self, tmp_path: Path) -> None:
+        files = {
+            "a/A.csproj": project_with("<TargetFrameworks>net9.0;NET8.0;net10.0</TargetFrameworks>"),
+            "b/B.csproj": project_with("<TargetFramework>net8.0-android</TargetFramework>"),
+            "Directory.Build.props": BUILD_PROPS,
+        }  # fmt: skip
+        assert self.channels(tmp_path, files) == ["8.0", "9.0", "10.0"]
+
+    @pytest.mark.parametrize(
+        "framework",
+        ["netstandard2.0", "netstandard2.1", "netcoreapp3.1", "net48", "net4.8", "net472", "$(Target)", "net10"],
+    )  # fmt: skip
+    def test_other_frameworks_are_ignored(self, tmp_path: Path, framework: str) -> None:
+        files = {
+            "Lib.csproj": project_with(
+                f"<TargetFramework>{framework}</TargetFramework>"
+            )
+        }
+        assert self.channels(tmp_path, files) == []
+
+    def test_other_files_are_not_read(self, tmp_path: Path) -> None:
+        files = {
+            "Directory.Packages.props": project_with("<TargetFramework>net8.0</TargetFramework>"),
+            "src/App.props": project_with("<TargetFramework>net8.0</TargetFramework>"),
+        }  # fmt: skip
+        assert self.channels(tmp_path, files) == []
+
+    @pytest.mark.parametrize(
+        "text",
+        ["<Project><PropertyGroup>", "", '<!DOCTYPE x [<!ENTITY a "b">]><x/>'],
+        ids=["unparsable", "empty", "entity"],
+    )
+    def test_an_unreadable_file_is_skipped(self, tmp_path: Path, text: str) -> None:
+        files = {
+            "Directory.Build.props": text,
+            "App.csproj": project_with("<TargetFramework>net9.0</TargetFramework>"),
+        }
+        assert self.channels(tmp_path, files) == ["9.0"]
+
+    def test_a_missing_file_is_skipped(self, tmp_path: Path) -> None:
+        assert job.runtime_channels(tmp_path, ["Gone.csproj"], "11.0.100") == []
+
+
 # --- run ------------------------------------------------------------------------------------
 
 
@@ -442,11 +545,16 @@ class FakeRunner:
     """Runs git for real and stands in for curl, bash, dotnet and dotnet-coverage."""
 
     def __init__(
-        self, test_code: int = 0, report: str | None = REPORT, failing: str = ""
+        self,
+        test_code: int = 0,
+        report: str | None = REPORT,
+        failing: str = "",
+        failing_arguments: Sequence[str] = (),
     ) -> None:
         self.test_code = test_code
         self.report = report
         self.failing = failing
+        self.failing_arguments = failing_arguments
         self.calls: list[tuple[list[str], Mapping[str, str] | None]] = []
 
     def __call__(
@@ -461,6 +569,10 @@ class FakeRunner:
             return job.run_command(command, cwd=cwd, env=env, capture=capture)
         self.calls.append((list(command), env))
         if self.failing and self.failing in command[0]:
+            return job.CommandResult(1)
+        if self.failing_arguments and all(
+            argument in command for argument in self.failing_arguments
+        ):
             return job.CommandResult(1)
         if command[1:2] == ["collect"]:
             if self.report is not None and self.test_code == 0:
@@ -692,6 +804,85 @@ class TestRun:
     def test_a_package_name_with_a_bar_is_escaped(self) -> None:
         coverage = job.Coverage(1, 1, 100, (job.PackageCoverage("A|B", 1, 1),))
         assert "| A\\|B | 1 | 1 | 100% |" in job.summary_markdown(coverage)
+
+
+def runtime_repo(csharp_repo: Path) -> Path:
+    """The C# repository pinned to SDK 11 with net10.0 and net9.0 projects."""
+    track(
+        csharp_repo,
+        {
+            "global.json": '{"sdk": {"version": "11.0.100"}}',
+            "Directory.Build.props": BUILD_PROPS,
+            "src/Calc/Calc.csproj": PROJECT_WITHOUT_FRAMEWORK,
+            "src/Old/Old.csproj": project_with("<TargetFramework>net9.0</TargetFramework>"),
+        },
+    )  # fmt: skip
+    return csharp_repo
+
+
+def program_and_arguments(command: Sequence[str]) -> list[str]:
+    return [Path(command[0]).name, *command[1:]]
+
+
+class TestRunRuntimes:
+    def test_run_installs_the_sdk_then_each_runtime_before_the_tests(
+        self, csharp_repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        runtime_repo(csharp_repo)
+        runner = FakeRunner()
+        assert job.main(["run"], runner) == 0
+        work = tmp_path / "runner-temp" / "csharp-tests"
+        script, sdk_dir = str(work / "dotnet-install.sh"), str(work / "dotnet")
+        target = ["--install-dir", sdk_dir, "--no-path"]
+        calls = [program_and_arguments(command) for command, _ in runner.calls]
+        assert calls[:6] == [
+            ["curl", "-fsSL", job.DOTNET_INSTALL_URL, "-o", script],
+            ["bash", script, "--version", "11.0.100", *target],
+            ["bash", script, "--runtime", "dotnet", "--channel", "9.0", *target],
+            ["bash", script, "--runtime", "aspnetcore", "--channel", "9.0", *target],
+            ["bash", script, "--runtime", "dotnet", "--channel", "10.0", *target],
+            ["bash", script, "--runtime", "aspnetcore", "--channel", "10.0", *target],
+        ]
+        assert [call[0] for call in calls].count("curl") == 1
+        assert [call[1:2] for call in calls].index(["collect"]) > 5
+        out = capsys.readouterr().out
+        assert (
+            "Installed the dotnet and aspnetcore runtimes 9.0, 10.0 for the target frameworks.\n"
+            "Testing Calc.slnx with the .NET SDK 11.0.100" in out
+        )
+
+    def test_run_installs_no_runtime_for_the_sdk_major(
+        self, csharp_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        runner = FakeRunner()
+        assert job.main(["run"], runner) == 0
+        assert not any("--runtime" in command for command, _ in runner.calls)
+        assert "Installed the" not in capsys.readouterr().out
+
+    def test_run_ignores_projects_under_the_framework(self, csharp_repo: Path) -> None:
+        track(
+            csharp_repo,
+            {
+                "framework/tool/Tool.csproj": project_with("<TargetFramework>net8.0</TargetFramework>"),
+                "framework/Directory.Build.props": project_with("<TargetFramework>net9.0</TargetFramework>"),
+            },
+        )  # fmt: skip
+        runner = FakeRunner()
+        assert job.main(["run"], runner) == 0
+        assert not any("--runtime" in command for command, _ in runner.calls)
+
+    @pytest.mark.parametrize("runtime", ["dotnet", "aspnetcore"])
+    def test_a_failed_runtime_install_is_red_and_names_the_channel(
+        self, csharp_repo: Path, runtime: str, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        runtime_repo(csharp_repo)
+        runner = FakeRunner(failing_arguments=(runtime, "10.0"))
+        assert job.main(["run"], runner) == 1
+        assert (
+            f"::error::[csharp-tests] the install of the {runtime} runtime 10.0 failed (exit code 1)."
+            in capsys.readouterr().out
+        )
+        assert not any(command[1:2] == ["collect"] for command, _ in runner.calls)
 
 
 # --- publish --------------------------------------------------------------------------------

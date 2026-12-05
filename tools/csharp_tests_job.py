@@ -4,9 +4,10 @@ The jobs check out the repository, fetch this file into shared-scripts/ and run 
 per step:
 
   csharp_tests_job.py detect    in secret-scan: write the job output csharp=true|false
-  csharp_tests_job.py run       in csharp-tests: install the .NET SDK and dotnet-coverage, run
-                                the tests with coverage and write coverage.xml, coverage.md and
-                                coverage.svg
+  csharp_tests_job.py run       in csharp-tests: install the .NET SDK, the .NET and ASP.NET Core
+                                runtimes of the target frameworks whose major differs from the
+                                SDK's, and dotnet-coverage, run the tests with coverage and write
+                                coverage.xml, coverage.md and coverage.svg
   csharp_tests_job.py publish   in csharp-coverage: commit the three files to the root of the
                                 coverage branch, and nothing when none of them changed
 
@@ -64,6 +65,14 @@ ENTITY_DECLARATION = b"<!ENTITY"
 DEFAULT_SDK_VERSION = "10.0.401"
 EXACT_VERSION = re.compile(r"^\d+\.\d+\.\d+$")
 GLOBAL_JSON = "global.json"
+# MSBuild imports these files into every project below them; they often set the target framework
+BUILD_FILE_NAMES = ("Directory.Build.props", "Directory.Build.targets")
+# net10.0, net8.0 and net10.0-windows10.0.19041.0; not netstandard2.0, netcoreapp3.1 or net48
+RUNTIME_TARGET = re.compile(r"^net(\d+)\.(\d+)(-[a-z][a-z0-9.]*)?$", re.IGNORECASE)
+# net5.0 is the first framework of the runtime channels; net4.x is the .NET Framework
+FIRST_CHANNEL_MAJOR = 5
+# a test project of a web app needs ASP.NET Core next to the .NET runtime
+RUNTIMES = ("dotnet", "aspnetcore")
 DOTNET_INSTALL_URL = "https://dot.net/v1/dotnet-install.sh"
 COVERAGE_TOOL = "dotnet-coverage"
 COVERAGE_TOOL_VERSION = "18.12.0"
@@ -466,13 +475,50 @@ def _require(result: CommandResult, what: str) -> None:
         raise JobError(f"{what} failed (exit code {result.returncode}).")
 
 
-def install_sdk(runner: Runner, version: str, work: Path) -> Path:
-    sdk_dir = work / "dotnet"
+def _sdk_major(version: str) -> int:
+    return int(version.split(".", 1)[0])
+
+
+def _channel_of(framework: str) -> tuple[int, int] | None:
+    match = RUNTIME_TARGET.match(framework)
+    if match is None or int(match.group(1)) < FIRST_CHANNEL_MAJOR:
+        return None
+    return int(match.group(1)), int(match.group(2))
+
+
+def _framework_files(files: Sequence[str]) -> list[str]:
+    return [
+        name
+        for name in files
+        if name.lower().endswith(PROJECT_SUFFIX) or Path(name).name in BUILD_FILE_NAMES
+    ]
+
+
+def runtime_channels(directory: Path, files: Sequence[str], version: str) -> list[str]:
+    """The runtime channels (major.minor) the projects target besides the SDK's own major."""
+    channels: set[tuple[int, int]] = set()
+    for name in _framework_files(files):
+        root = read_project(directory / name)
+        if root is None:
+            continue
+        for framework in target_frameworks(root):
+            channel = _channel_of(framework)
+            if channel is not None and channel[0] != _sdk_major(version):
+                channels.add(channel)
+    return [f"{major}.{minor}" for major, minor in sorted(channels)]
+
+
+def download_installer(runner: Runner, work: Path) -> Path:
     script = work / "dotnet-install.sh"
     _require(
         runner(["curl", "-fsSL", DOTNET_INSTALL_URL, "-o", str(script)]),
         "the download of dotnet-install.sh",
     )
+    return script
+
+
+def install_sdk(runner: Runner, script: Path, version: str, work: Path) -> Path:
+    sdk_dir = work / "dotnet"
     _require(
         runner(
             [
@@ -488,6 +534,19 @@ def install_sdk(runner: Runner, version: str, work: Path) -> Path:
         f"the install of the .NET SDK {version}",
     )
     return sdk_dir
+
+
+def install_runtimes(
+    runner: Runner, script: Path, sdk_dir: Path, channels: Sequence[str]
+) -> None:
+    """Install the .NET and ASP.NET Core runtime of each channel next to the SDK."""
+    for channel in channels:
+        for runtime in RUNTIMES:
+            command = [
+                "bash", str(script), "--runtime", runtime, "--channel", channel,
+                "--install-dir", str(sdk_dir), "--no-path",
+            ]  # fmt: skip
+            _require(runner(command), f"the install of the {runtime} runtime {channel}")
 
 
 def install_coverage_tool(runner: Runner, sdk_dir: Path, work: Path) -> Path:
@@ -602,7 +661,10 @@ def run(runner: Runner, directory: Path) -> int:
     version = sdk_version(directory)
     work = work_dir()
     work.mkdir(parents=True, exist_ok=True)
-    sdk_dir = install_sdk(runner, version, work)
+    script = download_installer(runner, work)
+    sdk_dir = install_sdk(runner, script, version, work)
+    channels = runtime_channels(directory, files, version)
+    install_runtimes(runner, script, sdk_dir, channels)
     tool = install_coverage_tool(runner, sdk_dir, work)
     settings = work / "coverage.settings.xml"
     settings.write_text(
@@ -612,6 +674,11 @@ def run(runner: Runner, directory: Path) -> int:
     )
     report = work / "coverage.cobertura.xml"
     report.unlink(missing_ok=True)
+    if channels:
+        print(
+            f"Installed the {' and '.join(RUNTIMES)} runtimes {', '.join(channels)} "
+            "for the target frameworks."
+        )
     print(
         f"Testing {target} with the .NET SDK {version} and {COVERAGE_TOOL} {COVERAGE_TOOL_VERSION}."
     )
