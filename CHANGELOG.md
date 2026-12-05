@@ -20,6 +20,8 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.5.2] - 2026-12-05
+
 ### Fixed
 
 - The job `csharp-coverage` of the scoped `CI` no longer commits to the branch `coverage` when the coverage is unchanged (MIL-028 task 7, ADR-0020 decision step 6). The Cobertura report lists its packages in the order the test projects finish, which differs between runs, so a re-run of the same push on `repo-foundry` made a second commit. `tools/csharp_tests_job.py` now puts the packages of `coverage.xml` in order of name, beside the zeroed timestamp, and keeps the rest of the report as the tool wrote it. Like every scoped job it applies from the release that moves `v4`. Credentials: none.
