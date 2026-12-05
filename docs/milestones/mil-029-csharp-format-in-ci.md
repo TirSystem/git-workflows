@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: a C# format check in the scoped CI, run only in a C# repository (S01 asked in chat on 2026-12-05); decisions 1 to 4 as recommended, accepted by S01 in chat on 2026-12-05; Go in RC-138 | [bfdd98d] |
+| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: a C# format check in the scoped CI, run only in a C# repository (S01 asked in chat on 2026-12-05); decisions 1 to 4 as recommended, accepted by S01 in chat on 2026-12-05; Go in RC-139 | [bfdd98d] |
 
 ---
 

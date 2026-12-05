@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-028 rows follow ADR-0020: two jobs, `csharp-tests` and `csharp-coverage`, and the branch `coverage` instead of `badges` (S01, 2026-12-05, after task 1); issues #446 to #452 (MIL-028 task 6); Go in RC-136 | [131d76a] |
-| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-029 added (a C# format check in the scoped CI, S01 asked in chat on 2026-12-05): assumption, gateway row, Gantt, scope, dependency and risk; Go in RC-138 | [bfdd98d] |
+| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-029 added (a C# format check in the scoped CI, S01 asked in chat on 2026-12-05): assumption, gateway row, Gantt, scope, dependency and risk; Go in RC-139 | [bfdd98d] |
 
 ---
 
