@@ -10,6 +10,9 @@ per step:
                                 coverage.xml, coverage.md and coverage.svg
   csharp_tests_job.py publish   in csharp-coverage: commit the three files to the root of the
                                 coverage branch, and nothing when none of them changed
+
+The coverage files and the publish are shared with the other languages' jobs and live in
+coverage_branch.py next to this file; the names this module used before are kept as aliases.
   csharp_tests_job.py detect-format
                                 in secret-scan: write the job output csharp_format=true|false
   csharp_tests_job.py format    in csharp-format: install the .NET SDK and run
@@ -37,19 +40,16 @@ import json
 import os
 import re
 import shlex
-import shutil
-import subprocess
 import sys
 import tempfile
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
-from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from types import ModuleType
-from typing import Protocol
+from typing import TYPE_CHECKING
 
-# The project files and the coverage report are the checked repository's own files, read
-# after a refusal of entity declarations (as tools/badges.py does).
+# The project files are the checked repository's own files, read after a refusal of entity
+# declarations (as tools/badges.py does).
 from xml.etree import ElementTree  # nosemgrep
 
 TAG = "[csharp-tests]"
@@ -86,35 +86,8 @@ COVERAGE_TOOL_VERSION = "18.12.0"
 WORK_FOLDER = "csharp-tests"
 OUTPUT_FOLDER = "csharp-coverage"
 
-REPORT_FILE = "coverage.xml"
-SUMMARY_FILE = "coverage.md"
-BADGE_FILE = "coverage.svg"
-COVERAGE_FILES = (REPORT_FILE, SUMMARY_FILE, BADGE_FILE)
-BADGE_LABEL = "coverage"
-# Two parts of a report change when the coverage does not: the root timestamp, and the
-# order of the <package> elements, because the test projects run in parallel.
-REPORT_TIMESTAMP = re.compile(rb'(<coverage\b[^>]*?\stimestamp=")[^"]*(")')
-# an attribute value may hold ">", so a start tag is read one quoted value at a time
-_TAG_BODY = rb"""(?:[^>"']|"[^"]*"|'[^']*')*"""
-REPORT_PACKAGES = re.compile(
-    rb"(<packages(?:\s" + _TAG_BODY + rb")?(?<!/)>)(.*?)(</packages>)", re.DOTALL
-)
-REPORT_PACKAGE = re.compile(
-    rb"<package\b(" + _TAG_BODY + rb")(?:/>|>.*?</package>)", re.DOTALL
-)
-PACKAGE_NAME = re.compile(rb"""\sname=(?:"([^"]*)"|'([^']*)')""")
-
-DEFAULT_COVERAGE_BRANCH = "coverage"
-REFUSED_BRANCHES = ("main", "master", "HEAD", "")
-COMMIT_NAME = "csharp-coverage"
-COMMIT_EMAIL = "csharp-coverage@invalid"
-COMMIT_MESSAGE = "Update the C# coverage [skip ci]"
+# the C# job keeps the two push attempts of MIL-028
 PUSH_ATTEMPTS = 2
-# git diff --quiet exits 1 when there is a difference
-DIFFERENCE_FOUND = 1
-# git ls-remote --exit-code exits 2 when the remote has no such ref
-REF_NOT_FOUND = 2
-CREDENTIALS_IN_URL = re.compile(r"://[^/@\s]+@")
 
 SCRIPTS = Path(__file__).resolve().parent
 
@@ -131,54 +104,46 @@ def _load_sibling(name: str) -> ModuleType:
     return module
 
 
-badges = _load_sibling("badges")
+if TYPE_CHECKING:
+    import coverage_branch as shared
+else:
+    shared = _load_sibling("coverage_branch")
+
+# C# keeps its files in the root of the coverage branch, where they have been since ADR-0020
+COVERAGE_TARGET = shared.CoverageTarget(
+    language="C#",
+    folder=shared.ROOT_FOLDER,
+    tag=TAG,
+    author="csharp-coverage",
+    package_label="Assembly",
+)
+
+# the names of the shared part that this module and its callers used before MIL-030
+JobError = shared.JobError
+CommandResult = shared.CommandResult
+Runner = shared.Runner
+run_command = shared.run_command
+PackageCoverage = shared.PackageCoverage
+Coverage = shared.Coverage
+REPORT_FILE = shared.REPORT_FILE
+SUMMARY_FILE = shared.SUMMARY_FILE
+BADGE_FILE = shared.BADGE_FILE
+COVERAGE_FILES = shared.COVERAGE_FILES
+normalized_report = shared.normalized_report
+read_report = shared.read_report
+percent_text = shared.percent_text
+badge_svg = shared.badge_svg
+redact = shared.redact
 
 
-class JobError(RuntimeError):
-    """A failure of a step; the message is printed as an ::error:: and the step is red."""
+def summary_markdown(coverage: Coverage) -> str:
+    """The summary coverage.md of the C# coverage."""
+    return shared.summary_markdown(coverage, COVERAGE_TARGET)
 
 
-@dataclass(frozen=True, slots=True)
-class CommandResult:
-    """The exit code and, when captured, the output of a command."""
-
-    returncode: int
-    stdout: str = ""
-    stderr: str = ""
-
-
-class Runner(Protocol):
-    """Runs one command; every subprocess of the job goes through it."""
-
-    def __call__(
-        self,
-        command: Sequence[str],
-        *,
-        cwd: Path | None = None,
-        env: Mapping[str, str] | None = None,
-        capture: bool = False,
-    ) -> CommandResult: ...
-
-
-def run_command(
-    command: Sequence[str],
-    *,
-    cwd: Path | None = None,
-    env: Mapping[str, str] | None = None,
-    capture: bool = False,
-) -> CommandResult:
-    """Run a command without a shell; the output goes to the log unless it is captured."""
-    completed = subprocess.run(  # nosemgrep
-        list(command),
-        cwd=cwd,
-        env=None if env is None else dict(env),
-        text=True,
-        capture_output=capture,
-        check=False,
-    )
-    return CommandResult(
-        completed.returncode, completed.stdout or "", completed.stderr or ""
-    )
+def write_coverage_files(report: Path, output: Path) -> Coverage:
+    """Write the three coverage files from the raw report and return the coverage."""
+    return shared.write_coverage_files(report, output, COVERAGE_TARGET)
 
 
 @dataclass(frozen=True, slots=True)
@@ -188,25 +153,6 @@ class Detection:
     is_csharp: bool
     level: str = ""
     message: str = ""
-
-
-@dataclass(frozen=True, slots=True)
-class PackageCoverage:
-    """The line coverage of one assembly of the report."""
-
-    name: str
-    covered: int
-    valid: int
-
-
-@dataclass(frozen=True, slots=True)
-class Coverage:
-    """The line coverage of the whole report and of each assembly."""
-
-    covered: int
-    valid: int
-    percent: int
-    packages: tuple[PackageCoverage, ...]
 
 
 # --- settings -------------------------------------------------------------------------------
@@ -606,122 +552,6 @@ def collect_command(tool: Path, target: str, report: Path, settings: Path) -> li
     ]  # fmt: skip
 
 
-def _package_name(package: re.Match[bytes]) -> bytes:
-    name = PACKAGE_NAME.search(package.group(1))
-    if name is None:
-        return b""
-    return name.group(1) if name.group(1) is not None else name.group(2)
-
-
-def _sorted_packages(packages: re.Match[bytes]) -> bytes:
-    # each block keeps the text before it (its indentation), so the layout is unchanged
-    body = packages.group(2)
-    blocks: list[tuple[bytes, bytes]] = []
-    start = 0
-    for package in REPORT_PACKAGE.finditer(body):
-        blocks.append((_package_name(package), body[start : package.end()]))
-        start = package.end()
-    ordered = sorted(blocks, key=lambda block: block[0])
-    return b"".join(
-        (
-            packages.group(1),
-            *(text for _, text in ordered),
-            body[start:],
-            packages.group(3),
-        )
-    )
-
-
-def normalized_report(data: bytes) -> bytes:
-    """The report with its root timestamp set to 0 and its packages in order of name.
-
-    The same coverage then gives the same bytes; everything else in the report is kept.
-    """
-    stamped = REPORT_TIMESTAMP.sub(rb"\g<1>0\g<2>", data, count=1)
-    return REPORT_PACKAGES.sub(_sorted_packages, stamped)
-
-
-def _package_coverage(package: ElementTree.Element) -> PackageCoverage:
-    # a line can be listed by several classes of one file (partial classes); count it once
-    hits: dict[tuple[str, str], bool] = {}
-    for cls in package.iter("class"):
-        filename = cls.get("filename", "")
-        for lines in cls.findall("lines"):
-            for line in lines.findall("line"):
-                key = (filename, line.get("number", ""))
-                hits[key] = hits.get(key, False) or int(line.get("hits", "0") or 0) > 0
-    return PackageCoverage(package.get("name", ""), sum(hits.values()), len(hits))
-
-
-def read_report(path: Path) -> Coverage:
-    """The coverage of a Cobertura report; the total is the one badges.py reads."""
-    try:
-        percent: int = badges.read_coverage(path)
-    except badges.ConfigurationError as error:
-        raise JobError(str(error)) from error
-    root = ElementTree.fromstring(path.read_bytes())
-    covered, valid = root.get("lines-covered"), root.get("lines-valid")
-    if covered is None or valid is None:
-        raise JobError(
-            f"the report '{path.as_posix()}' has no lines-covered and lines-valid."
-        )
-    packages = sorted(
-        (_package_coverage(package) for package in root.iter("package")),
-        key=lambda item: item.name,
-    )
-    return Coverage(int(covered), int(valid), percent, tuple(packages))
-
-
-def percent_text(covered: int, valid: int) -> str:
-    if valid == 0:
-        return "n/a"
-    fraction = Decimal(covered) * 100 / Decimal(valid)
-    return f"{int(fraction.quantize(Decimal(1), rounding=ROUND_HALF_UP))}%"
-
-
-def _cell(text: str) -> str:
-    return text.replace("|", "\\|")
-
-
-def summary_markdown(coverage: Coverage) -> str:
-    lines = [
-        "# C# coverage",
-        "",
-        f"Line coverage: **{coverage.percent}%** ({coverage.covered} of {coverage.valid} lines).",
-        "",
-        "| Assembly | Lines covered | Lines valid | Coverage |",
-        "| --- | ---: | ---: | ---: |",
-    ]
-    lines += [
-        f"| {_cell(item.name)} | {item.covered} | {item.valid} | {percent_text(item.covered, item.valid)} |"
-        for item in coverage.packages
-    ]
-    return "\n".join(lines) + "\n"
-
-
-def badge_svg(percent: int) -> str:
-    color: str = badges.coverage_color(
-        percent, badges.DEFAULT_COVERAGE_WARN, badges.DEFAULT_COVERAGE_GOOD
-    )
-    svg: str = badges.render(BADGE_LABEL, f"{percent}%", color)
-    return svg
-
-
-def write_coverage_files(report: Path, output: Path) -> Coverage:
-    """Write the three coverage files from the raw report and return the coverage."""
-    output.mkdir(parents=True, exist_ok=True)
-    report_path = output / REPORT_FILE
-    report_path.write_bytes(normalized_report(report.read_bytes()))
-    coverage = read_report(report_path)
-    (output / SUMMARY_FILE).write_text(
-        summary_markdown(coverage), encoding="utf-8", newline="\n"
-    )
-    (output / BADGE_FILE).write_text(
-        badge_svg(coverage.percent), encoding="utf-8", newline="\n"
-    )
-    return coverage
-
-
 def run(runner: Runner, directory: Path) -> int:
     files = tracked_files(runner, directory)
     target = choose_target(directory, files)
@@ -802,179 +632,10 @@ def check_format(runner: Runner, directory: Path) -> int:
 # --- publish --------------------------------------------------------------------------------
 
 
-def coverage_branch(runner: Runner) -> str:
-    branch = os.environ.get("COVERAGE_BRANCH", DEFAULT_COVERAGE_BRANCH)
-    if branch in REFUSED_BRANCHES:
-        raise JobError(f"COVERAGE_BRANCH '{branch}' must not be a default branch.")
-    if (
-        runner(["git", "check-ref-format", "--branch", branch], capture=True).returncode
-        != 0
-    ):
-        raise JobError(f"COVERAGE_BRANCH '{branch}' is not a valid branch name.")
-    return branch
-
-
-def redact(text: str) -> str:
-    """The text with any credentials of a URL replaced."""
-    return CREDENTIALS_IN_URL.sub("://***@", text)
-
-
-def _git(runner: Runner, directory: Path, *args: str) -> CommandResult:
-    return runner(["git", "-C", str(directory), *args], capture=True)
-
-
-def _git_required(runner: Runner, directory: Path, *args: str) -> CommandResult:
-    result = _git(runner, directory, *args)
-    if result.returncode != 0:
-        raise JobError(f"git {args[0]} failed: {redact(result.stderr.strip())}")
-    return result
-
-
-def remote_branch_exists(runner: Runner, directory: Path, branch: str) -> bool:
-    result = _git(
-        runner,
-        directory,
-        "ls-remote",
-        "--exit-code",
-        "--heads",
-        "origin",
-        f"refs/heads/{branch}",
-    )
-    if result.returncode == REF_NOT_FOUND:
-        return False
-    if result.returncode != 0:
-        raise JobError(f"the remote cannot be read: {redact(result.stderr.strip())}")
-    return True
-
-
-def fetch_branch(runner: Runner, directory: Path, branch: str) -> bool:
-    """Fetch the branch and refuse it when it holds anything but the coverage files."""
-    if not remote_branch_exists(runner, directory, branch):
-        return False
-    _git_required(
-        runner,
-        directory,
-        "fetch",
-        "--quiet",
-        "origin",
-        f"+refs/heads/{branch}:refs/remotes/origin/{branch}",
-    )
-    listed = _git_required(
-        runner, directory, "ls-tree", "-r", "--name-only", f"origin/{branch}"
-    ).stdout
-    foreign = sorted(
-        name for name in listed.splitlines() if name and name not in COVERAGE_FILES
-    )
-    if foreign:
-        raise JobError(
-            f"the branch '{branch}' holds files other than {', '.join(COVERAGE_FILES)} ({', '.join(foreign)}); "
-            "it is not a coverage branch, so nothing is written."
-        )
-    return True
-
-
-def open_worktree(
-    runner: Runner, directory: Path, worktree: Path, branch: str, exists: bool
-) -> None:
-    if exists:
-        _git_required(
-            runner,
-            directory,
-            "worktree",
-            "add",
-            "--quiet",
-            "--detach",
-            str(worktree),
-            f"origin/{branch}",
-        )
-        return
-    _git_required(
-        runner,
-        directory,
-        "worktree",
-        "add",
-        "--quiet",
-        "--detach",
-        str(worktree),
-        "HEAD",
-    )
-    _git_required(runner, worktree, "checkout", "--quiet", "--orphan", branch)
-    _git_required(runner, worktree, "rm", "-rfq", "--ignore-unmatch", ".")
-
-
-def stage_files(runner: Runner, worktree: Path, source: Path) -> bool:
-    """Copy the coverage files into the worktree and stage them; True when something changed."""
-    for name in COVERAGE_FILES:
-        shutil.copyfile(source / name, worktree / name)
-    _git_required(runner, worktree, "add", "--", *COVERAGE_FILES)
-    result = _git(runner, worktree, "diff", "--cached", "--quiet")
-    if result.returncode not in (0, DIFFERENCE_FOUND):
-        raise JobError(f"git diff failed: {redact(result.stderr.strip())}")
-    return result.returncode == DIFFERENCE_FOUND
-
-
-def commit_files(runner: Runner, worktree: Path) -> None:
-    _git_required(
-        runner, worktree,
-        "-c", f"user.name={COMMIT_NAME}", "-c", f"user.email={COMMIT_EMAIL}",
-        "commit", "--quiet", "-m", COMMIT_MESSAGE,
-    )  # fmt: skip
-
-
-def push_files(
-    runner: Runner,
-    directory: Path,
-    worktree: Path,
-    branch: str,
-    exists: bool,
-    source: Path,
-) -> int:
-    committed = False
-    for attempt in range(1, PUSH_ATTEMPTS + 1):
-        if not committed:
-            if stage_files(runner, worktree, source):
-                commit_files(runner, worktree)
-                committed = True
-            elif exists:
-                print("Coverage is current; nothing to commit.")
-                return 0
-        pushed = _git(
-            runner, worktree, "push", "--quiet", "origin", f"HEAD:refs/heads/{branch}"
-        )
-        if pushed.returncode == 0:
-            print(f"::notice::{TAG} published the coverage to the branch {branch}.")
-            return 0
-        if attempt == PUSH_ATTEMPTS:
-            raise JobError(
-                f"the push to '{branch}' failed {PUSH_ATTEMPTS} times: {redact(pushed.stderr.strip())}"
-            )
-        print(
-            f"::warning::{TAG} the push to '{branch}' was rejected; fetching it again and retrying once."
-        )
-        if fetch_branch(runner, directory, branch):
-            _git_required(
-                runner, worktree, "reset", "--quiet", "--hard", f"origin/{branch}"
-            )
-            exists, committed = True, False
-    return 0
-
-
 def publish(runner: Runner, directory: Path) -> int:
-    branch = coverage_branch(runner)
-    source = coverage_dir()
-    missing = [name for name in COVERAGE_FILES if not (source / name).is_file()]
-    if missing:
-        raise JobError(
-            f"{', '.join(missing)} missing in '{source.as_posix()}'; run the tests first."
-        )
-    exists = fetch_branch(runner, directory, branch)
-    worktree = Path(tempfile.mkdtemp(prefix="csharp-coverage-"))
-    try:
-        open_worktree(runner, directory, worktree, branch, exists)
-        return push_files(runner, directory, worktree, branch, exists, source)
-    finally:
-        _git(runner, directory, "worktree", "remove", "--force", str(worktree))
-        shutil.rmtree(worktree, ignore_errors=True)
+    return shared.publish(
+        runner, directory, coverage_dir(), COVERAGE_TARGET, attempts=PUSH_ATTEMPTS
+    )
 
 
 # --- entry point ----------------------------------------------------------------------------
