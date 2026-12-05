@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-06 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added RC-146 (the task 1 evidence of MIL-030); MIL-030 row updated | [7c3826b] |
-| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added RC-147 (the shared publish of the coverage, MIL-030 task 3); MIL-030 row updated | pending |
+| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added RC-147 (the shared publish of the coverage, MIL-030 task 3); MIL-030 row updated | [7c21bdf] |
 
 ---
 
@@ -453,3 +453,4 @@ updated whenever an artifact instance is created or reviewed.
 [e9b782d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e9b782dc0bc3984c66629047e00012024fd6ff93
 [51fd9cf]: https://git.tirsystem.com/TirSystem/git-workflows/commit/51fd9cf3e4b5076ea1732e3549a83e213abb74cd
 [7c3826b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/7c3826b556d945425c5c0eaa5ae0a14a6ce993b0
+[7c21bdf]: https://git.tirsystem.com/TirSystem/git-workflows/commit/7c21bdf8c262051745a7448ded4e0586979821cb

@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode, the pull request merged by the AI when its checks are green; open to challenge by S01 in the run summary | pending |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode, the pull request merged by the AI when its checks are green; open to challenge by S01 in the run summary | [7c21bdf] |
 
 ---
 
@@ -59,3 +59,4 @@ other language in the same run. Raising it is a one-line change for the ADR of t
 [ADR-0020]: ../../adr/adr-0020-csharp-tests-in-ci.md
 [QC-PY-001]: ../../../framework/qc/code/qc-programming-python.md
 [867c93a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/867c93a47a6e108b91572d52cff7d907356f1110
+[7c21bdf]: https://git.tirsystem.com/TirSystem/git-workflows/commit/7c21bdf8c262051745a7448ded4e0586979821cb
