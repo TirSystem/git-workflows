@@ -20,6 +20,10 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+### Added
+
+- `tools/csharp_tests_job.py` has two more commands for a C# format check in the scoped `CI` (MIL-029 task 3, ADR-0021). `detect-format` writes the job output `csharp_format`: `true` in a C# repository, as `detect` finds it, unless the root has `.csharp-format-off`, whose first line is printed as the reason; `.csharp-tests-off` turns off both. It never fails the step. `format` chooses the target as `run` does (`.csharp-tests-project`, else the only solution or project), installs the exact .NET SDK of `global.json` and runs `dotnet format <target> --verify-no-changes`, which reads the repository's own `.editorconfig`; it is red when a file would change and tells the author to run `dotnet format <target>`. No workflow calls them yet: the job `csharp-format` follows in the next minor version. The commands `detect`, `run` and `publish` are unchanged. Credentials: none.
+
 ## [4.5.2] - 2026-12-05
 
 ### Fixed

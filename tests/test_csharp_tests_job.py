@@ -1233,6 +1233,180 @@ class TestPublish:
         assert "coverage.svg missing in" in capsys.readouterr().out
 
 
+# --- detect-format and format (ADR-0021) -----------------------------------------------------
+
+
+def detect_format_in(root: Path, capsys: pytest.CaptureFixture[str]) -> tuple[int, str]:
+    code = job.detect_format(job.run_command, root)
+    return code, capsys.readouterr().out
+
+
+class TestDetectFormat:
+    def test_detect_format_is_false_without_csharp(
+        self, repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        code, out = detect_format_in(repo, capsys)
+        assert (code, out.strip()) == (0, "csharp_format=false")
+
+    @pytest.mark.parametrize("name", ["App.sln", "App.slnx", "src/App/App.csproj"])
+    def test_detect_format_is_true_with_a_solution_or_project(
+        self, repo: Path, name: str, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(repo, {name: PORTABLE_PROJECT})
+        code, out = detect_format_in(repo, capsys)
+        assert (code, out.strip()) == (0, "csharp_format=true")
+
+    def test_the_format_opt_out_file_turns_off_only_the_format_check(
+        self, repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(repo, {"App.slnx": "", ".csharp-format-off": "Formatted by the vendor\nmore\n"})
+        _, out = detect_format_in(repo, capsys)
+        assert (
+            "::notice::[csharp-format] not checked: .csharp-format-off says 'Formatted by the vendor'."
+            in out
+        )
+        assert out.splitlines()[-1] == "csharp_format=false"
+        _, tests_out = detect_in(repo, capsys)
+        assert tests_out.strip() == "csharp=true"
+
+    def test_the_tests_opt_out_file_turns_off_the_format_check_without_a_message(
+        self, repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(repo, {"App.slnx": "", ".csharp-tests-off": "Not built here\n"})
+        _, out = detect_format_in(repo, capsys)
+        assert out.strip() == "csharp_format=false"
+
+    def test_a_format_opt_out_without_csharp_says_nothing(
+        self, repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(repo, {".csharp-format-off": "why\n"})
+        _, out = detect_format_in(repo, capsys)
+        assert out.strip() == "csharp_format=false"
+
+    def test_detect_format_repeats_no_warning_of_detect(
+        self, repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(repo, {"src/App/App.csproj": WINDOWS_PROJECT})
+        _, out = detect_format_in(repo, capsys)
+        assert out.strip() == "csharp_format=false"
+
+    def test_detect_format_appends_to_github_output(
+        self,
+        repo: Path,
+        tmp_path: Path,
+        capsys: pytest.CaptureFixture[str],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        output = write(tmp_path, "output.txt", "csharp=true\n")
+        monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+        track(repo, {"App.slnx": ""})
+        detect_format_in(repo, capsys)
+        assert output.read_bytes() == b"csharp=true\ncsharp_format=true\n"
+
+    def test_detect_format_never_fails_outside_a_repository(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        plain = tmp_path / "plain"
+        plain.mkdir()
+        code, out = detect_format_in(plain, capsys)
+        assert (code, out.strip()) == (0, "csharp_format=false")
+
+
+class FormatRunner(FakeRunner):
+    """Stands in for curl, bash and dotnet; dotnet format ends with format_code."""
+
+    def __init__(self, format_code: int = 0, failing: str = "") -> None:
+        super().__init__(failing=failing)
+        self.format_code = format_code
+
+    def __call__(
+        self,
+        command: Sequence[str],
+        *,
+        cwd: Path | None = None,
+        env: Mapping[str, str] | None = None,
+        capture: bool = False,
+    ) -> object:
+        result = super().__call__(command, cwd=cwd, env=env, capture=capture)
+        if command[1:2] == ["format"] and not self.failing:
+            return job.CommandResult(self.format_code)
+        return result
+
+
+class TestFormat:
+    def test_format_installs_the_pinned_sdk_and_checks_the_target(
+        self, csharp_repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        runner = FormatRunner()
+        assert job.main(["format"], runner) == 0
+        work = tmp_path / "runner-temp" / "csharp-tests"
+        assert runner.command("bash")[2:] == [
+            "--version", "10.0.401", "--install-dir", str(work / "dotnet"), "--no-path",
+        ]  # fmt: skip
+        assert runner.command("dotnet") == [
+            str(work / "dotnet" / "dotnet"), "format", "Calc.slnx", "--verify-no-changes",
+        ]  # fmt: skip
+        environment = runner.environment("format")
+        assert environment["DOTNET_ROOT"] == str(work / "dotnet")
+        out = capsys.readouterr().out
+        assert "Checking the formatting of Calc.slnx with the .NET SDK 10.0.401." in out
+        assert "::notice::[csharp-format] 'Calc.slnx' is formatted as its .editorconfig asks." in out
+
+    def test_format_installs_no_runtime_and_no_coverage_tool(self, csharp_repo: Path) -> None:
+        track(
+            csharp_repo,
+            {"global.json": '{"sdk": {"version": "11.0.100"}}', "src/Old/Old.csproj": PORTABLE_PROJECT},
+        )
+        runner = FormatRunner()
+        assert job.main(["format"], runner) == 0
+        programs = [Path(command[0]).name for command, _ in runner.calls]
+        assert programs == ["curl", "bash", "dotnet"]
+        assert runner.command("bash")[3] == "11.0.100"
+
+    def test_format_uses_the_configured_target(self, csharp_repo: Path) -> None:
+        track(csharp_repo, {".csharp-tests-project": "src/Calc/Calc.csproj\n"})
+        runner = FormatRunner()
+        assert job.main(["format"], runner) == 0
+        assert runner.command("dotnet")[2] == "src/Calc/Calc.csproj"
+
+    def test_unformatted_code_is_red_and_says_what_to_run(
+        self, csharp_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        assert job.main(["format"], FormatRunner(format_code=2)) == 1
+        out = capsys.readouterr().out
+        assert (
+            "::error::[csharp-format] 'Calc.slnx' is not formatted as its .editorconfig asks "
+            "(exit code 2); the files and lines are in the output above. Run "
+            "'dotnet format Calc.slnx' and commit the result."
+        ) in out
+        assert "is formatted as" not in out
+
+    def test_a_failed_sdk_install_is_red(
+        self, csharp_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        runner = FormatRunner(failing="bash")
+        assert job.main(["format"], runner) == 1
+        assert "::error::[csharp-format]" in capsys.readouterr().out
+        assert not any(command[1:2] == ["format"] for command, _ in runner.calls)
+
+    def test_no_single_target_is_red_and_names_the_candidates(
+        self, csharp_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(csharp_repo, {"Other.slnx": "<Solution />\n"})
+        assert job.main(["format"], FormatRunner()) == 1
+        out = capsys.readouterr().out
+        assert "::error::[csharp-format] no single solution or project to test" in out
+
+    def test_the_format_command_line_holds_no_token(
+        self, csharp_repo: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("GITHUB_TOKEN", "secret-value-1234")
+        runner = FormatRunner()
+        assert job.main(["format"], runner) == 0
+        for command, _ in runner.calls:
+            assert not any("secret-value-1234" in part for part in command)
+
+
 # --- entry point ----------------------------------------------------------------------------
 
 
@@ -1243,7 +1417,8 @@ def test_a_wrong_subcommand_is_a_configuration_error(
     assert job.main(argv) == 1
     assert (
         capsys.readouterr().out.strip()
-        == "::error::[configuration] usage: csharp_tests_job.py detect|run|publish"
+        == "::error::[configuration] usage: csharp_tests_job.py "
+        "detect|run|publish|detect-format|format"
     )
 
 
