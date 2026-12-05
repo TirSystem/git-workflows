@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-028 rows follow ADR-0020: two jobs, `csharp-tests` and `csharp-coverage`, and the branch `coverage` instead of `badges` (S01, 2026-12-05, after task 1); issues #446 to #452 (MIL-028 task 6); Go in RC-136 | [131d76a] |
-| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-029 added (a C# format check in the scoped CI, S01 asked in chat on 2026-12-05): assumption, gateway row, Gantt, scope, dependency and risk; Go in RC-139 | [bfdd98d] |
+| 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-029 added (a C# format check in the scoped CI, S01 asked in chat on 2026-12-05): assumption, gateway row, Gantt, scope, dependency and risk; Go in RC-139 | [bfdd98d] |
+| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-029 rows follow ADR-0021 and task 1: two minor releases, no repository turned red; issues #467 to #473 (MIL-029 task 6); Go in RC-141 | [09fd92f] |
 
 ---
 
@@ -76,7 +76,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 | The English comments check is a job of the scoped CI | [MIL-026] | 2026-12-02 to 2026-12-11 | 2026-12-11 | S05 | None (technical tasks) | A job `english-comments` in `ci.yml` after `secret-scan`, report-only, with a file to opt out, one script shared with the reusable workflow, released as two minor versions (the script, then the job) | Not created yet (the sync runs after acceptance) |
 | Every published wiki has the framework footer | [MIL-027] | 2026-12-04 to 2026-12-11 | 2026-12-11 | S05 | None (technical tasks) | The job `publish-wiki` publishes the framework footer as the page `_Footer` where a repository has none, ADR-0013 amended, released as the next minor | Not created yet (the sync runs after acceptance) |
 | A C# repository is built and tested by the scoped CI | [MIL-028] | 2026-12-05 to 2026-12-18 | 2026-12-18 | S05 | None (technical tasks) | The jobs `csharp-tests` (read-only) and `csharp-coverage` in `ci.yml` after `secret-scan` that run only in a C# repository, fail on a failed build or test, and on a push to `main` keep the coverage on the branch `coverage`; ADR-0020; released as two minor versions (the script, then the jobs) | #446 to #452 |
-| A C# repository's formatting is checked by the scoped CI | [MIL-029] | 2026-12-05 to 2026-12-18 | 2026-12-18 | S05 | None (technical tasks) | The job `csharp-format` (read-only) in `ci.yml` after `secret-scan` that runs only in a C# repository and fails when `dotnet format --verify-no-changes` would change a file; the opt-out file `.csharp-format-off`; an ADR; released in two steps (the script, then the job) | Not created yet (the sync runs after acceptance) |
+| A C# repository's formatting is checked by the scoped CI | [MIL-029] | 2026-12-05 to 2026-12-18 | 2026-12-18 | S05 | None (technical tasks) | The job `csharp-format` (read-only) in `ci.yml` after `secret-scan` that runs only in a C# repository and fails when `dotnet format --verify-no-changes` would change a file; the opt-out file `.csharp-format-off`; ADR-0021; released as two minor versions (the script in 4.6.0, then the job) | #467 to #473 |
 
 ```plantuml
 @startgantt
@@ -226,7 +226,7 @@ A No-Go moves every later window by the rework time of the failed milestone.
 | A scoped English comments job fails the `CI` of every repository on its first non-English comment, or runs twice where a repository still calls the reusable workflow (MIL-026) | Every pull request in the organisation turns red, or gets two comments | The job reports and ends green until a later milestone makes it block; tasks 1 and 2 list the callers and find out whether one comment or two is written; a repository opts out with a file. |
 | The footer changes every wiki of the organisation at its next publish, or the instance does not show a `_Footer` page or strips its HTML (MIL-027) | A repository gets a footer it did not want, or a footer without its links | Task 1 finds out how the instance shows the page before the script changes; a repository's own `_Footer.md` wins over the default. |
 | The job runs in every repository and is required by the pattern `TirSystem/git-workflows: *`, so a wrong detection or a slow SDK install blocks or delays merges everywhere (MIL-028) | Pull requests in repositories that are not C# are blocked or slowed | Task 1 finds out how a skipped job counts for the required pattern; the job ends at once where there is no C# project or there is `.csharp-tests-off`; a repository that is not C# is read back in task 7. |
-| The format check turns red every C# repository whose code is not formatted by its own `.editorconfig` (MIL-029) | Pull requests in those repositories are blocked until the code is formatted | Task 1 lists the repositories it would turn red before the job is released; they are fixed or opted out with `.csharp-format-off` first, or the release is a major one (decision 4). |
+| The format check turns red every C# repository whose code is not formatted by its own `.editorconfig` (MIL-029) | Pull requests in those repositories are blocked until the code is formatted | Task 1 lists the repositories it would turn red before the job is released; they are fixed or opted out with `.csharp-format-off` first, or the release is a major one (decision 4). Task 1 found none on 2026-12-05 (ADR-0021). |
 
 ## Open Issues
 
@@ -441,5 +441,5 @@ no tests, no release process.
 [d4901e0]: https://git.tirsystem.com/TirSystem/git-workflows/commit/d4901e026d9fdf0c3a9fb86f46a59bf1f73dc53b
 [4b2740b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4b2740be3c5e85626bda44e1dd1e66d390133c01
 [c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231
-[131d76a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/131d76a21fb8cd24435d407f3027259dc6ffb688
 [bfdd98d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bfdd98d6fffc30136a9bb6a307312a5252540953
+[09fd92f]: https://git.tirsystem.com/TirSystem/git-workflows/commit/09fd92f01fa0a7e27df03ce9373efb820baeb19c

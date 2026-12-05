@@ -33,6 +33,8 @@ jobs:
     outputs:
       # "true" in a C# repository; csharp-tests runs only then (ADR-0020)
       csharp: ${{ steps.csharp.outputs.csharp }}
+      # "true" in a C# repository without .csharp-format-off; csharp-format runs only then (ADR-0021)
+      csharp_format: ${{ steps.csharp-format.outputs.csharp_format }}
     steps:
       - name: Check out the repository with its history
         uses: actions/checkout@v4.2.2
@@ -55,6 +57,10 @@ jobs:
       - name: Find out whether the repository is a C# project
         id: csharp
         run: python3 shared-scripts/tools/csharp_tests_job.py detect
+
+      - name: Find out whether its C# formatting is checked
+        id: csharp-format
+        run: python3 shared-scripts/tools/csharp_tests_job.py detect-format
 
   validate:
     name: validate
@@ -228,3 +234,26 @@ jobs:
 
       - name: Commit the coverage to the branch coverage
         run: python3 shared-scripts/tools/csharp_tests_job.py publish
+
+  csharp-format:
+    name: csharp-format
+    needs: secret-scan
+    # Only in a C# repository without .csharp-format-off; everywhere else the job is skipped.
+    if: ${{ needs.secret-scan.outputs.csharp_format == 'true' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4.2.2
+
+      - name: Fetch the shared script
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: TirSystem/git-workflows
+          ref: v4
+          path: shared-scripts
+
+      - name: Check the formatting with dotnet format
+        run: python3 shared-scripts/tools/csharp_tests_job.py format

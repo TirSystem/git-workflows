@@ -13,7 +13,7 @@ A collection of reusable Gitea Actions workflows for DevOps professionals and so
 
 This repository is the central collection of reusable automation for TirSystem repositories. The primary repository lives at `git.tirsystem.com` (Gitea) and is push-mirrored to GitHub.
 
-It contains eight workflows: the scoped `CI` (a credential scan first, then the validation of the workflow files, an OpenGrep scan, the changelog check, a report of the comments that are not in English and, in a C# repository, the build and tests with coverage) and the scoped `CD` (the release, the publishing of accepted milestones, the wiki pages and the description and topics of the GitHub mirror, each only for its own paths), the reusable shared quality checks for Python and shell, for C and C++ and for C#, code metrics and coverage badges, a check that comments are in English, and the repository's own validation. They are listed with their purpose and a diagram under [Workflows](#workflows).
+It contains eight workflows: the scoped `CI` (a credential scan first, then the validation of the workflow files, an OpenGrep scan, the changelog check, a report of the comments that are not in English and, in a C# repository, the build and tests with coverage and the format check) and the scoped `CD` (the release, the publishing of accepted milestones, the wiki pages and the description and topics of the GitHub mirror, each only for its own paths), the reusable shared quality checks for Python and shell, for C and C++ and for C#, code metrics and coverage badges, a check that comments are in English, and the repository's own validation. They are listed with their purpose and a diagram under [Workflows](#workflows).
 
 
 ## Workflows
@@ -24,7 +24,7 @@ Eight workflows live in this repository. A **scoped** workflow is delivered by t
 
 | Workflow | File | Kind | Starts on | Purpose |
 | --- | --- | --- | --- | --- |
-| CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push to `main`, manual | The checking half of the pipeline: `secret-scan` first (Gitleaks, a finding fails the run and skips the rest), then `validate`, `opengrep`, `release-check` and, on a pull request, `english-comments` (report-only) side by side; in a C# repository `csharp-tests` builds and tests with coverage, and on a push to `main` `csharp-coverage` commits the result to the branch `coverage` (ADR-0020); the statuses are `CI / <job> (<event>)`. They replace the six scoped workflows of the versions before 4.0.0 (ADR-0019) |
+| CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push to `main`, manual | The checking half of the pipeline: `secret-scan` first (Gitleaks, a finding fails the run and skips the rest), then `validate`, `opengrep`, `release-check` and, on a pull request, `english-comments` (report-only) side by side; in a C# repository `csharp-tests` builds and tests with coverage, and on a push to `main` `csharp-coverage` commits the result to the branch `coverage` (ADR-0020), and `csharp-format` checks the formatting with `dotnet format` (ADR-0021); the statuses are `CI / <job> (<event>)`. They replace the six scoped workflows of the versions before 4.0.0 (ADR-0019) |
 | CD | [`cd.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/cd.yml) | Scoped | push to `main`, manual (the milestone sync is a dry run by default) | The publishing half of the pipeline: `changes` reads the paths of the push, `wait-for-ci` waits for the four `CI` statuses of the commit, then `release`, `sync-milestones`, `publish-wiki` and `sync-metadata` run for their own paths. The statuses are `CD / <job> (<event>)`. They replace the six scoped workflows of the versions before 4.0.0 (ADR-0019) |
 | Quality checks | [`quality-checks.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks.yml) | Reusable (`workflow_call`) | a call from another repository | Runs ruff, mypy, shellcheck and shfmt on the tracked files and changes nothing |
 | Quality checks C++ | [`quality-checks-cpp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-cpp.yml) | Reusable (`workflow_call`) | a call from another repository | Runs clang-format and clang-tidy at exact versions on the tracked C and C++ files and changes nothing |
@@ -263,6 +263,14 @@ Two more jobs build and test a C# repository with coverage, with no caller and n
 
 The statuses are `CI / csharp-tests` and `CI / csharp-coverage`, each with the event in brackets; `CD` does not wait for them. A repository opts out with `.csharp-tests-off`, whose first line gives the reason.
 
+#### C# format check
+
+A third job checks that the C# code is formatted as the repository's own `.editorconfig` asks, with no caller ([ADR-0021](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0021-csharp-format-in-ci.md), MIL-029). A second step of `secret-scan` finds out whether it runs: in a C# project as above, unless the root has `.csharp-format-off`, whose first line gives the reason; `.csharp-tests-off` turns off both checks.
+
+- `csharp-format` runs on every pull request and every push to `main`, after `secret-scan` and beside `csharp-tests`, with `contents: read`. It checks the same target as `csharp-tests` with the exact .NET SDK of `global.json` (else 10.0.401) and runs `dotnet format <target> --verify-no-changes`. A file that would change makes it red; the log names the file and the line, and the fix is to run `dotnet format <target>` and commit the result. It builds nothing: the build is in `csharp-tests`.
+
+The status is `CI / csharp-format`, with the event in brackets; it is `skipped` where the job does not run, and `CD` does not wait for it. A repository that runs `dotnet format` in a workflow of its own can drop that step.
+
 #### Workflow
 
 ```plantuml
@@ -274,7 +282,7 @@ autonumber
 actor "Pull request or push\nto main" as Event
 participant "Gitea Actions\nsecret-scan" as Scan
 participant "Gitea Actions\nvalidate, opengrep,\nrelease-check,\nenglish-comments" as Checks
-participant "Gitea Actions\ncsharp-tests,\ncsharp-coverage" as CSharp
+participant "Gitea Actions\ncsharp-tests,\ncsharp-coverage,\ncsharp-format" as CSharp
 
 Event -> Scan: Start in every repository
 activate Scan
@@ -292,10 +300,11 @@ else no credential
     Scan -> CSharp: Build and test with coverage (read-only token)
     activate CSharp
     CSharp -> CSharp: on a push to main, csharp-coverage commits\nthe coverage to the branch coverage
-    CSharp --> Event: red on a failed build or test
+    CSharp -> CSharp: csharp-format runs dotnet format --verify-no-changes\n(skipped with .csharp-format-off)
+    CSharp --> Event: red on a failed build or test,\nor on a file dotnet format would change
     deactivate CSharp
   else any other repository
-    note right of CSharp: both jobs are skipped
+    note right of CSharp: the three jobs are skipped
   end
 end
 
