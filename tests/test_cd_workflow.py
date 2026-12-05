@@ -74,7 +74,7 @@ def test_cd_script_does_not_wait_for_the_pull_request_only_english_comments_job(
 
 def test_cd_script_does_not_wait_for_the_csharp_jobs_that_run_only_in_a_csharp_repository() -> None:
     jobs = load_workflow(CI_WORKFLOW)["jobs"]
-    for key in ("csharp-tests", "csharp-coverage"):
+    for key in ("csharp-tests", "csharp-coverage", "csharp-format"):
         assert runs_only_in_some_repositories(jobs, key)
         assert jobs[key]["name"] not in cd.CI_JOBS
 

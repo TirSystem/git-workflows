@@ -695,6 +695,7 @@ def test_own_ci_workflow_has_the_documented_shape() -> None:
         "english-comments",
         "csharp-tests",
         "csharp-coverage",
+        "csharp-format",
     ]
     job = document["jobs"]["validate"]
     assert job["needs"] == "secret-scan"
@@ -732,9 +733,14 @@ def test_own_ci_workflow_job_names_have_no_space() -> None:
 def test_own_ci_secret_scan_detects_csharp_with_a_read_only_token() -> None:
     job = load_workflow(CI_WORKFLOW)["jobs"]["secret-scan"]
     assert job["permissions"] == {"contents": "read"}
-    assert job["outputs"] == {"csharp": "${{ steps.csharp.outputs.csharp }}"}
+    assert job["outputs"] == {
+        "csharp": "${{ steps.csharp.outputs.csharp }}",
+        "csharp_format": "${{ steps.csharp-format.outputs.csharp_format }}",
+    }
     detect = [step for step in job["steps"] if step.get("id") == "csharp"]
     assert [step["run"] for step in detect] == [f"{CSHARP_SCRIPT} detect"]
+    detect_format = [step for step in job["steps"] if step.get("id") == "csharp-format"]
+    assert [step["run"] for step in detect_format] == [f"{CSHARP_SCRIPT} detect-format"]
 
 
 def test_own_ci_csharp_tests_runs_only_in_a_csharp_repository_with_a_read_only_token() -> None:
@@ -748,6 +754,17 @@ def test_own_ci_csharp_tests_runs_only_in_a_csharp_repository_with_a_read_only_t
     uploads = [step for step in job["steps"] if str(step.get("uses", "")).startswith("actions/upload-artifact@")]
     assert len(uploads) == 1
     assert PUSH_TO_MAIN in uploads[0]["if"]
+
+
+def test_own_ci_csharp_format_runs_only_where_formatting_is_checked_with_a_read_only_token() -> None:
+    job = load_workflow(CI_WORKFLOW)["jobs"]["csharp-format"]
+    assert job["needs"] == "secret-scan"
+    assert "needs.secret-scan.outputs.csharp_format == 'true'" in job["if"]
+    assert job["permissions"] == {"contents": "read"}
+    assert "secrets." not in str(job)
+    assert shared_script_refs_of(job) == [("TirSystem/git-workflows", "v4")]
+    assert commands_of(job) == [f"{CSHARP_SCRIPT} format"]
+    assert not [step for step in job["steps"] if "upload-artifact" in str(step.get("uses", ""))]
 
 
 def test_own_ci_csharp_coverage_only_publishes_on_a_push_to_main() -> None:
