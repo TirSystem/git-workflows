@@ -805,6 +805,126 @@ class TestRun:
         coverage = job.Coverage(1, 1, 100, (job.PackageCoverage("A|B", 1, 1),))
         assert "| A\\|B | 1 | 1 | 100% |" in job.summary_markdown(coverage)
 
+    def test_a_second_run_with_the_packages_in_another_order_gives_the_same_bytes(
+        self, csharp_repo: Path, tmp_path: Path
+    ) -> None:
+        assert job.main(["run"], FakeRunner()) == 0
+        first = {
+            name: (output_dir(tmp_path) / name).read_bytes()
+            for name in job.COVERAGE_FILES
+        }
+        head, rest = REPORT.split('    <package name="Calc" ', 1)
+        calc, format_and_tail = rest.split('    <package name="Calc.Format" ', 1)
+        format_block, tail = format_and_tail.split("  </packages>\n", 1)
+        swapped = (
+            head
+            + '    <package name="Calc.Format" ' + format_block
+            + '    <package name="Calc" ' + calc
+            + "  </packages>\n" + tail
+        ).replace("1764950400", "1764999999")  # fmt: skip
+        assert swapped != REPORT
+        assert job.main(["run"], FakeRunner(report=swapped)) == 0
+        assert {
+            name: (output_dir(tmp_path) / name).read_bytes()
+            for name in job.COVERAGE_FILES
+        } == first
+
+
+def package_block(name: str, hits: int = 1) -> str:
+    return (
+        f'    <package name="{name}" line-rate="1">\n'
+        "      <classes>\n"
+        f'        <class name="{name}.Type" filename="src/{name}/Type.cs" line-rate="1">\n'
+        f'          <lines><line number="1" hits="{hits}" /></lines>\n'
+        "        </class>\n"
+        "      </classes>\n"
+        "    </package>\n"
+    )
+
+
+def cobertura(packages: Sequence[str], timestamp: str = "1764950400") -> bytes:
+    """A Cobertura report laid out as dotnet-coverage writes it, with the given blocks."""
+    return (
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        f'<coverage line-rate="1" branch-rate="1" version="1.9" timestamp="{timestamp}" '
+        f'lines-covered="{len(packages)}" lines-valid="{len(packages)}">\n'
+        "  <packages>\n" + "".join(packages) + "  </packages>\n"
+        "</coverage>\n"
+    ).encode("utf-8")
+
+
+# the order of two runs of one commit in a real repository (the test projects run in parallel)
+FIRST_RUN_ORDER = (
+    "Domain",
+    "Application",
+    "TestSupport",
+    "Infrastructure",
+    "repofoundry",
+)
+SECOND_RUN_ORDER = (
+    "Domain",
+    "Application",
+    "Infrastructure",
+    "TestSupport",
+    "repofoundry",
+)
+
+
+class TestNormalizedReport:
+    def test_reports_differing_in_package_order_and_timestamp_give_the_same_bytes(
+        self,
+    ) -> None:
+        first = cobertura([package_block(name) for name in FIRST_RUN_ORDER], "1")
+        second = cobertura([package_block(name) for name in SECOND_RUN_ORDER], "2")
+        assert job.normalized_report(first) == job.normalized_report(second)
+
+    def test_the_packages_come_out_in_order_of_name_and_nothing_else_changes(
+        self,
+    ) -> None:
+        report = cobertura([package_block(name) for name in FIRST_RUN_ORDER])
+        expected = cobertura(
+            [package_block(name) for name in sorted(FIRST_RUN_ORDER)], "0"
+        )
+        assert job.normalized_report(report) == expected
+
+    def test_a_report_with_one_package_changes_only_its_timestamp(self) -> None:
+        report = cobertura([package_block("Calc")])
+        assert job.normalized_report(report) == cobertura([package_block("Calc")], "0")
+
+    @pytest.mark.parametrize(
+        "packages",
+        ["", "  <packages />\n", "  <packages></packages>\n", "  <packages>\n  </packages>\n"],
+    )  # fmt: skip
+    def test_a_report_without_packages_changes_only_its_timestamp(
+        self, packages: str
+    ) -> None:
+        report = f'<coverage timestamp="7" lines-covered="0" lines-valid="0">\n{packages}</coverage>\n'
+        assert job.normalized_report(report.encode("utf-8")) == report.replace(
+            'timestamp="7"', 'timestamp="0"'
+        ).encode("utf-8")
+
+    def test_packages_with_the_same_name_keep_their_order(self) -> None:
+        blocks = [package_block("B"), package_block("A", 1), package_block("A", 2)]
+        expected = [blocks[1], blocks[2], blocks[0]]
+        assert job.normalized_report(cobertura(blocks)) == cobertura(expected, "0")
+
+    def test_a_self_closing_package_is_sorted_with_the_others(self) -> None:
+        empty = '    <package name="A" line-rate="1" />\n'
+        report = cobertura([package_block("B"), empty])
+        assert job.normalized_report(report) == cobertura(
+            [empty, package_block("B")], "0"
+        )
+
+    def test_the_normalized_report_is_still_read_as_before(
+        self, tmp_path: Path
+    ) -> None:
+        report = cobertura([package_block(name) for name in FIRST_RUN_ORDER])
+        original = write(tmp_path, "original.xml", report.decode("utf-8"))
+        normalized = tmp_path / "normalized.xml"
+        normalized.write_bytes(job.normalized_report(report))
+        assert job.read_report(normalized) == job.read_report(original)
+        assert badges.read_coverage(normalized) == badges.read_coverage(original)
+
 
 def runtime_repo(csharp_repo: Path) -> Path:
     """The C# repository pinned to SDK 11 with net10.0 and net9.0 projects."""
