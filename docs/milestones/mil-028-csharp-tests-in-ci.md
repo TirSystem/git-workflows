@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | MIL-028 |
-| CrossReference | [BC-001], [US-001], [MIL-021], [MIL-026], [ADR-0010], [ADR-0019], [ADR-0020], [RC-134] |
+| CrossReference | [BC-001], [US-001], [MIL-021], [MIL-026], [ADR-0010], [ADR-0019], [ADR-0020], [RC-134], [RC-137], [RC-138], [RC-142] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: a C# build-and-test job with coverage in the scoped CI, run only in a C# repository, the result kept on the branch `badges` (S01 asked in chat on 2026-12-05); decisions 1 to 4 as recommended; Go in RC-133 | [973ae54] |
-| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 1; decision 1 changed by S01 to the branch `coverage`; the result committed by a second job, `csharp-coverage`, so a pull request runs with a read-only token; Go in RC-134 | [5c9be06] |
+| 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | S01 | Evidence of task 1; decision 1 changed by S01 to the branch `coverage`; the result committed by a second job, `csharp-coverage`, so a pull request runs with a read-only token; Go in RC-134 | [5c9be06] |
+| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 7: the releases 4.5.0 to 4.5.2, the read-back in two C# repositories, one that is not and one with the opt-out file; two defects fixed on the way (RC-137, RC-138); Go in RC-142 | pending |
 
 ---
 
@@ -149,6 +149,34 @@ nothing, because both jobs are skipped. The probe branches `probe-csharp-tests` 
 `probe-csharp-badges` stay in `TirSystem/repo-foundry` until S01 deletes them (deleting a branch is
 S01's step).
 
+## Evidence of task 7
+
+Read back on 2026-12-05 through the API of `git.tirsystem.com`. The branch named `badges` in
+criterion 8 and task 7 is the branch `coverage`, after decision 1 changed (Version History, RC-134).
+
+| What | What the host showed |
+| --- | --- |
+| The releases | 4.5.0 (`112bba8`) records the jobs; 4.5.1 (`afff6e5`) and 4.5.2 (`e7f0fc6`) hold the two fixes below; each has its tag and release page, made by CD's `release` job on the merge of its changelog cut. `v4` moved with each and is now at `9f2d172` (4.6.0, MIL-029). The release job of the 4.5.2 cut (`b21e9b8`, run 11812) released nothing because `main` had moved on; the later run released 4.5.2 from `e7f0fc6`, so 4.5.2 also holds the first MIL-029 commands, which no job called yet |
+| A repository that is not C# | `TirSystem/git-workflows` `main` `6dedca4`: `csharp-tests` and `csharp-coverage` `skipped` |
+| The opt-out file (criterion 3) | `TirSystem/repo-foundry` pull request 297, a branch that only adds `.csharp-tests-off` (run 11839): `csharp-tests`, `csharp-coverage` and `csharp-format` `skipped`, combined state `success`, mergeable; closed without merging |
+| A C# repository, pull request (criteria 4 and 5) | `TirSystem/website-shop-tirsystem-com` pull request 48 (job 17230): SDK 10.0.404, 79 tests (74 passed, 5 skipped), line coverage 245 of 249 (98 %). `TirSystem/repo-foundry` pull request 296 (run 11785, job 17323): SDK 11.0.100 from its `global.json`, runtimes 10.0.15, 666 tests passed, line coverage 4419 of 4999 (88 %); `csharp-coverage` `skipped`; the token shows only as `***` in the log. Both read-back pull requests (48 and 295) were closed without merging |
+| A C# repository, push to `main` (criterion 5) | `TirSystem/repo-foundry` after pull request 296 merged (`54b834b`, run 11787): `csharp-coverage` created the branch `coverage` with `coverage.xml`, `coverage.md` and `coverage.svg` (`1e4d9bc`). Run again with `v4` at 4.6.0 (attempt 4, job 17565): "Coverage is current; nothing to commit.", the branch unchanged at `2a73777` |
+
+Two defects were found and fixed on the way, each with its own review:
+
+1. A repository that pins an SDK of a newer major than its target frameworks (SDK 11.0.100 for
+   `net10.0`) built, but every test host stopped with "You must install or update .NET". The script
+   now installs the runtimes of the target frameworks (ADR-0020 step 2, RC-137, release 4.5.1).
+2. A second run with the same coverage committed again (`03d80a8`): the Cobertura report lists its
+   packages in the order the test projects finish. The script now sorts them by name (ADR-0020 step
+   6, RC-138, release 4.5.2). The first run with the fix committed the sorted report once (`2a73777`,
+   attempt 3); the next committed nothing.
+
+The badge URL `https://git.tirsystem.com/OWNER/REPO/raw/branch/coverage/coverage.svg` needs a
+signed-in reader on a private repository such as `repo-foundry` (HTTP 404 without one). The branches
+`csharp-tests-readback` (repo-foundry and website-shop) and `csharp-tests-off-readback`
+(repo-foundry) stay until S01 deletes them.
+
 ---
 
 [BC-001]: ../business-case.md
@@ -160,5 +188,7 @@ S01's step).
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
 [RC-134]: ../sqa/reviews/rc-134-adr-0020-mil-028.md
-[973ae54]: https://git.tirsystem.com/TirSystem/git-workflows/commit/973ae54507bf2930054a4009117e4d29ee5d65b2
+[RC-137]: ../sqa/reviews/rc-137-mil-028-runtimes-fix.md
+[RC-138]: ../sqa/reviews/rc-138-mil-028-report-order-fix.md
+[RC-142]: ../sqa/reviews/rc-142-mil-028-task-7.md
 [5c9be06]: https://git.tirsystem.com/TirSystem/git-workflows/commit/5c9be064f831138ea227839934198e8efccda1ac
