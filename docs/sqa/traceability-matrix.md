@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-05 | Proposed | Jens Tirsvad Nielsen | S01 | Added RC-137 (the runtimes fix of the C# tests job); ADR-0020 and MIL-028 rows updated | [4a00b36] |
-| 2026-12-05 | Proposed | Jens Tirsvad Nielsen | S01 | Added MIL-029 and RC-138 (MIL-029 and its Project Plan rows); BC-001 and PP-001 rows updated | pending |
+| 2026-12-05 | Proposed | Jens Tirsvad Nielsen | S01 | Added MIL-029 and RC-138 (MIL-029 and its Project Plan rows); BC-001 and PP-001 rows updated | [bfdd98d] |
 
 ---
 
@@ -427,3 +427,4 @@ updated whenever an artifact instance is created or reviewed.
 [e9b782d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e9b782dc0bc3984c66629047e00012024fd6ff93
 [51fd9cf]: https://git.tirsystem.com/TirSystem/git-workflows/commit/51fd9cf3e4b5076ea1732e3549a83e213abb74cd
 [4a00b36]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4a00b36d4787750d70008b889b7697bb5fc70ef7
+[bfdd98d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bfdd98d6fffc30136a9bb6a307312a5252540953

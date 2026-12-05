@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: a C# format check in the scoped CI, run only in a C# repository (S01 asked in chat on 2026-12-05); decisions 1 to 4 as recommended, accepted by S01 in chat on 2026-12-05; Go in RC-138 | pending |
+| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: a C# format check in the scoped CI, run only in a C# repository (S01 asked in chat on 2026-12-05); decisions 1 to 4 as recommended, accepted by S01 in chat on 2026-12-05; Go in RC-138 | [bfdd98d] |
 
 ---
 
@@ -133,3 +133,4 @@ decision is 2026-12-26 ([PP-001]).
 [MIL-028]: ./mil-028-csharp-tests-in-ci.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
+[bfdd98d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bfdd98d6fffc30136a9bb6a307312a5252540953
