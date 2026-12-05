@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; the plan accepted by S01 in chat on 2026-12-06 with the recommended decisions | pending |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; the plan accepted by S01 in chat on 2026-12-06 with the recommended decisions | [c365448] |
 
 ---
 
@@ -51,3 +51,4 @@ None: no criterion fails and the verdict has no condition.
 [RC-143]: ./rc-143-mil-030-031-032-pp-001.md
 [PP-001]: ../../project-plan.md
 [QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md
+[c365448]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c365448a694f689d3933f983b70337b2d2a0d8ab
