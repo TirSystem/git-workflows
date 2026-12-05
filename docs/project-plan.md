@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | PP-001 |
-| CrossReference | [BC-001], [SA-001], [ADR-0002], [US-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-016], [MIL-017], [MIL-018], [MIL-019], [MIL-020], [MIL-021], [MIL-022], [MIL-023], [MIL-024], [MIL-025], [MIL-026], [MIL-027], [MIL-028], [RC-105], [RC-112], [RC-108], [RC-096], [RC-090], [RC-118], [RC-125], [RC-128] |
+| CrossReference | [BC-001], [SA-001], [ADR-0002], [US-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-016], [MIL-017], [MIL-018], [MIL-019], [MIL-020], [MIL-021], [MIL-022], [MIL-023], [MIL-024], [MIL-025], [MIL-026], [MIL-027], [MIL-028], [MIL-029], [RC-105], [RC-112], [RC-108], [RC-096], [RC-090], [RC-118], [RC-125], [RC-128] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-028 added (a C# build-and-test job with coverage in the scoped CI, S01 asked in chat on 2026-12-05): assumption, gateway row, Gantt, scope, dependency and risk; Go in RC-133 | [973ae54] |
-| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-028 rows follow ADR-0020: two jobs, `csharp-tests` and `csharp-coverage`, and the branch `coverage` instead of `badges` (S01, 2026-12-05, after task 1); issues #446 to #452 (MIL-028 task 6); Go in RC-136 | [131d76a] |
+| 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-028 rows follow ADR-0020: two jobs, `csharp-tests` and `csharp-coverage`, and the branch `coverage` instead of `badges` (S01, 2026-12-05, after task 1); issues #446 to #452 (MIL-028 task 6); Go in RC-136 | [131d76a] |
+| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-029 added (a C# format check in the scoped CI, S01 asked in chat on 2026-12-05): assumption, gateway row, Gantt, scope, dependency and risk; Go in RC-139 | [bfdd98d] |
 
 ---
 
@@ -40,6 +40,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 - MIL-026 (the English comments check is a job of the scoped CI) runs from 2026-12-02 to its Target Date, 2026-12-11, proposed by the author; it moves the reusable check of MIL-013 into the CI of MIL-021 and needs release 4.0.0 of MIL-021 (delivered 2026-11-22). It traces to objectives O7 and O9. The date is inside the plan window of MIL-021; accepted by S01 in chat on 2026-12-02.
 - MIL-027 (every published wiki has the framework footer) runs from 2026-12-04 to its Target Date, 2026-12-11, proposed by the author; S01 asked for the footer in chat on 2026-12-04. It changes the script of the job `publish-wiki` of MIL-014 and needs release 4.0.0 of MIL-021 (delivered 2026-11-22), whose `cd.yml` runs that job. It traces to objective O2. The date is inside the plan window; accepted by S01 in chat on 2026-12-04.
 - MIL-028 (a C# build-and-test job with coverage in the scoped CI) runs from 2026-12-05 to its Target Date, 2026-12-18, proposed by the author; S01 asked for it in chat on 2026-12-05. It adds a job to the `ci.yml` of MIL-021 in the way of MIL-026, and needs release 4.0.0 of MIL-021 (delivered 2026-11-22) and the badge format of ADR-0010; its result is kept on its own branch `coverage` (ADR-0020). It traces to objectives O4 and O5. The date is inside the plan window; accepted by S01 in chat on 2026-12-05.
+- MIL-029 (a C# format check in the scoped CI) runs from 2026-12-05 to its Target Date, 2026-12-18, proposed by the author; S01 asked for it in chat on 2026-12-05, so that the format check of a C# repository is handled by the scoped CI. It adds the job `csharp-format` next to `csharp-tests` and reuses the script of MIL-028 (release 4.5.0). It traces to objective O4. The date is inside the plan window; accepted by S01 in chat on 2026-12-05.
 - Work on a milestone starts only after its `MIL-*` document is `Accepted`.
 - Dates were confirmed on 2026-10-10 by S01, standing in for S05 (ADR-0002).
 
@@ -75,6 +76,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 | The English comments check is a job of the scoped CI | [MIL-026] | 2026-12-02 to 2026-12-11 | 2026-12-11 | S05 | None (technical tasks) | A job `english-comments` in `ci.yml` after `secret-scan`, report-only, with a file to opt out, one script shared with the reusable workflow, released as two minor versions (the script, then the job) | Not created yet (the sync runs after acceptance) |
 | Every published wiki has the framework footer | [MIL-027] | 2026-12-04 to 2026-12-11 | 2026-12-11 | S05 | None (technical tasks) | The job `publish-wiki` publishes the framework footer as the page `_Footer` where a repository has none, ADR-0013 amended, released as the next minor | Not created yet (the sync runs after acceptance) |
 | A C# repository is built and tested by the scoped CI | [MIL-028] | 2026-12-05 to 2026-12-18 | 2026-12-18 | S05 | None (technical tasks) | The jobs `csharp-tests` (read-only) and `csharp-coverage` in `ci.yml` after `secret-scan` that run only in a C# repository, fail on a failed build or test, and on a push to `main` keep the coverage on the branch `coverage`; ADR-0020; released as two minor versions (the script, then the jobs) | #446 to #452 |
+| A C# repository's formatting is checked by the scoped CI | [MIL-029] | 2026-12-05 to 2026-12-18 | 2026-12-18 | S05 | None (technical tasks) | The job `csharp-format` (read-only) in `ci.yml` after `secret-scan` that runs only in a C# repository and fails when `dotnet format --verify-no-changes` would change a file; the opt-out file `.csharp-format-off`; an ADR; released in two steps (the script, then the job) | Not created yet (the sync runs after acceptance) |
 
 ```plantuml
 @startgantt
@@ -133,6 +135,8 @@ Project starts 2026-10-05
 [MIL-027 Go/No-Go] happens 2026-12-11
 [MIL-028 C# tests in CI] starts 2026-12-05 and ends 2026-12-18
 [MIL-028 Go/No-Go] happens 2026-12-18
+[MIL-029 C# format in CI] starts 2026-12-05 and ends 2026-12-18
+[MIL-029 Go/No-Go] happens 2026-12-18
 @endgantt
 ```
 
@@ -167,6 +171,7 @@ Project starts 2026-10-05
 | The comments of a pull request are checked for English by the scoped `CI`, with no caller file, after the credential scan | [MIL-026] |
 | Every wiki published by the scoped `CD` shows the same framework footer, and a repository can replace it | [MIL-027] |
 | Every C# repository of the organisation is built and tested on each pull request, and keeps its coverage on the branch `coverage` | [MIL-028] |
+| Every C# repository of the organisation has its formatting checked on each pull request, by its own `.editorconfig` | [MIL-029] |
 
 ## Dependencies
 
@@ -191,6 +196,7 @@ MIL-001 → MIL-002 → MIL-003 → MIL-004
                      MIL-013 + release 4.0.0 of MIL-021 → MIL-026
                      MIL-014 + release 4.0.0 of MIL-021 → MIL-027
               ADR-0010 + release 4.0.0 of MIL-021 → MIL-028
+                                release 4.5.0 of MIL-028 → MIL-029
 ```
 
 A No-Go moves every later window by the rework time of the failed milestone.
@@ -220,6 +226,7 @@ A No-Go moves every later window by the rework time of the failed milestone.
 | A scoped English comments job fails the `CI` of every repository on its first non-English comment, or runs twice where a repository still calls the reusable workflow (MIL-026) | Every pull request in the organisation turns red, or gets two comments | The job reports and ends green until a later milestone makes it block; tasks 1 and 2 list the callers and find out whether one comment or two is written; a repository opts out with a file. |
 | The footer changes every wiki of the organisation at its next publish, or the instance does not show a `_Footer` page or strips its HTML (MIL-027) | A repository gets a footer it did not want, or a footer without its links | Task 1 finds out how the instance shows the page before the script changes; a repository's own `_Footer.md` wins over the default. |
 | The job runs in every repository and is required by the pattern `TirSystem/git-workflows: *`, so a wrong detection or a slow SDK install blocks or delays merges everywhere (MIL-028) | Pull requests in repositories that are not C# are blocked or slowed | Task 1 finds out how a skipped job counts for the required pattern; the job ends at once where there is no C# project or there is `.csharp-tests-off`; a repository that is not C# is read back in task 7. |
+| The format check turns red every C# repository whose code is not formatted by its own `.editorconfig` (MIL-029) | Pull requests in those repositories are blocked until the code is formatted | Task 1 lists the repositories it would turn red before the job is released; they are fixed or opted out with `.csharp-format-off` first, or the release is a major one (decision 4). |
 
 ## Open Issues
 
@@ -412,6 +419,7 @@ no tests, no release process.
 [MIL-026]: ./milestones/mil-026-english-comments-in-ci.md
 [MIL-027]: ./milestones/mil-027-wiki-footer.md
 [MIL-028]: ./milestones/mil-028-csharp-tests-in-ci.md
+[MIL-029]: ./milestones/mil-029-csharp-format-in-ci.md
 [RC-105]: ./sqa/reviews/rc-105-mil-020-pp-001.md
 [RC-108]: ./sqa/reviews/rc-108-mil-018-window.md
 [RC-112]: ./sqa/reviews/rc-112-mil-021-pp-001.md
@@ -433,5 +441,5 @@ no tests, no release process.
 [d4901e0]: https://git.tirsystem.com/TirSystem/git-workflows/commit/d4901e026d9fdf0c3a9fb86f46a59bf1f73dc53b
 [4b2740b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4b2740be3c5e85626bda44e1dd1e66d390133c01
 [c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231
-[973ae54]: https://git.tirsystem.com/TirSystem/git-workflows/commit/973ae54507bf2930054a4009117e4d29ee5d65b2
 [131d76a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/131d76a21fb8cd24435d407f3027259dc6ffb688
+[bfdd98d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bfdd98d6fffc30136a9bb6a307312a5252540953
