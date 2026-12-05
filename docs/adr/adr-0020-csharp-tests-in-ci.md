@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Decision step 2: the runtimes of the target frameworks are installed beside the SDK, after the read-back of task 7 on `repo-foundry` (SDK 11, tests on `net10.0`); fix chosen by S01 in chat on 2026-12-05; Go in RC-137 | [4a00b36] |
-| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Decision step 6: the packages of `coverage.xml` are put in order of name, after the read-back of task 7 on `repo-foundry` (a re-run of the same push committed again); Go in RC-138 | pending |
+| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Decision step 6: the packages of `coverage.xml` are put in order of name, after the read-back of task 7 on `repo-foundry` (a re-run of the same push committed again); Go in RC-138 | [a56de40] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -173,3 +173,4 @@ Model yet, so no control or entry is named.
 [ADR-0010]: ./adr-0010-code-metrics-badges-contract.md
 [BC-001]: ../business-case.md
 [4a00b36]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4a00b36d4787750d70008b889b7697bb5fc70ef7
+[a56de40]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a56de40d4a2111ef329cfe980e187684f2d81a9f
