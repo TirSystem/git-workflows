@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: the job `csharp-format`, its command and target, the opt-out files and a minor release, after task 1 of MIL-029 found no C# repository it would turn red; Go in RC-140 | pending |
+| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: the job `csharp-format`, its command and target, the opt-out files and a minor release, after task 1 of MIL-029 found no C# repository it would turn red; Go in RC-140 | [f7ee0d4] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -133,3 +133,4 @@ version. This project has no Security Baseline or Threat Model yet, so no contro
 [ADR-0020]: ./adr-0020-csharp-tests-in-ci.md
 [ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
 [BC-001]: ../business-case.md
+[f7ee0d4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/f7ee0d417f5703ecfd2308ff7e365a7a983279dc

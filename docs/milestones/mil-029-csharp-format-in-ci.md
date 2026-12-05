@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: a C# format check in the scoped CI, run only in a C# repository (S01 asked in chat on 2026-12-05); decisions 1 to 4 as recommended, accepted by S01 in chat on 2026-12-05; Go in RC-139 | [bfdd98d] |
-| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 1: no C# repository of the organisation is turned red by the check, so decision 4 is a minor release; ADR-0021 records the decisions (task 2); Go in RC-140 | pending |
+| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 1: no C# repository of the organisation is turned red by the check, so decision 4 is a minor release; ADR-0021 records the decisions (task 2); Go in RC-140 | [f7ee0d4] |
 
 ---
 
@@ -158,3 +158,4 @@ Linux runner loads its projects as portable ones, as `csharp-tests` already does
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
 [ADR-0021]: ../adr/adr-0021-csharp-format-in-ci.md
 [bfdd98d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bfdd98d6fffc30136a9bb6a307312a5252540953
+[f7ee0d4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/f7ee0d417f5703ecfd2308ff7e365a7a983279dc

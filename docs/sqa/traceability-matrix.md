@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-05 | Proposed | Jens Tirsvad Nielsen | S01 | Added RC-138 (the package order fix of the C# coverage report); ADR-0020 and MIL-028 rows updated | [65c215c] |
-| 2026-12-05 | Proposed | Jens Tirsvad Nielsen | S01 | Added ADR-0021 and RC-140 (ADR-0021 and the task 1 evidence of MIL-029); MIL-029 row updated | pending |
+| 2026-12-05 | Proposed | Jens Tirsvad Nielsen | S01 | Added ADR-0021 and RC-140 (ADR-0021 and the task 1 evidence of MIL-029); MIL-029 row updated | [f7ee0d4] |
 
 ---
 
@@ -433,3 +433,4 @@ updated whenever an artifact instance is created or reviewed.
 [e9b782d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e9b782dc0bc3984c66629047e00012024fd6ff93
 [51fd9cf]: https://git.tirsystem.com/TirSystem/git-workflows/commit/51fd9cf3e4b5076ea1732e3549a83e213abb74cd
 [65c215c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/65c215ce4d7f8269c426fe8a07a24961f0f7dc31
+[f7ee0d4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/f7ee0d417f5703ecfd2308ff7e365a7a983279dc
