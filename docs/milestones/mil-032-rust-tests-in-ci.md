@@ -1,0 +1,119 @@
+# Rust tests with coverage in the scoped CI
+
+## Metadata
+| Key | Value |
+| --- | --- |
+| ID | MIL-032 |
+| CrossReference | [BC-001], [US-001], [MIL-021], [MIL-028], [MIL-030], [ADR-0010], [ADR-0019], [ADR-0020] |
+
+## Version History
+| Date | Status | Author | Reviewer | Change | Commit |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: a Rust test job with coverage in the scoped CI, run only in a Cargo project, in the way of MIL-028 (S01 asked in chat on 2026-12-05); decisions 1 to 5 as recommended, accepted by S01 in chat on 2026-12-06; Go in RC-143 | pending |
+
+---
+
+## Purpose
+
+Decide how the scoped `CI` (`.gitea/scoped_workflows/ci.yml`) tests a Rust repository and keeps its
+coverage, the Rust part of S01's request of 2026-12-05 (scoped test jobs for Python, C, C++ and
+Rust, as [MIL-028] made for C#).
+
+No workflow of this repository builds, lints or tests Rust today. A scan of all 138 repositories of the instance on 2026-12-06 found no repository with `Cargo.toml` in the root. The job is therefore planned to be ready for the first Rust project, and its read-back needs a scratch repository; task 1 checks it again.
+
+Five questions are S01's to decide. The author's recommendations:
+
+1. **What counts as a Rust project.** Recommendation: the root has `Cargo.toml` (a package or a
+   workspace), and no file `.rust-tests-off`.
+2. **How the job installs and runs the tests.** Recommendation: the toolchain of
+   `rust-toolchain.toml` (or `rust-toolchain`), else a pinned stable version, installed with
+   `rustup` and the `llvm-tools` component; `cargo llvm-cov` (pinned) runs `cargo test --workspace`
+   with `--locked` when `Cargo.lock` is tracked, and writes the Cobertura report.
+3. **Where the result is kept.** Recommendation: the branch `coverage`, folder `rust/`, through the
+   module [MIL-030] shares.
+4. **What blocks a merge.** Recommendation: a failed build or test makes the job red; coverage is
+   reported with no minimum. `cargo fmt` and `cargo clippy` are not part of it: they are a lint
+   milestone of their own if S01 wants one.
+5. **Minor or major release.** Recommendation: a minor release after task 1 has found which Rust
+   repositories of the instance it would turn red, and those are fixed or opted out first.
+
+The job's names have no space (`rust-tests`, `rust-coverage`; `QC-WF-001` criterion 5).
+
+## Deliverable
+
+- The decisions, recorded as an ADR: the detection, the toolchain, the coverage tool, what blocks a
+  merge, the opt-out file and the folder `rust/`.
+- A script under `tools/` that finds the Cargo project, installs the toolchain, runs the tests with
+  coverage and publishes through the shared module of [MIL-030], with offline tests.
+- The jobs `rust-tests` (read-only) and `rust-coverage` (`contents: write`, a push to `main` only) in
+  `ci.yml`, after `secret-scan`, both skipped in a repository that is not a Cargo project.
+- The README, `guides/adoption-rules.md`, the wiki pages in three languages, the project plan row and
+  the changelog.
+- Two releases, as in [MIL-028]: the script, then the jobs.
+
+Not in this milestone: `cargo fmt`, `cargo clippy`, cross-compiling, a matrix of toolchains, a
+coverage minimum, and a cache of the build between runs.
+
+## Go / No-Go Criteria
+
+| # | Criterion (objectively checkable) | Go | No-Go |
+| --- | --- | --- | --- |
+| 1 | The Rust repositories of the instance, and those the job would turn red, are known before the job is released | A list from task 1, read on 2026-12-06 or later, each with the result of the job's command and its time | The job is released without the list |
+| 2 | S01 has decided questions 1 to 5, and the ADR records the decisions | The ADR is `Accepted` with a `Go` review before the script is written | The script is written before the decision |
+| 3 | In a repository that is not a Cargo project, or has `.rust-tests-off`, the jobs install nothing and are green or skipped, and a pull request there can still be merged | A run read back on a repository that is not Rust, and offline tests of the opt-out file | The job installs a toolchain there, turns red, or blocks a merge |
+| 4 | A failed build or test makes the job red and the log names the failing test; passing tests leave it green with the line coverage in the log | Offline tests, and two runs read back on a scratch repository (one red, one green) | A failure is green, or the log names no test |
+| 5 | On a push to `main` the folder `rust/` of the branch `coverage` gets the three files, a run with the same coverage commits nothing, a pull request writes nothing and runs with a read-only token, and no token is printed | The branch read back after two pushes, and the log of a pull request run | Any of these fails |
+| 6 | Every job of `ci.yml` that existed before keeps its name, its order and its behaviour | The existing tests pass unchanged | An old test had to change |
+| 7 | The README, `guides/adoption-rules.md`, the wiki pages in three languages and the changelog describe the jobs | `python tools/build_wiki.py --check` is clean and `CI` is green | A document contradicts the behaviour |
+| 8 | Both changes are released by merging their changelog entries, and the jobs are seen working in one Cargo repository and skipped in one that is not | The tags, the release pages and the major tag, the runs and the branch `coverage` read back | A release or a run is missing |
+
+## Dependencies
+
+| Depends on | Reason |
+| --- | --- |
+| [MIL-021], release 4.0.0 (delivered 2026-11-22) | The scoped `ci.yml` and the job `secret-scan` |
+| [MIL-030], task 3 | The shared module that publishes to a folder of the branch `coverage` |
+| S01 | Decides questions 1 to 5, provides a scratch repository if task 1 finds no Rust project to read back on, and merges the changelog entries |
+| S03 | The runner: `rustup`, the toolchain and `cargo-llvm-cov` must install on it in a time a pull request can wait for |
+
+## Traceability
+
+| Business Case objective / KPI / user story | Reference |
+| --- | --- |
+| O4 (shared quality-check workflows), O5 (code metrics and coverage) | [BC-001] |
+| User stories | [US-001] (no new story: the tasks are technical) |
+
+## Ownership
+
+| Role | Stakeholder ID (SA) |
+| --- | --- |
+| Owner | S05 |
+| Approving reviewer | S01 |
+
+## Target Date
+
+2026-12-26, proposed by the author: after the shared module of [MIL-030], and the last decision of
+the plan window ([PP-001]). The Business Case sets no deadline.
+
+## Tasks
+
+| # | Task | Summary | Needs its own Use Case/User Story? | Reference |
+| --- | --- | --- | --- | --- |
+| 1 | Find the Rust repositories | List every Rust repository of the instance; for each, run the recommended install and `cargo llvm-cov` on its `main` in the runner image and record the result and the time, including the toolchain install (criterion 1). Read only. | No | |
+| 2 | Decide and record | With the list of task 1 and S01's decisions on questions 1 to 5, write the ADR; review it and wait for S01 to accept it (criterion 2). | No | |
+| 3 | Write the script | Under `tools/`, the script that finds the Cargo project, installs the toolchain, runs the tests with coverage and publishes through the shared module, with offline tests for criteria 3 to 5. | No | |
+| 4 | Release the script | The changelog entry; merging it releases a minor version; read the tag, the release page and the major tag back. | No | |
+| 5 | Add the jobs and describe them | The jobs `rust-tests` and `rust-coverage` in `ci.yml` after `secret-scan`; the README, `guides/adoption-rules.md`, the wiki pages in three languages, the project plan row and the changelog entry (criteria 6 and 7). | No | |
+| 6 | Release the jobs and read them back | Merging the changelog entry releases the second version; read the tag, the release page and the major tag back, then the jobs in one Cargo repository (a scratch one if task 1 finds none) and in one that is not, and the branch `coverage` after two pushes (criteria 5 and 8). | No | |
+
+---
+
+[BC-001]: ../business-case.md
+[US-001]: ../user-stories.md
+[PP-001]: ../project-plan.md
+[MIL-021]: ./mil-021-ci-and-cd-scoped-workflows.md
+[MIL-028]: ./mil-028-csharp-tests-in-ci.md
+[MIL-030]: ./mil-030-python-tests-in-ci.md
+[ADR-0010]: ../adr/adr-0010-code-metrics-badges-contract.md
+[ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
+[ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
