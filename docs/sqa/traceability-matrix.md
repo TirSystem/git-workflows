@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-05 | Proposed | Jens Tirsvad Nielsen | S01 | Added RC-142 (the task 7 evidence of MIL-028); MIL-028 row updated | [f19c8ac] |
-| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | S01 | Added MIL-030, MIL-031, MIL-032 and RC-143 (the plan of the scoped test jobs for Python, C and C++, and Rust); PP-001 row updated | pending |
+| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | S01 | Added MIL-030, MIL-031, MIL-032 and RC-143 (the plan of the scoped test jobs for Python, C and C++, and Rust); PP-001 row updated | [1d8ea41] |
 
 ---
 
@@ -445,3 +445,4 @@ updated whenever an artifact instance is created or reviewed.
 [e9b782d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e9b782dc0bc3984c66629047e00012024fd6ff93
 [51fd9cf]: https://git.tirsystem.com/TirSystem/git-workflows/commit/51fd9cf3e4b5076ea1732e3549a83e213abb74cd
 [f19c8ac]: https://git.tirsystem.com/TirSystem/git-workflows/commit/f19c8ac48ba2c28536d612206bd17c39f35582fd
+[1d8ea41]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1d8ea4158c0d547433d504f2c234084f97dfc9b9

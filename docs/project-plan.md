@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-029 rows follow ADR-0021 and task 1: two minor releases, no repository turned red; issues #467 to #473 (MIL-029 task 6); Go in RC-141 | [09fd92f] |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-030, MIL-031 and MIL-032 added (scoped test jobs with coverage for Python, C and C++, and Rust, S01 asked in chat on 2026-12-05): assumptions, gateway rows, Gantt, scope, dependencies and risk; accepted by S01 in chat on 2026-12-06; Go in RC-143 | pending |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-030, MIL-031 and MIL-032 added (scoped test jobs with coverage for Python, C and C++, and Rust, S01 asked in chat on 2026-12-05): assumptions, gateway rows, Gantt, scope, dependencies and risk; accepted by S01 in chat on 2026-12-06; Go in RC-143 | [1d8ea41] |
 
 ---
 
@@ -462,3 +462,4 @@ no tests, no release process.
 [4b2740b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4b2740be3c5e85626bda44e1dd1e66d390133c01
 [c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231
 [09fd92f]: https://git.tirsystem.com/TirSystem/git-workflows/commit/09fd92f01fa0a7e27df03ce9373efb820baeb19c
+[1d8ea41]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1d8ea4158c0d547433d504f2c234084f97dfc9b9

@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: a Python test job with coverage in the scoped CI, run only in a Python repository, in the way of MIL-028 (S01 asked in chat on 2026-12-05); decisions 1 to 5 as recommended, accepted by S01 in chat on 2026-12-06; Go in RC-143 | pending |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: a Python test job with coverage in the scoped CI, run only in a Python repository, in the way of MIL-028 (S01 asked in chat on 2026-12-05); decisions 1 to 5 as recommended, accepted by S01 in chat on 2026-12-06; Go in RC-143 | [1d8ea41] |
 
 ---
 
@@ -142,3 +142,4 @@ window, whose last decision is 2026-12-26 ([PP-001]).
 [ADR-0010]: ../adr/adr-0010-code-metrics-badges-contract.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
+[1d8ea41]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1d8ea4158c0d547433d504f2c234084f97dfc9b9
