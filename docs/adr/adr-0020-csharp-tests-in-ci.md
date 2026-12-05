@@ -9,7 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: two jobs of the scoped CI, `csharp-tests` and `csharp-coverage`, after a detection step in `secret-scan`; the result on the branch `coverage` (MIL-028 task 2); reviewed in RC-134, accepted by S01 in chat on 2026-12-05 | [5c9be06] |
+| 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: two jobs of the scoped CI, `csharp-tests` and `csharp-coverage`, after a detection step in `secret-scan`; the result on the branch `coverage` (MIL-028 task 2); reviewed in RC-134, accepted by S01 in chat on 2026-12-05 | [5c9be06] |
+| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Decision step 2: the runtimes of the target frameworks are installed beside the SDK, after the read-back of task 7 on `repo-foundry` (SDK 11, tests on `net10.0`); fix chosen by S01 in chat on 2026-12-05; Go in RC-137 | [4a00b36] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -90,6 +91,11 @@ push to `main`, with `contents: read` and a timeout of 30 minutes. It runs
 2. Installs the exact .NET SDK of `global.json` (`sdk.version`, when it is an exact `x.y.z`), else
    10.0.401, the default of `quality-checks-csharp.yml`; an offline test keeps the two defaults equal.
    It uses `dotnet-install.sh` into the runner's temporary folder, as `quality-checks-csharp.sh` does.
+   Beside the SDK it installs the .NET and ASP.NET Core runtimes (`--runtime dotnet` and
+   `--runtime aspnetcore`, the latest patch of the channel) of every target framework `net<x>.<y>`
+   whose major version differs from the SDK's, read from the tracked `.csproj`,
+   `Directory.Build.props` and `Directory.Build.targets` files: an SDK of a newer major version builds
+   for an older target, but its tests need that target's runtime.
 3. Installs `dotnet-coverage` at the pinned version 18.12.0 as a tool in a temporary folder.
 4. Runs `dotnet-coverage collect "dotnet test <target> --nologo" -f cobertura` with a settings file that
    excludes the assemblies of the test projects (a `.csproj` that references `Microsoft.NET.Test.Sdk`
@@ -138,6 +144,9 @@ jobs follow in the next minor version.
 - A C# repository's run takes about 1 min 30 s longer, mostly the SDK install, on every pull request.
 - The SDK and the coverage tool are downloaded from Microsoft on every run; an outage there makes the
   check red. The SDK default and the tool version are pinned and must be moved by hand.
+- A repository whose SDK is of a newer major version than its target frameworks also downloads their
+  .NET and ASP.NET Core runtimes on every run; the runtime is the latest patch of its channel, not
+  pinned.
 - A project that targets only Windows is not tested; a repository that mixes Windows-only and portable
   projects needs `.csharp-tests-project` or `.csharp-tests-off`.
 - `secret-scan` gets a second purpose, a detection step; its scan and its status are unchanged.
@@ -163,3 +172,4 @@ Model yet, so no control or entry is named.
 [ADR-0010]: ./adr-0010-code-metrics-badges-contract.md
 [BC-001]: ../business-case.md
 [5c9be06]: https://git.tirsystem.com/TirSystem/git-workflows/commit/5c9be064f831138ea227839934198e8efccda1ac
+[4a00b36]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4a00b36d4787750d70008b889b7697bb5fc70ef7
