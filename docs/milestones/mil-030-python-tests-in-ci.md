@@ -9,7 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: a Python test job with coverage in the scoped CI, run only in a Python repository, in the way of MIL-028 (S01 asked in chat on 2026-12-05); decisions 1 to 5 as recommended, accepted by S01 in chat on 2026-12-06; Go in RC-143 | [1d8ea41] |
+| 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: a Python test job with coverage in the scoped CI, run only in a Python repository, in the way of MIL-028 (S01 asked in chat on 2026-12-05); decisions 1 to 5 as recommended, accepted by S01 in chat on 2026-12-06; Go in RC-143 | [1d8ea41] |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 1: the 110 Python repositories run on their `main`, 100 green and 10 red, with the cause of each red one; Go in RC-146 | pending |
 
 ---
 
@@ -129,6 +130,44 @@ window, whose last decision is 2026-12-26 ([PP-001]).
 | 5 | Release the script | The changelog entry; merging it releases the version decided in task 2; read the tag, the release page and the major tag back. | No | |
 | 6 | Add the jobs and describe them | The jobs `python-tests` and `python-coverage` in `ci.yml` after `secret-scan`, fetching the script at the major tag; the README, `guides/adoption-rules.md`, the wiki pages in three languages, the project plan row and the changelog entry (criteria 6 and 7). | No | |
 | 7 | Release the jobs and read them back | Merging the changelog entry releases the second version; read the tag, the release page and the major tag back, then the jobs in one Python repository and in one that is not, and the branch `coverage` after two pushes (criteria 5 and 8). | No | |
+
+## Evidence of task 1
+
+Run on 2026-12-06 in WSL Ubuntu 22.04, with uv 0.13.13 (checksum checked) and the Python versions it
+fetches, on the archive of the `main` of each of the 110 active repositories that the scan of
+2026-12-06 marked as Python. For each: the detection of decision 1, the Python version and the
+install of decision 2, then `coverage run -m pytest`. Nothing was pushed. Six repositories ran at a
+time, with a limit of 600 s each.
+
+| Fact | What the run showed |
+| --- | --- |
+| Detected | All 110 have a project file and a test file; none has `.python-tests-off` |
+| Python version | `requires-python` gave it in 109 (3.13 in 98, 3.14 in 9, 3.12 and 3.11 in one each); one had neither, so the default 3.13 |
+| Install | `pip install .[dev]` in 93; `.[test]` 4, `.` with the group `dev` 4, `.` 3, `.[dev]` with `-r requirements.txt` 3, `.[test,dev]` 2; none had `uv.lock` |
+| Time | Install and tests: median 2 s, 90 % within 13 s, the longest 464 s |
+| Result | 100 green, 10 red |
+| Own test workflows | 33 of the 110 run their tests in a workflow of their own; two of those are among the red ones |
+
+The ten repositories the job would turn red, with the cause read from the run:
+
+| Repository | Result | Cause |
+| --- | --- | --- |
+| `TirSystem/sports-club-management` | Error (exit 2) | No project file that lists its dependencies; `tests/infrastructure/test_deploy_release_workflow.py` needs `yaml`, which nothing installs |
+| `Tirsvad-Udemy-100-days-of-code/018-hirst-painting` | 10 errors | The tests draw on a `tkinter` canvas; the colour `'10c'` is refused by the Tk of the runner (its own workflow runs them) |
+| `Tirsvad-Udemy-100-days-of-code/029-password-manager` | Install failed | `pyproject.toml` is refused by setuptools: `project.urls.dev` must be a string (its own workflow runs the tests) |
+| `Tirsvad-Udemy-100-days-of-code/048-scraping-python-org` | 1 error | A Selenium test starts Chrome, which the runner does not have |
+| `Tirsvad-Udemy-100-days-of-code/074-lego-analysis-for-course` | 1 failed | The notebook test reads a data file that is not in the repository |
+| `Tirsvad-Udemy-100-days-of-code/075-google-trends-data` | 1 failed | The same: a data file the notebook reads is missing |
+| `Tirsvad-Udemy-100-days-of-code/078-seaborn-and-linear-regression` | 1 failed | The same: a data file the notebook reads is missing |
+| `Tirsvad-Udemy-100-days-of-code/081-multivariable-regression-and-valuation-model` | 1 failed | A size limit on a written PNG: 481720 bytes against 450000 |
+| `Tirsvad-Udemy-100-days-of-code/099-assignment-analyse-and-visualise-the-space-race` | No test ran (exit 5) | Its one test is skipped |
+| `Tirsvad-Udemy-100-days-of-code/100-assignment-analyse-deaths-involving-police-in-the-united-states` | 11 errors | `polars` and `matplotlib` are not among the dependencies the `dev` extra installs |
+
+What follows from it: a Python repository's run costs seconds, not the minute and a half of C#; and
+decision 5 as recommended (fix them or give them `.python-tests-off` before the release, then a minor
+release) needs a change in ten other repositories, one of which, `sports-club-management`, is not to
+be changed from this project. Which of them are fixed, opted out, or whether the release is a major
+one instead, is S01's decision before task 2.
 
 ---
 
