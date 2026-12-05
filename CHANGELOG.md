@@ -20,6 +20,10 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+### Changed
+
+- The publish of the coverage to the branch `coverage`, the summary and the badge moved from `tools/csharp_tests_job.py` into `tools/coverage_branch.py`, shared by every language's test job (MIL-030 task 3, RC-147). The branch may now hold the three coverage files in its root (C#, as before) and in one folder per language (`python/`, `cpp/`, `rust/`); a publish changes only its own three files, and a push rejected because another job published first is retried on top of it. The C# job's command line, output, files, commit author and message are unchanged.
+
 ## [4.7.0] - 2026-12-05
 
 ### Added
