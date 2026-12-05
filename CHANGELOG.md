@@ -20,6 +20,8 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.7.0] - 2026-12-05
+
 ### Added
 
 - The scoped `CI` checks the formatting of every C# repository (MIL-029 task 5, ADR-0021). A second step of `secret-scan` runs `tools/csharp_tests_job.py detect-format` and gives the job output `csharp_format`; the scan, the step `detect` and its output `csharp` are unchanged. The job `csharp-format` runs where `csharp-tests` runs, unless the root has `.csharp-format-off`, on every pull request and push to `main`, with `contents: read`: it runs `dotnet format <target> --verify-no-changes` on the target of `csharp-tests` with the exact .NET SDK, by the repository's own `.editorconfig`, and is red when a file would change. Its status is `CI / csharp-format`; `CD` does not wait for it. On 2026-12-05 the three C# repositories of the organisation pass it. Credentials: none.
