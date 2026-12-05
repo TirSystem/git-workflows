@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 3710e512fa9d -->
+<!-- translation of Home.md, source sha256 a3f9681bd334 -->
 
 > Dette er en oversættelse af [`Home`](Home). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -13,7 +13,7 @@ En samling af genbrugelige Gitea Actions-workflows til DevOps-professionelle og 
 
 Dette repository er den centrale samling af genbrugelig automatisering til TirSystems repositories. Det primære repository ligger på `git.tirsystem.com` (Gitea) og spejles med push til GitHub.
 
-Det indeholder otte workflows: de scopede `CI` (først en scanning for hemmeligheder, derefter validering af workflowfilerne, en OpenGrep-scanning, changelog-kontrollen, en rapport over de kommentarer, der ikke er på engelsk, og i et C#-repository bygningen og testene med dækning) og `CD` (udgivelsen, publicering af accepterede milepæle, wiki-siderne og beskrivelsen og emnerne på GitHub-spejlet, hver kun for sine egne stier), de genbrugelige fælles kvalitetskontroller for Python og shell, for C og C++ og for C#, kodemålinger og dækningsbadges, en kontrol af, at kommentarer er på engelsk, og repositoryets egen validering. De er listet med formål og diagram under [Workflows](#workflows).
+Det indeholder otte workflows: de scopede `CI` (først en scanning for hemmeligheder, derefter validering af workflowfilerne, en OpenGrep-scanning, changelog-kontrollen, en rapport over de kommentarer, der ikke er på engelsk, og i et C#-repository bygningen og testene med dækning og formatkontrollen) og `CD` (udgivelsen, publicering af accepterede milepæle, wiki-siderne og beskrivelsen og emnerne på GitHub-spejlet, hver kun for sine egne stier), de genbrugelige fælles kvalitetskontroller for Python og shell, for C og C++ og for C#, kodemålinger og dækningsbadges, en kontrol af, at kommentarer er på engelsk, og repositoryets egen validering. De er listet med formål og diagram under [Workflows](#workflows).
 
 
 ## Workflows
@@ -22,7 +22,7 @@ Der er otte workflows i dette repository. Et **scoped** workflow leveres af inst
 
 | Workflow | Fil | Type | Starter ved | Formål |
 | --- | --- | --- | --- | --- |
-| CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push til `main`, manual | Den kontrollerende halvdel af pipelinen: først `secret-scan` (Gitleaks; et fund får kørslen til at fejle og springer resten over), derefter `validate`, `opengrep`, `release-check` og, på en pull request, `english-comments` (kun rapporterende) side om side; i et C#-repository bygger og tester `csharp-tests` med dækning, og ved et push til `main` committer `csharp-coverage` resultatet til grenen `coverage` (ADR-0020); statussene er `CI / <job> (<event>)`. De erstatter de seks scoped workflows i versionerne før 4.0.0 (ADR-0019) |
+| CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push til `main`, manual | Den kontrollerende halvdel af pipelinen: først `secret-scan` (Gitleaks; et fund får kørslen til at fejle og springer resten over), derefter `validate`, `opengrep`, `release-check` og, på en pull request, `english-comments` (kun rapporterende) side om side; i et C#-repository bygger og tester `csharp-tests` med dækning, og ved et push til `main` committer `csharp-coverage` resultatet til grenen `coverage` (ADR-0020), og `csharp-format` kontrollerer formateringen med `dotnet format` (ADR-0021); statussene er `CI / <job> (<event>)`. De erstatter de seks scoped workflows i versionerne før 4.0.0 (ADR-0019) |
 | CD | [`cd.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/cd.yml) | Scoped | push til `main`, manual (milepælssynkroniseringen er som standard en prøvekørsel) | Pipelinens udgivende halvdel: `changes` læser pushets stier, `wait-for-ci` venter på de fire `CI`-statusser for committen, derefter kører `release`, `sync-milestones`, `publish-wiki` og `sync-metadata` for deres egne stier. Statussene er `CD / <job> (<event>)`. De erstatter de seks scoped workflows i versionerne før 4.0.0 (ADR-0019) |
 | Quality checks | [`quality-checks.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks.yml) | Genbrugeligt (`workflow_call`) | et kald fra et andet repository | Kører ruff, mypy, shellcheck og shfmt på de sporede filer og ændrer intet |
 | Quality checks C++ | [`quality-checks-cpp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-cpp.yml) | Genbrugeligt (`workflow_call`) | et kald fra et andet repository | Kører clang-format og clang-tidy i præcise versioner på de sporede C- og C++-filer og ændrer intet |
@@ -261,6 +261,14 @@ To job mere bygger og tester et C#-repository med dækning, uden en kalder og ud
 
 Statussene er `CI / csharp-tests` og `CI / csharp-coverage`, hver med begivenheden i parentes; `CD` venter ikke på dem. Et repository fravælger dem med `.csharp-tests-off`, hvis første linje giver begrundelsen.
 
+#### C#-formatkontrol
+
+Et tredje job kontrollerer, at C#-koden er formateret, som repositoryets egen `.editorconfig` kræver, uden en kalder ([ADR-0021](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0021-csharp-format-in-ci.md), MIL-029). Et andet trin i `secret-scan` afgør, om det kører: i et C#-projekt som ovenfor, medmindre roden har `.csharp-format-off`, hvis første linje giver begrundelsen; `.csharp-tests-off` slår begge kontroller fra.
+
+- `csharp-format` kører på hver pull request og hvert push til `main`, efter `secret-scan` og ved siden af `csharp-tests`, med `contents: read`. Det kontrollerer det samme mål som `csharp-tests` med det præcise .NET SDK fra `global.json` (ellers 10.0.401) og kører `dotnet format <target> --verify-no-changes`. En fil, der ville blive ændret, gør det rødt; loggen nævner filen og linjen, og rettelsen er at køre `dotnet format <target>` og committe resultatet. Det bygger intet: bygningen ligger i `csharp-tests`.
+
+Statussen er `CI / csharp-format`, med begivenheden i parentes; den er `skipped`, hvor jobbet ikke kører, og `CD` venter ikke på den. Et repository, der kører `dotnet format` i sit eget workflow, kan fjerne det trin.
+
 #### Workflow
 
 ```plantuml
@@ -272,7 +280,7 @@ autonumber
 actor "Pull request or push\nto main" as Event
 participant "Gitea Actions\nsecret-scan" as Scan
 participant "Gitea Actions\nvalidate, opengrep,\nrelease-check,\nenglish-comments" as Checks
-participant "Gitea Actions\ncsharp-tests,\ncsharp-coverage" as CSharp
+participant "Gitea Actions\ncsharp-tests,\ncsharp-coverage,\ncsharp-format" as CSharp
 
 Event -> Scan: Start in every repository
 activate Scan
@@ -290,10 +298,11 @@ else no credential
     Scan -> CSharp: Build and test with coverage (read-only token)
     activate CSharp
     CSharp -> CSharp: on a push to main, csharp-coverage commits\nthe coverage to the branch coverage
-    CSharp --> Event: red on a failed build or test
+    CSharp -> CSharp: csharp-format runs dotnet format --verify-no-changes\n(skipped with .csharp-format-off)
+    CSharp --> Event: red on a failed build or test,\nor on a file dotnet format would change
     deactivate CSharp
   else any other repository
-    note right of CSharp: both jobs are skipped
+    note right of CSharp: the three jobs are skipped
   end
 end
 
