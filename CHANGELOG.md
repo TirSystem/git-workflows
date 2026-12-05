@@ -20,6 +20,8 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.5.1] - 2026-12-05
+
 ### Fixed
 
 - The job `csharp-tests` of the scoped `CI` installs the .NET and ASP.NET Core runtimes of the target frameworks beside the SDK (MIL-028 task 7, ADR-0020 decision step 2). A repository that pins an SDK of a newer major version than its target frameworks (SDK 11.0.100 for `net10.0` projects) built, but every test host stopped with "You must install or update .NET", so the job was red. `tools/csharp_tests_job.py run` now reads the target frameworks of the tracked `.csproj`, `Directory.Build.props` and `Directory.Build.targets` files and installs, for each `net<x>.<y>` of another major version than the SDK, the latest patch of both runtimes of that channel with the same `dotnet-install.sh`. A repository whose SDK and target frameworks share a major version installs nothing more. Like every scoped job it applies from the release that moves `v4`. Credentials: none.
