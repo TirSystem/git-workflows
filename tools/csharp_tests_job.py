@@ -1,4 +1,4 @@
-"""Steps of the C# tests jobs of the scoped workflow ci.yml (ADR-0020, MIL-028).
+"""Steps of the C# jobs of the scoped workflow ci.yml (ADR-0020, MIL-028; ADR-0021, MIL-029).
 
 The jobs check out the repository, fetch this file into shared-scripts/ and run one command
 per step:
@@ -10,21 +10,26 @@ per step:
                                 coverage.xml, coverage.md and coverage.svg
   csharp_tests_job.py publish   in csharp-coverage: commit the three files to the root of the
                                 coverage branch, and nothing when none of them changed
+  csharp_tests_job.py detect-format
+                                in secret-scan: write the job output csharp_format=true|false
+  csharp_tests_job.py format    in csharp-format: install the .NET SDK and run
+                                dotnet format --verify-no-changes on the target
 
 A scoped job has no inputs, so the settings of a repository come from files at its root:
 
-  .csharp-tests-off       the repository is not tested; its first line says why
+  .csharp-tests-off       the repository is not tested or format-checked; its first line says why
+  .csharp-format-off      the repository is tested but not format-checked; its first line says why
   .csharp-tests-project   the relative path of the solution or project to test
 
 Settings of the job come from the environment:
 
-  GITHUB_OUTPUT         the file the detect step appends csharp=true|false to
+  GITHUB_OUTPUT         the file the detect steps append csharp=... and csharp_format=... to
   RUNNER_TEMP           where the SDK and the tool are installed (default the temporary folder)
   CSHARP_COVERAGE_DIR   the folder of the three coverage files (default RUNNER_TEMP/csharp-coverage)
   COVERAGE_BRANCH       the branch the files are committed to (default coverage)
 
-Every message is printed as ::notice::, ::warning:: or ::error:: with the tag [csharp-tests];
-no token is printed.
+Every message is printed as ::notice::, ::warning:: or ::error:: with the tag [csharp-tests]
+([csharp-format] for detect-format and format); no token is printed.
 """
 
 import importlib.util
@@ -48,8 +53,10 @@ from typing import Protocol
 from xml.etree import ElementTree  # nosemgrep
 
 TAG = "[csharp-tests]"
-COMMANDS = ("detect", "run", "publish")
+FORMAT_TAG = "[csharp-format]"
+COMMANDS = ("detect", "run", "publish", "detect-format", "format")
 OPT_OUT_FILE = ".csharp-tests-off"
+FORMAT_OPT_OUT_FILE = ".csharp-format-off"
 PROJECT_FILE = ".csharp-tests-project"
 # the fetched scripts and the framework submodule are never part of the checked code
 IGNORED_PREFIXES = ("framework/", "shared-scripts/")
@@ -225,9 +232,9 @@ def _first_line(path: Path) -> str:
     return ""
 
 
-def opt_out_reason(directory: Path) -> str | None:
-    """The reason in the opt-out file, or None when the repository is tested."""
-    path = directory / OPT_OUT_FILE
+def opt_out_reason(directory: Path, name: str = OPT_OUT_FILE) -> str | None:
+    """The reason in the opt-out file, or None when the repository has no such file."""
+    path = directory / name
     if not path.is_file():
         return None
     return _first_line(path) or "no reason given"
@@ -375,6 +382,26 @@ def detect(runner: Runner, directory: Path) -> int:
     if detection.message:
         print(f"::{detection.level}::{TAG} {detection.message}")
     write_output("csharp", "true" if detection.is_csharp else "false")
+    return 0
+
+
+def detect_format(runner: Runner, directory: Path) -> int:
+    """Write the job output csharp_format; the step never fails the scan it belongs to.
+
+    It repeats no message of detect: only the format opt-out file is reported here.
+    """
+    try:
+        is_csharp = detect_csharp(runner, directory).is_csharp
+    except (JobError, OSError):
+        is_csharp = False
+    if is_csharp:
+        reason = opt_out_reason(directory, FORMAT_OPT_OUT_FILE)
+        if reason is not None:
+            print(
+                f"::notice::{FORMAT_TAG} not checked: {FORMAT_OPT_OUT_FILE} says '{reason}'."
+            )
+            is_csharp = False
+    write_output("csharp_format", "true" if is_csharp else "false")
     return 0
 
 
@@ -743,6 +770,35 @@ def run(runner: Runner, directory: Path) -> int:
     return 0
 
 
+def format_command(sdk_dir: Path, target: str) -> list[str]:
+    return [str(sdk_dir / "dotnet"), "format", target, "--verify-no-changes"]
+
+
+def check_format(runner: Runner, directory: Path) -> int:
+    """Fail when dotnet format would change a file of the target (ADR-0021)."""
+    files = tracked_files(runner, directory)
+    target = choose_target(directory, files)
+    version = sdk_version(directory)
+    work = work_dir()
+    work.mkdir(parents=True, exist_ok=True)
+    script = download_installer(runner, work)
+    sdk_dir = install_sdk(runner, script, version, work)
+    print(f"Checking the formatting of {target} with the .NET SDK {version}.")
+    result = runner(
+        format_command(sdk_dir, target),
+        cwd=directory,
+        env=dotnet_environment(sdk_dir),
+    )
+    if result.returncode != 0:
+        raise JobError(
+            f"'{target}' is not formatted as its .editorconfig asks (exit code "
+            f"{result.returncode}); the files and lines are in the output above. Run "
+            f"'dotnet format {target}' and commit the result."
+        )
+    print(f"::notice::{FORMAT_TAG} '{target}' is formatted as its .editorconfig asks.")
+    return 0
+
+
 # --- publish --------------------------------------------------------------------------------
 
 
@@ -933,6 +989,14 @@ def main(argv: list[str], runner: Runner = run_command) -> int:
     directory = Path.cwd()
     if argv[0] == "detect":
         return detect(runner, directory)
+    if argv[0] == "detect-format":
+        return detect_format(runner, directory)
+    if argv[0] == "format":
+        try:
+            return check_format(runner, directory)
+        except (JobError, OSError) as error:
+            print(f"::error::{FORMAT_TAG} {error}")
+            return 1
     try:
         return (
             run(runner, directory) if argv[0] == "run" else publish(runner, directory)
