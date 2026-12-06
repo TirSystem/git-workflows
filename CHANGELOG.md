@@ -27,6 +27,7 @@ Each release lists its changes in these groups, in this order:
 
 ### Fixed
 
+- The job `csharp-supply-chain` of the scoped `CI` runs on the runner labelled `ubuntu-heavy`, like `csharp-tests` and `csharp-format`. On `ubuntu-latest`, the light runner, it failed in every C# repository: that runner has no ICU library, so the .NET SDK aborted before the restore and the log blamed the lock file.
 - `tools/python_tests_job.py run` no longer fails the job `python-tests` in a repository that asks for `--cov` in the pytest `addopts` (MIL-030 task 7, found when reading the jobs back). With pytest-cov installed, pytest-cov measured on its own and `coverage run` was left with no data, so the tests passed and `coverage xml` stopped the job with "No data to report". The command checks whether the project installed pytest-cov and then runs `pytest --no-cov`, which leaves the measuring to `coverage run`; a project without pytest-cov is run as before. Credentials: none.
 
 ## [4.11.0] - 2026-12-06
