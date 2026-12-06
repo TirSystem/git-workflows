@@ -20,6 +20,10 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+### Added
+
+- `tools/python_tests_job.py`, the script of the Python test jobs of the scoped `CI` (MIL-030 task 4, ADR-0022, RC-156): `detect` finds a Python project with tests (no `.python-tests-off`), `run` installs `uv` 0.13.13 (checked against its SHA-256), the Python version and the project, runs `coverage run -m pytest` and writes `coverage.xml`, `coverage.md` and `coverage.svg`, and `publish` commits them to the folder `python/` of the branch `coverage`. No job calls it yet.
+
 ### Changed
 
 - The publish of the coverage to the branch `coverage`, the summary and the badge moved from `tools/csharp_tests_job.py` into `tools/coverage_branch.py`, shared by every language's test job (MIL-030 task 3, RC-147). The branch may now hold the three coverage files in its root (C#, as before) and in one folder per language (`python/`, `cpp/`, `rust/`); a publish changes only its own three files, and a push rejected because another job published first is retried on top of it. The C# job's command line, output, files, commit author and message are unchanged.
