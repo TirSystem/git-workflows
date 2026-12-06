@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | TM-001 |
-| CrossReference | [BC-001], [SA-001], [PP-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-017], [MIL-018], [MIL-019], [ADR-0011], [ADR-0012], [ADR-0013], [UC-008], [RC-001], [RC-002], [RC-003], [RC-004], [RC-005], [RC-006], [RC-007], [RC-008], [RC-009], [RC-010], [RC-011], [RC-012], [RC-013], [RC-014], [RC-015], [RC-016], [RC-017], [RC-018], [RC-019], [RC-020], [RC-021], [RC-022], [RC-023], [RC-024], [RC-025], [RC-026], [RC-027], [RC-028], [RC-029], [RC-030], [RC-031], [RC-032], [RC-033], [RC-034], [RC-035], [RC-036], [RC-037], [RC-038], [RC-039], [RC-040], [RC-041], [RC-042], [RC-043], [RC-044], [RC-045], [RC-046], [RC-047], [RC-048], [RC-049], [RC-050], [RC-051], [RC-052], [RC-053], [RC-054], [RC-055], [RC-056], [RC-057], [RC-058], [RC-059], [RC-060], [RC-061], [RC-062], [RC-063], [RC-064], [RC-065], [RC-066], [RC-067], [RC-068], [RC-069], [RC-070], [RC-071], [RC-072], [RC-073], [RC-074], [RC-075], [RC-076], [RC-077], [RC-078], [RC-079], [RC-080], [RC-081], [RC-082], [RC-083], [RC-084], [RC-085], [ADR-0007], [ADR-0008], [ADR-0009], [ADR-0010], [UC-007], [UC-006], [ADR-0006], [UC-005], [ADR-0005], [UCD-001], [US-001], [UC-001], [UC-002], [UC-003], [UC-004], [ADR-0001], [ADR-0002], [ADR-0003], [ADR-0004], [RC-096], [RC-103], [RC-104], [MIL-023], [RC-118], [RC-119], [RC-120], [RC-121], [MIL-024], [RC-125], [MIL-025], [MIL-026], [RC-126], [RC-127], [RC-128], [RC-129], [RC-130], [RC-131], [MIL-027], [RC-132], [MIL-028], [RC-133], [ADR-0020], [RC-134], [RC-135], [RC-136], [RC-137], [RC-138], [MIL-029], [RC-139], [ADR-0021], [RC-140], [RC-141], [RC-142], [MIL-030], [MIL-031], [MIL-032], [RC-143], [RC-144], [RC-145], [RC-146], [RC-147], [ADR-0022], [RC-148], [MIL-033], [ADR-0023], [RC-149], [RC-150], [RC-152], [RC-156] |
+| CrossReference | [BC-001], [SA-001], [PP-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-017], [MIL-018], [MIL-019], [ADR-0011], [ADR-0012], [ADR-0013], [UC-008], [RC-001], [RC-002], [RC-003], [RC-004], [RC-005], [RC-006], [RC-007], [RC-008], [RC-009], [RC-010], [RC-011], [RC-012], [RC-013], [RC-014], [RC-015], [RC-016], [RC-017], [RC-018], [RC-019], [RC-020], [RC-021], [RC-022], [RC-023], [RC-024], [RC-025], [RC-026], [RC-027], [RC-028], [RC-029], [RC-030], [RC-031], [RC-032], [RC-033], [RC-034], [RC-035], [RC-036], [RC-037], [RC-038], [RC-039], [RC-040], [RC-041], [RC-042], [RC-043], [RC-044], [RC-045], [RC-046], [RC-047], [RC-048], [RC-049], [RC-050], [RC-051], [RC-052], [RC-053], [RC-054], [RC-055], [RC-056], [RC-057], [RC-058], [RC-059], [RC-060], [RC-061], [RC-062], [RC-063], [RC-064], [RC-065], [RC-066], [RC-067], [RC-068], [RC-069], [RC-070], [RC-071], [RC-072], [RC-073], [RC-074], [RC-075], [RC-076], [RC-077], [RC-078], [RC-079], [RC-080], [RC-081], [RC-082], [RC-083], [RC-084], [RC-085], [ADR-0007], [ADR-0008], [ADR-0009], [ADR-0010], [UC-007], [UC-006], [ADR-0006], [UC-005], [ADR-0005], [UCD-001], [US-001], [UC-001], [UC-002], [UC-003], [UC-004], [ADR-0001], [ADR-0002], [ADR-0003], [ADR-0004], [RC-096], [RC-103], [RC-104], [MIL-023], [RC-118], [RC-119], [RC-120], [RC-121], [MIL-024], [RC-125], [MIL-025], [MIL-026], [RC-126], [RC-127], [RC-128], [RC-129], [RC-130], [RC-131], [MIL-027], [RC-132], [MIL-028], [RC-133], [ADR-0020], [RC-134], [RC-135], [RC-136], [RC-137], [RC-138], [MIL-029], [RC-139], [ADR-0021], [RC-140], [RC-141], [RC-142], [MIL-030], [MIL-031], [MIL-032], [RC-143], [RC-144], [RC-145], [RC-146], [RC-147], [ADR-0022], [RC-148], [MIL-033], [ADR-0023], [RC-149], [RC-150], [RC-152], [RC-156], [RC-158] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added RC-152 (the supply-chain commands, MIL-033 task 3); MIL-033 row updated | [50887f0] |
 | 2026-12-06 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added RC-156 (MIL-030 task 4 and the ADR-0022 amendment); ADR-0022 and MIL-030 rows updated | [6ce452c] |
+| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | S01 | Added RC-158 (task 8 and criterion 9 of MIL-030, the C# jobs on the heavy runner); MIL-030 row updated | [8103291] |
 
 ---
 
@@ -75,7 +75,7 @@ updated whenever an artifact instance is created or reviewed.
 | [MIL-027] | MIL | [BC-001], [PP-001], [MIL-014], [MIL-021], [ADR-0013], [ADR-0014], [ADR-0019] | - | [RC-132] |
 | [MIL-028] | MIL | [BC-001], [PP-001], [MIL-021], [MIL-026], [ADR-0010], [ADR-0019] | [ADR-0020] | [RC-133], [RC-134], [RC-135], [RC-136], [RC-137], [RC-138], [RC-142] |
 | [MIL-029] | MIL | [BC-001], [PP-001], [MIL-021], [MIL-026], [MIL-028], [ADR-0019], [ADR-0020] | [ADR-0021] | [RC-139], [RC-140], [RC-141] |
-| [MIL-030] | MIL | [BC-001], [PP-001], [MIL-021], [MIL-028], [ADR-0010], [ADR-0019], [ADR-0020] | [ADR-0022] | [RC-143], [RC-146], [RC-147], [RC-148], [RC-156] |
+| [MIL-030] | MIL | [BC-001], [PP-001], [MIL-021], [MIL-028], [ADR-0010], [ADR-0019], [ADR-0020] | [ADR-0022] | [RC-143], [RC-146], [RC-147], [RC-148], [RC-156], [RC-158] |
 | [MIL-031] | MIL | [BC-001], [PP-001], [MIL-021], [MIL-028], [MIL-030], [ADR-0010], [ADR-0019], [ADR-0020] | - | [RC-143], [RC-144] |
 | [MIL-032] | MIL | [BC-001], [PP-001], [MIL-021], [MIL-028], [MIL-030], [ADR-0010], [ADR-0019], [ADR-0020] | - | [RC-143], [RC-145] |
 | [MIL-033] | MIL | [BC-001], [PP-001], [MIL-021], [MIL-028], [MIL-029], [ADR-0019], [ADR-0020], [ADR-0021] | [ADR-0023] | [RC-149], [RC-150], [RC-152] |
@@ -237,6 +237,7 @@ updated whenever an artifact instance is created or reviewed.
 | [RC-150] | RC | [ADR-0023], [MIL-033] | - | - |
 | [RC-152] | RC | [MIL-033], [ADR-0023] | - | - |
 | [RC-156] | RC | [MIL-030], [ADR-0022] | - | - |
+| [RC-158] | RC | [MIL-030] | - | - |
 
 ## Coverage Notes
 
@@ -454,6 +455,7 @@ updated whenever an artifact instance is created or reviewed.
 [RC-150]: ./reviews/rc-150-adr-0023-mil-033.md
 [RC-152]: ./reviews/rc-152-mil-033-commands.md
 [RC-156]: ./reviews/rc-156-mil-030-python-script.md
+[RC-158]: ./reviews/rc-158-mil-030-task-8-plan.md
 [ADR-0008]: ../adr/adr-0008-cpp-csharp-quality-check-contract.md
 [ADR-0009]: ../adr/adr-0009-wiki-publishing-reusable-workflow.md
 [ADR-0007]: ../adr/adr-0007-release-publish-destination.md
@@ -463,10 +465,5 @@ updated whenever an artifact instance is created or reviewed.
 [ADR-0006]: ../adr/adr-0006-release-process-and-version-pinning.md
 [UC-005]: ../use-cases/uc-005/uc.md
 [ADR-0005]: ../adr/adr-0005-quality-check-contract.md
-[3d7a9df]: https://git.tirsystem.com/TirSystem/github-action/commit/3d7a9df3a3a4712dcc5214a71b0569d90122bf4e
-[bc0157e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bc0157ea2a017fe8a9377e8266dfda2878467865
-[6981d08]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6981d08d82d1399b5145a22ea296725f9f5beed6
-[e9b782d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e9b782dc0bc3984c66629047e00012024fd6ff93
-[51fd9cf]: https://git.tirsystem.com/TirSystem/git-workflows/commit/51fd9cf3e4b5076ea1732e3549a83e213abb74cd
-[50887f0]: https://git.tirsystem.com/TirSystem/git-workflows/commit/50887f0e714f96facf87dece4d41b9b8681b0a5c
 [6ce452c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6ce452c28ff7c2963ea12fe6658db8a44d0b9e3a
+[8103291]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8103291f0ee6758692a3ac0b1eaf8688b1622844
