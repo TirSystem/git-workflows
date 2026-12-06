@@ -9,7 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: the locked restore, the vulnerable-package scan and the SBOM of a C# repository move to the scoped CI (S01 asked in chat on 2026-12-05: a workflow that other repositories could use lives here, not in a project's repository); decisions 1 to 4 as recommended, accepted by S01 in chat on 2026-12-06; Go in RC-149<br>Evidence of task 1: no C# repository of the organisation is turned red by the three checks, so decision 4 is a minor release; ADR-0023 records the decisions (task 2); Go in RC-150 | [17c83d5] |
+| 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: the locked restore, the vulnerable-package scan and the SBOM of a C# repository move to the scoped CI (S01 asked in chat on 2026-12-05: a workflow that other repositories could use lives here, not in a project's repository); decisions 1 to 4 as recommended, accepted by S01 in chat on 2026-12-06; Go in RC-149<br>Evidence of task 1: no C# repository of the organisation is turned red by the three checks, so decision 4 is a minor release; ADR-0023 records the decisions (task 2); Go in RC-150 | [17c83d5] |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 7: the commands in 4.8.0, the job in 4.11.0 and `v4` read back; the job green in a C# repository (the shop) and skipped in one that is not; the first run found that the job needs the heavy runner; Go in RC-155 | pending |
 
 ---
 
@@ -159,6 +160,30 @@ Controls, each undone after:
 What follows from it: the job turns no repository red today, so decision 4 is a minor release, and the
 scan's result is read from the JSON report, not from the exit code ([ADR-0023]).
 
+## Evidence of task 7
+
+Read on 2026-12-07.
+
+- **Releases (criterion 8).** `v4.8.0` (tag at `1383da4`) holds the commands `detect-supply-chain` and
+  `supply-chain`. The job was merged in pull request 533 and tagged by `CD` as `v4.10.0` (`7777848`),
+  whose notes do not describe it, because the merge changed `CHANGELOG.md` while 4.10.0 was being
+  released; `v4.11.0` (`6c4d7ea`, the release pull request 534) describes it, and the major tag `v4` points
+  to `6c4d7ea`.
+- **A C# repository, green (criteria 4 and 8).** `website-shop-tirsystem-com` pull request 52, head
+  `9016e76`, run 12208: `CI / csharp-supply-chain` is `success` on `TirSystem.Shop.slnx` with the SDK
+  10.0.404; the log says the target has no package with a known vulnerability, shows CycloneDX 6.3.2
+  writing the SBOM, and the artifact `sbom` is uploaded.
+- **A defect found by the read-back.** The first run, run 12185 on head `526897b`, was `failure`: the job
+  was on `ubuntu-latest`, the light runner, which has no ICU library, so the .NET SDK aborted before the
+  restore, and the log blamed the lock file. Pull request 535 moved the job to `ubuntu-heavy`
+  ([RC-153], criterion 14); the next run is the green one above. A fix release is not needed: the scoped
+  `ci.yml` is read from `main`, and the entry waits in `[Unreleased]` for the next release.
+- **A repository that is not C#, skipped (criterion 3).** git-workflows pull requests 534 and 535: `CI /
+  csharp-supply-chain` is `skipped`, nothing is installed, and the other checks are unchanged.
+- **Not read back in a real run:** a red run from a vulnerable package or an out-of-date lock file
+  (criterion 4). The offline tests of task 3 cover both ([RC-152]); the shop has no such finding, and no
+  vulnerable branch was created. A first real finding will show it.
+
 ---
 
 [BC-001]: ../business-case.md
@@ -172,3 +197,5 @@ scan's result is read from the JSON report, not from the exit code ([ADR-0023]).
 [ADR-0021]: ../adr/adr-0021-csharp-format-in-ci.md
 [ADR-0023]: ../adr/adr-0023-csharp-supply-chain-in-ci.md
 [17c83d5]: https://git.tirsystem.com/TirSystem/git-workflows/commit/17c83d5e2c545984928b48adec03bcb394bcbdb3
+[RC-153]: ../sqa/reviews/rc-153-mil-033-task-5-workflow.md
+[RC-152]: ../sqa/reviews/rc-152-mil-033-commands.md
