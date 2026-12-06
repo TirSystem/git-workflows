@@ -20,6 +20,10 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+### Added
+
+- `tools/csharp_tests_job.py` has two more commands for the supply-chain checks of a C# repository in the scoped `CI` (MIL-033 task 3, ADR-0023). `detect-supply-chain` writes the job output `csharp_supply_chain`: `true` in a C# repository, as `detect` finds it, unless the root has `.csharp-supply-chain-off`, whose first line is printed as the reason; `.csharp-tests-off` turns it off too, `.csharp-format-off` does not. It never fails the step. `supply-chain` chooses the target and installs the exact .NET SDK as `run` does, restores the target (with `--locked-mode` when a `packages.lock.json` is tracked, else plainly with a notice), writes the CycloneDX 6.3.2 SBOM of the target without its test projects to `RUNNER_TEMP/csharp-supply-chain/bom.json` (`CSHARP_SBOM_DIR` overrides the folder), and runs `dotnet list package --vulnerable --include-transitive` with its JSON report: each vulnerable package is an `::error::` line with the project, framework, package, version, severity and advisory, and the command is red when there is one, because `dotnet list` itself exits 0. No workflow calls them yet: the job `csharp-supply-chain` follows in the next minor version. The other commands are unchanged; `detect-format` now shares its code with `detect-supply-chain`, with the same output. Credentials: none.
+
 ### Changed
 
 - The publish of the coverage to the branch `coverage`, the summary and the badge moved from `tools/csharp_tests_job.py` into `tools/coverage_branch.py`, shared by every language's test job (MIL-030 task 3, RC-147). The branch may now hold the three coverage files in its root (C#, as before) and in one folder per language (`python/`, `cpp/`, `rust/`); a publish changes only its own three files, and a push rejected because another job published first is retried on top of it. The C# job's command line, output, files, commit author and message are unchanged.
