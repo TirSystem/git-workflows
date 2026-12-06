@@ -20,6 +20,8 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.12.1] - 2026-12-07
+
 ### Fixed
 
 - `tools/python_tests_job.py run` installs the project in editable mode (`uv pip install --editable`), so `python-coverage` no longer fails with "coverage-report has no valid lines" in a project with a `src` layout (MIL-030 task 7, found on `080-dr-semmelweis-handwashing-discovery`). Installed as a copy, the package ran from `site-packages`, outside the `--source=.` that `coverage run` measures, and the report had no lines of the project. Credentials: none.
