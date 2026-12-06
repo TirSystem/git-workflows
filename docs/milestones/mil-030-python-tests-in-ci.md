@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | MIL-030 |
-| CrossReference | [BC-001], [US-001], [MIL-021], [MIL-028], [MIL-031], [MIL-032], [ADR-0010], [ADR-0019], [ADR-0020] |
+| CrossReference | [BC-001], [US-001], [MIL-021], [MIL-028], [MIL-031], [MIL-032], [ADR-0010], [ADR-0019], [ADR-0020], [ADR-0024] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | S01 | Task 8 and criterion 9: the C# build jobs on the runner `ubuntu-heavy`, S01's request in chat on 2026-12-06, plan accepted by S01 in chat on 2026-12-06 (the dry run of `sync-project.sh`); Go in RC-158 | [8103291] |
 | 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | Tasks 9 to 11 and criterion 10: the format check before the tests for C# and Python, S01's request in chat on 2026-12-06, plan accepted by S01 in chat on 2026-12-06 (the dry run of `sync-project.sh`); Go in RC-160 | [c05b5df] |
+| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of task 10: `ruff format --check` on the 110 Python repositories, 84 pass and 26 would turn red (22 not opted out); ADR-0024 proposed | pending |
 
 ---
 
@@ -175,6 +175,26 @@ release) needs a change in ten other repositories, one of which, `sports-club-ma
 be changed from this project. Which of them are fixed, opted out, or whether the release is a major
 one instead, is S01's decision before task 2.
 
+
+## Evidence of task 10
+
+Run on 2026-12-06 with ruff 0.17.0, read only, on the archives of the `main` of the 110 Python
+repositories of task 1 (the repository's own ruff configuration where it has a `[tool.ruff]` section
+or a ruff file, else the defaults): `ruff format --check .` exits 0 in 84 and 1 in 26; none exits 2.
+The 26 are all of `Tirsvad-Udemy-100-days-of-code`, with 126 files in all; four of them
+(`074-lego-analysis-for-course`, `075-google-trends-data`,
+`081-multivariable-regression-and-valuation-model`,
+`099-assignment-analyse-and-visualise-the-space-race`) have `.python-tests-off`, so 22 would turn red.
+The others, with the files ruff would change: `003-treasure-island` 1, `008-caesar-cipher` 1,
+`012-guess-the-number` 1, `017-quiz-game-start` 1, `023-turtle-crossing` 1, `025-weather` 1,
+`037-habit-tracker` 3, `038-nutritionix` 4, `048-fill-out-form` 3, `057-blog-capstone-part-1` 7,
+`058-tindog` 7, `059-blog-capstone-part-2` 6, `063-library-project` 1, `068-flask-auth` 3,
+`069-blog-capstone-part-4` 12, `071-blog-for-deployment` 30,
+`073-data-visualisation-programming-languages` 22, `080-dr-semmelweis-handwashing-discovery` 2,
+`084-assignment-tic-tac-toe` 3, `087-assignment-breakout-game` 6,
+`095-assignment-space-invaders` 1 and `098-assignment-custom-automation` 1. No repository of
+`TirSystem` is among them. The decision on them is S01's, in [ADR-0024].
+
 ---
 
 [BC-001]: ../business-case.md
@@ -187,5 +207,5 @@ one instead, is S01's decision before task 2.
 [ADR-0010]: ../adr/adr-0010-code-metrics-badges-contract.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
-[8103291]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8103291f0ee6758692a3ac0b1eaf8688b1622844
+[ADR-0024]: ../adr/adr-0024-python-format-in-ci.md
 [c05b5df]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c05b5df0eed2ab7e95bf2f13f3ad7889ee50354c
