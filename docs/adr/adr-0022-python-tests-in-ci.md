@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: decisions 1 to 4 as recommended in [MIL-030] and accepted by S01 on 2026-12-06; decision 5 by S01 in chat on 2026-12-06 after task 1 (opt out the red repositories, a minor release); Go in RC-148 | pending |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: decisions 1 to 4 as recommended in [MIL-030] and accepted by S01 on 2026-12-06; decision 5 by S01 in chat on 2026-12-06 after task 1 (opt out the red repositories, a minor release); Go in RC-148 | [bcb53b3] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -165,3 +165,4 @@ Baseline or Threat Model yet, so no control or entry is named.
 [ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0010]: ./adr-0010-code-metrics-badges-contract.md
 [BC-001]: ../business-case.md
+[bcb53b3]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bcb53b31bbc8ba15e877d1778009bd85c6671bfa
