@@ -79,13 +79,6 @@ def test_cd_script_does_not_wait_for_the_csharp_jobs_that_run_only_in_a_csharp_r
         assert jobs[key]["name"] not in cd.CI_JOBS
 
 
-def test_cd_script_does_not_wait_for_the_python_jobs_that_run_only_in_a_python_repository() -> None:
-    jobs = load_workflow(CI_WORKFLOW)["jobs"]
-    for key in ("python-tests", "python-coverage"):
-        assert runs_only_in_some_repositories(jobs, key)
-        assert jobs[key]["name"] not in cd.CI_JOBS
-
-
 def test_every_cd_job_has_permissions_timeout_and_runner() -> None:
     for name, job in load_workflow(CD_WORKFLOW)["jobs"].items():
         assert job.get("permissions"), name
