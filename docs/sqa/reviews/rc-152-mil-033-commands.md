@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode, the pull request merged by the AI when its checks are green; open to challenge by S01 in the run summary | pending |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode, the pull request merged by the AI when its checks are green; open to challenge by S01 in the run summary | [50887f0] |
 
 ---
 
@@ -55,3 +55,4 @@ None: no criterion fails and the verdict has no condition.
 [ADR-0023]: ../../adr/adr-0023-csharp-supply-chain-in-ci.md
 [QC-PY-001]: ../../../framework/qc/code/qc-programming-python.md
 [3f00ce9]: https://git.tirsystem.com/TirSystem/git-workflows/commit/3f00ce98aa682c8bbb9e470a980b76730a4d82a8
+[50887f0]: https://git.tirsystem.com/TirSystem/git-workflows/commit/50887f0e714f96facf87dece4d41b9b8681b0a5c
