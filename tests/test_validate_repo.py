@@ -787,6 +787,7 @@ def test_own_ci_csharp_format_runs_only_where_formatting_is_checked_with_a_read_
 
 def test_own_ci_csharp_supply_chain_runs_only_where_packages_are_checked_with_a_read_only_token() -> None:
     job = load_workflow(CI_WORKFLOW)["jobs"]["csharp-supply-chain"]
+    assert job["runs-on"] == "ubuntu-heavy"
     assert job["needs"] == "secret-scan"
     assert "needs.secret-scan.outputs.csharp_supply_chain == 'true'" in job["if"]
     assert job["permissions"] == {"contents": "read"}
@@ -811,10 +812,10 @@ def test_own_ci_csharp_supply_chain_keeps_the_sbom_of_every_run() -> None:
     }
 
 
-def test_own_ci_only_the_csharp_build_jobs_use_the_heavy_runner() -> None:
+def test_own_ci_only_the_dotnet_jobs_use_the_heavy_runner() -> None:
     jobs = load_workflow(CI_WORKFLOW)["jobs"]
     heavy = {key for key, job in jobs.items() if job["runs-on"] == "ubuntu-heavy"}
-    assert heavy == {"csharp-tests", "csharp-format"}
+    assert heavy == {"csharp-tests", "csharp-format", "csharp-supply-chain"}
     for key, job in jobs.items():
         if key not in heavy:
             assert job["runs-on"] == "ubuntu-latest", key

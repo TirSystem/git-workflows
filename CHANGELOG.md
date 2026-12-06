@@ -20,6 +20,10 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+### Fixed
+
+- The job `csharp-supply-chain` of the scoped `CI` runs on the runner labelled `ubuntu-heavy`, like `csharp-tests` and `csharp-format`. On `ubuntu-latest`, the light runner, it failed in every C# repository: that runner has no ICU library, so the .NET SDK aborted before the restore and the log blamed the lock file.
+
 ## [4.11.0] - 2026-12-06
 
 ### Added
