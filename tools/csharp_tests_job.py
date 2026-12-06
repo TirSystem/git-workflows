@@ -1,4 +1,5 @@
-"""Steps of the C# jobs of the scoped workflow ci.yml (ADR-0020, MIL-028; ADR-0021, MIL-029).
+"""Steps of the C# jobs of the scoped workflow ci.yml (ADR-0020, MIL-028; ADR-0021, MIL-029;
+ADR-0023, MIL-033).
 
 The jobs check out the repository, fetch this file into shared-scripts/ and run one command
 per step:
@@ -10,29 +11,41 @@ per step:
                                 coverage.xml, coverage.md and coverage.svg
   csharp_tests_job.py publish   in csharp-coverage: commit the three files to the root of the
                                 coverage branch, and nothing when none of them changed
-
-The coverage files and the publish are shared with the other languages' jobs and live in
-coverage_branch.py next to this file; the names this module used before are kept as aliases.
   csharp_tests_job.py detect-format
                                 in secret-scan: write the job output csharp_format=true|false
   csharp_tests_job.py format    in csharp-format: install the .NET SDK and run
                                 dotnet format --verify-no-changes on the target
+  csharp_tests_job.py detect-supply-chain
+                                in secret-scan: write the job output csharp_supply_chain=true|false
+  csharp_tests_job.py supply-chain
+                                in csharp-supply-chain: install the .NET SDK, restore the target
+                                (in locked mode when a packages.lock.json is tracked), write the
+                                CycloneDX SBOM and fail on a package with a known vulnerability
+
+The coverage files and the publish are shared with the other languages' jobs and live in
+coverage_branch.py next to this file; the names this module used before are kept as aliases.
 
 A scoped job has no inputs, so the settings of a repository come from files at its root:
 
-  .csharp-tests-off       the repository is not tested or format-checked; its first line says why
+  .csharp-tests-off       the repository is not tested or checked at all; its first line says why
   .csharp-format-off      the repository is tested but not format-checked; its first line says why
+  .csharp-supply-chain-off
+                          the repository is tested but its supply chain is not checked; its first
+                          line says why
   .csharp-tests-project   the relative path of the solution or project to test
 
 Settings of the job come from the environment:
 
-  GITHUB_OUTPUT         the file the detect steps append csharp=... and csharp_format=... to
+  GITHUB_OUTPUT         the file the detect steps append csharp=..., csharp_format=... and
+                        csharp_supply_chain=... to
   RUNNER_TEMP           where the SDK and the tool are installed (default the temporary folder)
   CSHARP_COVERAGE_DIR   the folder of the three coverage files (default RUNNER_TEMP/csharp-coverage)
   COVERAGE_BRANCH       the branch the files are committed to (default coverage)
+  CSHARP_SBOM_DIR       the folder of the SBOM bom.json (default RUNNER_TEMP/csharp-supply-chain)
 
 Every message is printed as ::notice::, ::warning:: or ::error:: with the tag [csharp-tests]
-([csharp-format] for detect-format and format); no token is printed.
+([csharp-format] for detect-format and format, [csharp-supply-chain] for detect-supply-chain and
+supply-chain); no token is printed.
 """
 
 import importlib.util
@@ -54,9 +67,13 @@ from xml.etree import ElementTree  # nosemgrep
 
 TAG = "[csharp-tests]"
 FORMAT_TAG = "[csharp-format]"
-COMMANDS = ("detect", "run", "publish", "detect-format", "format")
+SUPPLY_CHAIN_TAG = "[csharp-supply-chain]"
+COMMANDS = (
+    "detect", "run", "publish", "detect-format", "format", "detect-supply-chain", "supply-chain",
+)  # fmt: skip
 OPT_OUT_FILE = ".csharp-tests-off"
 FORMAT_OPT_OUT_FILE = ".csharp-format-off"
+SUPPLY_CHAIN_OPT_OUT_FILE = ".csharp-supply-chain-off"
 PROJECT_FILE = ".csharp-tests-project"
 # the fetched scripts and the framework submodule are never part of the checked code
 IGNORED_PREFIXES = ("framework/", "shared-scripts/")
@@ -85,6 +102,16 @@ COVERAGE_TOOL = "dotnet-coverage"
 COVERAGE_TOOL_VERSION = "18.12.0"
 WORK_FOLDER = "csharp-tests"
 OUTPUT_FOLDER = "csharp-coverage"
+# the supply-chain job (ADR-0023): one CycloneDX version for every repository
+LOCK_FILE = "packages.lock.json"
+SBOM_TOOL = "CycloneDX"
+SBOM_TOOL_COMMAND = "dotnet-CycloneDX"
+SBOM_TOOL_VERSION = "6.3.2"
+SBOM_FOLDER = "csharp-supply-chain"
+SBOM_FILE = "bom.json"
+# dotnet list package --vulnerable exits 0 on a finding, so its versioned JSON report is read
+VULNERABLE_REPORT_VERSION = 1
+PACKAGE_LISTS = ("topLevelPackages", "transitivePackages")
 
 # the C# job keeps the two push attempts of MIL-028
 PUSH_ATTEMPTS = 2
@@ -169,6 +196,11 @@ def work_dir() -> Path:
 def coverage_dir() -> Path:
     configured = os.environ.get("CSHARP_COVERAGE_DIR")
     return Path(configured) if configured else temp_root() / OUTPUT_FOLDER
+
+
+def sbom_dir() -> Path:
+    configured = os.environ.get("CSHARP_SBOM_DIR")
+    return Path(configured) if configured else temp_root() / SBOM_FOLDER
 
 
 def _first_line(path: Path) -> str:
@@ -331,24 +363,46 @@ def detect(runner: Runner, directory: Path) -> int:
     return 0
 
 
-def detect_format(runner: Runner, directory: Path) -> int:
-    """Write the job output csharp_format; the step never fails the scan it belongs to.
+def _detect_with_opt_out(
+    runner: Runner, directory: Path, *, tag: str, opt_out_file: str, output: str
+) -> int:
+    """Write a job output for a second C# job; the step never fails the scan it belongs to.
 
-    It repeats no message of detect: only the format opt-out file is reported here.
+    It repeats no message of detect: only the job's own opt-out file is reported here.
     """
     try:
         is_csharp = detect_csharp(runner, directory).is_csharp
     except (JobError, OSError):
         is_csharp = False
     if is_csharp:
-        reason = opt_out_reason(directory, FORMAT_OPT_OUT_FILE)
+        reason = opt_out_reason(directory, opt_out_file)
         if reason is not None:
-            print(
-                f"::notice::{FORMAT_TAG} not checked: {FORMAT_OPT_OUT_FILE} says '{reason}'."
-            )
+            print(f"::notice::{tag} not checked: {opt_out_file} says '{reason}'.")
             is_csharp = False
-    write_output("csharp_format", "true" if is_csharp else "false")
+    write_output(output, "true" if is_csharp else "false")
     return 0
+
+
+def detect_format(runner: Runner, directory: Path) -> int:
+    """Write the job output csharp_format (ADR-0021)."""
+    return _detect_with_opt_out(
+        runner,
+        directory,
+        tag=FORMAT_TAG,
+        opt_out_file=FORMAT_OPT_OUT_FILE,
+        output="csharp_format",
+    )
+
+
+def detect_supply_chain(runner: Runner, directory: Path) -> int:
+    """Write the job output csharp_supply_chain (ADR-0023)."""
+    return _detect_with_opt_out(
+        runner,
+        directory,
+        tag=SUPPLY_CHAIN_TAG,
+        opt_out_file=SUPPLY_CHAIN_OPT_OUT_FILE,
+        output="csharp_supply_chain",
+    )
 
 
 # --- run ------------------------------------------------------------------------------------
@@ -629,6 +683,231 @@ def check_format(runner: Runner, directory: Path) -> int:
     return 0
 
 
+# --- supply chain ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class Vulnerability:
+    """One package of the vulnerable-package report with one of its advisories."""
+
+    project: str
+    framework: str
+    package: str
+    version: str
+    severity: str
+    advisory: str
+
+
+def uses_lock_files(files: Sequence[str]) -> bool:
+    return any(Path(name).name == LOCK_FILE for name in files)
+
+
+def restore_command(sdk_dir: Path, target: str, locked: bool) -> list[str]:
+    command = [str(sdk_dir / "dotnet"), "restore", target]
+    return [*command, "--locked-mode"] if locked else command
+
+
+def install_sbom_tool(runner: Runner, sdk_dir: Path, work: Path) -> Path:
+    tool_dir = work / "tools"
+    command = [
+        str(sdk_dir / "dotnet"), "tool", "install", SBOM_TOOL,
+        "--version", SBOM_TOOL_VERSION, "--tool-path", str(tool_dir),
+    ]  # fmt: skip
+    _require(
+        runner(command, env=dotnet_environment(sdk_dir)),
+        f"the install of {SBOM_TOOL} {SBOM_TOOL_VERSION}",
+    )
+    return tool_dir / SBOM_TOOL_COMMAND
+
+
+def sbom_command(tool: Path, target: str, output: Path) -> list[str]:
+    return [
+        str(tool), target, "--exclude-test-projects", "--output", str(output),
+        "--filename", SBOM_FILE, "--output-format", "Json",
+    ]  # fmt: skip
+
+
+def vulnerable_command(sdk_dir: Path, target: str) -> list[str]:
+    return [
+        str(sdk_dir / "dotnet"), "list", target, "package", "--vulnerable",
+        "--include-transitive", "--format", "json",
+        "--output-version", str(VULNERABLE_REPORT_VERSION),
+    ]  # fmt: skip
+
+
+def _relative_project(path: str, directory: Path) -> str:
+    try:
+        return Path(path).resolve().relative_to(directory.resolve()).as_posix()
+    except (OSError, ValueError):
+        return path
+
+
+def _as_list(value: object) -> list[object]:
+    return value if isinstance(value, list) else []
+
+
+def _as_dict(value: object) -> dict[str, object]:
+    return value if isinstance(value, dict) else {}
+
+
+def _report_problems(report: dict[str, object]) -> None:
+    """Raise on an error the report names; print its warnings."""
+    errors: list[str] = []
+    for entry in _as_list(report.get("problems")):
+        problem = _as_dict(entry)
+        text = str(problem.get("text", "")).strip()
+        if str(problem.get("level", "")).lower() == "error":
+            errors.append(text)
+        elif text:
+            print(f"::warning::{SUPPLY_CHAIN_TAG} {text}")
+    if errors:
+        raise JobError(
+            "the vulnerable-package report names an error: " + "; ".join(errors)
+        )
+
+
+def read_vulnerabilities(text: str, directory: Path) -> list[Vulnerability]:
+    """The vulnerable packages of the JSON report of dotnet list package --vulnerable."""
+    try:
+        report = json.loads(text)
+    except ValueError as error:
+        raise JobError(
+            f"the vulnerable-package report is not JSON ({error})."
+        ) from error
+    if (
+        not isinstance(report, dict)
+        or report.get("version") != VULNERABLE_REPORT_VERSION
+    ):
+        raise JobError(
+            f"the vulnerable-package report is not of version {VULNERABLE_REPORT_VERSION}."
+        )
+    _report_problems(report)
+    found: list[Vulnerability] = []
+    for project_entry in _as_list(report.get("projects")):
+        project = _as_dict(project_entry)
+        name = _relative_project(str(project.get("path", "")), directory)
+        for framework_entry in _as_list(project.get("frameworks")):
+            framework = _as_dict(framework_entry)
+            for key in PACKAGE_LISTS:
+                for package_entry in _as_list(framework.get(key)):
+                    package = _as_dict(package_entry)
+                    for advisory_entry in _as_list(package.get("vulnerabilities")):
+                        advisory = _as_dict(advisory_entry)
+                        found.append(
+                            Vulnerability(
+                                project=name,
+                                framework=str(framework.get("framework", "")),
+                                package=str(package.get("id", "")),
+                                version=str(package.get("resolvedVersion", "")),
+                                severity=str(advisory.get("severity", "")),
+                                advisory=str(advisory.get("advisoryurl", "")),
+                            )
+                        )
+    return found
+
+
+def _restore(
+    runner: Runner, directory: Path, sdk_dir: Path, target: str, locked: bool
+) -> None:
+    if not locked:
+        print(
+            f"::notice::{SUPPLY_CHAIN_TAG} no {LOCK_FILE} is tracked, so the restore of '{target}' "
+            "checks no lock file."
+        )
+    result = runner(
+        restore_command(sdk_dir, target, locked),
+        cwd=directory,
+        env=dotnet_environment(sdk_dir),
+    )
+    if result.returncode == 0:
+        return
+    if locked:
+        raise JobError(
+            f"the restore of '{target}' in locked mode failed (exit code {result.returncode}): "
+            f"a {LOCK_FILE} does not match its project, or a package could not be restored; "
+            f"the reason is in the output above. Run 'dotnet restore {target} --force-evaluate' "
+            "and commit the lock files."
+        )
+    raise JobError(
+        f"the restore of '{target}' failed (exit code {result.returncode}); the reason is in "
+        "the output above."
+    )
+
+
+def _write_sbom(
+    runner: Runner, directory: Path, sdk_dir: Path, work: Path, target: str
+) -> Path:
+    tool = install_sbom_tool(runner, sdk_dir, work)
+    output = sbom_dir()
+    output.mkdir(parents=True, exist_ok=True)
+    sbom = output / SBOM_FILE
+    sbom.unlink(missing_ok=True)
+    result = runner(
+        sbom_command(tool, target, output),
+        cwd=directory,
+        env=dotnet_environment(sdk_dir),
+    )
+    if result.returncode != 0:
+        raise JobError(
+            f"{SBOM_TOOL} {SBOM_TOOL_VERSION} could not write the SBOM of '{target}' "
+            f"(exit code {result.returncode})."
+        )
+    if not sbom.is_file() or sbom.stat().st_size == 0:
+        raise JobError(
+            f"{SBOM_TOOL} wrote no SBOM of '{target}' to '{sbom.as_posix()}'."
+        )
+    return sbom
+
+
+def _scan(runner: Runner, directory: Path, sdk_dir: Path, target: str) -> None:
+    result = runner(
+        vulnerable_command(sdk_dir, target),
+        cwd=directory,
+        env=dotnet_environment(sdk_dir),
+        capture=True,
+    )
+    if result.returncode != 0:
+        print(result.stdout + result.stderr)
+        raise JobError(
+            f"dotnet list package --vulnerable could not read '{target}' (exit code "
+            f"{result.returncode})."
+        )
+    found = read_vulnerabilities(result.stdout, directory)
+    for item in found:
+        print(
+            f"::error::{SUPPLY_CHAIN_TAG} {item.project} ({item.framework}): {item.package} "
+            f"{item.version} has a known {item.severity} vulnerability, {item.advisory}"
+        )
+    if found:
+        raise JobError(
+            f"{len(found)} known vulnerabilities in the packages of '{target}'; update the "
+            "packages named above and commit the lock files."
+        )
+
+
+def check_supply_chain(runner: Runner, directory: Path) -> int:
+    """Restore, write the SBOM and fail on a known vulnerable package (ADR-0023)."""
+    files = tracked_files(runner, directory)
+    target = choose_target(directory, files)
+    version = sdk_version(directory)
+    work = work_dir()
+    work.mkdir(parents=True, exist_ok=True)
+    script = download_installer(runner, work)
+    sdk_dir = install_sdk(runner, script, version, work)
+    print(f"Checking the supply chain of {target} with the .NET SDK {version}.")
+    _restore(runner, directory, sdk_dir, target, uses_lock_files(files))
+    sbom = _write_sbom(runner, directory, sdk_dir, work, target)
+    print(
+        f"Wrote the SBOM of {target} with {SBOM_TOOL} {SBOM_TOOL_VERSION} to {sbom.as_posix()}."
+    )
+    _scan(runner, directory, sdk_dir, target)
+    print(
+        f"::notice::{SUPPLY_CHAIN_TAG} '{target}' has no package with a known vulnerability; "
+        "its SBOM is kept as the artifact sbom."
+    )
+    return 0
+
+
 # --- publish --------------------------------------------------------------------------------
 
 
@@ -652,6 +931,14 @@ def main(argv: list[str], runner: Runner = run_command) -> int:
         return detect(runner, directory)
     if argv[0] == "detect-format":
         return detect_format(runner, directory)
+    if argv[0] == "detect-supply-chain":
+        return detect_supply_chain(runner, directory)
+    if argv[0] == "supply-chain":
+        try:
+            return check_supply_chain(runner, directory)
+        except (JobError, OSError) as error:
+            print(f"::error::{SUPPLY_CHAIN_TAG} {error}")
+            return 1
     if argv[0] == "format":
         try:
             return check_format(runner, directory)
