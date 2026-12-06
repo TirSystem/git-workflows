@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: the locked restore, the vulnerable-package scan and the SBOM of a C# repository move to the scoped CI (S01 asked in chat on 2026-12-05: a workflow that other repositories could use lives here, not in a project's repository); decisions 1 to 4 as recommended, accepted by S01 in chat on 2026-12-06; Go in RC-149<br>Evidence of task 1: no C# repository of the organisation is turned red by the three checks, so decision 4 is a minor release; ADR-0023 records the decisions (task 2); Go in RC-150 | [17c83d5] |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 7: the commands in 4.8.0, the job in 4.11.0 and `v4` read back; the job green in a C# repository (the shop) and skipped in one that is not; the first run found that the job needs the heavy runner; Go in RC-155 | pending |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 7: the commands in 4.8.0, the job in 4.11.0 and `v4` read back; the job green in a C# repository (the shop) and skipped in one that is not; the first run found that the job needs the heavy runner; Go in RC-155 | [8cd535a] |
 
 ---
 
@@ -199,3 +199,4 @@ Read on 2026-12-07.
 [17c83d5]: https://git.tirsystem.com/TirSystem/git-workflows/commit/17c83d5e2c545984928b48adec03bcb394bcbdb3
 [RC-153]: ../sqa/reviews/rc-153-mil-033-task-5-workflow.md
 [RC-152]: ../sqa/reviews/rc-152-mil-033-commands.md
+[8cd535a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8cd535a1c7226001ba1a6127c76be6a50c41883e

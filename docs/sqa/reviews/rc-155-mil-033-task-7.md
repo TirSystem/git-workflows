@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode, the pull request merged by the AI when its checks are green; open to challenge by S01 in the run summary | pending |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode, the pull request merged by the AI when its checks are green; open to challenge by S01 in the run summary | [8cd535a] |
 
 ---
 
@@ -54,3 +54,4 @@ None: no criterion fails and the verdict has no condition.
 [RC-152]: ./rc-152-mil-033-commands.md
 [RC-153]: ./rc-153-mil-033-task-5-workflow.md
 [QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md
+[8cd535a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8cd535a1c7226001ba1a6127c76be6a50c41883e

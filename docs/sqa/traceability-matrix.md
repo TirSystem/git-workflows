@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-06 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added RC-162 (the Python format job and its descriptions, MIL-030 task 11); PP-001 and MIL-030 rows updated | [26079ea] |
-| 2026-12-07 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added RC-155 (the task 7 evidence of MIL-033); MIL-033 row updated | pending |
+| 2026-12-07 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added RC-155 (the task 7 evidence of MIL-033); MIL-033 row updated | [8cd535a] |
 
 ---
 
@@ -486,3 +486,4 @@ updated whenever an artifact instance is created or reviewed.
 [UC-005]: ../use-cases/uc-005/uc.md
 [ADR-0005]: ../adr/adr-0005-quality-check-contract.md
 [26079ea]: https://git.tirsystem.com/TirSystem/git-workflows/commit/26079ead305242eedd4b38482532cd79875e1b4b
+[8cd535a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8cd535a1c7226001ba1a6127c76be6a50c41883e
