@@ -20,6 +20,10 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+### Changed
+
+- The jobs `csharp-tests` and `csharp-format` of the scoped `CI` run on the runner labelled `ubuntu-heavy` (3 CPUs, 2 GB, one job at a time) instead of `ubuntu-latest`, because a .NET build and its tests do not fit the light runner (1 CPU, 1.5 GB, three jobs at a time). Every other job keeps `ubuntu-latest`, a label of the light runner. The instance must have a runner with the label `ubuntu-heavy`, or the two jobs wait for one.
+
 ## [4.8.0] - 2026-12-06
 
 ### Added

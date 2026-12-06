@@ -16,6 +16,9 @@ name: CI
 # of secret-scan finds out: csharp-tests builds and tests it with coverage on a read-only token,
 # and on a push to main csharp-coverage, the only job that may write, commits the coverage to the
 # branch "coverage" without running any code of the repository. cd.yml does not wait for them.
+# csharp-tests and csharp-format run on the runner labelled ubuntu-heavy (3 CPUs, 2 GB, one job at a
+# time), because a .NET build and its tests do not fit the light runner (1 CPU, 1.5 GB); the other
+# jobs stay on ubuntu-latest, a label of the light runner.
 # The scripts are files of TirSystem/git-workflows (tools/), fetched at the major tag v4.
 on:
   pull_request:
@@ -181,7 +184,7 @@ jobs:
     if: ${{ needs.secret-scan.outputs.csharp == 'true' }}
     permissions:
       contents: read
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-heavy
     timeout-minutes: 30
     steps:
       - name: Check out the repository
@@ -242,7 +245,7 @@ jobs:
     if: ${{ needs.secret-scan.outputs.csharp_format == 'true' }}
     permissions:
       contents: read
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-heavy
     timeout-minutes: 15
     steps:
       - name: Check out the repository

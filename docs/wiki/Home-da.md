@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 a3f9681bd334 -->
+<!-- translation of Home.md, source sha256 1db51f6abfe7 -->
 
 > Dette er en oversættelse af [`Home`](Home). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -381,6 +381,7 @@ deactivate Workflow
 ## Krav
 
 - En Gitea-instans med Actions aktiveret og en runner med labelen `ubuntu-latest` og `python3`
+- Til den scopede `CI` i C#-repositories en anden runner med labelen `ubuntu-heavy` (3 CPU'er og 2 GB passer): `csharp-tests` og `csharp-format` kører dér og venter, mens den er optaget
 - Et konfigureret GitHub push-spejl på Gitea-repositoryet (højst ét; repositories uden spejl springes over uden fejl)
 - Repository-secrets:
   - `TOKEN_FOR_GITEA_REPO`: Gitea API-token (kun tokenet, ingen JSON)

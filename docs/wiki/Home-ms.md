@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 a3f9681bd334 -->
+<!-- translation of Home.md, source sha256 1db51f6abfe7 -->
 
 > Ini ialah terjemahan [`Home`](Home). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -381,6 +381,7 @@ deactivate Workflow
 ## Keperluan
 
 - Satu instans Gitea dengan Actions diaktifkan dan satu runner yang menyediakan `ubuntu-latest` dengan `python3`
+- Untuk `CI` berskop dalam repositori C#, satu runner kedua berlabel `ubuntu-heavy` (3 CPU dan 2 GB sesuai): `csharp-tests` dan `csharp-format` berjalan di situ dan menunggu semasa ia sibuk
 - Satu push mirror GitHub yang dikonfigurasi pada repositori Gitea (paling banyak satu; repositori tanpa cermin dilangkau dengan jayanya)
 - Rahsia (secret) repositori:
   - `TOKEN_FOR_GITEA_REPO`: token API Gitea (token sahaja, tanpa JSON)
