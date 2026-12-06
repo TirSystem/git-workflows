@@ -22,7 +22,28 @@ Each release lists its changes in these groups, in this order:
 
 ### Added
 
+- `tools/python_tests_job.py` has two more commands for a Python format check in the scoped `CI` (MIL-030 task 11, ADR-0024). `detect-format` writes the job output `python_format`: `true` in a Python repository with tests, as `detect` finds it, unless the root has `.python-format-off`, whose first line is printed as the reason; `.python-tests-off` turns off both checks. It never fails the step. `format` installs uv as `run` does (the pinned release, checked against its SHA-256) and runs `ruff format --check .` with ruff 0.17.0 through `uv tool run`, by the repository's own ruff configuration or the defaults of ruff, leaving out `framework/` and `shared-scripts/`; it installs neither the project nor its test tools. It is red when a file would change and tells the author to run `ruff format` or to add `.python-format-off`. No workflow calls them yet: the job `python-format` follows in the next minor version. The commands `detect`, `run` and `publish` are unchanged. Credentials: none.
+
+### Changed
+
+- In a C# repository the scoped `CI` runs its jobs in one chain: `secret-scan`, `csharp-format`, `csharp-tests`, `csharp-coverage`. `csharp-tests` now needs `csharp-format` as well as `secret-scan`, so code that is not formatted fails fast and its tests do not run (the status of `csharp-tests` is then `skipped`). When `csharp-format` is skipped, by `.csharp-format-off`, `csharp-tests` still runs; a red `secret-scan` still skips both. The jobs, their commands, statuses and opt-out files are unchanged. The README and the wiki page `Home` in three languages describe the order.
+
+## [4.9.0] - 2026-12-06
+
+### Added
+
+- The scoped `CI` tests every Python repository with tests and keeps its coverage (MIL-030 task 6, ADR-0022). A step of `secret-scan` runs `tools/python_tests_job.py detect` and gives the job output `python`; the scan and the C# steps and outputs are unchanged. The job `python-tests` runs where the root has `pyproject.toml`, `setup.py`, `setup.cfg` or a `requirements*.txt`, a test file is tracked and there is no `.python-tests-off`, on every pull request and push to `main`, with `contents: read`: it installs the project with `uv` and runs `coverage run -m pytest`, and is red on a failed install or test. On a push to `main` the job `python-coverage`, with `contents: write` and running no code of the repository, commits `coverage.xml`, `coverage.md` and `coverage.svg` to the folder `python/` of the branch `coverage`; the C# files in its root are untouched. Their statuses are `CI / python-tests` and `CI / python-coverage`; `CD` does not wait for them. Credentials: none.
+- The README (the `CI` section, a section Python tests, the workflow table, the diagram and the capabilities), `guides/adoption-rules.md` (a row Python tests and the row CI), and the wiki pages `Home` and `Capabilities` in English, Danish and Bahasa Malaysia describe the jobs and the file `.python-tests-off` (MIL-030 task 6).
+
+### Changed
+- The jobs `csharp-tests` and `csharp-format` of the scoped `CI` run on the runner labelled `ubuntu-heavy` (3 CPUs, 2 GB, one job at a time) instead of `ubuntu-latest`, because a .NET build and its tests do not fit the light runner (1 CPU, 1.5 GB, three jobs at a time). Every other job keeps `ubuntu-latest`, a label of the light runner. The instance must have a runner with the label `ubuntu-heavy`, or the two jobs wait for one.
+
+## [4.8.0] - 2026-12-06
+
+### Added
+
 - `tools/csharp_tests_job.py` has two more commands for the supply-chain checks of a C# repository in the scoped `CI` (MIL-033 task 3, ADR-0023). `detect-supply-chain` writes the job output `csharp_supply_chain`: `true` in a C# repository, as `detect` finds it, unless the root has `.csharp-supply-chain-off`, whose first line is printed as the reason; `.csharp-tests-off` turns it off too, `.csharp-format-off` does not. It never fails the step. `supply-chain` chooses the target and installs the exact .NET SDK as `run` does, restores the target (with `--locked-mode` when a `packages.lock.json` is tracked, else plainly with a notice), writes the CycloneDX 6.3.2 SBOM of the target without its test projects to `RUNNER_TEMP/csharp-supply-chain/bom.json` (`CSHARP_SBOM_DIR` overrides the folder), and runs `dotnet list package --vulnerable --include-transitive` with its JSON report: each vulnerable package is an `::error::` line with the project, framework, package, version, severity and advisory, and the command is red when there is one, because `dotnet list` itself exits 0. No workflow calls them yet: the job `csharp-supply-chain` follows in the next minor version. The other commands are unchanged; `detect-format` now shares its code with `detect-supply-chain`, with the same output. Credentials: none.
+- `tools/python_tests_job.py`, the script of the Python test jobs of the scoped `CI` (MIL-030 task 4, ADR-0022, RC-156): `detect` finds a Python project with tests (no `.python-tests-off`), `run` installs `uv` 0.13.13 (checked against its SHA-256), the Python version and the project, runs `coverage run -m pytest` and writes `coverage.xml`, `coverage.md` and `coverage.svg`, and `publish` commits them to the folder `python/` of the branch `coverage`. No job calls it yet.
 
 ### Changed
 

@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | MIL-030 |
-| CrossReference | [BC-001], [US-001], [MIL-021], [MIL-028], [MIL-031], [MIL-032], [ADR-0010], [ADR-0019], [ADR-0020] |
+| CrossReference | [BC-001], [US-001], [MIL-021], [MIL-028], [MIL-031], [MIL-032], [ADR-0010], [ADR-0019], [ADR-0020], [ADR-0024] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: a Python test job with coverage in the scoped CI, run only in a Python repository, in the way of MIL-028 (S01 asked in chat on 2026-12-05); decisions 1 to 5 as recommended, accepted by S01 in chat on 2026-12-06; Go in RC-143 | [1d8ea41] |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 1: the 110 Python repositories run on their `main`, 100 green and 10 red, with the cause of each red one; Go in RC-146 | [7c3826b] |
+| 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | S01 | Tasks 9 to 11 and criterion 10: the format check before the tests for C# and Python, S01's request in chat on 2026-12-06, plan accepted by S01 in chat on 2026-12-06 (the dry run of `sync-project.sh`); Go in RC-160 | [c05b5df] |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 10: `ruff format --check` on the 110 Python repositories, 84 pass and 26 would turn red (22 not opted out); ADR-0024 accepted by S01 in chat on 2026-12-06; Go in RC-161 | [f348851] |
 
 ---
 
@@ -88,6 +88,8 @@ versions, tests that need a service or a secret, a change to `quality-checks.yml
 | 6 | Every job of `ci.yml` that existed before keeps its name, its order after `secret-scan` and its behaviour, and the C# jobs publish as before through the shared module | The existing tests pass; a C# repository's `coverage` branch read back after the change | An old test had to change for another reason than the new jobs |
 | 7 | The README, `guides/adoption-rules.md`, the wiki pages in three languages and the changelog describe the jobs, the opt-out file and where the result is kept | `python tools/build_wiki.py --check` is clean and `CI` is green | A document contradicts the behaviour, or a check fails |
 | 8 | Both changes are released by merging their changelog entries, and the jobs are seen working in one Python repository and skipped in one that is not | The tags, the release pages and the major tag read back through the API, and the runs and the branch `coverage` read back | A release made by hand, the major tag not moved, or a repository not read back |
+| 9 | The C# build jobs run on the heavy runner (S01's request of 2026-12-06: the light runner has 1 CPU and 1.5 GB, the heavy one 3 CPUs and 2 GB) | `csharp-tests` and `csharp-format` have `runs-on: ubuntu-heavy` and every other job of `ci.yml` keeps `ubuntu-latest`, pinned by a test; a C# run after the release read back from the host shows a runner with that label | A job on a runner that does not have the label, or a test that does not pin it |
+| 10 | The format check comes before the tests in the chain of each language (S01's request in chat on 2026-12-06): `secret-scan`, `csharp-format`, `csharp-tests`, `csharp-coverage`, and `secret-scan`, `python-format`, `python-tests`, `python-coverage`; a skipped format job (its opt-out file) does not hold the tests back, a red one does, and `python-format` is red only where `ruff format --check` finds a file it would change | The `needs` and `if` of the jobs pinned by tests; a C# run and a Python run read back from the host with the order of the jobs, one with a badly formatted file (tests `skipped`) and one without; the Python repositories that `python-format` would turn red known before the job is released | The tests run in a repository whose format check is red, a skipped format job blocks the tests, or a Python repository turns red that was not listed |
 
 ## Dependencies
 
@@ -130,6 +132,10 @@ window, whose last decision is 2026-12-26 ([PP-001]).
 | 5 | Release the script | The changelog entry; merging it releases the version decided in task 2; read the tag, the release page and the major tag back. | No | |
 | 6 | Add the jobs and describe them | The jobs `python-tests` and `python-coverage` in `ci.yml` after `secret-scan`, fetching the script at the major tag; the README, `guides/adoption-rules.md`, the wiki pages in three languages, the project plan row and the changelog entry (criteria 6 and 7). | No | |
 | 7 | Release the jobs and read them back | Merging the changelog entry releases the second version; read the tag, the release page and the major tag back, then the jobs in one Python repository and in one that is not, and the branch `coverage` after two pushes (criteria 5 and 8). | No | |
+| 8 | Run the C# jobs on the heavy runner | In `ci.yml`, `runs-on: ubuntu-heavy` for `csharp-tests` and `csharp-format`; the tests pin it, and the README, the wiki pages in three languages and the changelog say so. After the release, read back a C# run and the runner that took it (criterion 9). Outside the Python scope, but one change to the same file and workflow. | No | |
+| 9 | Chain the C# jobs | In `ci.yml`, `csharp-tests` needs `csharp-format` as well as `secret-scan` and runs when the format job is green or skipped, so the chain is `secret-scan`, `csharp-format`, `csharp-tests`, `csharp-coverage`; the tests pin it, and the README, the wiki pages in three languages and the changelog say so (criterion 10). S01's request in chat on 2026-12-06. | No | |
+| 10 | Decide and find the repositories | The ADR for `python-format`: the tool (`ruff format --check`), the detection (a Python project with tests, as `python-tests`), the opt-out file `.python-format-off`, and the position in the chain. Run the command on the `main` of the 100 green Python repositories of task 1 (read only) and list the ones it would turn red, so that no repository turns red unseen (criterion 10). The ADR waits for S01 to accept it. | No | |
+| 11 | Write, add and release `python-format` | The command `format` and its detection in `tools/python_tests_job.py` with offline tests; the job `python-format` in `ci.yml` after `secret-scan`, `python-tests` after it; the README, `guides/adoption-rules.md`, the wiki pages in three languages, the project plan row and the changelog entry; merging the changelog entry releases the version; read the tag, the release page and the major tag back, then a Python run with the order of the jobs, one with a badly formatted file and one without (criterion 10). | No | |
 
 ## Evidence of task 1
 
@@ -169,6 +175,26 @@ release) needs a change in ten other repositories, one of which, `sports-club-ma
 be changed from this project. Which of them are fixed, opted out, or whether the release is a major
 one instead, is S01's decision before task 2.
 
+
+## Evidence of task 10
+
+Run on 2026-12-06 with ruff 0.17.0, read only, on the archives of the `main` of the 110 Python
+repositories of task 1 (the repository's own ruff configuration where it has a `[tool.ruff]` section
+or a ruff file, else the defaults): `ruff format --check .` exits 0 in 84 and 1 in 26; none exits 2.
+The 26 are all of `Tirsvad-Udemy-100-days-of-code`, with 126 files in all; four of them
+(`074-lego-analysis-for-course`, `075-google-trends-data`,
+`081-multivariable-regression-and-valuation-model`,
+`099-assignment-analyse-and-visualise-the-space-race`) have `.python-tests-off`, so 22 would turn red.
+The others, with the files ruff would change: `003-treasure-island` 1, `008-caesar-cipher` 1,
+`012-guess-the-number` 1, `017-quiz-game-start` 1, `023-turtle-crossing` 1, `025-weather` 1,
+`037-habit-tracker` 3, `038-nutritionix` 4, `048-fill-out-form` 3, `057-blog-capstone-part-1` 7,
+`058-tindog` 7, `059-blog-capstone-part-2` 6, `063-library-project` 1, `068-flask-auth` 3,
+`069-blog-capstone-part-4` 12, `071-blog-for-deployment` 30,
+`073-data-visualisation-programming-languages` 22, `080-dr-semmelweis-handwashing-discovery` 2,
+`084-assignment-tic-tac-toe` 3, `087-assignment-breakout-game` 6,
+`095-assignment-space-invaders` 1 and `098-assignment-custom-automation` 1. No repository of
+`TirSystem` is among them. The decision on them is S01's, in [ADR-0024].
+
 ---
 
 [BC-001]: ../business-case.md
@@ -181,5 +207,6 @@ one instead, is S01's decision before task 2.
 [ADR-0010]: ../adr/adr-0010-code-metrics-badges-contract.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
-[1d8ea41]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1d8ea4158c0d547433d504f2c234084f97dfc9b9
-[7c3826b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/7c3826b556d945425c5c0eaa5ae0a14a6ce993b0
+[ADR-0024]: ../adr/adr-0024-python-format-in-ci.md
+[c05b5df]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c05b5df0eed2ab7e95bf2f13f3ad7889ee50354c
+[f348851]: https://git.tirsystem.com/TirSystem/git-workflows/commit/f3488510f9080e60ba00d9cee0dab39cddb91f15

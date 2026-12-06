@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: a C# format check in the scoped CI, run only in a C# repository (S01 asked in chat on 2026-12-05); decisions 1 to 4 as recommended, accepted by S01 in chat on 2026-12-05; Go in RC-139 | [bfdd98d] |
-| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 1: no C# repository of the organisation is turned red by the check, so decision 4 is a minor release; ADR-0021 records the decisions (task 2); Go in RC-140 | [f7ee0d4] |
+| 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 1: no C# repository of the organisation is turned red by the check, so decision 4 is a minor release; ADR-0021 records the decisions (task 2); Go in RC-140 | [f7ee0d4] |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 7: releases 4.6.0 and 4.7.0 and `v4` read back; the job red and green in a C# repository (the shop) and skipped in one that is not; every Go/No-Go criterion has its evidence; Go in RC-151 | [6d238a7] |
 
 ---
 
@@ -146,6 +146,31 @@ What follows from it: the check turns no repository red today, so decision 4 is 
 ([ADR-0021]). `repo-foundry` sets a Windows target framework only when `StoreBuild` is `true`, so the
 Linux runner loads its projects as portable ones, as `csharp-tests` already does there.
 
+## Evidence of task 7
+
+Read on 2026-12-06.
+
+- **Releases (criterion 8).** The tags `v4.6.0` (the command) and `v4.7.0` (the job) and their release
+  pages exist; `v4.7.0` and the major tag `v4` both point to `ddf9d95`, the merge of pull request 476,
+  whose `ci.yml` has the job `csharp-format`.
+- **A C# repository, green (criteria 4 and 8).** `website-shop-tirsystem-com` pull request 50, head
+  `9631522`, run 11861: `CI / csharp-format` and `CI / csharp-tests` both `success` on
+  `TirSystem.Shop.slnx` with the SDK 10.0.404.
+- **A C# repository, red (criterion 4).** `website-shop-tirsystem-com` pull request 51, head `40f755a`
+  (one line of `EditionDto.cs` indented by three spaces), run 11939: `CI / csharp-format` is `failure`;
+  the log names `EditionDto.cs(1,1): error WHITESPACE`, prints `Checking the formatting of
+  TirSystem.Shop.slnx with the .NET SDK 10.0.404.` and ends with the `::error::[csharp-format]` line that
+  tells the author to run `dotnet format TirSystem.Shop.slnx`. The other jobs of that run are green, so
+  the red check says what is wrong. The pull request was closed unmerged.
+- **A repository that is not C# (criterion 3).** git-workflows pull requests 476 and 504:
+  `CI / csharp-format` is `skipped`, and 476 was merged. The opt-out files are covered by the offline
+  tests of task 3.
+- **Read-only, no token (criterion 5).** The released `ci.yml` gives the job `contents: read`; the offline
+  tests check the command line.
+
+Criterion 4 names a scratch repository; the shop's pull requests were used instead, as for [MIL-028],
+because they are a real C# repository and the red one was closed without a merge.
+
 ---
 
 [BC-001]: ../business-case.md
@@ -157,5 +182,5 @@ Linux runner loads its projects as portable ones, as `csharp-tests` already does
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
 [ADR-0021]: ../adr/adr-0021-csharp-format-in-ci.md
-[bfdd98d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bfdd98d6fffc30136a9bb6a307312a5252540953
 [f7ee0d4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/f7ee0d417f5703ecfd2308ff7e365a7a983279dc
+[6d238a7]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6d238a7d67d2b95b17a62fa9c8b628c4fca62d09

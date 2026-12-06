@@ -1,4 +1,4 @@
-<!-- translation of Capabilities.md, source sha256 0a3316cf6412 -->
+<!-- translation of Capabilities.md, source sha256 dc44869033f0 -->
 
 > Ini ialah terjemahan [`Capabilities`](Capabilities). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -23,5 +23,6 @@ Baris yang menyatakan Dilaksanakan atau Panduan telah ditulis wujud hari ini. Se
 | Binaan dan ujian C# dengan liputan | Dilaksanakan sebagai job `csharp-tests` dan `csharp-coverage` bagi aliran kerja scoped `.gitea/scoped_workflows/ci.yml` dengan skrip `tools/csharp_tests_job.py` dan ujian luar talian; ia berjalan hanya dalam repositori C# dan menyimpan liputan pada cabang `coverage` (MIL-028, ADR-0020) |
 | Semakan rantaian bekalan C# | Dilaksanakan sebagai job `csharp-supply-chain` bagi aliran kerja scoped `.gitea/scoped_workflows/ci.yml` dengan arahan `detect-supply-chain` dan `supply-chain` bagi `tools/csharp_tests_job.py` dan ujian luar talian; ia berjalan hanya dalam repositori C# tanpa `.csharp-supply-chain-off` (MIL-033, ADR-0023) |
 | Semakan format C# | Dilaksanakan sebagai job `csharp-format` bagi aliran kerja scoped `.gitea/scoped_workflows/ci.yml` dengan arahan `detect-format` dan `format` bagi `tools/csharp_tests_job.py` dan ujian luar talian; ia berjalan hanya dalam repositori C# tanpa `.csharp-format-off` (MIL-029, ADR-0021) |
+| Binaan dan ujian Python dengan liputan | Dilaksanakan sebagai job `python-tests` dan `python-coverage` bagi aliran kerja scoped `.gitea/scoped_workflows/ci.yml` dengan skrip `tools/python_tests_job.py`, modul kongsi `tools/coverage_branch.py` dan ujian luar talian; ia berjalan hanya dalam repositori Python yang mempunyai ujian dan menyimpan liputan dalam folder `python/` cabang `coverage` (MIL-030, ADR-0022) |
 | Komen dalam bahasa Inggeris | Dilaksanakan sebagai aliran kerja boleh guna semula `.gitea/workflows/english-comments.yml` dengan pengekstrak komen, pengesan bahasa yang diukur pada korpus (ADR-0012), komen pada pull request dan ujian luar talian (MIL-013), serta sebagai job laporan sahaja `english-comments` bagi aliran kerja scoped `.gitea/scoped_workflows/ci.yml`, yang berjalan pada setiap pull request di setiap repositori tanpa pemanggil dan telah disemak semula pada instans (MIL-026) ([panduan](EnglishComments-ms)) |
 | Keluaran berversi dan penerbitan | Proses keluaran, changelog dan panduan naik taraf telah ditakrifkan; aliran kerja keluaran sudah ada dan `v1.0.0` telah dikeluarkan (MIL-004) ([panduan](Upgrading-ms)) |
