@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | S01 | Task 8 and criterion 9: the C# build jobs on the runner `ubuntu-heavy`, S01's request in chat on 2026-12-06, plan accepted by S01 in chat on 2026-12-06 (the dry run of `sync-project.sh`); Go in RC-158 | [8103291] |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | Tasks 9 to 11 and criterion 10: the format check before the tests for C# and Python, S01's request in chat on 2026-12-06, plan accepted by S01 in chat on 2026-12-06 (the dry run of `sync-project.sh`); Go in RC-160 | pending |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | Tasks 9 to 11 and criterion 10: the format check before the tests for C# and Python, S01's request in chat on 2026-12-06, plan accepted by S01 in chat on 2026-12-06 (the dry run of `sync-project.sh`); Go in RC-160 | [c05b5df] |
 
 ---
 
@@ -188,3 +188,4 @@ one instead, is S01's decision before task 2.
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
 [8103291]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8103291f0ee6758692a3ac0b1eaf8688b1622844
+[c05b5df]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c05b5df0eed2ab7e95bf2f13f3ad7889ee50354c

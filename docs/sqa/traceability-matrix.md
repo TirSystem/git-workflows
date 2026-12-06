@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-06 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added RC-159 (task 8 of MIL-030, the C# jobs on the heavy runner); MIL-030, ADR-0020 and ADR-0021 rows updated | [23c7839] |
-| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added RC-160 (tasks 9 to 11 of MIL-030, the format check before the tests); MIL-030 row updated | pending |
+| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added RC-160 (tasks 9 to 11 of MIL-030, the format check before the tests); MIL-030 row updated | [c05b5df] |
 
 ---
 
@@ -474,3 +474,4 @@ updated whenever an artifact instance is created or reviewed.
 [UC-005]: ../use-cases/uc-005/uc.md
 [ADR-0005]: ../adr/adr-0005-quality-check-contract.md
 [23c7839]: https://git.tirsystem.com/TirSystem/git-workflows/commit/23c7839a4ec2c12df6720ed40e209f2568c8a7df
+[c05b5df]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c05b5df0eed2ab7e95bf2f13f3ad7889ee50354c

@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; the plan accepted by S01 in chat on 2026-12-06 | pending |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; the plan accepted by S01 in chat on 2026-12-06 | [c05b5df] |
 
 ---
 
@@ -45,3 +45,4 @@ None: no criterion fails and the verdict has no condition.
 
 [MIL-030]: ../../milestones/mil-030-python-tests-in-ci.md
 [QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md
+[c05b5df]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c05b5df0eed2ab7e95bf2f13f3ad7889ee50354c
