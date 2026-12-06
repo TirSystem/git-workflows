@@ -9,7 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode, the pull request merged by the AI when its checks are green; open to challenge by S01 in the run summary | [13d9f15] |
+| 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode, the pull request merged by the AI when its checks are green; open to challenge by S01 in the run summary | [13d9f15] |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Criterion 14 and the action item: the job runs on `ubuntu-heavy` after its first run failed on the light runner; verdict Go | pending |
 
 ---
 
@@ -40,7 +41,7 @@
 | 11 | A trigger that gives a run secrets or a write token on code from a fork or an untrusted branch does not check out or execute that code | Pass | `pull_request`, not `pull_request_target`. The job restores the pull request's projects (which can run MSBuild targets) on a read-only token with no secret, as `csharp-tests` already does. |
 | 12 | A workflow that changes state outside the repository is started by hand or by a protected branch | N-A | The job changes no state outside the run; the SBOM is a run artifact. |
 | 13 | The token has only the scope the job needs, and the host's built-in token is used where it is enough | Pass | The run's token with `contents: read`. |
-| 14 | Every job sets `runs-on` to an explicit label and `timeout-minutes` | Pass | `ubuntu-latest`, 20 minutes. The light runner does not build, it restores and lists packages; a test of the other session keeps the heavy label for `csharp-tests` and `csharp-format` only. If the run shows the light runner is too small, the label changes in a follow-up with that test. |
+| 14 | Every job sets `runs-on` to an explicit label and `timeout-minutes` | Pass | `ubuntu-heavy`, 20 minutes. First choice was `ubuntu-latest`; the first run in a C# repository (the shop's pull request 52) failed there because the light runner has no ICU library, so the .NET SDK aborts before the restore. The label is now `ubuntu-heavy` like `csharp-tests` and `csharp-format`, and the test of the heavy runner lists the three jobs. |
 | 15 | `concurrency` is set where two runs would conflict | N-A | The job only reads; two runs cannot conflict. |
 | 16 | Triggers are filtered so the workflow runs only for the changes it concerns | Pass | The job runs only when the detection finds a C# repository without `.csharp-supply-chain-off`; elsewhere it is `skipped` and installs nothing. No `paths` filter: an advisory is published without a change in the repository. |
 | 17 | Tools and dependencies are installed at pinned versions in one place | Pass | The SDK (from `global.json`, else 10.0.401) and CycloneDX 6.3.2 are pinned in `tools/csharp_tests_job.py` ([RC-152]). |
@@ -71,7 +72,7 @@ behaviour that criterion protects is still checked. This is a stand-in judgement
 
 | Action | Owner | Due |
 | --- | --- | --- |
-| Record the host and version of the first runs of `csharp-supply-chain` in a C# repository and in one that is not, and change the label of `runs-on` if the light runner is too small (criterion 22, task 7) | S05 | 2026-12-18 |
+| Record the host and version of the first runs of `csharp-supply-chain` in a C# repository and in one that is not (criterion 22, task 7); the label was already changed to `ubuntu-heavy` after the first run | S05 | 2026-12-18 |
 
 ---
 
