@@ -92,6 +92,8 @@ SHA256_HEX = re.compile(r"^[0-9a-f]{64}$")
 PYTEST_VERSION = "9.2.0"
 COVERAGE_VERSION = "7.18.0"
 TEST_TOOLS = (("pytest", PYTEST_VERSION), ("coverage", COVERAGE_VERSION))
+PYTEST_COV = "pytest-cov"
+NO_PYTEST_COV = "--no-cov"
 
 VENV = ".venv"
 WORK_FOLDER = "python-tests"
@@ -559,11 +561,39 @@ def has_coverage_configuration(
     )
 
 
-def coverage_run_command(python: Path, has_configuration: bool) -> list[str]:
+def has_pytest_cov(
+    runner: Runner, uv: Path, directory: Path, environment: Mapping[str, str]
+) -> bool:
+    """True when the project installed pytest-cov, whose --cov options this job must not use."""
+    shown = runner(
+        [
+            str(uv),
+            "pip",
+            "show",
+            "--quiet",
+            "--python",
+            str(venv_python(directory)),
+            PYTEST_COV,
+        ],
+        cwd=directory,
+        env=environment,
+        capture=True,
+    )
+    return shown.returncode == 0
+
+
+def coverage_run_command(
+    python: Path, has_configuration: bool, pytest_cov: bool = False
+) -> list[str]:
     options = (
         [] if has_configuration else ["--source=.", f"--omit={','.join(DEFAULT_OMIT)}"]
     )
-    return [str(python), "-m", "coverage", "run", *options, "-m", "pytest"]
+    # pytest-cov measures on its own when the repository's addopts ask for --cov, and then the
+    # data of this run is empty; --no-cov leaves the measuring to coverage run
+    pytest_options = [NO_PYTEST_COV] if pytest_cov else []
+    return [
+        str(python), "-m", "coverage", "run", *options, "-m", "pytest", *pytest_options,
+    ]  # fmt: skip
 
 
 def report_command(python: Path, report: Path) -> list[str]:
@@ -624,8 +654,11 @@ def run(runner: Runner, directory: Path) -> int:
         f"Testing with Python {version} and uv {UV_VERSION}; the coverage configuration is "
         f"{configuration}."
     )
+    pytest_cov = has_pytest_cov(runner, uv, directory, environment)
     tested = runner(
-        coverage_run_command(python, has_configuration), cwd=directory, env=environment
+        coverage_run_command(python, has_configuration, pytest_cov),
+        cwd=directory,
+        env=environment,
     )
     check_test_result(tested.returncode)
     raw = work / RAW_REPORT

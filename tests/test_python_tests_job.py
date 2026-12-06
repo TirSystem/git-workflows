@@ -594,11 +594,30 @@ class TestRun:
             ["uv", "pip", "show", "--quiet", "--python", python, "pytest"],
             ["uv", "pip", "show", "--quiet", "--python", python, "coverage"],
             ["uv", "pip", "install", "--python", python, PYTEST_PIN, COVERAGE_PIN],
+            ["uv", "pip", "show", "--quiet", "--python", python, "pytest-cov"],
             ["python", "-m", "coverage", "run", "--source=.", omit, "-m", "pytest"],
             ["python", "-m", "coverage", "xml", "-o", str(work / "coverage.raw.xml"), "--fail-under=0"],
         ]  # fmt: skip
         assert runner.calls[3][0][0] == str(work / "uv-x86_64-unknown-linux-gnu" / "uv")
-        assert runner.calls[8][0][0] == python
+        assert runner.calls[9][0][0] == python
+
+    def test_with_pytest_cov_installed_its_measuring_is_switched_off(
+        self, python_repo: Path
+    ) -> None:
+        # a repository whose addopts ask for --cov would leave coverage run with no data
+        runner = FakeRunner(installed=["pytest-cov"])
+        assert job.main(["run"], runner) == 0
+        tested = [c for c in runner.commands() if c[3:4] == ["run"]]
+        assert len(tested) == 1
+        assert tested[0][-3:] == ["-m", "pytest", "--no-cov"]
+
+    def test_without_pytest_cov_pytest_gets_no_extra_option(
+        self, python_repo: Path
+    ) -> None:
+        runner = FakeRunner()
+        assert job.main(["run"], runner) == 0
+        tested = [c for c in runner.commands() if c[3:4] == ["run"]]
+        assert tested[0][-2:] == ["-m", "pytest"]
 
     def test_the_pinned_versions_are_the_verified_ones(self) -> None:
         assert (job.UV_VERSION, job.PYTEST_VERSION, job.COVERAGE_VERSION) == (
