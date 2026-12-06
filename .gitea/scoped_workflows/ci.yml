@@ -15,7 +15,10 @@ name: CI
 # csharp-tests and csharp-coverage (ADR-0020, MIL-028) run only in a C# repository, which a step
 # of secret-scan finds out: csharp-tests builds and tests it with coverage on a read-only token,
 # and on a push to main csharp-coverage, the only job that may write, commits the coverage to the
-# branch "coverage" without running any code of the repository. cd.yml does not wait for them.
+# branch "coverage" without running any code of the repository. csharp-supply-chain (ADR-0023,
+# MIL-033) runs in a C# repository without .csharp-supply-chain-off: a locked restore, a scan for
+# vulnerable packages and a CycloneDX SBOM, kept as the run artifact "sbom". cd.yml does not wait
+# for the C# jobs.
 # The scripts are files of TirSystem/git-workflows (tools/), fetched at the major tag v4.
 on:
   pull_request:
@@ -35,6 +38,9 @@ jobs:
       csharp: ${{ steps.csharp.outputs.csharp }}
       # "true" in a C# repository without .csharp-format-off; csharp-format runs only then (ADR-0021)
       csharp_format: ${{ steps.csharp-format.outputs.csharp_format }}
+      # "true" in a C# repository without .csharp-supply-chain-off; csharp-supply-chain runs only
+      # then (ADR-0023)
+      csharp_supply_chain: ${{ steps.csharp-supply-chain.outputs.csharp_supply_chain }}
     steps:
       - name: Check out the repository with its history
         uses: actions/checkout@v4.2.2
@@ -61,6 +67,10 @@ jobs:
       - name: Find out whether its C# formatting is checked
         id: csharp-format
         run: python3 shared-scripts/tools/csharp_tests_job.py detect-format
+
+      - name: Find out whether its packages are checked
+        id: csharp-supply-chain
+        run: python3 shared-scripts/tools/csharp_tests_job.py detect-supply-chain
 
   validate:
     name: validate
@@ -257,3 +267,36 @@ jobs:
 
       - name: Check the formatting with dotnet format
         run: python3 shared-scripts/tools/csharp_tests_job.py format
+
+  csharp-supply-chain:
+    name: csharp-supply-chain
+    needs: secret-scan
+    # Only in a C# repository without .csharp-supply-chain-off; everywhere else the job is skipped.
+    if: ${{ needs.secret-scan.outputs.csharp_supply_chain == 'true' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4.2.2
+
+      - name: Fetch the shared script
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: TirSystem/git-workflows
+          ref: v4
+          path: shared-scripts
+
+      - name: Restore, write the SBOM and scan for vulnerable packages
+        run: python3 shared-scripts/tools/csharp_tests_job.py supply-chain
+
+      - name: Keep the SBOM
+        # Also when the scan is red, so the SBOM of every run can be read.
+        if: ${{ always() }}
+        # Version 4 of the artifact actions is not supported by this git host.
+        uses: actions/upload-artifact@v3.2.1
+        with:
+          name: sbom
+          path: ${{ runner.temp }}/csharp-supply-chain/bom.json
+          if-no-files-found: ignore
