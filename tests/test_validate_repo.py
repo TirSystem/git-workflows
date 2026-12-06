@@ -696,6 +696,7 @@ def test_own_ci_workflow_has_the_documented_shape() -> None:
         "csharp-tests",
         "csharp-coverage",
         "csharp-format",
+        "csharp-supply-chain",
         "python-format",
         "python-tests",
         "python-coverage",
@@ -740,6 +741,7 @@ def test_own_ci_secret_scan_detects_csharp_with_a_read_only_token() -> None:
     assert job["outputs"] == {
         "csharp": "${{ steps.csharp.outputs.csharp }}",
         "csharp_format": "${{ steps.csharp-format.outputs.csharp_format }}",
+        "csharp_supply_chain": "${{ steps.csharp-supply-chain.outputs.csharp_supply_chain }}",
         "python": "${{ steps.python.outputs.python }}",
         "python_format": "${{ steps.python-format.outputs.python_format }}",
     }
@@ -747,6 +749,8 @@ def test_own_ci_secret_scan_detects_csharp_with_a_read_only_token() -> None:
     assert [step["run"] for step in detect] == [f"{CSHARP_SCRIPT} detect"]
     detect_format = [step for step in job["steps"] if step.get("id") == "csharp-format"]
     assert [step["run"] for step in detect_format] == [f"{CSHARP_SCRIPT} detect-format"]
+    detect_supply_chain = [step for step in job["steps"] if step.get("id") == "csharp-supply-chain"]
+    assert [step["run"] for step in detect_supply_chain] == [f"{CSHARP_SCRIPT} detect-supply-chain"]
     detect_python = [step for step in job["steps"] if step.get("id") == "python"]
     assert [step["run"] for step in detect_python] == [f"{PYTHON_SCRIPT} detect"]
     detect_python_format = [step for step in job["steps"] if step.get("id") == "python-format"]
@@ -779,6 +783,32 @@ def test_own_ci_csharp_format_runs_only_where_formatting_is_checked_with_a_read_
     assert shared_script_refs_of(job) == [("TirSystem/git-workflows", "v4")]
     assert commands_of(job) == [f"{CSHARP_SCRIPT} format"]
     assert not [step for step in job["steps"] if "upload-artifact" in str(step.get("uses", ""))]
+
+
+def test_own_ci_csharp_supply_chain_runs_only_where_packages_are_checked_with_a_read_only_token() -> None:
+    job = load_workflow(CI_WORKFLOW)["jobs"]["csharp-supply-chain"]
+    assert job["needs"] == "secret-scan"
+    assert "needs.secret-scan.outputs.csharp_supply_chain == 'true'" in job["if"]
+    assert job["permissions"] == {"contents": "read"}
+    assert job["timeout-minutes"] == 20
+    assert "secrets." not in str(job)
+    assert shared_script_refs_of(job) == [("TirSystem/git-workflows", "v4")]
+    assert commands_of(job) == [f"{CSHARP_SCRIPT} supply-chain"]
+
+
+def test_own_ci_csharp_supply_chain_keeps_the_sbom_of_every_run() -> None:
+    steps = load_workflow(CI_WORKFLOW)["jobs"]["csharp-supply-chain"]["steps"]
+    uploads = [step for step in steps if str(step.get("uses", "")).startswith("actions/upload-artifact@")]
+    assert len(uploads) == 1
+    upload = uploads[0]
+    assert steps.index(upload) == len(steps) - 1
+    assert upload["uses"] == "actions/upload-artifact@v3.2.1"
+    assert "always()" in upload["if"]
+    assert upload["with"] == {
+        "name": "sbom",
+        "path": "${{ runner.temp }}/csharp-supply-chain/bom.json",
+        "if-no-files-found": "ignore",
+    }
 
 
 def test_own_ci_only_the_csharp_build_jobs_use_the_heavy_runner() -> None:
