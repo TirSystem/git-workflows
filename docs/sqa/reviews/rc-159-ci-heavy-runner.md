@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode, the pull request merged by the AI when its checks are green; open to challenge by S01 in the run summary | pending |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode, the pull request merged by the AI when its checks are green; open to challenge by S01 in the run summary | [23c7839] |
 
 ---
 
@@ -51,3 +51,4 @@ Go. No reviewed criterion fails. The review is not independent. A job with the l
 [ADR-0020]: ../../adr/adr-0020-csharp-tests-in-ci.md
 [ADR-0021]: ../../adr/adr-0021-csharp-format-in-ci.md
 [QC-WF-001]: ../../../framework/qc/code/qc-workflow.md
+[23c7839]: https://git.tirsystem.com/TirSystem/git-workflows/commit/23c7839a4ec2c12df6720ed40e209f2568c8a7df
