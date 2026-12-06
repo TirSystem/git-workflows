@@ -751,6 +751,7 @@ def test_own_ci_secret_scan_detects_csharp_with_a_read_only_token() -> None:
 
 def test_own_ci_csharp_tests_runs_only_in_a_csharp_repository_with_a_read_only_token() -> None:
     job = load_workflow(CI_WORKFLOW)["jobs"]["csharp-tests"]
+    assert job["runs-on"] == "ubuntu-heavy"
     assert job["needs"] == "secret-scan"
     assert "needs.secret-scan.outputs.csharp == 'true'" in job["if"]
     assert job["permissions"] == {"contents": "read"}
@@ -764,6 +765,7 @@ def test_own_ci_csharp_tests_runs_only_in_a_csharp_repository_with_a_read_only_t
 
 def test_own_ci_csharp_format_runs_only_where_formatting_is_checked_with_a_read_only_token() -> None:
     job = load_workflow(CI_WORKFLOW)["jobs"]["csharp-format"]
+    assert job["runs-on"] == "ubuntu-heavy"
     assert job["needs"] == "secret-scan"
     assert "needs.secret-scan.outputs.csharp_format == 'true'" in job["if"]
     assert job["permissions"] == {"contents": "read"}
@@ -771,6 +773,15 @@ def test_own_ci_csharp_format_runs_only_where_formatting_is_checked_with_a_read_
     assert shared_script_refs_of(job) == [("TirSystem/git-workflows", "v4")]
     assert commands_of(job) == [f"{CSHARP_SCRIPT} format"]
     assert not [step for step in job["steps"] if "upload-artifact" in str(step.get("uses", ""))]
+
+
+def test_own_ci_only_the_csharp_build_jobs_use_the_heavy_runner() -> None:
+    jobs = load_workflow(CI_WORKFLOW)["jobs"]
+    heavy = {key for key, job in jobs.items() if job["runs-on"] == "ubuntu-heavy"}
+    assert heavy == {"csharp-tests", "csharp-format"}
+    for key, job in jobs.items():
+        if key not in heavy:
+            assert job["runs-on"] == "ubuntu-latest", key
 
 
 def test_own_ci_csharp_coverage_only_publishes_on_a_push_to_main() -> None:
