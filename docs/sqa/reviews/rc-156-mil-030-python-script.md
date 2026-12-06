@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode, the pull request merged by the AI when its checks are green; open to challenge by S01 in the run summary | pending |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode, the pull request merged by the AI when its checks are green; open to challenge by S01 in the run summary | [6ce452c] |
 
 ---
 
@@ -63,3 +63,4 @@ Go. No reviewed criterion fails. The review is not independent.
 [QC-PY-001]: ../../../framework/qc/code/qc-programming-python.md
 [QC-ADR-001]: ../../../framework/qc/artifacts/qc-adr.md
 [169ec7a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/169ec7aa64717fd22bf9c53e18a8c2b4c98eed0e
+[6ce452c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6ce452c28ff7c2963ea12fe6658db8a44d0b9e3a

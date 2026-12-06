@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-06 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added ADR-0022 and RC-148 (MIL-030 task 2); MIL-030 row updated | [bcb53b3] |
-| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added RC-156 (MIL-030 task 4 and the ADR-0022 amendment); ADR-0022 and MIL-030 rows updated | pending |
+| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added RC-156 (MIL-030 task 4 and the ADR-0022 amendment); ADR-0022 and MIL-030 rows updated | [6ce452c] |
 
 ---
 
@@ -459,3 +459,4 @@ updated whenever an artifact instance is created or reviewed.
 [e9b782d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e9b782dc0bc3984c66629047e00012024fd6ff93
 [51fd9cf]: https://git.tirsystem.com/TirSystem/git-workflows/commit/51fd9cf3e4b5076ea1732e3549a83e213abb74cd
 [bcb53b3]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bcb53b31bbc8ba15e877d1778009bd85c6671bfa
+[6ce452c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6ce452c28ff7c2963ea12fe6658db8a44d0b9e3a

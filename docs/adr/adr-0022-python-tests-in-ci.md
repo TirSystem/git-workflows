@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: decisions 1 to 4 as recommended in [MIL-030] and accepted by S01 on 2026-12-06; decision 5 by S01 in chat on 2026-12-06 after task 1 (opt out the red repositories, a minor release); Go in RC-148 | [bcb53b3] |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Decision steps 2, 3, 4 and 6 made exact by the script of task 4: `uv sync` gets the chosen version; `.python-version` must hold a version; the default omit list; the report's source path made relative by the Python script, so the C# bytes cannot change; Go in RC-156 | pending |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Decision steps 2, 3, 4 and 6 made exact by the script of task 4: `uv sync` gets the chosen version; `.python-version` must hold a version; the default omit list; the report's source path made relative by the Python script, so the C# bytes cannot change; Go in RC-156 | [6ce452c] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -169,3 +169,4 @@ Baseline or Threat Model yet, so no control or entry is named.
 [ADR-0010]: ./adr-0010-code-metrics-badges-contract.md
 [BC-001]: ../business-case.md
 [bcb53b3]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bcb53b31bbc8ba15e877d1778009bd85c6671bfa
+[6ce452c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6ce452c28ff7c2963ea12fe6658db8a44d0b9e3a
