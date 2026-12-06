@@ -422,7 +422,7 @@ def install_plan(
         steps.append(
             InstallStep(
                 f"the install of the project ({target})",
-                ("pip", "install", "--python", python, target),
+                ("pip", "install", "--python", python, "--editable", target),
             )
         )
     for name in requirements_of(files):
