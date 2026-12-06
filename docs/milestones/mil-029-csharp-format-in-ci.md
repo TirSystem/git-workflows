@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 1: no C# repository of the organisation is turned red by the check, so decision 4 is a minor release; ADR-0021 records the decisions (task 2); Go in RC-140 | [f7ee0d4] |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 7: releases 4.6.0 and 4.7.0 and `v4` read back; the job red and green in a C# repository (the shop) and skipped in one that is not; every Go/No-Go criterion has its evidence; Go in RC-151 | pending |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 7: releases 4.6.0 and 4.7.0 and `v4` read back; the job red and green in a C# repository (the shop) and skipped in one that is not; every Go/No-Go criterion has its evidence; Go in RC-151 | [6d238a7] |
 
 ---
 
@@ -183,3 +183,4 @@ because they are a real C# repository and the red one was closed without a merge
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
 [ADR-0021]: ../adr/adr-0021-csharp-format-in-ci.md
 [f7ee0d4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/f7ee0d417f5703ecfd2308ff7e365a7a983279dc
+[6d238a7]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6d238a7d67d2b95b17a62fa9c8b628c4fca62d09

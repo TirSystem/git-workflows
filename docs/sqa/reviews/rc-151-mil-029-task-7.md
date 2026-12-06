@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode, the pull request merged by the AI when its checks are green; open to challenge by S01 in the run summary | pending |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode, the pull request merged by the AI when its checks are green; open to challenge by S01 in the run summary | [6d238a7] |
 
 ---
 
@@ -50,3 +50,4 @@ None: no criterion fails and the verdict has no condition.
 [ADR-0021]: ../../adr/adr-0021-csharp-format-in-ci.md
 [RC-140]: ./rc-140-adr-0021-mil-029.md
 [QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md
+[6d238a7]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6d238a7d67d2b95b17a62fa9c8b628c4fca62d09
