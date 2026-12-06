@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: the locked restore, the vulnerable-package scan and the SBOM of a C# repository move to the scoped CI (S01 asked in chat on 2026-12-05: a workflow that other repositories could use lives here, not in a project's repository); decisions 1 to 4 as recommended, accepted by S01 in chat on 2026-12-06; Go in RC-149<br>Evidence of task 1: no C# repository of the organisation is turned red by the three checks, so decision 4 is a minor release; ADR-0023 records the decisions (task 2); Go in RC-150 | pending |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: the locked restore, the vulnerable-package scan and the SBOM of a C# repository move to the scoped CI (S01 asked in chat on 2026-12-05: a workflow that other repositories could use lives here, not in a project's repository); decisions 1 to 4 as recommended, accepted by S01 in chat on 2026-12-06; Go in RC-149<br>Evidence of task 1: no C# repository of the organisation is turned red by the three checks, so decision 4 is a minor release; ADR-0023 records the decisions (task 2); Go in RC-150 | [17c83d5] |
 
 ---
 
@@ -171,3 +171,4 @@ scan's result is read from the JSON report, not from the exit code ([ADR-0023]).
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
 [ADR-0021]: ../adr/adr-0021-csharp-format-in-ci.md
 [ADR-0023]: ../adr/adr-0023-csharp-supply-chain-in-ci.md
+[17c83d5]: https://git.tirsystem.com/TirSystem/git-workflows/commit/17c83d5e2c545984928b48adec03bcb394bcbdb3

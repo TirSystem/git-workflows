@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-030, MIL-031 and MIL-032 added (scoped test jobs with coverage for Python, C and C++, and Rust, S01 asked in chat on 2026-12-05): assumptions, gateway rows, Gantt, scope, dependencies and risk; accepted by S01 in chat on 2026-12-06; Go in RC-143 | [1d8ea41] |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-033 added (the supply-chain checks of a C# repository in the scoped CI, S01 asked in chat on 2026-12-05): assumption, gateway row, Gantt, scope, dependency and risk; Go in RC-149, plan accepted by S01 in chat on 2026-12-06 | pending |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-033 added (the supply-chain checks of a C# repository in the scoped CI, S01 asked in chat on 2026-12-05): assumption, gateway row, Gantt, scope, dependency and risk; Go in RC-149, plan accepted by S01 in chat on 2026-12-06 | [17c83d5] |
 
 ---
 
@@ -470,3 +470,4 @@ no tests, no release process.
 [4b2740b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4b2740be3c5e85626bda44e1dd1e66d390133c01
 [c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231
 [1d8ea41]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1d8ea4158c0d547433d504f2c234084f97dfc9b9
+[17c83d5]: https://git.tirsystem.com/TirSystem/git-workflows/commit/17c83d5e2c545984928b48adec03bcb394bcbdb3

@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: the job `csharp-supply-chain`, its three checks and their target, the pinned CycloneDX version, the opt-out files and a minor release, after task 1 of MIL-033 found no C# repository it would turn red; Go in RC-150 | pending |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: the job `csharp-supply-chain`, its three checks and their target, the pinned CycloneDX version, the opt-out files and a minor release, after task 1 of MIL-033 found no C# repository it would turn red; Go in RC-150 | [17c83d5] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -152,3 +152,4 @@ in the shop the job meets its control B05.
 [ADR-0020]: ./adr-0020-csharp-tests-in-ci.md
 [ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
 [BC-001]: ../business-case.md
+[17c83d5]: https://git.tirsystem.com/TirSystem/git-workflows/commit/17c83d5e2c545984928b48adec03bcb394bcbdb3

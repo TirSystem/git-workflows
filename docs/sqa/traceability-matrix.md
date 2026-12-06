@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-06 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added ADR-0022 and RC-148 (MIL-030 task 2); MIL-030 row updated | [bcb53b3] |
-| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added MIL-033, ADR-0023, RC-149 and RC-150 (the C# supply-chain checks, its plan and task 1, and the MIL-033 rows of the Project Plan); PP-001 and BC-001 rows updated | pending |
+| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added MIL-033, ADR-0023, RC-149 and RC-150 (the C# supply-chain checks, its plan and task 1, and the MIL-033 rows of the Project Plan); PP-001 and BC-001 rows updated | [17c83d5] |
 
 ---
 
@@ -465,3 +465,4 @@ updated whenever an artifact instance is created or reviewed.
 [e9b782d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e9b782dc0bc3984c66629047e00012024fd6ff93
 [51fd9cf]: https://git.tirsystem.com/TirSystem/git-workflows/commit/51fd9cf3e4b5076ea1732e3549a83e213abb74cd
 [bcb53b3]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bcb53b31bbc8ba15e877d1778009bd85c6671bfa
+[17c83d5]: https://git.tirsystem.com/TirSystem/git-workflows/commit/17c83d5e2c545984928b48adec03bcb394bcbdb3
