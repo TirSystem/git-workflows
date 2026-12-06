@@ -9,7 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: decisions 1 to 4 as recommended in [MIL-030] and accepted by S01 on 2026-12-06; decision 5 by S01 in chat on 2026-12-06 after task 1 (opt out the red repositories, a minor release); Go in RC-148 | [bcb53b3] |
+| 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: decisions 1 to 4 as recommended in [MIL-030] and accepted by S01 on 2026-12-06; decision 5 by S01 in chat on 2026-12-06 after task 1 (opt out the red repositories, a minor release); Go in RC-148 | [bcb53b3] |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Decision steps 2, 3, 4 and 6 made exact by the script of task 4: `uv sync` gets the chosen version; `.python-version` must hold a version; the default omit list; the report's source path made relative by the Python script, so the C# bytes cannot change; Go in RC-156 | [6ce452c] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -71,11 +72,11 @@ on a pull request and on a push to `main`, with `contents: read` and a timeout o
 
 1. Installs `uv` at a pinned version from its release on GitHub, into the runner's temporary folder,
    after checking the release's SHA-256; no system install.
-2. Chooses the Python version: the first word of `.python-version`; else the lowest version that
+2. Chooses the Python version: the first word of `.python-version`, red when it is not a version; else the lowest version that
    `requires-python` of `pyproject.toml` allows (`>=`, `~=` or `==` with `3.N`); else 3.13. `uv`
    fetches it.
 3. Installs the project into a virtual environment in the working copy:
-   - with `uv.lock`: `uv sync --frozen --all-extras`;
+   - with `uv.lock`: `uv sync --frozen --all-extras --python <version>`;
    - otherwise `uv venv`, then, when the root has `pyproject.toml` with a `[project]` table,
      `setup.py` or `setup.cfg`, `uv pip install .` with each of the extras `test`, `tests` and `dev`
      that the project defines; then `uv pip install -r` for each `requirements*.txt` of the root, in
@@ -86,13 +87,15 @@ on a pull request and on a push to `main`, with `contents: read` and a timeout o
 4. Runs `coverage run -m pytest` with `MPLBACKEND=Agg` and no display. The repository's own coverage
    configuration (`.coveragerc`, `[tool.coverage]` of `pyproject.toml`, `setup.cfg` or `tox.ini`) is
    used when it has one; otherwise the script measures the repository's own files (`--source=.`) and
-   omits the test files and the virtual environment.
+   omits the test files, `conftest.py`, the virtual environment, `framework/` and `shared-scripts/`.
+   `coverage xml` runs with `--fail-under=0`, so a repository's own `fail_under` sets no minimum.
 5. Makes the check red when a test fails or errors, with the failing tests named in the log (pytest's
    short summary), and when pytest runs no test (exit 5), with a message that names
    `.python-tests-off`. It prints the line coverage (lines covered of lines valid, rounded as
    `tools/badges.py` rounds) and has no minimum.
-6. Writes `coverage.xml` (`coverage xml`, normalised by the shared module: the timestamp set to `0`,
-   the packages in order of name, and the absolute source path replaced by `.`), `coverage.md` (the
+6. Writes `coverage.xml` (`coverage xml`, with each absolute source path inside the repository made
+   relative to it by the Python script, then normalised by the shared module: the timestamp set to `0`
+   and the packages in order of name), `coverage.md` (the
    total and one row per package) and `coverage.svg` (the badge of [ADR-0010]).
 7. On a push to `main` only, keeps the three files as the run artifact `python-coverage`.
 
@@ -166,3 +169,4 @@ Baseline or Threat Model yet, so no control or entry is named.
 [ADR-0010]: ./adr-0010-code-metrics-badges-contract.md
 [BC-001]: ../business-case.md
 [bcb53b3]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bcb53b31bbc8ba15e877d1778009bd85c6671bfa
+[6ce452c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6ce452c28ff7c2963ea12fe6658db8a44d0b9e3a
