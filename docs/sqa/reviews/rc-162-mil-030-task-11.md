@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode, the pull request merged by the AI when its checks are green and the commands are released | pending |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode, the pull request merged by the AI when its checks are green and the commands are released | [26079ea] |
 
 ---
 
@@ -57,3 +57,4 @@ points at it, and after the repositories that ruff would reformat have `.python-
 [PP-001]: ../../project-plan.md
 [QC-WF-001]: ../../../framework/qc/code/qc-workflow.md
 [QC-PP-001]: ../../../framework/qc/artifacts/qc-project-plan.md
+[26079ea]: https://git.tirsystem.com/TirSystem/git-workflows/commit/26079ead305242eedd4b38482532cd79875e1b4b
