@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 a3f9681bd334 -->
+<!-- translation of Home.md, source sha256 0854bf8c6044 -->
 
 > Dette er en oversættelse af [`Home`](Home). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -13,7 +13,7 @@ En samling af genbrugelige Gitea Actions-workflows til DevOps-professionelle og 
 
 Dette repository er den centrale samling af genbrugelig automatisering til TirSystems repositories. Det primære repository ligger på `git.tirsystem.com` (Gitea) og spejles med push til GitHub.
 
-Det indeholder otte workflows: de scopede `CI` (først en scanning for hemmeligheder, derefter validering af workflowfilerne, en OpenGrep-scanning, changelog-kontrollen, en rapport over de kommentarer, der ikke er på engelsk, og i et C#-repository bygningen og testene med dækning og formatkontrollen) og `CD` (udgivelsen, publicering af accepterede milepæle, wiki-siderne og beskrivelsen og emnerne på GitHub-spejlet, hver kun for sine egne stier), de genbrugelige fælles kvalitetskontroller for Python og shell, for C og C++ og for C#, kodemålinger og dækningsbadges, en kontrol af, at kommentarer er på engelsk, og repositoryets egen validering. De er listet med formål og diagram under [Workflows](#workflows).
+Det indeholder otte workflows: de scopede `CI` (først en scanning for hemmeligheder, derefter validering af workflowfilerne, en OpenGrep-scanning, changelog-kontrollen, en rapport over de kommentarer, der ikke er på engelsk, og i et C#-repository bygningen og testene med dækning og formatkontrollen, og i et Python-repository med tests testene med dækning) og `CD` (udgivelsen, publicering af accepterede milepæle, wiki-siderne og beskrivelsen og emnerne på GitHub-spejlet, hver kun for sine egne stier), de genbrugelige fælles kvalitetskontroller for Python og shell, for C og C++ og for C#, kodemålinger og dækningsbadges, en kontrol af, at kommentarer er på engelsk, og repositoryets egen validering. De er listet med formål og diagram under [Workflows](#workflows).
 
 
 ## Workflows
@@ -22,7 +22,7 @@ Der er otte workflows i dette repository. Et **scoped** workflow leveres af inst
 
 | Workflow | Fil | Type | Starter ved | Formål |
 | --- | --- | --- | --- | --- |
-| CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push til `main`, manual | Den kontrollerende halvdel af pipelinen: først `secret-scan` (Gitleaks; et fund får kørslen til at fejle og springer resten over), derefter `validate`, `opengrep`, `release-check` og, på en pull request, `english-comments` (kun rapporterende) side om side; i et C#-repository bygger og tester `csharp-tests` med dækning, og ved et push til `main` committer `csharp-coverage` resultatet til grenen `coverage` (ADR-0020), og `csharp-format` kontrollerer formateringen med `dotnet format` (ADR-0021); statussene er `CI / <job> (<event>)`. De erstatter de seks scoped workflows i versionerne før 4.0.0 (ADR-0019) |
+| CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push til `main`, manual | Den kontrollerende halvdel af pipelinen: først `secret-scan` (Gitleaks; et fund får kørslen til at fejle og springer resten over), derefter `validate`, `opengrep`, `release-check` og, på en pull request, `english-comments` (kun rapporterende) side om side; i et C#-repository bygger og tester `csharp-tests` med dækning, og ved et push til `main` committer `csharp-coverage` resultatet til grenen `coverage` (ADR-0020), og `csharp-format` kontrollerer formateringen med `dotnet format` (ADR-0021); i et Python-repository med tests installerer `python-tests` det og kører testene med dækning, og ved et push til `main` committer `python-coverage` resultatet til mappen `python/` i grenen `coverage` (ADR-0022); statussene er `CI / <job> (<event>)`. De erstatter de seks scoped workflows i versionerne før 4.0.0 (ADR-0019) |
 | CD | [`cd.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/cd.yml) | Scoped | push til `main`, manual (milepælssynkroniseringen er som standard en prøvekørsel) | Pipelinens udgivende halvdel: `changes` læser pushets stier, `wait-for-ci` venter på de fire `CI`-statusser for committen, derefter kører `release`, `sync-milestones`, `publish-wiki` og `sync-metadata` for deres egne stier. Statussene er `CD / <job> (<event>)`. De erstatter de seks scoped workflows i versionerne før 4.0.0 (ADR-0019) |
 | Quality checks | [`quality-checks.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks.yml) | Genbrugeligt (`workflow_call`) | et kald fra et andet repository | Kører ruff, mypy, shellcheck og shfmt på de sporede filer og ændrer intet |
 | Quality checks C++ | [`quality-checks-cpp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-cpp.yml) | Genbrugeligt (`workflow_call`) | et kald fra et andet repository | Kører clang-format og clang-tidy i præcise versioner på de sporede C- og C++-filer og ændrer intet |
@@ -269,6 +269,15 @@ Et tredje job kontrollerer, at C#-koden er formateret, som repositoryets egen `.
 
 Statussen er `CI / csharp-format`, med begivenheden i parentes; den er `skipped`, hvor jobbet ikke kører, og `CD` venter ikke på den. Et repository, der kører `dotnet format` i sit eget workflow, kan fjerne det trin.
 
+#### Python-tests
+
+To job mere tester et Python-repository med dækning, uden en kalder og uden en pakke at tilføje ([ADR-0022](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0022-python-tests-in-ci.md), MIL-030). Et trin i `secret-scan` afgør, om repositoryet er et Python-projekt: roden har `pyproject.toml`, `setup.py`, `setup.cfg` eller en `requirements*.txt`, repositoryet sporer en testfil (`test_*.py` eller `*_test.py`) uden for `framework/`, og roden har ingen `.python-tests-off`. I ethvert andet repository melder begge job `skipped`, hvilket opfylder det krævede mønster, og intet installeres.
+
+- `python-tests` kører på hver pull request og hvert push til `main`, efter `secret-scan`, med `contents: read`. Det installerer `uv` i en fastlåst version efter at have kontrolleret dens SHA-256, derefter den Python-version, der står i `.python-version`, ellers den laveste version, som `requires-python` tillader, ellers 3.13, og projektet med dets extras `test`, `tests` og `dev`, dets `requirements*.txt` og dets afhængighedsgrupper `test` og `dev` (`uv sync`, hvor der er en `uv.lock`). Det kører `coverage run -m pytest` uden skærm og udskriver linjedækningen. En mislykket installation eller en fejlende test gør det rødt, og loggen nævner de fejlende tests; det gør en kørsel, der ikke finder nogen test, også. Dækningen har intet minimum.
+- `python-coverage` kører kun ved et push til `main` efter grønne tests, med `contents: write`, og kører ingen kode fra repositoryet: det committer `coverage.xml` (Cobertura), `coverage.md` (totalen og én række pr. pakke) og `coverage.svg` (badget) til mappen `python/` i grenen `coverage` og committer intet, når de ikke er ændret. Filerne fra et C#-repository bliver i roden af grenen, så et repository med begge beholder begge. En README viser badget med `![coverage](https://git.tirsystem.com/OWNER/REPO/raw/branch/coverage/python/coverage.svg)`.
+
+Statussene er `CI / python-tests` og `CI / python-coverage`, hver med begivenheden i parentes; `CD` venter ikke på dem. Et repository fravælger dem med `.python-tests-off`, hvis første linje giver begrundelsen, for eksempel når dets tests kræver en skærm, en browser, en tjeneste eller en hemmelighed. Et repository, der kører sine tests i et eget workflow, kører dem to gange, indtil det fjerner det workflow.
+
 #### Workflow
 
 ```plantuml
@@ -281,6 +290,7 @@ actor "Pull request or push\nto main" as Event
 participant "Gitea Actions\nsecret-scan" as Scan
 participant "Gitea Actions\nvalidate, opengrep,\nrelease-check,\nenglish-comments" as Checks
 participant "Gitea Actions\ncsharp-tests,\ncsharp-coverage,\ncsharp-format" as CSharp
+participant "Gitea Actions\npython-tests,\npython-coverage" as Python
 
 Event -> Scan: Start in every repository
 activate Scan
@@ -303,6 +313,15 @@ else no credential
     deactivate CSharp
   else any other repository
     note right of CSharp: the three jobs are skipped
+  end
+  alt a Python repository with tests
+    Scan -> Python: Install and test with coverage (read-only token)
+    activate Python
+    Python -> Python: on a push to main, python-coverage commits the\ncoverage to the folder python/ of the branch coverage
+    Python --> Event: red on a failed install or test
+    deactivate Python
+  else any other repository
+    note right of Python: both jobs are skipped
   end
 end
 
