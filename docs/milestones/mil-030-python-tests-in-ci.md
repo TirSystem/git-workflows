@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | Tasks 9 to 11 and criterion 10: the format check before the tests for C# and Python, S01's request in chat on 2026-12-06, plan accepted by S01 in chat on 2026-12-06 (the dry run of `sync-project.sh`); Go in RC-160 | [c05b5df] |
-| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of task 10: `ruff format --check` on the 110 Python repositories, 84 pass and 26 would turn red (22 not opted out); ADR-0024 proposed | [f348851] |
+| 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | S01 | Tasks 9 to 11 and criterion 10: the format check before the tests for C# and Python, S01's request in chat on 2026-12-06, plan accepted by S01 in chat on 2026-12-06 (the dry run of `sync-project.sh`); Go in RC-160 | [c05b5df] |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 10: `ruff format --check` on the 110 Python repositories, 84 pass and 26 would turn red (22 not opted out); ADR-0024 accepted by S01 in chat on 2026-12-06; Go in RC-161 | [f348851] |
 
 ---
 
