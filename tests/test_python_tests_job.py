@@ -346,7 +346,7 @@ class TestInstallPlan:
         )
         assert self.plan(tmp_path, {"pyproject.toml": pyproject}) == [
             self.venv(),
-            ("pip", "install", "--python", self.python(tmp_path), ".[test,Tests,dev]"),
+            ("pip", "install", "--python", self.python(tmp_path), "--editable", ".[test,Tests,dev]"),
         ]
 
     def test_a_project_without_test_extras_is_installed_plain(
@@ -354,25 +354,25 @@ class TestInstallPlan:
     ) -> None:
         files = {"pyproject.toml": '[project]\nname = "calc"\n'}
         assert self.plan(tmp_path, files)[1:] == [
-            ("pip", "install", "--python", self.python(tmp_path), ".")
+            ("pip", "install", "--python", self.python(tmp_path), "--editable", ".")
         ]
 
     def test_setup_py_is_installed_plain(self, tmp_path: Path) -> None:
         assert self.plan(tmp_path, {"setup.py": ""})[1:] == [
-            ("pip", "install", "--python", self.python(tmp_path), ".")
+            ("pip", "install", "--python", self.python(tmp_path), "--editable", ".")
         ]
 
     def test_setup_cfg_is_installed_with_its_extras(self, tmp_path: Path) -> None:
         setup_cfg = "[metadata]\nname = calc\n[options.extras_require]\ntests = pytest\ndocs = x\n"
         assert self.plan(tmp_path, {"setup.cfg": setup_cfg})[1:] == [
-            ("pip", "install", "--python", self.python(tmp_path), ".[tests]")
+            ("pip", "install", "--python", self.python(tmp_path), "--editable", ".[tests]")
         ]
 
     def test_an_unreadable_setup_cfg_is_installed_without_extras(
         self, tmp_path: Path
     ) -> None:
         assert self.plan(tmp_path, {"setup.cfg": "no section header\n"})[1:] == [
-            ("pip", "install", "--python", self.python(tmp_path), ".")
+            ("pip", "install", "--python", self.python(tmp_path), "--editable", ".")
         ]
 
     def test_requirements_files_of_the_root_are_installed_in_order_of_name(
@@ -403,7 +403,7 @@ class TestInstallPlan:
         python = self.python(tmp_path)
         assert self.plan(tmp_path, files) == [
             self.venv(),
-            ("pip", "install", "--python", python, "."),
+            ("pip", "install", "--python", python, "--editable", "."),
             ("pip", "install", "--python", python, "-r", "requirements.txt"),
             ("pip", "install", "--python", python, "--group", "test"),
             ("pip", "install", "--python", python, "--group", "dev"),
@@ -590,7 +590,7 @@ class TestRun:
             ["curl", "-fsSL", job.UV_URL + ".sha256", "-o", archive + ".sha256"],
             ["tar", "-xzf", archive, "-C", str(work)],
             ["uv", "venv", "--clear", "--python", "3.12", ".venv"],
-            ["uv", "pip", "install", "--python", python, ".[dev]"],
+            ["uv", "pip", "install", "--python", python, "--editable", ".[dev]"],
             ["uv", "pip", "show", "--quiet", "--python", python, "pytest"],
             ["uv", "pip", "show", "--quiet", "--python", python, "coverage"],
             ["uv", "pip", "install", "--python", python, PYTEST_PIN, COVERAGE_PIN],
