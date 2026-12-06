@@ -20,6 +20,8 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.11.0] - 2026-12-06
+
 ### Added
 
 - The scoped `CI` checks the supply chain of every C# repository (MIL-033 task 5, ADR-0023). A third step of `secret-scan` runs `tools/csharp_tests_job.py detect-supply-chain` and gives the job output `csharp_supply_chain`; the scan and the other steps and outputs are unchanged. The job `csharp-supply-chain` runs in a C# repository whose root has no `.csharp-supply-chain-off` (and no `.csharp-tests-off`), on every pull request and push to `main`, after `secret-scan`, with `contents: read`, a timeout of 20 minutes and the label `ubuntu-latest`: it restores the target in locked mode where a `packages.lock.json` is tracked, scans the direct and transitive packages for known vulnerabilities and is red on a finding or an out-of-date lock file, and it keeps the CycloneDX SBOM as the run artifact `sbom`, also when the scan is red. Its status is `CI / csharp-supply-chain`; `CD` does not wait for it. Credentials: none.
