@@ -9,7 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | S01 | Initial version: the job `python-format` before `python-tests`, its command, detection and opt-out file, after task 10 of MIL-030 found 22 repositories it would turn red | [f348851] |
+| 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: the job `python-format` before `python-tests`, its command, detection and opt-out file, after task 10 of MIL-030 found 22 repositories it would turn red | [f348851] |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | The four decisions accepted by S01 in chat on 2026-12-06; Go in RC-161 | pending |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -64,8 +65,8 @@ Options considered:
 ## Decision
 
 The scoped `CI` checks the formatting of every Python repository that runs `python-tests`, in a
-read-only job, `python-format`, which `python-tests` waits for. S01 decides questions 1 to 4; the
-text below is the author's recommendation.
+read-only job, `python-format`, which `python-tests` waits for. S01 decided the four questions below in
+chat on 2026-12-06, as the author recommended.
 
 1. **The tool:** `ruff format --check .`, ruff pinned to the version of this ADR, run through uv, as the
    install of `python-tests` does. The repository's own `pyproject.toml` or `ruff.toml` decides; where
