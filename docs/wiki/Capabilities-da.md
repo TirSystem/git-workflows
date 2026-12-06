@@ -1,4 +1,4 @@
-<!-- translation of Capabilities.md, source sha256 38061505ea3d -->
+<!-- translation of Capabilities.md, source sha256 70ea21daad01 -->
 
 > Dette er en oversættelse af [`Capabilities`](Capabilities). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -22,5 +22,6 @@ Rækker, der siger Implementeret eller Vejledninger er skrevet, findes i dag. Re
 | Publicering af accepterede milepæle | Implementeret som jobbet `sync-milestones` i det scopede workflow `.gitea/scoped_workflows/cd.yml` med et script og offline-tests; secrets'ene og det private framework i en scoped kørsel er endnu ikke verificeret på instansen (MIL-019) ([vejledning](SyncMilestones-da)) |
 | C#-build og -test med dækning | Implementeret som jobbene `csharp-tests` og `csharp-coverage` i det scopede workflow `.gitea/scoped_workflows/ci.yml` med scriptet `tools/csharp_tests_job.py` og offline-tests; de kører kun i et C#-repository og gemmer dækningen på grenen `coverage` (MIL-028, ADR-0020) |
 | C#-formatkontrol | Implementeret som jobbet `csharp-format` i det scopede workflow `.gitea/scoped_workflows/ci.yml` med kommandoerne `detect-format` og `format` i `tools/csharp_tests_job.py` og offline-tests; det kører kun i et C#-repository uden `.csharp-format-off` (MIL-029, ADR-0021) |
+| Python-build og -test med dækning | Implementeret som jobbene `python-tests` og `python-coverage` i det scopede workflow `.gitea/scoped_workflows/ci.yml` med scriptet `tools/python_tests_job.py`, det delte modul `tools/coverage_branch.py` og offline-tests; de kører kun i et Python-repository med tests og gemmer dækningen i mappen `python/` i grenen `coverage` (MIL-030, ADR-0022) |
 | Engelske kommentarer | Implementeret som det genbrugelige workflow `.gitea/workflows/english-comments.yml` med en kommentarudtrækker, en sprogdetektor målt på et korpus (ADR-0012), en kommentar på pull requesten og offline-tests (MIL-013), og som det rapporterende job `english-comments` i det scopede workflow `.gitea/scoped_workflows/ci.yml`, der kører på hver pull request i hvert repository uden en kalder og er aflæst på instansen (MIL-026) ([vejledning](EnglishComments-da)) |
 | Versioneret udgivelse og publicering | Udgivelsesproces, changelog og opgraderingsvejledning er defineret; udgivelsesworkflowet findes, og `v1.0.0` er udgivet (MIL-004) ([vejledning](Upgrading-da)) |

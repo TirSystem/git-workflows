@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 1db51f6abfe7 -->
+<!-- translation of Home.md, source sha256 1708ed9e20ed -->
 
 > Ini ialah terjemahan [`Home`](Home). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -13,7 +13,7 @@ Koleksi aliran kerja (workflow) Gitea Actions yang boleh digunakan semula untuk 
 
 Repositori ini ialah koleksi pusat bagi automasi yang boleh digunakan semula untuk repositori TirSystem. Repositori utama berada di `git.tirsystem.com` (Gitea) dan dicerminkan dengan push ke GitHub.
 
-Ia mengandungi lapan aliran kerja: `CI` scoped (mula-mula imbasan rahsia, kemudian pengesahan fail aliran kerja, imbasan OpenGrep, semakan changelog, laporan komen yang tidak ditulis dalam bahasa Inggeris dan, dalam repositori C#, binaan dan ujian dengan liputan serta semakan format) dan `CD` scoped (keluaran, penerbitan milestone yang diterima, halaman wiki serta penerangan dan topik cermin GitHub, masing-masing hanya untuk laluannya sendiri), semakan kualiti bersama yang boleh guna semula untuk Python dan shell, untuk C dan C++ serta untuk C#, metrik kod dan lencana liputan, semakan bahawa komen ditulis dalam bahasa Inggeris, dan pengesahan repositori sendiri. Ia disenaraikan dengan tujuan dan rajah di bawah [Aliran kerja](#aliran-kerja).
+Ia mengandungi lapan aliran kerja: `CI` scoped (mula-mula imbasan rahsia, kemudian pengesahan fail aliran kerja, imbasan OpenGrep, semakan changelog, laporan komen yang tidak ditulis dalam bahasa Inggeris dan, dalam repositori C#, binaan dan ujian dengan liputan serta semakan format, dan dalam repositori Python yang mempunyai ujian, ujian dengan liputan) dan `CD` scoped (keluaran, penerbitan milestone yang diterima, halaman wiki serta penerangan dan topik cermin GitHub, masing-masing hanya untuk laluannya sendiri), semakan kualiti bersama yang boleh guna semula untuk Python dan shell, untuk C dan C++ serta untuk C#, metrik kod dan lencana liputan, semakan bahawa komen ditulis dalam bahasa Inggeris, dan pengesahan repositori sendiri. Ia disenaraikan dengan tujuan dan rajah di bawah [Aliran kerja](#aliran-kerja).
 
 
 ## Aliran kerja
@@ -22,7 +22,7 @@ Terdapat lapan aliran kerja dalam repositori ini. Aliran kerja **scoped** dihant
 
 | Aliran kerja | Fail | Jenis | Bermula apabila | Tujuan |
 | --- | --- | --- | --- | --- |
-| CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push ke `main`, manual | Separuh semakan daripada saluran paip: `secret-scan` dahulu (Gitleaks; satu dapatan menggagalkan larian dan melangkau yang lain), kemudian `validate`, `opengrep`, `release-check` dan, pada pull request, `english-comments` (laporan sahaja) serentak; dalam repositori C#, `csharp-tests` membina dan menguji dengan liputan, dan pada push ke `main`, `csharp-coverage` melakukan commit hasilnya ke cabang `coverage` (ADR-0020), dan `csharp-format` menyemak pemformatan dengan `dotnet format` (ADR-0021); statusnya ialah `CI / <job> (<event>)`. Ia menggantikan enam aliran kerja scoped dalam versi sebelum 4.0.0 (ADR-0019) |
+| CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push ke `main`, manual | Separuh semakan daripada saluran paip: `secret-scan` dahulu (Gitleaks; satu dapatan menggagalkan larian dan melangkau yang lain), kemudian `validate`, `opengrep`, `release-check` dan, pada pull request, `english-comments` (laporan sahaja) serentak; dalam repositori C#, `csharp-tests` membina dan menguji dengan liputan, dan pada push ke `main`, `csharp-coverage` melakukan commit hasilnya ke cabang `coverage` (ADR-0020), dan `csharp-format` menyemak pemformatan dengan `dotnet format` (ADR-0021); dalam repositori Python yang mempunyai ujian, `python-tests` memasangnya dan menjalankan ujian dengan liputan, dan pada push ke `main`, `python-coverage` melakukan commit hasilnya ke folder `python/` cabang `coverage` (ADR-0022); statusnya ialah `CI / <job> (<event>)`. Ia menggantikan enam aliran kerja scoped dalam versi sebelum 4.0.0 (ADR-0019) |
 | CD | [`cd.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/cd.yml) | Scoped | push ke `main`, manual (penyegerakan pencapaian ialah larian percubaan secara lalai) | Separuh penerbitan daripada saluran paip: `changes` membaca laluan push, `wait-for-ci` menunggu empat status `CI` bagi commit itu, kemudian `release`, `sync-milestones`, `publish-wiki` dan `sync-metadata` berjalan untuk laluan masing-masing. Statusnya ialah `CD / <job> (<event>)`. Ia menggantikan enam aliran kerja scoped dalam versi sebelum 4.0.0 (ADR-0019) |
 | Quality checks | [`quality-checks.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks.yml) | Boleh guna semula (`workflow_call`) | panggilan daripada repositori lain | Menjalankan ruff, mypy, shellcheck dan shfmt pada fail yang dijejaki dan tidak mengubah apa-apa |
 | Quality checks C++ | [`quality-checks-cpp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-cpp.yml) | Boleh guna semula (`workflow_call`) | panggilan daripada repositori lain | Menjalankan clang-format dan clang-tidy pada versi tepat pada fail C dan C++ yang dijejaki dan tidak mengubah apa-apa |
@@ -269,6 +269,15 @@ Kerja ketiga menyemak bahawa kod C# diformatkan seperti yang diminta oleh `.edit
 
 Statusnya ialah `CI / csharp-format`, dengan peristiwa dalam kurungan; ia `skipped` apabila kerja itu tidak berjalan, dan `CD` tidak menunggunya. Repositori yang menjalankan `dotnet format` dalam aliran kerjanya sendiri boleh membuang langkah itu.
 
+#### Ujian Python
+
+Dua lagi kerja menguji repositori Python dengan liputan, tanpa pemanggil dan tanpa pakej untuk ditambah ([ADR-0022](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0022-python-tests-in-ci.md), MIL-030). Satu langkah dalam `secret-scan` menentukan sama ada repositori ialah projek Python: akarnya mempunyai `pyproject.toml`, `setup.py`, `setup.cfg` atau `requirements*.txt`, repositori menjejaki fail ujian (`test_*.py` atau `*_test.py`) di luar `framework/`, dan akarnya tiada `.python-tests-off`. Dalam mana-mana repositori lain, kedua-dua kerja melaporkan `skipped`, yang memenuhi corak yang diwajibkan, dan tiada apa-apa yang dipasang.
+
+- `python-tests` berjalan pada setiap pull request dan setiap push ke `main`, selepas `secret-scan`, dengan `contents: read`. Ia memasang `uv` dalam versi yang dikunci selepas menyemak SHA-256nya, kemudian versi Python daripada `.python-version`, jika tiada, versi terendah yang dibenarkan oleh `requires-python`, jika tiada, 3.13, dan projek dengan extra `test`, `tests` dan `dev`, `requirements*.txt` dan kumpulan kebergantungan `test` dan `dev` (`uv sync` jika ada `uv.lock`). Ia menjalankan `coverage run -m pytest` tanpa paparan dan mencetak liputan baris. Pemasangan atau ujian yang gagal menjadikannya merah dan log menamakan ujian yang gagal; begitu juga larian yang tidak menemui sebarang ujian. Liputan tiada had minimum.
+- `python-coverage` berjalan hanya pada push ke `main` selepas ujian hijau, dengan `contents: write`, dan tidak menjalankan sebarang kod repositori: ia melakukan commit `coverage.xml` (Cobertura), `coverage.md` (jumlah dan satu baris bagi setiap pakej) dan `coverage.svg` (lencana) ke folder `python/` cabang `coverage`, dan tidak melakukan commit apa-apa apabila fail itu tidak berubah. Fail repositori C# kekal di akar cabang, jadi repositori yang mempunyai kedua-duanya menyimpan kedua-duanya. README memaparkan lencana dengan `![coverage](https://git.tirsystem.com/OWNER/REPO/raw/branch/coverage/python/coverage.svg)`.
+
+Statusnya ialah `CI / python-tests` dan `CI / python-coverage`, masing-masing dengan peristiwa dalam kurungan; `CD` tidak menunggunya. Repositori menarik diri dengan `.python-tests-off`, yang baris pertamanya memberi sebabnya, contohnya apabila ujiannya memerlukan paparan, pelayar, perkhidmatan atau rahsia. Repositori yang menjalankan ujiannya dalam aliran kerjanya sendiri menjalankannya dua kali sehingga ia membuang aliran kerja itu.
+
 #### Aliran kerja
 
 ```plantuml
@@ -281,6 +290,7 @@ actor "Pull request or push\nto main" as Event
 participant "Gitea Actions\nsecret-scan" as Scan
 participant "Gitea Actions\nvalidate, opengrep,\nrelease-check,\nenglish-comments" as Checks
 participant "Gitea Actions\ncsharp-tests,\ncsharp-coverage,\ncsharp-format" as CSharp
+participant "Gitea Actions\npython-tests,\npython-coverage" as Python
 
 Event -> Scan: Start in every repository
 activate Scan
@@ -303,6 +313,15 @@ else no credential
     deactivate CSharp
   else any other repository
     note right of CSharp: the three jobs are skipped
+  end
+  alt a Python repository with tests
+    Scan -> Python: Install and test with coverage (read-only token)
+    activate Python
+    Python -> Python: on a push to main, python-coverage commits the\ncoverage to the folder python/ of the branch coverage
+    Python --> Event: red on a failed install or test
+    deactivate Python
+  else any other repository
+    note right of Python: both jobs are skipped
   end
 end
 

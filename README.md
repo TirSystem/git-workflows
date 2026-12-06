@@ -17,7 +17,7 @@ A collection of reusable Gitea Actions workflows for DevOps professionals and so
 
 This repository is the central collection of reusable automation for TirSystem repositories. The primary repository lives at `git.tirsystem.com` (Gitea) and is push-mirrored to GitHub.
 
-It contains eight workflows: the scoped `CI` (a credential scan first, then the validation of the workflow files, an OpenGrep scan, the changelog check, a report of the comments that are not in English and, in a C# repository, the build and tests with coverage and the format check) and the scoped `CD` (the release, the publishing of accepted milestones, the wiki pages and the description and topics of the GitHub mirror, each only for its own paths), the reusable shared quality checks for Python and shell, for C and C++ and for C#, code metrics and coverage badges, a check that comments are in English, and the repository's own validation. They are listed with their purpose and a diagram under [Workflows](#-workflows).
+It contains eight workflows: the scoped `CI` (a credential scan first, then the validation of the workflow files, an OpenGrep scan, the changelog check, a report of the comments that are not in English and, in a C# repository, the build and tests with coverage and the format check, and in a Python repository with tests, the tests with coverage) and the scoped `CD` (the release, the publishing of accepted milestones, the wiki pages and the description and topics of the GitHub mirror, each only for its own paths), the reusable shared quality checks for Python and shell, for C and C++ and for C#, code metrics and coverage badges, a check that comments are in English, and the repository's own validation. They are listed with their purpose and a diagram under [Workflows](#-workflows).
 
 ## 🔧 Workflows
 
@@ -27,7 +27,7 @@ Eight workflows live in this repository. A **scoped** workflow is delivered by t
 
 | Workflow | File | Kind | Starts on | Purpose |
 | --- | --- | --- | --- | --- |
-| CI | [`ci.yml`](.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push to `main`, manual | The checking half of the pipeline: `secret-scan` first (Gitleaks, a finding fails the run and skips the rest), then `validate`, `opengrep`, `release-check` and, on a pull request, `english-comments` (report-only) side by side; in a C# repository `csharp-tests` builds and tests with coverage, and on a push to `main` `csharp-coverage` commits the result to the branch `coverage` (ADR-0020), and `csharp-format` checks the formatting with `dotnet format` (ADR-0021); the statuses are `CI / <job> (<event>)`. They replace the six scoped workflows of the versions before 4.0.0 (ADR-0019) |
+| CI | [`ci.yml`](.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push to `main`, manual | The checking half of the pipeline: `secret-scan` first (Gitleaks, a finding fails the run and skips the rest), then `validate`, `opengrep`, `release-check` and, on a pull request, `english-comments` (report-only) side by side; in a C# repository `csharp-tests` builds and tests with coverage, and on a push to `main` `csharp-coverage` commits the result to the branch `coverage` (ADR-0020), and `csharp-format` checks the formatting with `dotnet format` (ADR-0021); in a Python repository with tests `python-tests` installs it and runs the tests with coverage, and on a push to `main` `python-coverage` commits the result to the folder `python/` of the branch `coverage` (ADR-0022); the statuses are `CI / <job> (<event>)`. They replace the six scoped workflows of the versions before 4.0.0 (ADR-0019) |
 | CD | [`cd.yml`](.gitea/scoped_workflows/cd.yml) | Scoped | push to `main`, manual (the milestone sync is a dry run by default) | The publishing half of the pipeline: `changes` reads the paths of the push, `wait-for-ci` waits for the four `CI` statuses of the commit, then `release`, `sync-milestones`, `publish-wiki` and `sync-metadata` run for their own paths. The statuses are `CD / <job> (<event>)`. They replace the six scoped workflows of the versions before 4.0.0 (ADR-0019) |
 | Quality checks | [`quality-checks.yml`](.gitea/workflows/quality-checks.yml) | Reusable (`workflow_call`) | a call from another repository | Runs ruff, mypy, shellcheck and shfmt on the tracked files and changes nothing |
 | Quality checks C++ | [`quality-checks-cpp.yml`](.gitea/workflows/quality-checks-cpp.yml) | Reusable (`workflow_call`) | a call from another repository | Runs clang-format and clang-tidy at exact versions on the tracked C and C++ files and changes nothing |
@@ -274,6 +274,15 @@ A third job checks that the C# code is formatted as the repository's own `.edito
 
 The status is `CI / csharp-format`, with the event in brackets; it is `skipped` where the job does not run, and `CD` does not wait for it. A repository that runs `dotnet format` in a workflow of its own can drop that step.
 
+#### 🐍 Python tests
+
+Two more jobs test a Python repository with coverage, with no caller and no package to add ([ADR-0022](docs/adr/adr-0022-python-tests-in-ci.md), MIL-030). A step of `secret-scan` finds out whether the repository is a Python project: the root has `pyproject.toml`, `setup.py`, `setup.cfg` or a `requirements*.txt`, the repository tracks a test file (`test_*.py` or `*_test.py`) outside `framework/`, and the root has no `.python-tests-off`. In any other repository both jobs are `skipped`, which satisfies the required pattern, and nothing is installed.
+
+- `python-tests` runs on every pull request and every push to `main`, after `secret-scan`, with `contents: read`. It installs `uv` at a pinned version after checking its SHA-256, then the Python version of `.python-version`, else the lowest version that `requires-python` allows, else 3.13, and the project with its `test`, `tests` and `dev` extras, its `requirements*.txt` and its `test` and `dev` dependency groups (`uv sync` where there is a `uv.lock`). It runs `coverage run -m pytest` with no display and prints the line coverage. A failed install or test makes it red and the log names the failing tests, and so does a run that finds no test; coverage has no minimum.
+- `python-coverage` runs only on a push to `main` after green tests, with `contents: write`, and runs no code of the repository: it commits `coverage.xml` (Cobertura), `coverage.md` (the total and one row per package) and `coverage.svg` (the badge) to the folder `python/` of the branch `coverage`, and commits nothing when they did not change. The files of a C# repository stay in the root of the branch, so a repository with both keeps both. A README shows the badge with `![coverage](https://git.tirsystem.com/OWNER/REPO/raw/branch/coverage/python/coverage.svg)`.
+
+The statuses are `CI / python-tests` and `CI / python-coverage`, each with the event in brackets; `CD` does not wait for them. A repository opts out with `.python-tests-off`, whose first line gives the reason, for example when its tests need a display, a browser, a service or a secret. A repository that runs its tests in a workflow of its own runs them twice until it removes that workflow.
+
 #### 🔀 Workflow
 
 ```plantuml
@@ -286,6 +295,7 @@ actor "Pull request or push\nto main" as Event
 participant "Gitea Actions\nsecret-scan" as Scan
 participant "Gitea Actions\nvalidate, opengrep,\nrelease-check,\nenglish-comments" as Checks
 participant "Gitea Actions\ncsharp-tests,\ncsharp-coverage,\ncsharp-format" as CSharp
+participant "Gitea Actions\npython-tests,\npython-coverage" as Python
 
 Event -> Scan: Start in every repository
 activate Scan
@@ -308,6 +318,15 @@ else no credential
     deactivate CSharp
   else any other repository
     note right of CSharp: the three jobs are skipped
+  end
+  alt a Python repository with tests
+    Scan -> Python: Install and test with coverage (read-only token)
+    activate Python
+    Python -> Python: on a push to main, python-coverage commits the\ncoverage to the folder python/ of the branch coverage
+    Python --> Event: red on a failed install or test
+    deactivate Python
+  else any other repository
+    note right of Python: both jobs are skipped
   end
 end
 
@@ -441,6 +460,7 @@ Rows that say Implemented or Guides written exist today. The rest is planned and
 | Publishing of accepted milestones | Implemented as the job `sync-milestones` of the scoped workflow `.gitea/scoped_workflows/cd.yml` with a script and offline tests; the secrets and the private framework in a scoped run are not yet verified on the instance (MIL-019) ([guide](guides/sync-milestones.md)) |
 | C# build and test with coverage | Implemented as the jobs `csharp-tests` and `csharp-coverage` of the scoped workflow `.gitea/scoped_workflows/ci.yml` with the script `tools/csharp_tests_job.py` and offline tests; they run only in a C# repository and keep the coverage on the branch `coverage` (MIL-028, ADR-0020) |
 | C# format check | Implemented as the job `csharp-format` of the scoped workflow `.gitea/scoped_workflows/ci.yml` with the commands `detect-format` and `format` of `tools/csharp_tests_job.py` and offline tests; it runs only in a C# repository without `.csharp-format-off` (MIL-029, ADR-0021) |
+| Python build and test with coverage | Implemented as the jobs `python-tests` and `python-coverage` of the scoped workflow `.gitea/scoped_workflows/ci.yml` with the script `tools/python_tests_job.py`, the shared module `tools/coverage_branch.py` and offline tests; they run only in a Python repository with tests and keep the coverage in the folder `python/` of the branch `coverage` (MIL-030, ADR-0022) |
 | English comments | Implemented as the reusable workflow `.gitea/workflows/english-comments.yml` with a comment extractor, a language detector measured on a corpus (ADR-0012), a pull request comment and offline tests (MIL-013), and as the report-only job `english-comments` of the scoped workflow `.gitea/scoped_workflows/ci.yml`, which runs on every pull request of every repository without a caller and was read back on the instance (MIL-026) ([guide](guides/english-comments.md)) |
 | Versioned release and publishing | Release process, changelog and upgrade guide defined; the release workflow exists and `v1.0.0` is released (MIL-004) ([guide](guides/upgrading.md)) |
 
