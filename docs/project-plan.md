@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-033 added (the supply-chain checks of a C# repository in the scoped CI, S01 asked in chat on 2026-12-05): assumption, gateway row, Gantt, scope, dependency and risk; Go in RC-149, plan accepted by S01 in chat on 2026-12-06 | [17c83d5] |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-030 row follows ADR-0022 and task 1: two minor versions, ten repositories opted out or left to S01; issues #480 to #486 (MIL-030 task 6); Go in RC-157 | [e49ecdc] |
+| 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-030 row follows ADR-0022 and task 1: two minor versions, ten repositories opted out or left to S01; issues #480 to #486 (MIL-030 task 6); Go in RC-157 | [e49ecdc] |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-033 row: issues #508 to #514 (MIL-033 task 6); the job `csharp-supply-chain` is added to the scoped CI; Go in RC-154 | pending |
 
 ---
 
@@ -83,7 +83,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 | A Python repository is tested by the scoped CI | [MIL-030] | 2026-12-06 to 2026-12-22 | 2026-12-22 | S05 | None (technical tasks) | The jobs `python-tests` (read-only) and `python-coverage` in `ci.yml` after `secret-scan` that run only in a Python project with tests, fail on a failed install or test, and on a push to `main` keep the coverage in the folder `python/` of the branch `coverage`; the publish shared by every language; ADR-0022; released as two minor versions (the script, then the jobs) | #480 to #486 |
 | A C or C++ repository is built and tested by the scoped CI | [MIL-031] | 2026-12-06 to 2026-12-24 | 2026-12-24 | S05 | None (technical tasks) | The jobs `cpp-tests` (read-only) and `cpp-coverage` in `ci.yml` that run only in a CMake project with tests (`ctest`, `gcovr`) and keep the coverage in the folder `cpp/` of the branch `coverage`; an ADR; two releases | Not created yet (the sync runs after acceptance) |
 | A Rust repository is tested by the scoped CI | [MIL-032] | 2026-12-06 to 2026-12-26 | 2026-12-26 | S05 | None (technical tasks) | The jobs `rust-tests` (read-only) and `rust-coverage` in `ci.yml` that run only in a Cargo project (`cargo llvm-cov`) and keep the coverage in the folder `rust/` of the branch `coverage`; an ADR; two releases | Not created yet (the sync runs after acceptance) |
-| A C# repository's supply chain is checked by the scoped CI | [MIL-033] | 2026-12-06 to 2026-12-18 | 2026-12-18 | S05 | None (technical tasks) | The job `csharp-supply-chain` (read-only) in `ci.yml` after `secret-scan` that runs only in a C# repository: the restore in locked mode where lock files are tracked, the vulnerable-package scan and the CycloneDX SBOM kept as the artifact `sbom`; the opt-out file `.csharp-supply-chain-off`; ADR-0023; two minor releases (the script, then the job) | Not created yet (the sync runs after acceptance) |
+| A C# repository's supply chain is checked by the scoped CI | [MIL-033] | 2026-12-06 to 2026-12-18 | 2026-12-18 | S05 | None (technical tasks) | The job `csharp-supply-chain` (read-only) in `ci.yml` after `secret-scan` that runs only in a C# repository: the restore in locked mode where lock files are tracked, the vulnerable-package scan and the CycloneDX SBOM kept as the artifact `sbom`; the opt-out file `.csharp-supply-chain-off`; ADR-0023; two minor releases (the script, then the job) | #508 to #514 |
 
 ```plantuml
 @startgantt
@@ -469,5 +469,4 @@ no tests, no release process.
 [d4901e0]: https://git.tirsystem.com/TirSystem/git-workflows/commit/d4901e026d9fdf0c3a9fb86f46a59bf1f73dc53b
 [4b2740b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4b2740be3c5e85626bda44e1dd1e66d390133c01
 [c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231
-[17c83d5]: https://git.tirsystem.com/TirSystem/git-workflows/commit/17c83d5e2c545984928b48adec03bcb394bcbdb3
 [e49ecdc]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e49ecdcf61bf8ab1762a6fa2360028d1e6f1a485
