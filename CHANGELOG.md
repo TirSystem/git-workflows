@@ -20,6 +20,8 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.12.0] - 2026-12-07
+
 ### Added
 
 - The scoped `CI` checks the formatting of every Python repository with tests (MIL-030 task 11, ADR-0024). A second step of `secret-scan` runs `tools/python_tests_job.py detect-format` and gives the job output `python_format`; the scan, the step `detect` and its output `python` are unchanged. The job `python-format` runs where `python-tests` runs, unless the root has `.python-format-off`, on every pull request and push to `main`, with `contents: read`: it runs `ruff format --check .` with ruff 0.17.0 by the repository's own ruff configuration, and is red when a file would change. `python-tests` now needs `python-format` as well as `secret-scan`, so the chain is `secret-scan`, `python-format`, `python-tests`, `python-coverage`; a red format check skips the tests (the status of `python-tests` is then `skipped`) and a skipped one, by `.python-format-off`, does not hold them back. Its status is `CI / python-format`; `CD` does not wait for it. The 22 repositories of `Tirsvad-Udemy-100-days-of-code` that ruff would reformat have `.python-format-off`. Credentials: none.
