@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 1708ed9e20ed -->
+<!-- translation of Home.md, source sha256 ade80acddc54 -->
 
 > Dette er en oversættelse af [`Home`](Home). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -265,7 +265,7 @@ Statussene er `CI / csharp-tests` og `CI / csharp-coverage`, hver med begivenhed
 
 Et tredje job kontrollerer, at C#-koden er formateret, som repositoryets egen `.editorconfig` kræver, uden en kalder ([ADR-0021](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0021-csharp-format-in-ci.md), MIL-029). Et andet trin i `secret-scan` afgør, om det kører: i et C#-projekt som ovenfor, medmindre roden har `.csharp-format-off`, hvis første linje giver begrundelsen; `.csharp-tests-off` slår begge kontroller fra.
 
-- `csharp-format` kører på hver pull request og hvert push til `main`, efter `secret-scan` og ved siden af `csharp-tests`, med `contents: read`. Det kontrollerer det samme mål som `csharp-tests` med det præcise .NET SDK fra `global.json` (ellers 10.0.401) og kører `dotnet format <target> --verify-no-changes`. En fil, der ville blive ændret, gør det rødt; loggen nævner filen og linjen, og rettelsen er at køre `dotnet format <target>` og committe resultatet. Det bygger intet: bygningen ligger i `csharp-tests`.
+- `csharp-format` kører på hver pull request og hvert push til `main`, efter `secret-scan` og før `csharp-tests`, som venter på det, med `contents: read`. Det kontrollerer det samme mål som `csharp-tests` med det præcise .NET SDK fra `global.json` (ellers 10.0.401) og kører `dotnet format <target> --verify-no-changes`. En fil, der ville blive ændret, gør det rødt; loggen nævner filen og linjen, og rettelsen er at køre `dotnet format <target>` og committe resultatet. Det bygger intet: bygningen ligger i `csharp-tests`.
 
 Statussen er `CI / csharp-format`, med begivenheden i parentes; den er `skipped`, hvor jobbet ikke kører, og `CD` venter ikke på den. Et repository, der kører `dotnet format` i sit eget workflow, kan fjerne det trin.
 

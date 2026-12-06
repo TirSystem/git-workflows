@@ -20,6 +20,10 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+### Changed
+
+- In a C# repository the scoped `CI` runs its jobs in one chain: `secret-scan`, `csharp-format`, `csharp-tests`, `csharp-coverage`. `csharp-tests` now needs `csharp-format` as well as `secret-scan`, so code that is not formatted fails fast and its tests do not run (the status of `csharp-tests` is then `skipped`). When `csharp-format` is skipped, by `.csharp-format-off`, `csharp-tests` still runs; a red `secret-scan` still skips both. The jobs, their commands, statuses and opt-out files are unchanged. The README and the wiki page `Home` in three languages describe the order.
+
 ## [4.9.0] - 2026-12-06
 
 ### Added

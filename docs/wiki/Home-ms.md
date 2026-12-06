@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 1708ed9e20ed -->
+<!-- translation of Home.md, source sha256 ade80acddc54 -->
 
 > Ini ialah terjemahan [`Home`](Home). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -265,7 +265,7 @@ Statusnya ialah `CI / csharp-tests` dan `CI / csharp-coverage`, masing-masing de
 
 Kerja ketiga menyemak bahawa kod C# diformatkan seperti yang diminta oleh `.editorconfig` repositori itu sendiri, tanpa pemanggil ([ADR-0021](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0021-csharp-format-in-ci.md), MIL-029). Langkah kedua `secret-scan` menentukan sama ada ia berjalan: dalam projek C# seperti di atas, kecuali akar mempunyai `.csharp-format-off`, yang baris pertamanya memberi sebabnya; `.csharp-tests-off` mematikan kedua-dua semakan.
 
-- `csharp-format` berjalan pada setiap pull request dan setiap push ke `main`, selepas `secret-scan` dan di sebelah `csharp-tests`, dengan `contents: read`. Ia menyemak sasaran yang sama seperti `csharp-tests` dengan .NET SDK yang tepat daripada `global.json` (jika tiada, 10.0.401) dan menjalankan `dotnet format <target> --verify-no-changes`. Fail yang akan berubah menjadikannya merah; log menamakan fail dan barisnya, dan pembetulannya ialah menjalankan `dotnet format <target>` dan melakukan commit hasilnya. Ia tidak membina apa-apa: binaan berada dalam `csharp-tests`.
+- `csharp-format` berjalan pada setiap pull request dan setiap push ke `main`, selepas `secret-scan` dan sebelum `csharp-tests`, yang menunggunya, dengan `contents: read`. Ia menyemak sasaran yang sama seperti `csharp-tests` dengan .NET SDK yang tepat daripada `global.json` (jika tiada, 10.0.401) dan menjalankan `dotnet format <target> --verify-no-changes`. Fail yang akan berubah menjadikannya merah; log menamakan fail dan barisnya, dan pembetulannya ialah menjalankan `dotnet format <target>` dan melakukan commit hasilnya. Ia tidak membina apa-apa: binaan berada dalam `csharp-tests`.
 
 Statusnya ialah `CI / csharp-format`, dengan peristiwa dalam kurungan; ia `skipped` apabila kerja itu tidak berjalan, dan `CD` tidak menunggunya. Repositori yang menjalankan `dotnet format` dalam aliran kerjanya sendiri boleh membuang langkah itu.
 
