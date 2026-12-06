@@ -20,6 +20,8 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.11.1] - 2026-12-07
+
 ## [4.11.0] - 2026-12-06
 
 ### Added
