@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 a3f9681bd334 -->
+<!-- translation of Home.md, source sha256 b7f7e915cb94 -->
 
 > Ini ialah terjemahan [`Home`](Home). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -22,7 +22,7 @@ Terdapat lapan aliran kerja dalam repositori ini. Aliran kerja **scoped** dihant
 
 | Aliran kerja | Fail | Jenis | Bermula apabila | Tujuan |
 | --- | --- | --- | --- | --- |
-| CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push ke `main`, manual | Separuh semakan daripada saluran paip: `secret-scan` dahulu (Gitleaks; satu dapatan menggagalkan larian dan melangkau yang lain), kemudian `validate`, `opengrep`, `release-check` dan, pada pull request, `english-comments` (laporan sahaja) serentak; dalam repositori C#, `csharp-tests` membina dan menguji dengan liputan, dan pada push ke `main`, `csharp-coverage` melakukan commit hasilnya ke cabang `coverage` (ADR-0020), dan `csharp-format` menyemak pemformatan dengan `dotnet format` (ADR-0021); statusnya ialah `CI / <job> (<event>)`. Ia menggantikan enam aliran kerja scoped dalam versi sebelum 4.0.0 (ADR-0019) |
+| CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push ke `main`, manual | Separuh semakan daripada saluran paip: `secret-scan` dahulu (Gitleaks; satu dapatan menggagalkan larian dan melangkau yang lain), kemudian `validate`, `opengrep`, `release-check` dan, pada pull request, `english-comments` (laporan sahaja) serentak; dalam repositori C#, `csharp-tests` membina dan menguji dengan liputan, dan pada push ke `main`, `csharp-coverage` melakukan commit hasilnya ke cabang `coverage` (ADR-0020), `csharp-format` menyemak pemformatan dengan `dotnet format` (ADR-0021), dan `csharp-supply-chain` menyemak pakej dan menyimpan senarai bahan perisian (ADR-0023); statusnya ialah `CI / <job> (<event>)`. Ia menggantikan enam aliran kerja scoped dalam versi sebelum 4.0.0 (ADR-0019) |
 | CD | [`cd.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/cd.yml) | Scoped | push ke `main`, manual (penyegerakan pencapaian ialah larian percubaan secara lalai) | Separuh penerbitan daripada saluran paip: `changes` membaca laluan push, `wait-for-ci` menunggu empat status `CI` bagi commit itu, kemudian `release`, `sync-milestones`, `publish-wiki` dan `sync-metadata` berjalan untuk laluan masing-masing. Statusnya ialah `CD / <job> (<event>)`. Ia menggantikan enam aliran kerja scoped dalam versi sebelum 4.0.0 (ADR-0019) |
 | Quality checks | [`quality-checks.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks.yml) | Boleh guna semula (`workflow_call`) | panggilan daripada repositori lain | Menjalankan ruff, mypy, shellcheck dan shfmt pada fail yang dijejaki dan tidak mengubah apa-apa |
 | Quality checks C++ | [`quality-checks-cpp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-cpp.yml) | Boleh guna semula (`workflow_call`) | panggilan daripada repositori lain | Menjalankan clang-format dan clang-tidy pada versi tepat pada fail C dan C++ yang dijejaki dan tidak mengubah apa-apa |
@@ -269,6 +269,15 @@ Kerja ketiga menyemak bahawa kod C# diformatkan seperti yang diminta oleh `.edit
 
 Statusnya ialah `CI / csharp-format`, dengan peristiwa dalam kurungan; ia `skipped` apabila kerja itu tidak berjalan, dan `CD` tidak menunggunya. Repositori yang menjalankan `dotnet format` dalam aliran kerjanya sendiri boleh membuang langkah itu.
 
+#### Rantaian bekalan C#
+
+Kerja keempat menyemak pakej repositori C# dan menyimpan senarai bahan perisiannya (SBOM), tanpa pemanggil ([ADR-0023](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0023-csharp-supply-chain-in-ci.md), MIL-033). Langkah ketiga `secret-scan` menentukan sama ada ia berjalan: dalam projek C# seperti di atas, kecuali akar mempunyai `.csharp-supply-chain-off`, yang baris pertamanya memberi sebabnya; `.csharp-tests-off` mematikannya juga.
+
+- `csharp-supply-chain` berjalan pada setiap pull request dan setiap push ke `main`, selepas `secret-scan` dan di sebelah `csharp-tests`, dengan `contents: read` dan had masa 20 minit. Ia menyemak sasaran yang sama seperti `csharp-tests` dengan .NET SDK yang tepat daripada `global.json` (jika tiada, 10.0.401). Ia memulihkan sasaran dengan `--locked-mode` apabila repositori menjejaki `packages.lock.json`, jadi fail kunci yang sudah lapuk menjadikannya merah (pulihkan dengan `--force-evaluate` dan commit fail kunci itu), dan secara biasa, dengan notis, apabila tidak. Ia menulis SBOM CycloneDX bagi sasaran tanpa projek ujiannya (CycloneDX 6.3.2, dikunci di sini), kemudian menjalankan `dotnet list package --vulnerable --include-transitive`; setiap pakej yang terdedah ialah satu baris merah dengan projek, rangka kerja, pakej, versinya yang diselesaikan, tahap keterukan dan pautan nasihat keselamatan.
+- Larian menyimpan SBOM sebagai artifak `sbom` (`bom.json`), juga apabila imbasan merah, supaya pengulas boleh memuat turunnya daripada mana-mana larian.
+
+Statusnya ialah `CI / csharp-supply-chain`, dengan peristiwa dalam kurungan; ia `skipped` apabila kerja itu tidak berjalan, dan `CD` tidak menunggunya. Nasihat keselamatan baharu boleh menjadikan repositori merah tanpa perubahan olehnya sendiri: kemas kini atau gantikan pakej itu, dan kerja itu menjadi hijau pada larian seterusnya. Repositori yang menyemak pakejnya dalam aliran kerjanya sendiri boleh membuang langkah itu.
+
 #### Aliran kerja
 
 ```plantuml
@@ -280,7 +289,7 @@ autonumber
 actor "Pull request or push\nto main" as Event
 participant "Gitea Actions\nsecret-scan" as Scan
 participant "Gitea Actions\nvalidate, opengrep,\nrelease-check,\nenglish-comments" as Checks
-participant "Gitea Actions\ncsharp-tests,\ncsharp-coverage,\ncsharp-format" as CSharp
+participant "Gitea Actions\ncsharp-tests,\ncsharp-coverage,\ncsharp-format,\ncsharp-supply-chain" as CSharp
 
 Event -> Scan: Start in every repository
 activate Scan
@@ -299,10 +308,11 @@ else no credential
     activate CSharp
     CSharp -> CSharp: on a push to main, csharp-coverage commits\nthe coverage to the branch coverage
     CSharp -> CSharp: csharp-format runs dotnet format --verify-no-changes\n(skipped with .csharp-format-off)
-    CSharp --> Event: red on a failed build or test,\nor on a file dotnet format would change
+    CSharp -> CSharp: csharp-supply-chain restores, writes the SBOM\nand scans for vulnerable packages (skipped with .csharp-supply-chain-off)
+    CSharp --> Event: red on a failed build or test,\non a file dotnet format would change,\nor on a vulnerable package or an out-of-date lock file
     deactivate CSharp
   else any other repository
-    note right of CSharp: the three jobs are skipped
+    note right of CSharp: the C# jobs are skipped
   end
 end
 

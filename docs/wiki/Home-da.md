@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 a3f9681bd334 -->
+<!-- translation of Home.md, source sha256 b7f7e915cb94 -->
 
 > Dette er en oversættelse af [`Home`](Home). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -22,7 +22,7 @@ Der er otte workflows i dette repository. Et **scoped** workflow leveres af inst
 
 | Workflow | Fil | Type | Starter ved | Formål |
 | --- | --- | --- | --- | --- |
-| CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push til `main`, manual | Den kontrollerende halvdel af pipelinen: først `secret-scan` (Gitleaks; et fund får kørslen til at fejle og springer resten over), derefter `validate`, `opengrep`, `release-check` og, på en pull request, `english-comments` (kun rapporterende) side om side; i et C#-repository bygger og tester `csharp-tests` med dækning, og ved et push til `main` committer `csharp-coverage` resultatet til grenen `coverage` (ADR-0020), og `csharp-format` kontrollerer formateringen med `dotnet format` (ADR-0021); statussene er `CI / <job> (<event>)`. De erstatter de seks scoped workflows i versionerne før 4.0.0 (ADR-0019) |
+| CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push til `main`, manual | Den kontrollerende halvdel af pipelinen: først `secret-scan` (Gitleaks; et fund får kørslen til at fejle og springer resten over), derefter `validate`, `opengrep`, `release-check` og, på en pull request, `english-comments` (kun rapporterende) side om side; i et C#-repository bygger og tester `csharp-tests` med dækning, og ved et push til `main` committer `csharp-coverage` resultatet til grenen `coverage` (ADR-0020), `csharp-format` kontrollerer formateringen med `dotnet format` (ADR-0021), og `csharp-supply-chain` kontrollerer pakkerne og gemmer styklisten over software (ADR-0023); statussene er `CI / <job> (<event>)`. De erstatter de seks scoped workflows i versionerne før 4.0.0 (ADR-0019) |
 | CD | [`cd.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/cd.yml) | Scoped | push til `main`, manual (milepælssynkroniseringen er som standard en prøvekørsel) | Pipelinens udgivende halvdel: `changes` læser pushets stier, `wait-for-ci` venter på de fire `CI`-statusser for committen, derefter kører `release`, `sync-milestones`, `publish-wiki` og `sync-metadata` for deres egne stier. Statussene er `CD / <job> (<event>)`. De erstatter de seks scoped workflows i versionerne før 4.0.0 (ADR-0019) |
 | Quality checks | [`quality-checks.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks.yml) | Genbrugeligt (`workflow_call`) | et kald fra et andet repository | Kører ruff, mypy, shellcheck og shfmt på de sporede filer og ændrer intet |
 | Quality checks C++ | [`quality-checks-cpp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-cpp.yml) | Genbrugeligt (`workflow_call`) | et kald fra et andet repository | Kører clang-format og clang-tidy i præcise versioner på de sporede C- og C++-filer og ændrer intet |
@@ -269,6 +269,15 @@ Et tredje job kontrollerer, at C#-koden er formateret, som repositoryets egen `.
 
 Statussen er `CI / csharp-format`, med begivenheden i parentes; den er `skipped`, hvor jobbet ikke kører, og `CD` venter ikke på den. Et repository, der kører `dotnet format` i sit eget workflow, kan fjerne det trin.
 
+#### C#-forsyningskæde
+
+Et fjerde job kontrollerer pakkerne i et C#-repository og gemmer dets stykliste over software (SBOM), uden en kalder ([ADR-0023](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0023-csharp-supply-chain-in-ci.md), MIL-033). Et tredje trin i `secret-scan` afgør, om det kører: i et C#-projekt som ovenfor, medmindre roden har `.csharp-supply-chain-off`, hvis første linje giver begrundelsen; `.csharp-tests-off` slår det også fra.
+
+- `csharp-supply-chain` kører på hver pull request og hvert push til `main`, efter `secret-scan` og ved siden af `csharp-tests`, med `contents: read` og en tidsgrænse på 20 minutter. Det kontrollerer det samme mål som `csharp-tests` med det præcise .NET SDK fra `global.json` (ellers 10.0.401). Det gendanner målet med `--locked-mode`, hvor repositoryet sporer en `packages.lock.json`, så en forældet låsefil gør det rødt (gendan med `--force-evaluate` og commit låsefilerne), og ellers almindeligt, med en meddelelse. Det skriver en CycloneDX-SBOM af målet uden dets testprojekter (CycloneDX 6.3.2, fastlåst her) og kører derefter `dotnet list package --vulnerable --include-transitive`; hver sårbar pakke er en rød linje med projektet, frameworket, pakken, dens opløste version, alvorligheden og linket til sikkerhedsmeddelelsen.
+- Kørslen gemmer SBOM'en som artefakten `sbom` (`bom.json`), også når scanningen er rød, så en reviewer kan hente den fra enhver kørsel.
+
+Statussen er `CI / csharp-supply-chain`, med begivenheden i parentes; den er `skipped`, hvor jobbet ikke kører, og `CD` venter ikke på den. En ny sikkerhedsmeddelelse kan gøre et repository rødt uden en ændring i det selv: opdatér eller udskift pakken, så bliver jobbet grønt ved næste kørsel. Et repository, der kontrollerer sine pakker i sit eget workflow, kan fjerne det trin.
+
 #### Workflow
 
 ```plantuml
@@ -280,7 +289,7 @@ autonumber
 actor "Pull request or push\nto main" as Event
 participant "Gitea Actions\nsecret-scan" as Scan
 participant "Gitea Actions\nvalidate, opengrep,\nrelease-check,\nenglish-comments" as Checks
-participant "Gitea Actions\ncsharp-tests,\ncsharp-coverage,\ncsharp-format" as CSharp
+participant "Gitea Actions\ncsharp-tests,\ncsharp-coverage,\ncsharp-format,\ncsharp-supply-chain" as CSharp
 
 Event -> Scan: Start in every repository
 activate Scan
@@ -299,10 +308,11 @@ else no credential
     activate CSharp
     CSharp -> CSharp: on a push to main, csharp-coverage commits\nthe coverage to the branch coverage
     CSharp -> CSharp: csharp-format runs dotnet format --verify-no-changes\n(skipped with .csharp-format-off)
-    CSharp --> Event: red on a failed build or test,\nor on a file dotnet format would change
+    CSharp -> CSharp: csharp-supply-chain restores, writes the SBOM\nand scans for vulnerable packages (skipped with .csharp-supply-chain-off)
+    CSharp --> Event: red on a failed build or test,\non a file dotnet format would change,\nor on a vulnerable package or an out-of-date lock file
     deactivate CSharp
   else any other repository
-    note right of CSharp: the three jobs are skipped
+    note right of CSharp: the C# jobs are skipped
   end
 end
 

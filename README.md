@@ -27,7 +27,7 @@ Eight workflows live in this repository. A **scoped** workflow is delivered by t
 
 | Workflow | File | Kind | Starts on | Purpose |
 | --- | --- | --- | --- | --- |
-| CI | [`ci.yml`](.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push to `main`, manual | The checking half of the pipeline: `secret-scan` first (Gitleaks, a finding fails the run and skips the rest), then `validate`, `opengrep`, `release-check` and, on a pull request, `english-comments` (report-only) side by side; in a C# repository `csharp-tests` builds and tests with coverage, and on a push to `main` `csharp-coverage` commits the result to the branch `coverage` (ADR-0020), and `csharp-format` checks the formatting with `dotnet format` (ADR-0021); the statuses are `CI / <job> (<event>)`. They replace the six scoped workflows of the versions before 4.0.0 (ADR-0019) |
+| CI | [`ci.yml`](.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push to `main`, manual | The checking half of the pipeline: `secret-scan` first (Gitleaks, a finding fails the run and skips the rest), then `validate`, `opengrep`, `release-check` and, on a pull request, `english-comments` (report-only) side by side; in a C# repository `csharp-tests` builds and tests with coverage, and on a push to `main` `csharp-coverage` commits the result to the branch `coverage` (ADR-0020), `csharp-format` checks the formatting with `dotnet format` (ADR-0021), and `csharp-supply-chain` checks the packages and keeps the software bill of materials (ADR-0023); the statuses are `CI / <job> (<event>)`. They replace the six scoped workflows of the versions before 4.0.0 (ADR-0019) |
 | CD | [`cd.yml`](.gitea/scoped_workflows/cd.yml) | Scoped | push to `main`, manual (the milestone sync is a dry run by default) | The publishing half of the pipeline: `changes` reads the paths of the push, `wait-for-ci` waits for the four `CI` statuses of the commit, then `release`, `sync-milestones`, `publish-wiki` and `sync-metadata` run for their own paths. The statuses are `CD / <job> (<event>)`. They replace the six scoped workflows of the versions before 4.0.0 (ADR-0019) |
 | Quality checks | [`quality-checks.yml`](.gitea/workflows/quality-checks.yml) | Reusable (`workflow_call`) | a call from another repository | Runs ruff, mypy, shellcheck and shfmt on the tracked files and changes nothing |
 | Quality checks C++ | [`quality-checks-cpp.yml`](.gitea/workflows/quality-checks-cpp.yml) | Reusable (`workflow_call`) | a call from another repository | Runs clang-format and clang-tidy at exact versions on the tracked C and C++ files and changes nothing |
@@ -274,6 +274,15 @@ A third job checks that the C# code is formatted as the repository's own `.edito
 
 The status is `CI / csharp-format`, with the event in brackets; it is `skipped` where the job does not run, and `CD` does not wait for it. A repository that runs `dotnet format` in a workflow of its own can drop that step.
 
+#### 🔒 C# supply chain
+
+A fourth job checks the packages of a C# repository and keeps its software bill of materials (SBOM), with no caller ([ADR-0023](docs/adr/adr-0023-csharp-supply-chain-in-ci.md), MIL-033). A third step of `secret-scan` finds out whether it runs: in a C# project as above, unless the root has `.csharp-supply-chain-off`, whose first line gives the reason; `.csharp-tests-off` turns it off too.
+
+- `csharp-supply-chain` runs on every pull request and every push to `main`, after `secret-scan` and beside `csharp-tests`, with `contents: read` and a timeout of 20 minutes. It checks the same target as `csharp-tests` with the exact .NET SDK of `global.json` (else 10.0.401). It restores the target with `--locked-mode` where the repository tracks a `packages.lock.json`, so a lock file that is out of date makes it red (restore with `--force-evaluate` and commit the lock files), and plainly, with a notice, where it does not. It writes a CycloneDX SBOM of the target without its test projects (CycloneDX 6.3.2, pinned here), then runs `dotnet list package --vulnerable --include-transitive`; each vulnerable package is a red line with the project, the framework, the package, its resolved version, the severity and the advisory link.
+- The run keeps the SBOM as the artifact `sbom` (`bom.json`), also when the scan is red, so a reviewer can download it from any run.
+
+The status is `CI / csharp-supply-chain`, with the event in brackets; it is `skipped` where the job does not run, and `CD` does not wait for it. A new advisory can turn a repository red without a change of its own: update or replace the package, and the job turns green on the next run. A repository that checks its packages in a workflow of its own can drop that step.
+
 #### 🔀 Workflow
 
 ```plantuml
@@ -285,7 +294,7 @@ autonumber
 actor "Pull request or push\nto main" as Event
 participant "Gitea Actions\nsecret-scan" as Scan
 participant "Gitea Actions\nvalidate, opengrep,\nrelease-check,\nenglish-comments" as Checks
-participant "Gitea Actions\ncsharp-tests,\ncsharp-coverage,\ncsharp-format" as CSharp
+participant "Gitea Actions\ncsharp-tests,\ncsharp-coverage,\ncsharp-format,\ncsharp-supply-chain" as CSharp
 
 Event -> Scan: Start in every repository
 activate Scan
@@ -304,10 +313,11 @@ else no credential
     activate CSharp
     CSharp -> CSharp: on a push to main, csharp-coverage commits\nthe coverage to the branch coverage
     CSharp -> CSharp: csharp-format runs dotnet format --verify-no-changes\n(skipped with .csharp-format-off)
-    CSharp --> Event: red on a failed build or test,\nor on a file dotnet format would change
+    CSharp -> CSharp: csharp-supply-chain restores, writes the SBOM\nand scans for vulnerable packages (skipped with .csharp-supply-chain-off)
+    CSharp --> Event: red on a failed build or test,\non a file dotnet format would change,\nor on a vulnerable package or an out-of-date lock file
     deactivate CSharp
   else any other repository
-    note right of CSharp: the three jobs are skipped
+    note right of CSharp: the C# jobs are skipped
   end
 end
 
@@ -439,6 +449,7 @@ Rows that say Implemented or Guides written exist today. The rest is planned and
 | Validation of every repository | Implemented as the job `validate` of the scoped workflow `.gitea/scoped_workflows/ci.yml` with a script and offline tests; not yet run on the instance (MIL-017) ([guide](guides/validate.md)) |
 | Publishing of accepted milestones | Implemented as the job `sync-milestones` of the scoped workflow `.gitea/scoped_workflows/cd.yml` with a script and offline tests; the secrets and the private framework in a scoped run are not yet verified on the instance (MIL-019) ([guide](guides/sync-milestones.md)) |
 | C# build and test with coverage | Implemented as the jobs `csharp-tests` and `csharp-coverage` of the scoped workflow `.gitea/scoped_workflows/ci.yml` with the script `tools/csharp_tests_job.py` and offline tests; they run only in a C# repository and keep the coverage on the branch `coverage` (MIL-028, ADR-0020) |
+| C# supply-chain check | Implemented as the job `csharp-supply-chain` of the scoped workflow `.gitea/scoped_workflows/ci.yml` with the commands `detect-supply-chain` and `supply-chain` of `tools/csharp_tests_job.py` and offline tests; it runs only in a C# repository without `.csharp-supply-chain-off` (MIL-033, ADR-0023) |
 | C# format check | Implemented as the job `csharp-format` of the scoped workflow `.gitea/scoped_workflows/ci.yml` with the commands `detect-format` and `format` of `tools/csharp_tests_job.py` and offline tests; it runs only in a C# repository without `.csharp-format-off` (MIL-029, ADR-0021) |
 | English comments | Implemented as the reusable workflow `.gitea/workflows/english-comments.yml` with a comment extractor, a language detector measured on a corpus (ADR-0012), a pull request comment and offline tests (MIL-013), and as the report-only job `english-comments` of the scoped workflow `.gitea/scoped_workflows/ci.yml`, which runs on every pull request of every repository without a caller and was read back on the instance (MIL-026) ([guide](guides/english-comments.md)) |
 | Versioned release and publishing | Release process, changelog and upgrade guide defined; the release workflow exists and `v1.0.0` is released (MIL-004) ([guide](guides/upgrading.md)) |
