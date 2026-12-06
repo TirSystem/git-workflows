@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-06 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added RC-161 and ADR-0024 (the Python format check, MIL-030 task 10); ADR-0024 and MIL-030 rows updated | [5fa0231] |
-| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added RC-153 (the job `csharp-supply-chain` in `ci.yml`, MIL-033 task 5) and RC-154 (the MIL-033 row of PP-001, task 6); MIL-033 and PP-001 rows updated | pending |
+| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added RC-153 (the job `csharp-supply-chain` in `ci.yml`, MIL-033 task 5) and RC-154 (the MIL-033 row of PP-001, task 6); MIL-033 and PP-001 rows updated | [13d9f15] |
 
 ---
 
@@ -482,3 +482,4 @@ updated whenever an artifact instance is created or reviewed.
 [UC-005]: ../use-cases/uc-005/uc.md
 [ADR-0005]: ../adr/adr-0005-quality-check-contract.md
 [5fa0231]: https://git.tirsystem.com/TirSystem/git-workflows/commit/5fa0231b436e77e63c05e941ba39974bcb5757d6
+[13d9f15]: https://git.tirsystem.com/TirSystem/git-workflows/commit/13d9f159feb5993029495b517872ebffabcbaf17

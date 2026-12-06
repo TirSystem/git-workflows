@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go | pending |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go | [13d9f15] |
 
 ---
 
@@ -51,3 +51,4 @@ None: no criterion fails and the verdict has no condition.
 [ADR-0023]: ../../adr/adr-0023-csharp-supply-chain-in-ci.md
 [RC-149]: ./rc-149-mil-033.md
 [QC-PP-001]: ../../../framework/qc/artifacts/qc-project-plan.md
+[13d9f15]: https://git.tirsystem.com/TirSystem/git-workflows/commit/13d9f159feb5993029495b517872ebffabcbaf17
