@@ -696,6 +696,8 @@ def test_own_ci_workflow_has_the_documented_shape() -> None:
         "csharp-tests",
         "csharp-coverage",
         "csharp-format",
+        "python-tests",
+        "python-coverage",
     ]
     job = document["jobs"]["validate"]
     assert job["needs"] == "secret-scan"
@@ -713,6 +715,7 @@ def test_own_ci_workflow_has_the_documented_shape() -> None:
 
 
 CSHARP_SCRIPT = "python3 shared-scripts/tools/csharp_tests_job.py"
+PYTHON_SCRIPT = "python3 shared-scripts/tools/python_tests_job.py"
 PUSH_TO_MAIN = "gitea.event_name == 'push' && gitea.ref == 'refs/heads/main'"
 
 
@@ -736,11 +739,14 @@ def test_own_ci_secret_scan_detects_csharp_with_a_read_only_token() -> None:
     assert job["outputs"] == {
         "csharp": "${{ steps.csharp.outputs.csharp }}",
         "csharp_format": "${{ steps.csharp-format.outputs.csharp_format }}",
+        "python": "${{ steps.python.outputs.python }}",
     }
     detect = [step for step in job["steps"] if step.get("id") == "csharp"]
     assert [step["run"] for step in detect] == [f"{CSHARP_SCRIPT} detect"]
     detect_format = [step for step in job["steps"] if step.get("id") == "csharp-format"]
     assert [step["run"] for step in detect_format] == [f"{CSHARP_SCRIPT} detect-format"]
+    detect_python = [step for step in job["steps"] if step.get("id") == "python"]
+    assert [step["run"] for step in detect_python] == [f"{PYTHON_SCRIPT} detect"]
 
 
 def test_own_ci_csharp_tests_runs_only_in_a_csharp_repository_with_a_read_only_token() -> None:
@@ -775,3 +781,33 @@ def test_own_ci_csharp_coverage_only_publishes_on_a_push_to_main() -> None:
     assert "secrets." not in str(job)
     assert shared_script_refs_of(job) == [("TirSystem/git-workflows", "v4")]
     assert commands_of(job) == [f"{CSHARP_SCRIPT} publish"]
+
+
+def test_own_ci_python_tests_runs_only_in_a_python_repository_with_a_read_only_token() -> None:
+    job = load_workflow(CI_WORKFLOW)["jobs"]["python-tests"]
+    assert job["needs"] == "secret-scan"
+    assert "needs.secret-scan.outputs.python == 'true'" in job["if"]
+    assert job["permissions"] == {"contents": "read"}
+    assert job["timeout-minutes"] == 30
+    assert "secrets." not in str(job)
+    assert shared_script_refs_of(job) == [("TirSystem/git-workflows", "v4")]
+    assert commands_of(job) == [f"{PYTHON_SCRIPT} run"]
+    uploads = [step for step in job["steps"] if str(step.get("uses", "")).startswith("actions/upload-artifact@")]
+    assert len(uploads) == 1
+    assert PUSH_TO_MAIN in uploads[0]["if"]
+    assert uploads[0]["with"] == {"name": "python-coverage", "path": "${{ runner.temp }}/python-coverage"}
+
+
+def test_own_ci_python_coverage_only_publishes_on_a_push_to_main() -> None:
+    job = load_workflow(CI_WORKFLOW)["jobs"]["python-coverage"]
+    assert job["needs"] == "python-tests"
+    assert PUSH_TO_MAIN in job["if"]
+    assert job["permissions"] == {"contents": "write"}
+    assert job["timeout-minutes"] == 10
+    assert "secrets." not in str(job)
+    assert shared_script_refs_of(job) == [("TirSystem/git-workflows", "v4")]
+    assert commands_of(job) == [f"{PYTHON_SCRIPT} publish"]
+    downloads = [step for step in job["steps"] if str(step.get("uses", "")).startswith("actions/download-artifact@")]
+    assert [step["with"] for step in downloads] == [
+        {"name": "python-coverage", "path": "${{ runner.temp }}/python-coverage"}
+    ]
