@@ -20,6 +20,10 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+### Added
+
+- `tools/python_tests_job.py` has two more commands for a Python format check in the scoped `CI` (MIL-030 task 11, ADR-0024). `detect-format` writes the job output `python_format`: `true` in a Python repository with tests, as `detect` finds it, unless the root has `.python-format-off`, whose first line is printed as the reason; `.python-tests-off` turns off both checks. It never fails the step. `format` installs uv as `run` does (the pinned release, checked against its SHA-256) and runs `ruff format --check .` with ruff 0.17.0 through `uv tool run`, by the repository's own ruff configuration or the defaults of ruff, leaving out `framework/` and `shared-scripts/`; it installs neither the project nor its test tools. It is red when a file would change and tells the author to run `ruff format` or to add `.python-format-off`. No workflow calls them yet: the job `python-format` follows in the next minor version. The commands `detect`, `run` and `publish` are unchanged. Credentials: none.
+
 ### Changed
 
 - In a C# repository the scoped `CI` runs its jobs in one chain: `secret-scan`, `csharp-format`, `csharp-tests`, `csharp-coverage`. `csharp-tests` now needs `csharp-format` as well as `secret-scan`, so code that is not formatted fails fast and its tests do not run (the status of `csharp-tests` is then `skipped`). When `csharp-format` is skipped, by `.csharp-format-off`, `csharp-tests` still runs; a red `secret-scan` still skips both. The jobs, their commands, statuses and opt-out files are unchanged. The README and the wiki page `Home` in three languages describe the order.
