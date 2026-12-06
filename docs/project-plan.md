@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-033 added (the supply-chain checks of a C# repository in the scoped CI, S01 asked in chat on 2026-12-05): assumption, gateway row, Gantt, scope, dependency and risk; Go in RC-149, plan accepted by S01 in chat on 2026-12-06 | [17c83d5] |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-030 row follows ADR-0022 and task 1: two minor versions, ten repositories opted out or left to S01; issues #480 to #486 (MIL-030 task 6); Go in RC-157 | pending |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-030 row follows ADR-0022 and task 1: two minor versions, ten repositories opted out or left to S01; issues #480 to #486 (MIL-030 task 6); Go in RC-157 | [e49ecdc] |
 
 ---
 
@@ -470,3 +470,4 @@ no tests, no release process.
 [4b2740b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4b2740be3c5e85626bda44e1dd1e66d390133c01
 [c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231
 [17c83d5]: https://git.tirsystem.com/TirSystem/git-workflows/commit/17c83d5e2c545984928b48adec03bcb394bcbdb3
+[e49ecdc]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e49ecdcf61bf8ab1762a6fa2360028d1e6f1a485

@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode, the pull request merged by the AI when its checks are green and the script is released; open to challenge by S01 in the run summary | pending |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode, the pull request merged by the AI when its checks are green and the script is released; open to challenge by S01 in the run summary | [e49ecdc] |
 
 ---
 
@@ -58,3 +58,4 @@ so this pull request is merged only after the release that holds `tools/python_t
 [QC-WF-001]: ../../../framework/qc/code/qc-workflow.md
 [QC-PP-001]: ../../../framework/qc/artifacts/qc-project-plan.md
 [bb4c580]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bb4c580b2d18cf44316bd255613712b41464bbcc
+[e49ecdc]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e49ecdcf61bf8ab1762a6fa2360028d1e6f1a485
