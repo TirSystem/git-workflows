@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 1: the 110 Python repositories run on their `main`, 100 green and 10 red, with the cause of each red one; Go in RC-146 | [7c3826b] |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | Task 8 and criterion 9: the C# build jobs on the runner `ubuntu-heavy`, S01's request in chat on 2026-12-06, plan accepted by S01 in chat on 2026-12-06 (the dry run of `sync-project.sh`); Go in RC-158 | [8103291] |
+| 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | S01 | Task 8 and criterion 9: the C# build jobs on the runner `ubuntu-heavy`, S01's request in chat on 2026-12-06, plan accepted by S01 in chat on 2026-12-06 (the dry run of `sync-project.sh`); Go in RC-158 | [8103291] |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | Tasks 9 to 11 and criterion 10: the format check before the tests for C# and Python, S01's request in chat on 2026-12-06, plan accepted by S01 in chat on 2026-12-06 (the dry run of `sync-project.sh`); Go in RC-160 | pending |
 
 ---
 
@@ -89,6 +89,7 @@ versions, tests that need a service or a secret, a change to `quality-checks.yml
 | 7 | The README, `guides/adoption-rules.md`, the wiki pages in three languages and the changelog describe the jobs, the opt-out file and where the result is kept | `python tools/build_wiki.py --check` is clean and `CI` is green | A document contradicts the behaviour, or a check fails |
 | 8 | Both changes are released by merging their changelog entries, and the jobs are seen working in one Python repository and skipped in one that is not | The tags, the release pages and the major tag read back through the API, and the runs and the branch `coverage` read back | A release made by hand, the major tag not moved, or a repository not read back |
 | 9 | The C# build jobs run on the heavy runner (S01's request of 2026-12-06: the light runner has 1 CPU and 1.5 GB, the heavy one 3 CPUs and 2 GB) | `csharp-tests` and `csharp-format` have `runs-on: ubuntu-heavy` and every other job of `ci.yml` keeps `ubuntu-latest`, pinned by a test; a C# run after the release read back from the host shows a runner with that label | A job on a runner that does not have the label, or a test that does not pin it |
+| 10 | The format check comes before the tests in the chain of each language (S01's request in chat on 2026-12-06): `secret-scan`, `csharp-format`, `csharp-tests`, `csharp-coverage`, and `secret-scan`, `python-format`, `python-tests`, `python-coverage`; a skipped format job (its opt-out file) does not hold the tests back, a red one does, and `python-format` is red only where `ruff format --check` finds a file it would change | The `needs` and `if` of the jobs pinned by tests; a C# run and a Python run read back from the host with the order of the jobs, one with a badly formatted file (tests `skipped`) and one without; the Python repositories that `python-format` would turn red known before the job is released | The tests run in a repository whose format check is red, a skipped format job blocks the tests, or a Python repository turns red that was not listed |
 
 ## Dependencies
 
@@ -132,6 +133,9 @@ window, whose last decision is 2026-12-26 ([PP-001]).
 | 6 | Add the jobs and describe them | The jobs `python-tests` and `python-coverage` in `ci.yml` after `secret-scan`, fetching the script at the major tag; the README, `guides/adoption-rules.md`, the wiki pages in three languages, the project plan row and the changelog entry (criteria 6 and 7). | No | |
 | 7 | Release the jobs and read them back | Merging the changelog entry releases the second version; read the tag, the release page and the major tag back, then the jobs in one Python repository and in one that is not, and the branch `coverage` after two pushes (criteria 5 and 8). | No | |
 | 8 | Run the C# jobs on the heavy runner | In `ci.yml`, `runs-on: ubuntu-heavy` for `csharp-tests` and `csharp-format`; the tests pin it, and the README, the wiki pages in three languages and the changelog say so. After the release, read back a C# run and the runner that took it (criterion 9). Outside the Python scope, but one change to the same file and workflow. | No | |
+| 9 | Chain the C# jobs | In `ci.yml`, `csharp-tests` needs `csharp-format` as well as `secret-scan` and runs when the format job is green or skipped, so the chain is `secret-scan`, `csharp-format`, `csharp-tests`, `csharp-coverage`; the tests pin it, and the README, the wiki pages in three languages and the changelog say so (criterion 10). S01's request in chat on 2026-12-06. | No | |
+| 10 | Decide and find the repositories | The ADR for `python-format`: the tool (`ruff format --check`), the detection (a Python project with tests, as `python-tests`), the opt-out file `.python-format-off`, and the position in the chain. Run the command on the `main` of the 100 green Python repositories of task 1 (read only) and list the ones it would turn red, so that no repository turns red unseen (criterion 10). The ADR waits for S01 to accept it. | No | |
+| 11 | Write, add and release `python-format` | The command `format` and its detection in `tools/python_tests_job.py` with offline tests; the job `python-format` in `ci.yml` after `secret-scan`, `python-tests` after it; the README, `guides/adoption-rules.md`, the wiki pages in three languages, the project plan row and the changelog entry; merging the changelog entry releases the version; read the tag, the release page and the major tag back, then a Python run with the order of the jobs, one with a badly formatted file and one without (criterion 10). | No | |
 
 ## Evidence of task 1
 
@@ -183,5 +187,4 @@ one instead, is S01's decision before task 2.
 [ADR-0010]: ../adr/adr-0010-code-metrics-badges-contract.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
-[7c3826b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/7c3826b556d945425c5c0eaa5ae0a14a6ce993b0
 [8103291]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8103291f0ee6758692a3ac0b1eaf8688b1622844
