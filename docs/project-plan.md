@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | PP-001 |
-| CrossReference | [BC-001], [SA-001], [ADR-0002], [US-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-016], [MIL-017], [MIL-018], [MIL-019], [MIL-020], [MIL-021], [MIL-022], [MIL-023], [MIL-024], [MIL-025], [MIL-026], [MIL-027], [MIL-028], [MIL-029], [MIL-030], [MIL-031], [MIL-032], [RC-105], [RC-112], [RC-108], [RC-096], [RC-090], [RC-118], [RC-125], [RC-128] |
+| CrossReference | [BC-001], [SA-001], [ADR-0002], [US-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-016], [MIL-017], [MIL-018], [MIL-019], [MIL-020], [MIL-021], [MIL-022], [MIL-023], [MIL-024], [MIL-025], [MIL-026], [MIL-027], [MIL-028], [MIL-029], [MIL-030], [MIL-031], [MIL-032], [MIL-033], [RC-105], [RC-112], [RC-108], [RC-096], [RC-090], [RC-118], [RC-125], [RC-128] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-029 rows follow ADR-0021 and task 1: two minor releases, no repository turned red; issues #467 to #473 (MIL-029 task 6); Go in RC-141 | [09fd92f] |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-030, MIL-031 and MIL-032 added (scoped test jobs with coverage for Python, C and C++, and Rust, S01 asked in chat on 2026-12-05): assumptions, gateway rows, Gantt, scope, dependencies and risk; accepted by S01 in chat on 2026-12-06; Go in RC-143 | [1d8ea41] |
+| 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-030, MIL-031 and MIL-032 added (scoped test jobs with coverage for Python, C and C++, and Rust, S01 asked in chat on 2026-12-05): assumptions, gateway rows, Gantt, scope, dependencies and risk; accepted by S01 in chat on 2026-12-06; Go in RC-143 | [1d8ea41] |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-033 added (the supply-chain checks of a C# repository in the scoped CI, S01 asked in chat on 2026-12-05): assumption, gateway row, Gantt, scope, dependency and risk; Go in RC-149, plan accepted by S01 in chat on 2026-12-06 | pending |
 
 ---
 
@@ -43,6 +43,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 - MIL-029 (a C# format check in the scoped CI) runs from 2026-12-05 to its Target Date, 2026-12-18, proposed by the author; S01 asked for it in chat on 2026-12-05, so that the format check of a C# repository is handled by the scoped CI. It adds the job `csharp-format` next to `csharp-tests` and reuses the script of MIL-028 (release 4.5.0). It traces to objective O4. The date is inside the plan window; accepted by S01 in chat on 2026-12-05.
 - MIL-030 (Python tests with coverage in the scoped CI) runs from 2026-12-06 to its Target Date, 2026-12-22, proposed by the author; S01 asked in chat on 2026-12-05 for scoped test jobs for Python, C, C++ and Rust, as MIL-028 made for C#. It adds two jobs to the `ci.yml` of MIL-021 and moves the publish to the branch `coverage` of MIL-028 into a module the other languages share, so it comes first. It traces to objectives O4 and O5. The date is inside the plan window.
 - MIL-031 (C and C++ tests with coverage in the scoped CI) runs from 2026-12-06 to its Target Date, 2026-12-24, and MIL-032 (Rust tests with coverage in the scoped CI) from 2026-12-06 to 2026-12-26, both proposed by the author for the same request. Each needs the shared module of MIL-030 (task 3) and traces to objectives O4 and O5; their first tasks, which list the repositories, can run before it. The dates are inside the plan window, whose last decision is 2026-12-26.
+- MIL-033 (the supply-chain checks of a C# repository in the scoped CI) runs from 2026-12-06 to its Target Date, 2026-12-18, proposed by the author; S01 asked for it in chat on 2026-12-05, because a workflow that other repositories could use lives in git-workflows, not in a project's repository. It adds the job `csharp-supply-chain` next to `csharp-tests` and `csharp-format` and reuses the script of MIL-028 and MIL-029 (release 4.7.0). It traces to objective O4. The date is inside the plan window; accepted by S01 in chat on 2026-12-06.
 - Work on a milestone starts only after its `MIL-*` document is `Accepted`.
 - Dates were confirmed on 2026-10-10 by S01, standing in for S05 (ADR-0002).
 
@@ -82,6 +83,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 | A Python repository is tested by the scoped CI | [MIL-030] | 2026-12-06 to 2026-12-22 | 2026-12-22 | S05 | None (technical tasks) | The jobs `python-tests` (read-only) and `python-coverage` in `ci.yml` after `secret-scan` that run only in a Python project with tests, fail on a failed install or test, and on a push to `main` keep the coverage in the folder `python/` of the branch `coverage`; the publish shared by every language; an ADR; two releases (the script, then the jobs) | Not created yet (the sync runs after acceptance) |
 | A C or C++ repository is built and tested by the scoped CI | [MIL-031] | 2026-12-06 to 2026-12-24 | 2026-12-24 | S05 | None (technical tasks) | The jobs `cpp-tests` (read-only) and `cpp-coverage` in `ci.yml` that run only in a CMake project with tests (`ctest`, `gcovr`) and keep the coverage in the folder `cpp/` of the branch `coverage`; an ADR; two releases | Not created yet (the sync runs after acceptance) |
 | A Rust repository is tested by the scoped CI | [MIL-032] | 2026-12-06 to 2026-12-26 | 2026-12-26 | S05 | None (technical tasks) | The jobs `rust-tests` (read-only) and `rust-coverage` in `ci.yml` that run only in a Cargo project (`cargo llvm-cov`) and keep the coverage in the folder `rust/` of the branch `coverage`; an ADR; two releases | Not created yet (the sync runs after acceptance) |
+| A C# repository's supply chain is checked by the scoped CI | [MIL-033] | 2026-12-06 to 2026-12-18 | 2026-12-18 | S05 | None (technical tasks) | The job `csharp-supply-chain` (read-only) in `ci.yml` after `secret-scan` that runs only in a C# repository: the restore in locked mode where lock files are tracked, the vulnerable-package scan and the CycloneDX SBOM kept as the artifact `sbom`; the opt-out file `.csharp-supply-chain-off`; ADR-0023; two minor releases (the script, then the job) | Not created yet (the sync runs after acceptance) |
 
 ```plantuml
 @startgantt
@@ -148,6 +150,8 @@ Project starts 2026-10-05
 [MIL-031 Go/No-Go] happens 2026-12-24
 [MIL-032 Rust tests in CI] starts 2026-12-06 and ends 2026-12-26
 [MIL-032 Go/No-Go] happens 2026-12-26
+[MIL-033 C# supply chain in CI] starts 2026-12-06 and ends 2026-12-18
+[MIL-033 Go/No-Go] happens 2026-12-18
 @endgantt
 ```
 
@@ -186,6 +190,7 @@ Project starts 2026-10-05
 | Every Python repository with tests is tested on each pull request and keeps its coverage on the branch `coverage` | [MIL-030] |
 | Every CMake repository with tests is built and tested on each pull request and keeps its coverage on the branch `coverage` | [MIL-031] |
 | Every Cargo repository is tested on each pull request and keeps its coverage on the branch `coverage` | [MIL-032] |
+| Every C# repository of the organisation has its lock files, its vulnerable packages and its SBOM checked on each pull request, with no workflow of its own | [MIL-033] |
 
 ## Dependencies
 
@@ -213,6 +218,7 @@ MIL-001 → MIL-002 → MIL-003 → MIL-004
                                 release 4.5.0 of MIL-028 → MIL-029
                                 release 4.5.2 of MIL-028 → MIL-030
                                   task 3 of MIL-030 → MIL-031, MIL-032
+                                release 4.7.0 of MIL-029 → MIL-033
 ```
 
 A No-Go moves every later window by the rework time of the failed milestone.
@@ -244,6 +250,7 @@ A No-Go moves every later window by the rework time of the failed milestone.
 | The job runs in every repository and is required by the pattern `TirSystem/git-workflows: *`, so a wrong detection or a slow SDK install blocks or delays merges everywhere (MIL-028) | Pull requests in repositories that are not C# are blocked or slowed | Task 1 finds out how a skipped job counts for the required pattern; the job ends at once where there is no C# project or there is `.csharp-tests-off`; a repository that is not C# is read back in task 7. |
 | The format check turns red every C# repository whose code is not formatted by its own `.editorconfig` (MIL-029) | Pull requests in those repositories are blocked until the code is formatted | Task 1 lists the repositories it would turn red before the job is released; they are fixed or opted out with `.csharp-format-off` first, or the release is a major one (decision 4). Task 1 found none on 2026-12-05 (ADR-0021). |
 | The test jobs turn red every repository of the instance whose tests fail on the runner, or run the tests twice where a repository's own workflow runs them (MIL-030 to MIL-032) | Pull requests in those repositories are blocked, or wait longer | Task 1 of each milestone lists the repositories and the result of the job's command on their `main` before the job is released; those it would turn red are fixed or opted out with the language's `-tests-off` file first, or the release is a major one. A repository's own test workflow is left to that repository. |
+| The supply-chain job turns red every C# repository with an out-of-date lock file or a package with a known vulnerability, and a new advisory can turn a repository red without a change of its own (MIL-033) | Pull requests in those repositories are blocked until the package is updated or the lock file restored | Task 1 lists the repositories it would turn red before the job is released (none on 2026-12-06, ADR-0023); they are fixed or opted out with `.csharp-supply-chain-off` first, or the release is a major one (decision 4); the log names the package and the advisory. |
 
 ## Open Issues
 
@@ -440,6 +447,7 @@ no tests, no release process.
 [MIL-030]: ./milestones/mil-030-python-tests-in-ci.md
 [MIL-031]: ./milestones/mil-031-cpp-tests-in-ci.md
 [MIL-032]: ./milestones/mil-032-rust-tests-in-ci.md
+[MIL-033]: ./milestones/mil-033-csharp-supply-chain-in-ci.md
 [RC-105]: ./sqa/reviews/rc-105-mil-020-pp-001.md
 [RC-108]: ./sqa/reviews/rc-108-mil-018-window.md
 [RC-112]: ./sqa/reviews/rc-112-mil-021-pp-001.md
@@ -461,5 +469,4 @@ no tests, no release process.
 [d4901e0]: https://git.tirsystem.com/TirSystem/git-workflows/commit/d4901e026d9fdf0c3a9fb86f46a59bf1f73dc53b
 [4b2740b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4b2740be3c5e85626bda44e1dd1e66d390133c01
 [c97a4c4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c97a4c4df11ab3355a2d71c36c76dc821e1d1231
-[09fd92f]: https://git.tirsystem.com/TirSystem/git-workflows/commit/09fd92f01fa0a7e27df03ce9373efb820baeb19c
 [1d8ea41]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1d8ea4158c0d547433d504f2c234084f97dfc9b9
