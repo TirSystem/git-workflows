@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 ade80acddc54 -->
+<!-- translation of Home.md, source sha256 0a51a63743f9 -->
 
 > Dette er en oversættelse af [`Home`](Home). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -277,6 +277,14 @@ To job mere tester et Python-repository med dækning, uden en kalder og uden en 
 - `python-coverage` kører kun ved et push til `main` efter grønne tests, med `contents: write`, og kører ingen kode fra repositoryet: det committer `coverage.xml` (Cobertura), `coverage.md` (totalen og én række pr. pakke) og `coverage.svg` (badget) til mappen `python/` i grenen `coverage` og committer intet, når de ikke er ændret. Filerne fra et C#-repository bliver i roden af grenen, så et repository med begge beholder begge. En README viser badget med `![coverage](https://git.tirsystem.com/OWNER/REPO/raw/branch/coverage/python/coverage.svg)`.
 
 Statussene er `CI / python-tests` og `CI / python-coverage`, hver med begivenheden i parentes; `CD` venter ikke på dem. Et repository fravælger dem med `.python-tests-off`, hvis første linje giver begrundelsen, for eksempel når dets tests kræver en skærm, en browser, en tjeneste eller en hemmelighed. Et repository, der kører sine tests i et eget workflow, kører dem to gange, indtil det fjerner det workflow.
+
+#### Python-formatkontrol
+
+Et tredje job kontrollerer, at Python-koden er formateret, som ruff beder om, uden kalder ([ADR-0024](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0024-python-format-in-ci.md), MIL-030). Et andet trin i `secret-scan` finder ud af, om det kører: i et Python-projekt med tests som ovenfor, medmindre roden har `.python-format-off`, hvis første linje angiver årsagen; `.python-tests-off` slår begge kontroller fra.
+
+- `python-format` kører på hver pull request og hvert push til `main`, efter `secret-scan`, med `contents: read`, og `python-tests` venter på det, så kæden er `secret-scan`, `python-format`, `python-tests`, `python-coverage`. Det installerer `uv` i en fastlåst version efter at have kontrolleret dens SHA-256 og kører `ruff format --check .` med ruff 0.17.0, efter repositoryets egen ruff-konfiguration eller ruffs standardværdier, uden `framework/` og `shared-scripts/`. En fil, der ville ændre sig, gør jobbet rødt, og testene er `skipped`; loggen nævner filen, og rettelsen er at køre `ruff format` og committe resultatet. Det installerer hverken projektet eller dets testværktøjer.
+
+Statussen er `CI / python-format`, med hændelsen i parentes; den er `skipped`, hvor jobbet ikke kører, og `python-tests` kører stadig, når den er sprunget over. `CD` venter ikke på det. Et repository, der kører `ruff format --check` i en workflow af sin egen, kan droppe det trin.
 
 #### Workflow
 
