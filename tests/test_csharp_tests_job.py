@@ -5,6 +5,7 @@ repository on disk as `origin`. The run step gets a fake runner that answers for
 dotnet and dotnet-coverage, so no SDK is installed and no host is contacted.
 """
 
+import json
 import shutil
 import subprocess
 from collections.abc import Mapping, Sequence
@@ -1407,6 +1408,384 @@ class TestFormat:
             assert not any("secret-value-1234" in part for part in command)
 
 
+# --- supply chain ---------------------------------------------------------------------------
+
+
+def detect_supply_chain_in(root: Path, capsys: pytest.CaptureFixture[str]) -> tuple[int, str]:
+    code = job.detect_supply_chain(job.run_command, root)
+    return code, capsys.readouterr().out
+
+
+class TestDetectSupplyChain:
+    def test_detect_supply_chain_is_false_without_csharp(
+        self, repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        code, out = detect_supply_chain_in(repo, capsys)
+        assert (code, out.strip()) == (0, "csharp_supply_chain=false")
+
+    @pytest.mark.parametrize("name", ["App.sln", "App.slnx", "src/App/App.csproj"])
+    def test_detect_supply_chain_is_true_with_a_solution_or_project(
+        self, repo: Path, name: str, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(repo, {name: PORTABLE_PROJECT})
+        code, out = detect_supply_chain_in(repo, capsys)
+        assert (code, out.strip()) == (0, "csharp_supply_chain=true")
+
+    def test_the_supply_chain_opt_out_file_turns_off_only_this_check(
+        self, repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(repo, {"App.slnx": "", ".csharp-supply-chain-off": "Scanned elsewhere\nmore\n"})
+        _, out = detect_supply_chain_in(repo, capsys)
+        assert (
+            "::notice::[csharp-supply-chain] not checked: .csharp-supply-chain-off says "
+            "'Scanned elsewhere'."
+        ) in out
+        assert out.splitlines()[-1] == "csharp_supply_chain=false"
+        _, tests_out = detect_in(repo, capsys)
+        assert tests_out.strip() == "csharp=true"
+        _, format_out = detect_format_in(repo, capsys)
+        assert format_out.strip() == "csharp_format=true"
+
+    def test_the_tests_opt_out_file_turns_off_this_check_without_a_message(
+        self, repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(repo, {"App.slnx": "", ".csharp-tests-off": "Not built here\n"})
+        _, out = detect_supply_chain_in(repo, capsys)
+        assert out.strip() == "csharp_supply_chain=false"
+
+    def test_the_format_opt_out_file_does_not_turn_off_this_check(
+        self, repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(repo, {"App.slnx": "", ".csharp-format-off": "why\n"})
+        _, out = detect_supply_chain_in(repo, capsys)
+        assert out.strip() == "csharp_supply_chain=true"
+
+    def test_detect_supply_chain_repeats_no_warning_of_detect(
+        self, repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(repo, {"src/App/App.csproj": WINDOWS_PROJECT})
+        _, out = detect_supply_chain_in(repo, capsys)
+        assert out.strip() == "csharp_supply_chain=false"
+
+    def test_detect_supply_chain_appends_to_github_output(
+        self,
+        repo: Path,
+        tmp_path: Path,
+        capsys: pytest.CaptureFixture[str],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        output = write(tmp_path, "output.txt", "csharp=true\ncsharp_format=true\n")
+        monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+        track(repo, {"App.slnx": ""})
+        detect_supply_chain_in(repo, capsys)
+        assert output.read_bytes() == (
+            b"csharp=true\ncsharp_format=true\ncsharp_supply_chain=true\n"
+        )
+
+    def test_detect_supply_chain_never_fails_outside_a_repository(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        plain = tmp_path / "plain"
+        plain.mkdir()
+        code, out = detect_supply_chain_in(plain, capsys)
+        assert (code, out.strip()) == (0, "csharp_supply_chain=false")
+
+
+CLEAN_REPORT = json.dumps(
+    {
+        "version": 1,
+        "parameters": "--vulnerable --include-transitive",
+        "projects": [{"path": "/somewhere/src/Calc/Calc.csproj"}],
+    }
+)
+
+
+def vulnerable_report(root: Path) -> str:
+    """A report with one direct and one transitive vulnerable package, as dotnet 10 writes it."""
+    return json.dumps(
+        {
+            "version": 1,
+            "parameters": "--vulnerable --include-transitive",
+            "projects": [
+                {
+                    "path": (root / "src" / "Calc" / "Calc.csproj").as_posix(),
+                    "frameworks": [
+                        {
+                            "framework": "net10.0",
+                            "topLevelPackages": [
+                                {
+                                    "id": "Newtonsoft.Json",
+                                    "requestedVersion": "12.0.1",
+                                    "resolvedVersion": "12.0.1",
+                                    "vulnerabilities": [
+                                        {
+                                            "severity": "High",
+                                            "advisoryurl": "https://github.com/advisories/GHSA-5crp-9r3c-p9vr",
+                                        }
+                                    ],
+                                }
+                            ],
+                            "transitivePackages": [
+                                {
+                                    "id": "System.Text.Json",
+                                    "resolvedVersion": "8.0.4",
+                                    "vulnerabilities": [
+                                        {
+                                            "severity": "High",
+                                            "advisoryurl": "https://github.com/advisories/GHSA-8g4q-xg66-9fp4",
+                                        }
+                                    ],
+                                }
+                            ],
+                        }
+                    ],
+                }
+            ],
+        }
+    )
+
+
+class SupplyChainRunner(FakeRunner):
+    """Stands in for curl, bash, dotnet and CycloneDX; each step ends as the test says."""
+
+    def __init__(
+        self,
+        restore_code: int = 0,
+        report: str = CLEAN_REPORT,
+        list_code: int = 0,
+        sbom_code: int = 0,
+        writes_sbom: bool = True,
+        failing: str = "",
+    ) -> None:
+        super().__init__(failing=failing)
+        self.restore_code = restore_code
+        self.vulnerable_report = report
+        self.list_code = list_code
+        self.sbom_code = sbom_code
+        self.writes_sbom = writes_sbom
+
+    def __call__(
+        self,
+        command: Sequence[str],
+        *,
+        cwd: Path | None = None,
+        env: Mapping[str, str] | None = None,
+        capture: bool = False,
+    ) -> object:
+        result = super().__call__(command, cwd=cwd, env=env, capture=capture)
+        if command[0] == "git" or self.failing:
+            return result
+        if command[1:2] == ["restore"]:
+            return job.CommandResult(self.restore_code)
+        if command[1:2] == ["list"]:
+            return job.CommandResult(self.list_code, self.vulnerable_report, "")
+        if Path(command[0]).name == "dotnet-CycloneDX":
+            if self.writes_sbom and self.sbom_code == 0:
+                output = Path(command[command.index("--output") + 1])
+                (output / "bom.json").write_text('{"bomFormat": "CycloneDX"}', encoding="utf-8")
+            return job.CommandResult(self.sbom_code)
+        return result
+
+    def named(self, program: str, argument: str) -> list[str]:
+        return next(
+            command
+            for command, _ in self.calls
+            if Path(command[0]).name == program and argument in command
+        )
+
+
+class TestSupplyChain:
+    def test_supply_chain_restores_writes_the_sbom_and_scans(
+        self, csharp_repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        runner = SupplyChainRunner()
+        assert job.main(["supply-chain"], runner) == 0
+        work = tmp_path / "runner-temp" / "csharp-tests"
+        dotnet = str(work / "dotnet" / "dotnet")
+        sbom = tmp_path / "runner-temp" / "csharp-supply-chain"
+        assert runner.command("bash")[2:] == [
+            "--version", "10.0.401", "--install-dir", str(work / "dotnet"), "--no-path",
+        ]  # fmt: skip
+        assert runner.named("dotnet", "restore") == [dotnet, "restore", "Calc.slnx"]
+        assert runner.named("dotnet", "install") == [
+            dotnet, "tool", "install", "CycloneDX", "--version", "6.3.2",
+            "--tool-path", str(work / "tools"),
+        ]  # fmt: skip
+        assert runner.named("dotnet-CycloneDX", "Calc.slnx") == [
+            str(work / "tools" / "dotnet-CycloneDX"), "Calc.slnx", "--exclude-test-projects",
+            "--output", str(sbom), "--filename", "bom.json", "--output-format", "Json",
+        ]  # fmt: skip
+        assert runner.named("dotnet", "list") == [
+            dotnet, "list", "Calc.slnx", "package", "--vulnerable", "--include-transitive",
+            "--format", "json", "--output-version", "1",
+        ]  # fmt: skip
+        programs = [
+            Path(command[0]).name + (" " + command[1] if len(command) > 1 else "")
+            for command, _ in runner.calls
+        ]
+        restore_at = programs.index("dotnet restore")
+        assert restore_at < programs.index("dotnet-CycloneDX Calc.slnx") < programs.index("dotnet list")
+        assert (sbom / "bom.json").is_file()
+        out = capsys.readouterr().out
+        assert "Checking the supply chain of Calc.slnx with the .NET SDK 10.0.401." in out
+        assert (
+            "::notice::[csharp-supply-chain] no packages.lock.json is tracked, so the restore of "
+            "'Calc.slnx' checks no lock file."
+        ) in out
+        assert (
+            "::notice::[csharp-supply-chain] 'Calc.slnx' has no package with a known "
+            "vulnerability; its SBOM is kept as the artifact sbom."
+        ) in out
+
+    def test_a_tracked_lock_file_makes_the_restore_locked(
+        self, csharp_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(csharp_repo, {"src/Calc/packages.lock.json": "{}"})
+        runner = SupplyChainRunner()
+        assert job.main(["supply-chain"], runner) == 0
+        assert runner.named("dotnet", "restore")[-1] == "--locked-mode"
+        assert "checks no lock file" not in capsys.readouterr().out
+
+    def test_an_out_of_date_lock_file_is_red_and_says_what_to_run(
+        self, csharp_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(csharp_repo, {"src/Calc/packages.lock.json": "{}"})
+        runner = SupplyChainRunner(restore_code=1)
+        assert job.main(["supply-chain"], runner) == 1
+        out = capsys.readouterr().out
+        assert (
+            "::error::[csharp-supply-chain] the restore of 'Calc.slnx' in locked mode failed "
+            "(exit code 1)"
+        ) in out
+        assert "Run 'dotnet restore Calc.slnx --force-evaluate' and commit the lock files." in out
+        assert not any(Path(command[0]).name == "dotnet-CycloneDX" for command, _ in runner.calls)
+
+    def test_a_failed_plain_restore_is_red(
+        self, csharp_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        assert job.main(["supply-chain"], SupplyChainRunner(restore_code=1)) == 1
+        out = capsys.readouterr().out
+        assert "::error::[csharp-supply-chain] the restore of 'Calc.slnx' failed (exit code 1)" in out
+        assert "--force-evaluate" not in out
+
+    def test_a_vulnerable_package_is_red_and_named(
+        self, csharp_repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        runner = SupplyChainRunner(report=vulnerable_report(csharp_repo))
+        assert job.main(["supply-chain"], runner) == 1
+        out = capsys.readouterr().out
+        assert (
+            "::error::[csharp-supply-chain] src/Calc/Calc.csproj (net10.0): Newtonsoft.Json 12.0.1 "
+            "has a known High vulnerability, https://github.com/advisories/GHSA-5crp-9r3c-p9vr"
+        ) in out
+        assert (
+            "::error::[csharp-supply-chain] src/Calc/Calc.csproj (net10.0): System.Text.Json 8.0.4 "
+            "has a known High vulnerability, https://github.com/advisories/GHSA-8g4q-xg66-9fp4"
+        ) in out
+        assert (
+            "::error::[csharp-supply-chain] 2 known vulnerabilities in the packages of 'Calc.slnx'"
+        ) in out
+        assert "has no package with a known vulnerability" not in out
+        assert (tmp_path / "runner-temp" / "csharp-supply-chain" / "bom.json").is_file()
+
+    def test_the_exit_code_of_the_scan_is_not_trusted(self, csharp_repo: Path) -> None:
+        runner = SupplyChainRunner(report=vulnerable_report(csharp_repo), list_code=0)
+        assert job.main(["supply-chain"], runner) == 1
+
+    @pytest.mark.parametrize(
+        ("report", "message"),
+        [
+            ("Project `Calc` has no vulnerable packages", "is not JSON"),
+            ('{"version": 2, "projects": []}', "is not of version 1"),
+            ("[]", "is not of version 1"),
+            (
+                '{"version": 1, "problems": [{"level": "error", "text": "No assets file"}]}',
+                "names an error: No assets file",
+            ),
+        ],
+    )
+    def test_a_report_that_cannot_be_read_is_red(
+        self,
+        csharp_repo: Path,
+        report: str,
+        message: str,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        assert job.main(["supply-chain"], SupplyChainRunner(report=report)) == 1
+        assert message in capsys.readouterr().out
+
+    def test_a_warning_of_the_report_is_printed_and_stays_green(
+        self, csharp_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        report = '{"version": 1, "problems": [{"level": "warning", "text": "Source is slow"}]}'
+        assert job.main(["supply-chain"], SupplyChainRunner(report=report)) == 0
+        assert "::warning::[csharp-supply-chain] Source is slow" in capsys.readouterr().out
+
+    def test_a_failed_scan_command_is_red(
+        self, csharp_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        assert job.main(["supply-chain"], SupplyChainRunner(list_code=1)) == 1
+        assert (
+            "::error::[csharp-supply-chain] dotnet list package --vulnerable could not read "
+            "'Calc.slnx' (exit code 1)."
+        ) in capsys.readouterr().out
+
+    @pytest.mark.parametrize(("sbom_code", "writes"), [(1, True), (0, False)])
+    def test_a_missing_sbom_is_red(
+        self,
+        csharp_repo: Path,
+        sbom_code: int,
+        writes: bool,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        runner = SupplyChainRunner(sbom_code=sbom_code, writes_sbom=writes)
+        assert job.main(["supply-chain"], runner) == 1
+        assert "SBOM of 'Calc.slnx'" in capsys.readouterr().out
+        assert not any(command[1:2] == ["list"] for command, _ in runner.calls)
+
+    def test_an_old_sbom_is_not_kept(self, csharp_repo: Path, tmp_path: Path) -> None:
+        old = write(tmp_path / "runner-temp" / "csharp-supply-chain", "bom.json", "old")
+        assert job.main(["supply-chain"], SupplyChainRunner(writes_sbom=False)) == 1
+        assert not old.exists()
+
+    def test_the_sbom_folder_can_be_set(
+        self, csharp_repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("CSHARP_SBOM_DIR", str(tmp_path / "sbom"))
+        assert job.main(["supply-chain"], SupplyChainRunner()) == 0
+        assert (tmp_path / "sbom" / "bom.json").is_file()
+
+    def test_supply_chain_uses_the_configured_target_and_sdk(self, csharp_repo: Path) -> None:
+        track(
+            csharp_repo,
+            {
+                ".csharp-tests-project": "src/Calc/Calc.csproj\n",
+                "global.json": '{"sdk": {"version": "11.0.100"}}',
+            },
+        )
+        runner = SupplyChainRunner()
+        assert job.main(["supply-chain"], runner) == 0
+        assert runner.named("dotnet", "restore")[2] == "src/Calc/Calc.csproj"
+        assert runner.command("bash")[3] == "11.0.100"
+
+    def test_a_failed_sdk_install_is_red(
+        self, csharp_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        runner = SupplyChainRunner(failing="bash")
+        assert job.main(["supply-chain"], runner) == 1
+        assert "::error::[csharp-supply-chain]" in capsys.readouterr().out
+        assert not any(command[1:2] == ["restore"] for command, _ in runner.calls)
+
+    def test_no_command_line_holds_a_token(
+        self, csharp_repo: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("GITHUB_TOKEN", "secret-value-1234")
+        runner = SupplyChainRunner()
+        assert job.main(["supply-chain"], runner) == 0
+        for command, _ in runner.calls:
+            assert not any("secret-value-1234" in part for part in command)
+
+
 # --- entry point ----------------------------------------------------------------------------
 
 
@@ -1418,7 +1797,7 @@ def test_a_wrong_subcommand_is_a_configuration_error(
     assert (
         capsys.readouterr().out.strip()
         == "::error::[configuration] usage: csharp_tests_job.py "
-        "detect|run|publish|detect-format|format"
+        "detect|run|publish|detect-format|format|detect-supply-chain|supply-chain"
     )
 
 
