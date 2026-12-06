@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 1: the 110 Python repositories run on their `main`, 100 green and 10 red, with the cause of each red one; Go in RC-146 | [7c3826b] |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | Task 8 and criterion 9: the C# build jobs on the runner `ubuntu-heavy`, S01's request in chat on 2026-12-06, plan accepted by S01 in chat on 2026-12-06 (the dry run of `sync-project.sh`); Go in RC-158 | pending |
+| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | Task 8 and criterion 9: the C# build jobs on the runner `ubuntu-heavy`, S01's request in chat on 2026-12-06, plan accepted by S01 in chat on 2026-12-06 (the dry run of `sync-project.sh`); Go in RC-158 | [8103291] |
 
 ---
 
@@ -184,3 +184,4 @@ one instead, is S01's decision before task 2.
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
 [7c3826b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/7c3826b556d945425c5c0eaa5ae0a14a6ce993b0
+[8103291]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8103291f0ee6758692a3ac0b1eaf8688b1622844
