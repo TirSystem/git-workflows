@@ -697,6 +697,7 @@ def test_own_ci_workflow_has_the_documented_shape() -> None:
         "csharp-coverage",
         "csharp-format",
         "csharp-supply-chain",
+        "python-format",
         "python-tests",
         "python-coverage",
     ]
@@ -742,6 +743,7 @@ def test_own_ci_secret_scan_detects_csharp_with_a_read_only_token() -> None:
         "csharp_format": "${{ steps.csharp-format.outputs.csharp_format }}",
         "csharp_supply_chain": "${{ steps.csharp-supply-chain.outputs.csharp_supply_chain }}",
         "python": "${{ steps.python.outputs.python }}",
+        "python_format": "${{ steps.python-format.outputs.python_format }}",
     }
     detect = [step for step in job["steps"] if step.get("id") == "csharp"]
     assert [step["run"] for step in detect] == [f"{CSHARP_SCRIPT} detect"]
@@ -751,6 +753,8 @@ def test_own_ci_secret_scan_detects_csharp_with_a_read_only_token() -> None:
     assert [step["run"] for step in detect_supply_chain] == [f"{CSHARP_SCRIPT} detect-supply-chain"]
     detect_python = [step for step in job["steps"] if step.get("id") == "python"]
     assert [step["run"] for step in detect_python] == [f"{PYTHON_SCRIPT} detect"]
+    detect_python_format = [step for step in job["steps"] if step.get("id") == "python-format"]
+    assert [step["run"] for step in detect_python_format] == [f"{PYTHON_SCRIPT} detect-format"]
 
 
 def test_own_ci_csharp_tests_runs_only_in_a_csharp_repository_with_a_read_only_token() -> None:
@@ -826,10 +830,25 @@ def test_own_ci_csharp_coverage_only_publishes_on_a_push_to_main() -> None:
     assert commands_of(job) == [f"{CSHARP_SCRIPT} publish"]
 
 
+def test_own_ci_python_format_runs_only_where_formatting_is_checked_with_a_read_only_token() -> None:
+    job = load_workflow(CI_WORKFLOW)["jobs"]["python-format"]
+    assert job["runs-on"] == "ubuntu-latest"
+    assert job["needs"] == "secret-scan"
+    assert "needs.secret-scan.outputs.python_format == 'true'" in job["if"]
+    assert job["permissions"] == {"contents": "read"}
+    assert job["timeout-minutes"] == 10
+    assert "secrets." not in str(job)
+    assert shared_script_refs_of(job) == [("TirSystem/git-workflows", "v4")]
+    assert commands_of(job) == [f"{PYTHON_SCRIPT} format"]
+    assert not [step for step in job["steps"] if "upload-artifact" in str(step.get("uses", ""))]
+
+
 def test_own_ci_python_tests_runs_only_in_a_python_repository_with_a_read_only_token() -> None:
     job = load_workflow(CI_WORKFLOW)["jobs"]["python-tests"]
-    assert job["needs"] == "secret-scan"
+    assert job["needs"] == ["secret-scan", "python-format"]
     assert "needs.secret-scan.outputs.python == 'true'" in job["if"]
+    assert "needs.secret-scan.result == 'success'" in job["if"]
+    assert "needs.python-format.result == 'skipped'" in job["if"]
     assert job["permissions"] == {"contents": "read"}
     assert job["timeout-minutes"] == 30
     assert "secrets." not in str(job)

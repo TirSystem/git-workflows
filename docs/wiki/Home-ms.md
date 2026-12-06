@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 0d406b4e4088 -->
+<!-- translation of Home.md, source sha256 14c33c849b97 -->
 
 > Ini ialah terjemahan [`Home`](Home). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -286,6 +286,14 @@ Dua lagi kerja menguji repositori Python dengan liputan, tanpa pemanggil dan tan
 - `python-coverage` berjalan hanya pada push ke `main` selepas ujian hijau, dengan `contents: write`, dan tidak menjalankan sebarang kod repositori: ia melakukan commit `coverage.xml` (Cobertura), `coverage.md` (jumlah dan satu baris bagi setiap pakej) dan `coverage.svg` (lencana) ke folder `python/` cabang `coverage`, dan tidak melakukan commit apa-apa apabila fail itu tidak berubah. Fail repositori C# kekal di akar cabang, jadi repositori yang mempunyai kedua-duanya menyimpan kedua-duanya. README memaparkan lencana dengan `![coverage](https://git.tirsystem.com/OWNER/REPO/raw/branch/coverage/python/coverage.svg)`.
 
 Statusnya ialah `CI / python-tests` dan `CI / python-coverage`, masing-masing dengan peristiwa dalam kurungan; `CD` tidak menunggunya. Repositori menarik diri dengan `.python-tests-off`, yang baris pertamanya memberi sebabnya, contohnya apabila ujiannya memerlukan paparan, pelayar, perkhidmatan atau rahsia. Repositori yang menjalankan ujiannya dalam aliran kerjanya sendiri menjalankannya dua kali sehingga ia membuang aliran kerja itu.
+
+#### Semakan format Python
+
+Satu job ketiga menyemak bahawa kod Python diformat seperti yang diminta ruff, tanpa pemanggil ([ADR-0024](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0024-python-format-in-ci.md), MIL-030). Satu langkah kedua `secret-scan` mengetahui sama ada ia berjalan: dalam projek Python yang mempunyai ujian seperti di atas, kecuali akar mempunyai `.python-format-off`, yang baris pertamanya memberi sebabnya; `.python-tests-off` mematikan kedua-dua semakan.
+
+- `python-format` berjalan pada setiap pull request dan setiap push ke `main`, selepas `secret-scan`, dengan `contents: read`, dan `python-tests` menunggunya, jadi rantaiannya ialah `secret-scan`, `python-format`, `python-tests`, `python-coverage`. Ia memasang `uv` pada versi yang dikunci selepas menyemak SHA-256nya dan menjalankan `ruff format --check .` dengan ruff 0.17.0, mengikut konfigurasi ruff repositori sendiri atau nilai lalai ruff, tanpa `framework/` dan `shared-scripts/`. Fail yang akan berubah menjadikannya merah dan ujian `skipped`; log menamakan fail itu, dan pembetulannya ialah menjalankan `ruff format` dan melakukan commit hasilnya. Ia tidak memasang projek mahupun alat ujiannya.
+
+Statusnya ialah `CI / python-format`, dengan peristiwa dalam kurungan; ia `skipped` di mana job tidak berjalan, dan `python-tests` masih berjalan apabila ia dilangkau. `CD` tidak menunggunya. Repositori yang menjalankan `ruff format --check` dalam aliran kerja sendiri boleh membuang langkah itu.
 
 #### Aliran kerja
 

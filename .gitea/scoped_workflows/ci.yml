@@ -20,7 +20,9 @@ name: CI
 # the chain is secret-scan, csharp-format, csharp-tests, csharp-coverage. python-tests and python-coverage
 # (ADR-0022, MIL-030) do the same as csharp-tests and csharp-coverage for a Python repository with
 # tests, which a second step of secret-scan finds out: the coverage goes to the folder python/ of
-# the branch "coverage". cd.yml does not wait for any of them.
+# the branch "coverage". python-format (ADR-0024) checks the formatting of that repository with ruff
+# and python-tests waits for it, so its chain is secret-scan, python-format, python-tests,
+# python-coverage. cd.yml does not wait for any of them.
 # csharp-supply-chain (ADR-0023, MIL-033) runs in a C# repository without
 # .csharp-supply-chain-off: a locked restore, a scan for vulnerable packages and a CycloneDX
 # SBOM, kept as the run artifact "sbom".
@@ -51,6 +53,8 @@ jobs:
       csharp_supply_chain: ${{ steps.csharp-supply-chain.outputs.csharp_supply_chain }}
       # "true" in a Python project with tests and without .python-tests-off; python-tests runs only then (ADR-0022)
       python: ${{ steps.python.outputs.python }}
+      # "true" in a Python project with tests and without .python-format-off; python-format runs only then (ADR-0024)
+      python_format: ${{ steps.python-format.outputs.python_format }}
     steps:
       - name: Check out the repository with its history
         uses: actions/checkout@v4.2.2
@@ -85,6 +89,10 @@ jobs:
       - name: Find out whether the repository is a Python project
         id: python
         run: python3 shared-scripts/tools/python_tests_job.py detect
+
+      - name: Find out whether its Python formatting is checked
+        id: python-format
+        run: python3 shared-scripts/tools/python_tests_job.py detect-format
 
   validate:
     name: validate
@@ -317,11 +325,36 @@ jobs:
           path: ${{ runner.temp }}/csharp-supply-chain/bom.json
           if-no-files-found: ignore
 
+  python-format:
+    name: python-format
+    needs: secret-scan
+    # Only in a Python project with tests and without .python-format-off; everywhere else the job is skipped.
+    if: ${{ needs.secret-scan.outputs.python_format == 'true' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4.2.2
+
+      - name: Fetch the shared script
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: TirSystem/git-workflows
+          ref: v4
+          path: shared-scripts
+
+      - name: Check the formatting with ruff format
+        run: python3 shared-scripts/tools/python_tests_job.py format
+
   python-tests:
     name: python-tests
-    needs: secret-scan
-    # Only in a Python project with tests; everywhere else the job is skipped and installs nothing.
-    if: ${{ needs.secret-scan.outputs.python == 'true' }}
+    needs: [secret-scan, python-format]
+    # Only in a Python project with tests, after python-format. A skipped python-format (the opt-out
+    # file) does not hold the tests back; a red one or a red secret-scan does. Everywhere else the job
+    # is skipped and installs nothing.
+    if: ${{ always() && needs.secret-scan.result == 'success' && needs.secret-scan.outputs.python == 'true' && (needs.python-format.result == 'success' || needs.python-format.result == 'skipped') }}
     permissions:
       contents: read
     runs-on: ubuntu-latest
