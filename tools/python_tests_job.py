@@ -9,13 +9,18 @@ per step:
                                 and coverage.svg
   python_tests_job.py publish   in python-coverage: commit the three files to the folder python/
                                 of the coverage branch, and nothing when none of them changed
+  python_tests_job.py detect-format
+                                in secret-scan: write the job output python_format=true|false
+  python_tests_job.py format    in python-format: install uv and the pinned ruff and run
+                                ruff format --check on the repository (ADR-0024)
 
 The coverage files and the publish are shared with the other languages' jobs and live in
 coverage_branch.py next to this file.
 
 A scoped job has no inputs, so the settings of a repository come from files at its root:
 
-  .python-tests-off       the repository is not tested; its first line says why
+  .python-tests-off       the repository is not tested and not format-checked; its first line says why
+  .python-format-off      the repository is not format-checked (ADR-0024); its first line says why
   .python-version         the first word is the Python version to test with
   pyproject.toml          requires-python gives the version when .python-version is missing
 
@@ -46,8 +51,9 @@ from types import ModuleType
 from typing import TYPE_CHECKING
 
 TAG = "[python-tests]"
-COMMANDS = ("detect", "run", "publish")
+COMMANDS = ("detect", "run", "publish", "detect-format", "format")
 OPT_OUT_FILE = ".python-tests-off"
+FORMAT_OFF_FILE = ".python-format-off"
 # the fetched scripts and the framework submodule are never part of the checked code
 IGNORED_PREFIXES = ("framework/", "shared-scripts/")
 PYPROJECT = "pyproject.toml"
@@ -70,6 +76,11 @@ VERSION_REQUEST = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.@+_-]*$")
 # extras and dependency groups that hold what the tests need, in install order
 TEST_EXTRAS = ("test", "tests", "dev")
 TEST_GROUPS = ("test", "dev")
+
+# the formatter of the format check (ADR-0024); it moves in a release, never silently
+RUFF_VERSION = "0.17.0"
+# the fetched scripts and the framework submodule are not the repository's own code
+RUFF_EXCLUDES = ("framework", "shared-scripts")
 
 UV_VERSION = "0.13.13"
 UV_PLATFORM = "uv-x86_64-unknown-linux-gnu"
@@ -178,9 +189,9 @@ def _first_line(path: Path) -> str:
     return ""
 
 
-def opt_out_reason(directory: Path) -> str | None:
-    """The reason in .python-tests-off, or None when the repository has no such file."""
-    path = directory / OPT_OUT_FILE
+def opt_out_reason(directory: Path, name: str = OPT_OUT_FILE) -> str | None:
+    """The reason in an opt-out file, or None when the repository has no such file."""
+    path = directory / name
     if not path.is_file():
         return None
     return _first_line(path) or "no reason given"
@@ -230,6 +241,22 @@ def detect_python(runner: Runner, directory: Path) -> Detection:
     return Detection(has_project and any(is_test_file(name) for name in files))
 
 
+def detect_python_format(runner: Runner, directory: Path) -> Detection:
+    """True where python-tests runs, unless the root has .python-format-off."""
+    detection = detect_python(runner, directory)
+    if not detection.is_python:
+        # the repository is not Python, or .python-tests-off already said why
+        return detection
+    reason = opt_out_reason(directory, FORMAT_OFF_FILE)
+    if reason is not None:
+        return Detection(
+            False,
+            "notice",
+            f"not format-checked: {FORMAT_OFF_FILE} says '{reason}'.",
+        )
+    return Detection(True)
+
+
 def write_output(name: str, value: str) -> None:
     print(f"{name}={value}")
     target = os.environ.get("GITHUB_OUTPUT")
@@ -251,6 +278,22 @@ def detect(runner: Runner, directory: Path) -> int:
     if detection.message:
         print(f"::{detection.level}::{TAG} {detection.message}")
     write_output("python", "true" if detection.is_python else "false")
+    return 0
+
+
+def detect_format(runner: Runner, directory: Path) -> int:
+    """Write the job output python_format; the step never fails the scan it belongs to."""
+    try:
+        detection = detect_python_format(runner, directory)
+    except (JobError, OSError) as error:
+        detection = Detection(
+            False,
+            "warning",
+            f"the repository could not be read ({error}); nothing is format-checked.",
+        )
+    if detection.message:
+        print(f"::{detection.level}::{TAG} {detection.message}")
+    write_output("python_format", "true" if detection.is_python else "false")
     return 0
 
 
@@ -603,6 +646,44 @@ def run(runner: Runner, directory: Path) -> int:
     return 0
 
 
+# --- format ---------------------------------------------------------------------------------
+
+
+def format_command(uv: Path) -> list[str]:
+    """ruff format --check on the repository, by the repository's own ruff configuration."""
+    excludes = [
+        argument for name in RUFF_EXCLUDES for argument in ("--extend-exclude", name)
+    ]
+    return [
+        str(uv),
+        "tool",
+        "run",
+        "--from",
+        f"ruff=={RUFF_VERSION}",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        *excludes,
+        ".",
+    ]
+
+
+def format_check(runner: Runner, directory: Path) -> int:
+    work = work_dir()
+    work.mkdir(parents=True, exist_ok=True)
+    uv = install_uv(runner, work)
+    print(f"Checking the formatting with ruff {RUFF_VERSION} and uv {UV_VERSION}.")
+    checked = runner(format_command(uv), cwd=directory, env=job_environment(work))
+    if checked.returncode != 0:
+        raise JobError(
+            f"ruff format --check is red (exit code {checked.returncode}); the files are in the "
+            f"output above. Run 'ruff format' (ruff {RUFF_VERSION}) and commit the result, or add "
+            f"{FORMAT_OFF_FILE} with the reason as its first line."
+        )
+    return 0
+
+
 # --- publish --------------------------------------------------------------------------------
 
 
@@ -622,10 +703,14 @@ def main(argv: list[str], runner: Runner = run_command) -> int:
     directory = Path.cwd()
     if argv[0] == "detect":
         return detect(runner, directory)
+    if argv[0] == "detect-format":
+        return detect_format(runner, directory)
     try:
-        return (
-            run(runner, directory) if argv[0] == "run" else publish(runner, directory)
-        )
+        if argv[0] == "run":
+            return run(runner, directory)
+        if argv[0] == "format":
+            return format_check(runner, directory)
+        return publish(runner, directory)
     except (JobError, OSError) as error:
         print(f"::error::{TAG} {error}")
         return 1

@@ -989,8 +989,149 @@ class TestPublish:
 # --- entry point ----------------------------------------------------------------------------
 
 
+# --- the format check (MIL-030 task 11, ADR-0024) ---------------------------------------------
+
+
+def detect_format_in(root: Path, capsys: pytest.CaptureFixture[str]) -> tuple[int, str]:
+    code = job.detect_format(job.run_command, root)
+    return code, capsys.readouterr().out
+
+
+class TestDetectFormat:
+    def test_it_is_true_where_python_tests_runs(
+        self, repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(repo, {"pyproject.toml": "", "tests/test_calc.py": ""})
+        code, out = detect_format_in(repo, capsys)
+        assert (code, out.strip()) == (0, "python_format=true")
+
+    def test_it_is_false_in_a_repository_that_is_not_python(
+        self, repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        code, out = detect_format_in(repo, capsys)
+        assert (code, out.strip()) == (0, "python_format=false")
+
+    def test_it_is_false_without_a_test_file(
+        self, repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(repo, {"pyproject.toml": "", "calc.py": ""})
+        _, out = detect_format_in(repo, capsys)
+        assert out.strip() == "python_format=false"
+
+    def test_it_is_false_with_the_format_opt_out_file_and_tells_why(
+        self, repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(
+            repo,
+            {
+                "pyproject.toml": "",
+                "tests/test_calc.py": "",
+                ".python-format-off": "\nCourse exercise\nmore\n",
+            },
+        )
+        _, out = detect_format_in(repo, capsys)
+        assert (
+            "::notice::[python-tests] not format-checked: .python-format-off says 'Course exercise'."
+            in out
+        )
+        assert out.splitlines()[-1] == "python_format=false"
+
+    def test_the_format_opt_out_without_a_reason_says_so(
+        self, repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(repo, {"pyproject.toml": "", "test_a.py": "", ".python-format-off": ""})
+        _, out = detect_format_in(repo, capsys)
+        assert "says 'no reason given'" in out
+
+    def test_the_test_opt_out_file_turns_off_the_format_check_too(
+        self, repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(repo, {"pyproject.toml": "", "test_a.py": "", ".python-tests-off": "No"})
+        _, out = detect_format_in(repo, capsys)
+        assert out.splitlines()[-1] == "python_format=false"
+
+    def test_the_format_opt_out_file_leaves_the_tests_on(
+        self, repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(repo, {"pyproject.toml": "", "test_a.py": "", ".python-format-off": "No"})
+        _, out = detect_in(repo, capsys)
+        assert out.strip() == "python=true"
+
+    def test_it_appends_to_github_output(
+        self,
+        repo: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        output = tmp_path / "github-output"
+        monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+        track(repo, {"pyproject.toml": "", "test_a.py": ""})
+        detect_format_in(repo, capsys)
+        assert output.read_text(encoding="utf-8") == "python_format=true\n"
+
+    def test_it_never_fails_the_scan_when_the_repository_cannot_be_read(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        code, out = detect_format_in(tmp_path, capsys)
+        assert code == 0
+        assert out.splitlines()[-1] == "python_format=false"
+        assert "::warning::[python-tests] the repository could not be read" in out
+
+
+class TestFormat:
+    def test_it_installs_uv_and_runs_the_pinned_ruff_on_the_repository(
+        self, python_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        runner = FakeRunner()
+        assert job.main(["format"], runner) == 0
+        commands = runner.commands()
+        assert commands[-1] == [
+            "uv", "tool", "run", "--from", "ruff==0.17.0", "ruff", "format", "--check",
+            "--no-cache", "--extend-exclude", "framework", "--extend-exclude",
+            "shared-scripts", ".",
+        ]  # fmt: skip
+        assert [command[0] for command in commands[:3]] == ["curl", "curl", "tar"]
+        assert "Checking the formatting with ruff 0.17.0" in capsys.readouterr().out
+
+    def test_it_runs_in_the_repository_with_the_job_environment(
+        self, python_repo: Path, tmp_path: Path
+    ) -> None:
+        runner = FakeRunner()
+        assert job.main(["format"], runner) == 0
+        command, environment = runner.calls[-1]
+        assert environment is not None
+        assert environment["UV_CACHE_DIR"] == str(work_of(tmp_path) / "uv-cache")
+        assert "tool" in command
+
+    def test_it_installs_neither_the_project_nor_the_test_tools(
+        self, python_repo: Path
+    ) -> None:
+        runner = FakeRunner()
+        job.main(["format"], runner)
+        assert not runner.ran_tests()
+        assert not any(command[1:2] == ["pip"] for command in runner.commands())
+
+    def test_a_file_ruff_would_change_is_red_and_says_how_to_fix_it(
+        self, python_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        assert job.main(["format"], FakeRunner(failing=["ruff"])) == 1
+        out = capsys.readouterr().out
+        assert "::error::[python-tests] ruff format --check is red (exit code 1)" in out
+        assert "Run 'ruff format' (ruff 0.17.0) and commit the result" in out
+        assert "or add .python-format-off with the reason as its first line" in out
+
+    def test_a_wrong_uv_checksum_is_red_and_runs_no_ruff(
+        self, python_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        runner = FakeRunner(checksum="0" * 64)
+        assert job.main(["format"], runner) == 1
+        assert "does not match its release" in capsys.readouterr().out
+        assert not any("ruff" in command for command in runner.commands())
+
+
 @pytest.mark.parametrize(
-    "argv", [[], ["bogus"], ["run", "extra"], ["Detect"], ["format"]]
+    "argv", [[], ["bogus"], ["run", "extra"], ["Detect"], ["Format"], ["format", "x"]]
 )
 def test_a_wrong_subcommand_is_a_configuration_error(
     argv: list[str], capsys: pytest.CaptureFixture[str]
@@ -998,7 +1139,8 @@ def test_a_wrong_subcommand_is_a_configuration_error(
     assert job.main(argv) == 1
     assert (
         capsys.readouterr().out.strip()
-        == "::error::[configuration] usage: python_tests_job.py detect|run|publish"
+        == "::error::[configuration] usage: python_tests_job.py "
+        "detect|run|publish|detect-format|format"
     )
 
 
