@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | Tasks 9 to 11 and criterion 10: the format check before the tests for C# and Python, S01's request in chat on 2026-12-06, plan accepted by S01 in chat on 2026-12-06 (the dry run of `sync-project.sh`); Go in RC-160 | [c05b5df] |
-| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of task 10: `ruff format --check` on the 110 Python repositories, 84 pass and 26 would turn red (22 not opted out); ADR-0024 proposed | pending |
+| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of task 10: `ruff format --check` on the 110 Python repositories, 84 pass and 26 would turn red (22 not opted out); ADR-0024 proposed | [f348851] |
 
 ---
 
@@ -209,3 +209,4 @@ The others, with the files ruff would change: `003-treasure-island` 1, `008-caes
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
 [ADR-0024]: ../adr/adr-0024-python-format-in-ci.md
 [c05b5df]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c05b5df0eed2ab7e95bf2f13f3ad7889ee50354c
+[f348851]: https://git.tirsystem.com/TirSystem/git-workflows/commit/f3488510f9080e60ba00d9cee0dab39cddb91f15

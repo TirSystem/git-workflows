@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | S01 | Initial version: the job `python-format` before `python-tests`, its command, detection and opt-out file, after task 10 of MIL-030 found 22 repositories it would turn red | pending |
+| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | S01 | Initial version: the job `python-format` before `python-tests`, its command, detection and opt-out file, after task 10 of MIL-030 found 22 repositories it would turn red | [f348851] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -136,3 +136,4 @@ Baseline or Threat Model yet, so no control or entry is named.
 [ADR-0020]: ./adr-0020-csharp-tests-in-ci.md
 [ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
 [BC-001]: ../business-case.md
+[f348851]: https://git.tirsystem.com/TirSystem/git-workflows/commit/f3488510f9080e60ba00d9cee0dab39cddb91f15
