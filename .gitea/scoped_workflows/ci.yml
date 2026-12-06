@@ -16,7 +16,8 @@ name: CI
 # of secret-scan finds out: csharp-tests builds and tests it with coverage on a read-only token,
 # and on a push to main csharp-coverage, the only job that may write, commits the coverage to the
 # branch "coverage" without running any code of the repository. csharp-format (ADR-0021, MIL-029)
-# checks the formatting of a C# repository with dotnet format. python-tests and python-coverage
+# checks the formatting of a C# repository with dotnet format, and csharp-tests waits for it, so
+# the chain is secret-scan, csharp-format, csharp-tests, csharp-coverage. python-tests and python-coverage
 # (ADR-0022, MIL-030) do the same as csharp-tests and csharp-coverage for a Python repository with
 # tests, which a second step of secret-scan finds out: the coverage goes to the folder python/ of
 # the branch "coverage". cd.yml does not wait for any of them.
@@ -189,9 +190,11 @@ jobs:
 
   csharp-tests:
     name: csharp-tests
-    needs: secret-scan
-    # Only in a C# repository; everywhere else the job is skipped and installs nothing.
-    if: ${{ needs.secret-scan.outputs.csharp == 'true' }}
+    needs: [secret-scan, csharp-format]
+    # Only in a C# repository, after csharp-format. A skipped csharp-format (the opt-out file)
+    # does not hold the tests back; a red one or a red secret-scan does. Everywhere else the job
+    # is skipped and installs nothing.
+    if: ${{ always() && needs.secret-scan.result == 'success' && needs.secret-scan.outputs.csharp == 'true' && (needs.csharp-format.result == 'success' || needs.csharp-format.result == 'skipped') }}
     permissions:
       contents: read
     runs-on: ubuntu-heavy

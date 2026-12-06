@@ -267,7 +267,7 @@ The statuses are `CI / csharp-tests` and `CI / csharp-coverage`, each with the e
 
 A third job checks that the C# code is formatted as the repository's own `.editorconfig` asks, with no caller ([ADR-0021](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0021-csharp-format-in-ci.md), MIL-029). A second step of `secret-scan` finds out whether it runs: in a C# project as above, unless the root has `.csharp-format-off`, whose first line gives the reason; `.csharp-tests-off` turns off both checks.
 
-- `csharp-format` runs on every pull request and every push to `main`, after `secret-scan` and beside `csharp-tests`, with `contents: read`. It checks the same target as `csharp-tests` with the exact .NET SDK of `global.json` (else 10.0.401) and runs `dotnet format <target> --verify-no-changes`. A file that would change makes it red; the log names the file and the line, and the fix is to run `dotnet format <target>` and commit the result. It builds nothing: the build is in `csharp-tests`.
+- `csharp-format` runs on every pull request and every push to `main`, after `secret-scan` and before `csharp-tests`, which waits for it, with `contents: read`. It checks the same target as `csharp-tests` with the exact .NET SDK of `global.json` (else 10.0.401) and runs `dotnet format <target> --verify-no-changes`. A file that would change makes it red; the log names the file and the line, and the fix is to run `dotnet format <target>` and commit the result. It builds nothing: the build is in `csharp-tests`.
 
 The status is `CI / csharp-format`, with the event in brackets; it is `skipped` where the job does not run, and `CD` does not wait for it. A repository that runs `dotnet format` in a workflow of its own can drop that step.
 

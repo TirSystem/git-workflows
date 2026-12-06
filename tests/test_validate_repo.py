@@ -752,8 +752,10 @@ def test_own_ci_secret_scan_detects_csharp_with_a_read_only_token() -> None:
 def test_own_ci_csharp_tests_runs_only_in_a_csharp_repository_with_a_read_only_token() -> None:
     job = load_workflow(CI_WORKFLOW)["jobs"]["csharp-tests"]
     assert job["runs-on"] == "ubuntu-heavy"
-    assert job["needs"] == "secret-scan"
+    assert job["needs"] == ["secret-scan", "csharp-format"]
     assert "needs.secret-scan.outputs.csharp == 'true'" in job["if"]
+    assert "needs.secret-scan.result == 'success'" in job["if"]
+    assert "needs.csharp-format.result == 'skipped'" in job["if"]
     assert job["permissions"] == {"contents": "read"}
     assert "secrets." not in str(job)
     assert shared_script_refs_of(job) == [("TirSystem/git-workflows", "v4")]
