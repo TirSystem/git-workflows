@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode, the pull request merged by the AI when its checks are green; open to challenge by S01 in the run summary | [13d9f15] |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Criterion 14 and the action item: the job runs on `ubuntu-heavy` after its first run failed on the light runner; verdict Go | pending |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Criterion 14 and the action item: the job runs on `ubuntu-heavy` after its first run failed on the light runner; verdict Go | [4c68e64] |
 
 ---
 
@@ -83,3 +83,4 @@ behaviour that criterion protects is still checked. This is a stand-in judgement
 [QC-WF-001]: ../../../framework/qc/code/qc-workflow.md
 [QC-YML-001]: ../../../framework/qc/code/qc-yaml.md
 [13d9f15]: https://git.tirsystem.com/TirSystem/git-workflows/commit/13d9f159feb5993029495b517872ebffabcbaf17
+[4c68e64]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4c68e641ce9714bb8e75479c7e627a1e41d3db4c
