@@ -20,6 +20,12 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.17.2] - 2026-12-08
+
+### Fixed
+
+- `csharp-tests`, `python-tests` and `rust-tests` run again in a repository that opted out of the format check with `.csharp-format-off`, `.python-format-off` or `.rust-format-off` (MIL-030 task 7, found when reading the jobs back). They were skipped together with the format job and the run was green, so the repository was not tested: the host evaluates the condition of a job itself when a needed job is skipped, and there `needs.<job>.result == 'skipped'` is false. The condition now stops the tests only on a `failure` or `cancelled` format job. Such a repository's tests run from its next pull request or push, and can turn it red. Credentials: none.
+
 ## [4.17.1] - 2026-12-07
 
 ### Fixed

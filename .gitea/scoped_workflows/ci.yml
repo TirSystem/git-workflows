@@ -231,7 +231,7 @@ jobs:
     # Only in a C# repository, after csharp-format. A skipped csharp-format (the opt-out file)
     # does not hold the tests back; a red one or a red secret-scan does. Everywhere else the job
     # is skipped and installs nothing.
-    if: ${{ always() && needs.secret-scan.result == 'success' && needs.secret-scan.outputs.csharp == 'true' && (needs.csharp-format.result == 'success' || needs.csharp-format.result == 'skipped') }}
+    if: ${{ always() && needs.secret-scan.result == 'success' && needs.secret-scan.outputs.csharp == 'true' && needs.csharp-format.result != 'failure' && needs.csharp-format.result != 'cancelled' }}
     permissions:
       contents: read
     runs-on: ubuntu-heavy
@@ -373,7 +373,7 @@ jobs:
     # Only in a Python project with tests, after python-format. A skipped python-format (the opt-out
     # file) does not hold the tests back; a red one or a red secret-scan does. Everywhere else the job
     # is skipped and installs nothing.
-    if: ${{ always() && needs.secret-scan.result == 'success' && needs.secret-scan.outputs.python == 'true' && (needs.python-format.result == 'success' || needs.python-format.result == 'skipped') }}
+    if: ${{ always() && needs.secret-scan.result == 'success' && needs.secret-scan.outputs.python == 'true' && needs.python-format.result != 'failure' && needs.python-format.result != 'cancelled' }}
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -520,7 +520,7 @@ jobs:
     needs: [secret-scan, rust-format]
     # Only in a Rust project, after rust-format. A skipped rust-format (the opt-out file) does not hold the
     # tests back; a red one or a red secret-scan does. Everywhere else the job is skipped and installs nothing.
-    if: ${{ always() && needs.secret-scan.result == 'success' && needs.secret-scan.outputs.rust == 'true' && (needs.rust-format.result == 'success' || needs.rust-format.result == 'skipped') }}
+    if: ${{ always() && needs.secret-scan.result == 'success' && needs.secret-scan.outputs.rust == 'true' && needs.rust-format.result != 'failure' && needs.rust-format.result != 'cancelled' }}
     permissions:
       contents: read
     runs-on: ubuntu-latest
