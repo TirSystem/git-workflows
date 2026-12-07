@@ -1,4 +1,4 @@
-<!-- translation of Onboarding.md, source sha256 d7dd1e12da64 -->
+<!-- translation of Onboarding.md, source sha256 b14b13b6d0f5 -->
 
 > Ini ialah terjemahan [`Onboarding`](Onboarding). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -44,7 +44,7 @@ Job ini menunggu `CI` bagi commit tempat ia berjalan. Status `CI` merah, atau ya
 
 ## Menerbitkan wiki (pilihan)
 
-Job `publish-wiki` bagi aliran kerja scoped `CD` menyalin halaman Markdown dalam `docs/wiki/` ke wiki repositori apabila perubahan pada `docs/wiki/` digabungkan ke `main`. Instans menghantarnya ke semua repositori, jadi tiada apa-apa untuk dipanggil atau disalin; repositori tanpa folder `docs/wiki/` dilangkau. Halaman yang ada dalam wiki tetapi tiada dalam folder dikekalkan. Wiki ada dalam bahasa Inggeris dan bahasa pemilik produk sekurang-kurangnya.
+Job `publish-wiki` bagi aliran kerja scoped `CD` menyalin halaman Markdown dalam `docs/wiki/` ke wiki repositori apabila perubahan pada `docs/wiki/` digabungkan ke `main`. Instans menghantarnya ke semua repositori, jadi tiada apa-apa untuk dipanggil atau disalin; repositori tanpa folder `docs/wiki/` dilangkau. Halaman yang ada dalam wiki tetapi tiada dalam folder dikekalkan. Folder tanpa `_Footer.md` mendapat halaman lalai `_Footer`, yang dipaparkan Gitea di bawah setiap halaman wiki dan memaut ke SQA and QC Framework. Untuk menggantikannya, tambah `docs/wiki/_Footer.md` anda sendiri; pengaki yang ditulis dengan tangan dalam wiki diganti pada penerbitan seterusnya, jadi simpan pengaki anda dalam folder. Wiki ada dalam bahasa Inggeris dan bahasa pemilik produk sekurang-kurangnya.
 
 1. Aktifkan wiki dalam tetapan repositori.
 2. Tambah halaman Markdown ke `docs/wiki/`. Nama fail ialah nama halaman: `Home.md` ialah halaman utama. Tanda sempang dalam nama ialah ruang dalam nama halaman: `Home-da.md` ialah halaman "Home da", dan pautan kepadanya ialah `[Dansk](Home-da)`.

@@ -12,6 +12,9 @@ environment:
     WIKI_PRUNE           true or false, required: delete pages that are not in
                          the folder
 
+A folder without _Footer.md gets the default footer as the page _Footer (ADR-0013,
+MIL-027); a folder with its own _Footer.md keeps it.
+
 Every failure is printed as ``ERROR: [category] message`` with the categories
 configuration, credentials, permissions and api; no secret value is printed.
 """
@@ -30,6 +33,14 @@ PAGE_LIMIT = 50
 REQUEST_TIMEOUT_SECONDS = 30
 COMMIT_MESSAGE = "Publish wiki from the repository"
 DEFAULT_WIKI_DIR = "docs/wiki"
+# Gitea shows this page below every page of a wiki. The text is S01's, used byte for byte.
+FOOTER_PAGE = "_Footer"
+DEFAULT_FOOTER = """---
+
+<p align="center">
+  <sub>Created with the <a href="https://git.tirsystem.com/TirSystem/sqa-qc-framework">SQA and QC Framework</a> by TirSystem • <a href="https://git.tirsystem.com/TirSystem/sqa-qc-checklists">Repository on Gitea</a></sub>
+</p>
+""".encode("utf-8")
 
 
 class WorkflowError(RuntimeError):
@@ -55,13 +66,17 @@ def request_json(url, method="GET", headers=None, body=None):
         method=method,
     )
     try:
-        with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+        with urllib.request.urlopen(
+            request, timeout=REQUEST_TIMEOUT_SECONDS
+        ) as response:
             content = response.read()
             return json.loads(content) if content else None
     except urllib.error.HTTPError as error:
         detail = f"Gitea API request failed with HTTP {error.code} ({error.reason})"
         if error.code == 401:
-            raise WorkflowError("credentials", f"{detail}. The token was rejected.") from None
+            raise WorkflowError(
+                "credentials", f"{detail}. The token was rejected."
+            ) from None
         if error.code == 403:
             raise WorkflowError(
                 "permissions", f"{detail}. The token lacks a required permission."
@@ -83,7 +98,8 @@ def parse_prune_setting(text):
     if word in ("true", "false"):
         return word == "true"
     raise WorkflowError(
-        "configuration", f"The prune input must be 'true' or 'false', not '{(text or '').strip()}'."
+        "configuration",
+        f"The prune input must be 'true' or 'false', not '{(text or '').strip()}'.",
     )
 
 
@@ -119,7 +135,9 @@ def describe_token(token):
 def split_repository(full_name):
     owner, separator, repo = (full_name or "").partition("/")
     if not separator or not owner or not repo:
-        raise WorkflowError("configuration", "Could not determine the Gitea repository.")
+        raise WorkflowError(
+            "configuration", "Could not determine the Gitea repository."
+        )
     return owner, repo
 
 
@@ -157,7 +175,9 @@ def read_pages(wiki_dir):
     if not pages:
         # Publishing an empty directory would delete the whole wiki.
         message = f"The wiki source directory {wiki_dir} has no Markdown pages."
-        nested = sorted(p.parent.relative_to(wiki_dir).as_posix() for p in wiki_dir.rglob("*.md"))
+        nested = sorted(
+            p.parent.relative_to(wiki_dir).as_posix() for p in wiki_dir.rglob("*.md")
+        )
         if nested:
             message += (
                 f" Pages were found only in subfolders ({', '.join(sorted(set(nested)))}); "
@@ -166,6 +186,11 @@ def read_pages(wiki_dir):
             )
         raise WorkflowError("configuration", message)
     return pages
+
+
+def with_default_footer(pages):
+    """Return the pages with the default footer added where the folder has no _Footer.md."""
+    return {FOOTER_PAGE: DEFAULT_FOOTER, **pages}
 
 
 def list_wiki_titles(wiki_url, headers, send):
@@ -229,7 +254,9 @@ def publish(pages, wiki_url, headers, send, prune):
             result["created"].append(title)
         elif current[title] != content:
             quoted = urllib.parse.quote(title, safe="")
-            send(f"{wiki_url}/page/{quoted}", method="PATCH", headers=headers, body=body)
+            send(
+                f"{wiki_url}/page/{quoted}", method="PATCH", headers=headers, body=body
+            )
             result["updated"].append(title)
 
     for title in sorted(existing - pages.keys()):
@@ -254,7 +281,8 @@ def main():
             "create the folder with the pages, or set WIKI_DIR to it.",
         )
 
-    pages = read_pages(wiki_dir)
+    # added after read_pages, so a folder without a page of its own still publishes nothing
+    pages = with_default_footer(read_pages(wiki_dir))
     token = parse_gitea_token(os.environ.get("WIKI_CREDENTIALS"))
 
     api_url = os.environ["GITEA_API_URL"].rstrip("/")

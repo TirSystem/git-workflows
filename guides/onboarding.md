@@ -73,6 +73,9 @@ The job `publish-wiki` of the scoped workflow `CD` copies the Markdown pages in
 `main`. It is delivered by the instance to every repository, so there is nothing
 to call or copy; a repository without a `docs/wiki/` folder is skipped. Pages
 that are in the wiki but not in the folder are kept.
+A folder without `_Footer.md` gets a default page `_Footer`, which Gitea shows below every wiki page
+and which links the SQA and QC Framework. To replace it, add your own `docs/wiki/_Footer.md`; a footer
+written by hand in the wiki is replaced at the next publish, so keep yours in the folder.
 The wiki has English and the product owner's language as a minimum.
 
 1. Enable the wiki in the repository settings.
