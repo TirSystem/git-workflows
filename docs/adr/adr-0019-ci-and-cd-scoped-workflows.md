@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | ADR-0019 |
-| CrossReference | [MIL-021], [ADR-0015], [ADR-0016], [ADR-0017], [ADR-0018], [ADR-0013], [BC-001], [MIL-023], [RC-117], [MIL-026], [ADR-0012], [RC-129] |
+| CrossReference | [MIL-021], [ADR-0015], [ADR-0016], [ADR-0017], [ADR-0018], [ADR-0013], [BC-001], [MIL-023], [RC-117], [MIL-026], [ADR-0012], [RC-129], [MIL-034], [RC-169] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-27 | Deprecated | Jens Tirsvad Nielsen | S01 | Amendment: the daily schedule never starts a run, because Gitea does not support it in a scoped workflow (MIL-023 task 4); accepted by S01 in chat on 2026-11-27 | [52383ec] |
-| 2026-12-03 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: the English comments check becomes the fifth `CI` job, report-only, with an opt-out file and two settings files (MIL-026 task 3); reviewed in RC-129, accepted by S01 in chat on 2026-12-03 with the three file names | [006ce9c] |
+| 2026-12-03 | Deprecated | Jens Tirsvad Nielsen | S01 | Amendment: the English comments check becomes the fifth `CI` job, report-only, with an opt-out file and two settings files (MIL-026 task 3); reviewed in RC-129, accepted by S01 in chat on 2026-12-03 with the three file names | [006ce9c] |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: a `skipped` status with no run does not replace an earlier one of the same name (MIL-034 task 1); accepted by S01 in chat on 2026-12-07 with the plan | pending |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -115,6 +115,15 @@ The rules that follow from it:
   `needs: wait-for-ci`, so nothing is released or published from an unchecked commit. On a
   schedule or a manual start a red status stops the CD and a missing one does not (an old commit
   may have no CI run). `release.py` no longer polls; the wait is one function in one script.
+- **A skip with no run** (amendment of 2026-12-07, [MIL-034]). Read on 2026-12-07 on the released
+  commit `e97e7e3` (Gitea 28.3.0): `CI / secret-scan (push)` was `success` at 09:38 with the address
+  of its run; the push of the tags of the release added the same name at 09:43 with the state
+  `skipped` and an empty address, and the combined status answered with that one, so the `CD`
+  stopped. A job that skips itself has the address of its run. So: a `skipped` status with an empty
+  address does not replace an earlier status of the same name; the newest other status counts. Where
+  a name has only such skips, it counts as `skipped` and stops as before. The scripts read every page
+  of the statuses of the commit, not the combined status. The rule holds for the wait and for the
+  validation check of `release.py`.
 - **Status names.** The checks are `CI / <job> (<event>)` and `CD / <job> (push)`, with the
   repository prefix the instance adds. A repository that requires checks on its default branch
   requires the four `CI` jobs on `pull_request`; the `CD` is not required. The old names
@@ -240,7 +249,8 @@ The rules that follow from it:
 [MIL-023]: ../milestones/mil-023-repository-description-length.md
 [RC-117]: ../sqa/reviews/rc-117-adr-0019.md
 [MIL-026]: ../milestones/mil-026-english-comments-in-ci.md
+[MIL-034]: ../milestones/mil-034-ci-result-of-a-released-commit.md
+[RC-169]: ../sqa/reviews/rc-169-mil-034-plan.md
 [ADR-0012]: ./adr-0012-english-comment-detection.md
 [RC-129]: ../sqa/reviews/rc-129-adr-0019-adr-0012.md
-[52383ec]: https://git.tirsystem.com/TirSystem/git-workflows/commit/52383ec582210d22fcb5de4519b8502033065ad0
 [006ce9c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/006ce9c1ee8936bb87112add6a96dadde0d19252
