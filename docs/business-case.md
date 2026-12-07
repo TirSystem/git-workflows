@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-10-29 | Deprecated | Jens Tirsvad Nielsen | S01 | O8 and its scope item, assumption, constraint and risk name OpenGrep instead of Semgrep (ADR-0015); reviewed (RC-099), accepted by the author in chat as stand-in for S01, not independent | [d4901e0] |
 | 2026-11-21 | Accepted | Jens Tirsvad Nielsen | S01 | Objective O9 (a credential committed to a repository stops the pipeline before its other checks) with its scope item, success criterion, risk, assumption and constraint (MIL-021 task 1); reviewed (RC-115), accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [ec840da] |
+| 2026-12-07 | Proposed | Jens Tirsvad Nielsen | S01 | Typography: the en dash is replaced with a hyphen, which Gitea marks as ambiguous | pending |
 
 ---
 
@@ -162,7 +162,7 @@ accepted plans.
 - The credential scan (MIL-021) runs without a login, a licence key or a GitHub token, does not send a change to a service outside the instance, and never prints, passes on a command line or stores a credential value it finds.
 - Nothing is written under `src/` or `tests/` before the matching milestone is accepted.
 
-## Cost–Benefit Assessment
+## Cost-Benefit Assessment
 
 | Costs | Benefits |
 | --- | --- |
@@ -185,5 +185,4 @@ Proceed — the first milestone fixes a known defect in the only existing workfl
 ---
 
 [SA-001]: ./stakeholder-analysis.md
-[d4901e0]: https://git.tirsystem.com/TirSystem/git-workflows/commit/d4901e026d9fdf0c3a9fb86f46a59bf1f73dc53b
 [ec840da]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ec840daffe7205cc22ebcf36189fdac88e642567
