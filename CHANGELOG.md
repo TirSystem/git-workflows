@@ -20,6 +20,12 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.17.3] - 2026-12-08
+
+### Fixed
+
+- `csharp-coverage`, `python-coverage` and `rust-coverage` publish again after green tests in a repository that opted out of the format check (MIL-030 task 7, found when reading 4.17.2 back). A job without `always()` is skipped when any job before it in the chain was skipped, so the tests ran and the coverage was never kept. Each now runs on a push to `main` when its test job is green. Credentials: none.
+
 ## [4.17.2] - 2026-12-08
 
 ### Fixed

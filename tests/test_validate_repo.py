@@ -848,9 +848,19 @@ def test_own_ci_only_the_dotnet_jobs_use_the_heavy_runner() -> None:
             assert job["runs-on"] == "ubuntu-latest", key
 
 
+def assert_publishes_after_green_tests(job: dict, tests_job: str) -> None:
+    """The coverage is published after green tests, also where the format job before them was skipped.
+
+    Without always() a job is skipped when any job before it in the chain was skipped.
+    """
+    assert "always()" in job["if"]
+    assert f"needs.{tests_job}.result == 'success'" in job["if"]
+
+
 def test_own_ci_csharp_coverage_only_publishes_on_a_push_to_main() -> None:
     job = load_workflow(CI_WORKFLOW)["jobs"]["csharp-coverage"]
     assert job["needs"] == "csharp-tests"
+    assert_publishes_after_green_tests(job, "csharp-tests")
     assert PUSH_TO_MAIN in job["if"]
     assert job["permissions"] == {"contents": "write"}
     assert "secrets." not in str(job)
@@ -891,6 +901,7 @@ def test_own_ci_python_tests_runs_only_in_a_python_repository_with_a_read_only_t
 def test_own_ci_python_coverage_only_publishes_on_a_push_to_main() -> None:
     job = load_workflow(CI_WORKFLOW)["jobs"]["python-coverage"]
     assert job["needs"] == "python-tests"
+    assert_publishes_after_green_tests(job, "python-tests")
     assert PUSH_TO_MAIN in job["if"]
     assert job["permissions"] == {"contents": "write"}
     assert job["timeout-minutes"] == 10
@@ -968,6 +979,7 @@ def test_own_ci_rust_tests_runs_only_in_a_rust_project_with_a_read_only_token() 
 def test_own_ci_rust_coverage_only_publishes_on_a_push_to_main() -> None:
     job = load_workflow(CI_WORKFLOW)["jobs"]["rust-coverage"]
     assert job["needs"] == "rust-tests"
+    assert_publishes_after_green_tests(job, "rust-tests")
     assert PUSH_TO_MAIN in job["if"]
     assert job["permissions"] == {"contents": "write"}
     assert job["timeout-minutes"] == 10
