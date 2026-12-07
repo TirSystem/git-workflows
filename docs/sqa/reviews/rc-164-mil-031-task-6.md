@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode: the script, the jobs, their documents and the read-back of tasks 3 to 6 | pending |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode: the script, the jobs, their documents and the read-back of tasks 3 to 6 | [a9bcd9f] |
 
 ---
 
@@ -60,3 +60,4 @@ it on 2026-12-07.
 [PP-001]: ../../project-plan.md
 [QC-WF-001]: ../../../framework/qc/code/qc-workflow.md
 [QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md
+[a9bcd9f]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a9bcd9f400a495b64c8f3bcd975e337d43984a9d

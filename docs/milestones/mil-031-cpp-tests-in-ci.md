@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-07 | Deprecated | Jens Tirsvad Nielsen | S01 | Evidence of task 1: 145 repositories scanned, no CMake project, so none turns red; ADR-0025 records decisions 1 to 5; Go in RC-163 | [e08dbf5] |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 6: the script (4.13.0) and the jobs (4.14.0) released and read back in a scratch repository; Go in RC-164 | pending |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 6: the script (4.13.0) and the jobs (4.14.0) released and read back in a scratch repository; Go in RC-164 | [a9bcd9f] |
 
 ---
 
@@ -156,3 +156,4 @@ is `TirSystem/ci-readback-scratch`.
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
 [ADR-0025]: ../adr/adr-0025-cpp-tests-in-ci.md
 [e08dbf5]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e08dbf54a177d80cdfc68890558e4be95a8be06f
+[a9bcd9f]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a9bcd9f400a495b64c8f3bcd975e337d43984a9d
