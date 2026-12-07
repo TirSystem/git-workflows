@@ -20,6 +20,8 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.16.0] - 2026-12-07
+
 ### Added
 
 - The scoped `CI` checks the format of, builds and tests every Rust project with a root `Cargo.toml` (MIL-032 task 5, ADR-0026). Two more steps of `secret-scan` run `tools/rust_tests_job.py detect` and `detect-format` and give the job outputs `rust` and `rust_format`; the scan, the other steps and their outputs are unchanged. The job `rust-format` runs `cargo fmt --all --check`, the job `rust-tests` runs after it (a skipped format job does not hold it back) and tests with line coverage through `cargo llvm-cov`, and on a push to `main` `rust-coverage` commits the coverage to the folder `rust/` of the branch `coverage`; both test jobs have no minimum. A repository opts out with `.rust-tests-off`, or of the format check alone with `.rust-format-off`. In any other repository the three jobs are skipped.
