@@ -9,7 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; S01 asked for the fix and accepted the plan in chat on 2026-12-07; Go in RC-169 | [a1a881f] |
+| 2026-12-07 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; S01 asked for the fix and accepted the plan in chat on 2026-12-07; Go in RC-169 | [a1a881f] |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 4: `CD` started by hand on the released commit passes `wait-for-ci`; Go in RC-171 | [d76deec] |
 
 ---
 
@@ -83,6 +84,17 @@ the date is inside the plan window, whose last decision is 2026-12-26 ([PP-001])
 | 3 | Describe it | `guides/release-process.md`, the wiki pages in three languages and the changelog entry under Fixed. | No | |
 | 4 | Release a patch version and read it back | Merging the changelog entry releases it; then start `CD` by hand on that commit and read `wait-for-ci` (criterion 5). | No | |
 
+## Evidence of task 4
+
+Read on 2026-12-07, after release 4.17.1.
+
+| Fact | What the read showed |
+| --- | --- |
+| The release | CD made `v4.17.1` from the merged changelog and moved `v4`; `v4.17.1`, `v4` and `main` are the commit `aa34c81` |
+| The case | The combined status of `aa34c81` shows all four `CI / ... (push)` as `skipped` with no run, added by the push of the tags |
+| `CD` started by hand | Run 1791, job `wait-for-ci`: `The CI of aa34c81 is green.`; `release` and `sync-milestones` ran |
+| Not part of this milestone | In the same run `publish-wiki` stopped on a refused connection to the instance; its page was already published by the merge before |
+
 ---
 
 [BC-001]: ../business-case.md
@@ -92,3 +104,4 @@ the date is inside the plan window, whose last decision is 2026-12-26 ([PP-001])
 [ADR-0017]: ../adr/adr-0017-scoped-release-workflow.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [a1a881f]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a1a881fccd31cf6d399f6147623bf9725f1d5621
+[d76deec]: https://git.tirsystem.com/TirSystem/git-workflows/commit/d76deec546814c09c56f695647fa765eef43d633
