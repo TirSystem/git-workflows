@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: a C and C++ test job with coverage in the scoped CI, run only in a CMake project, in the way of MIL-028 (S01 asked in chat on 2026-12-05); decisions 1 to 5 as recommended, accepted by S01 in chat on 2026-12-06; Go in RC-143 | [1d8ea41] |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 1: 145 repositories scanned, no CMake project, so none turns red; ADR-0025 records decisions 1 to 5; Go in RC-163 | pending |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 1: 145 repositories scanned, no CMake project, so none turns red; ADR-0025 records decisions 1 to 5; Go in RC-163 | [e08dbf5] |
 
 ---
 
@@ -140,3 +140,4 @@ and a run in the runner image `docker.gitea.com/runner-images:ubuntu-latest` (Ub
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
 [ADR-0025]: ../adr/adr-0025-cpp-tests-in-ci.md
 [1d8ea41]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1d8ea4158c0d547433d504f2c234084f97dfc9b9
+[e08dbf5]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e08dbf54a177d80cdfc68890558e4be95a8be06f

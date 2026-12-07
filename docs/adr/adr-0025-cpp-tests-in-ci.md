@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: decisions 1 to 5 as recommended in [MIL-031] and accepted by S01 in chat on 2026-12-06; the details of the build made exact by task 1; Go in RC-163 | pending |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: decisions 1 to 5 as recommended in [MIL-031] and accepted by S01 in chat on 2026-12-06; the details of the build made exact by task 1; Go in RC-163 | [e08dbf5] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -149,3 +149,4 @@ named.
 [ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0010]: ./adr-0010-code-metrics-badges-contract.md
 [BC-001]: ../business-case.md
+[e08dbf5]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e08dbf54a177d80cdfc68890558e4be95a8be06f
