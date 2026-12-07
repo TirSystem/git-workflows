@@ -702,6 +702,9 @@ def test_own_ci_workflow_has_the_documented_shape() -> None:
         "python-coverage",
         "cpp-tests",
         "cpp-coverage",
+        "rust-format",
+        "rust-tests",
+        "rust-coverage",
     ]
     job = document["jobs"]["validate"]
     assert job["needs"] == "secret-scan"
@@ -721,6 +724,7 @@ def test_own_ci_workflow_has_the_documented_shape() -> None:
 CSHARP_SCRIPT = "python3 shared-scripts/tools/csharp_tests_job.py"
 PYTHON_SCRIPT = "python3 shared-scripts/tools/python_tests_job.py"
 CPP_SCRIPT = "python3 shared-scripts/tools/cpp_tests_job.py"
+RUST_SCRIPT = "python3 shared-scripts/tools/rust_tests_job.py"
 PUSH_TO_MAIN = "gitea.event_name == 'push' && gitea.ref == 'refs/heads/main'"
 
 
@@ -748,6 +752,8 @@ def test_own_ci_secret_scan_detects_csharp_with_a_read_only_token() -> None:
         "python": "${{ steps.python.outputs.python }}",
         "python_format": "${{ steps.python-format.outputs.python_format }}",
         "cpp": "${{ steps.cpp.outputs.cpp }}",
+        "rust": "${{ steps.rust.outputs.rust }}",
+        "rust_format": "${{ steps.rust-format.outputs.rust_format }}",
     }
     detect = [step for step in job["steps"] if step.get("id") == "csharp"]
     assert [step["run"] for step in detect] == [f"{CSHARP_SCRIPT} detect"]
@@ -761,6 +767,10 @@ def test_own_ci_secret_scan_detects_csharp_with_a_read_only_token() -> None:
     assert [step["run"] for step in detect_python_format] == [f"{PYTHON_SCRIPT} detect-format"]
     detect_cpp = [step for step in job["steps"] if step.get("id") == "cpp"]
     assert [step["run"] for step in detect_cpp] == [f"{CPP_SCRIPT} detect"]
+    detect_rust = [step for step in job["steps"] if step.get("id") == "rust"]
+    assert [step["run"] for step in detect_rust] == [f"{RUST_SCRIPT} detect"]
+    detect_rust_format = [step for step in job["steps"] if step.get("id") == "rust-format"]
+    assert [step["run"] for step in detect_rust_format] == [f"{RUST_SCRIPT} detect-format"]
 
 
 def test_own_ci_csharp_tests_runs_only_in_a_csharp_repository_with_a_read_only_token() -> None:
@@ -910,4 +920,50 @@ def test_own_ci_cpp_coverage_only_publishes_on_a_push_to_main() -> None:
     downloads = [step for step in job["steps"] if str(step.get("uses", "")).startswith("actions/download-artifact@")]
     assert [step["with"] for step in downloads] == [
         {"name": "cpp-coverage", "path": "${{ runner.temp }}/cpp-coverage"}
+    ]
+
+
+def test_own_ci_rust_format_runs_only_where_formatting_is_checked_with_a_read_only_token() -> None:
+    job = load_workflow(CI_WORKFLOW)["jobs"]["rust-format"]
+    assert job["runs-on"] == "ubuntu-latest"
+    assert job["needs"] == "secret-scan"
+    assert "needs.secret-scan.outputs.rust_format == 'true'" in job["if"]
+    assert job["permissions"] == {"contents": "read"}
+    assert job["timeout-minutes"] == 10
+    assert "secrets." not in str(job)
+    assert shared_script_refs_of(job) == [("TirSystem/git-workflows", "v4")]
+    assert commands_of(job) == [f"{RUST_SCRIPT} format"]
+    assert not [step for step in job["steps"] if "upload-artifact" in str(step.get("uses", ""))]
+
+
+def test_own_ci_rust_tests_runs_only_in_a_rust_project_with_a_read_only_token() -> None:
+    job = load_workflow(CI_WORKFLOW)["jobs"]["rust-tests"]
+    assert job["runs-on"] == "ubuntu-latest"
+    assert job["needs"] == ["secret-scan", "rust-format"]
+    assert "needs.secret-scan.outputs.rust == 'true'" in job["if"]
+    assert "needs.secret-scan.result == 'success'" in job["if"]
+    assert "needs.rust-format.result == 'skipped'" in job["if"]
+    assert job["permissions"] == {"contents": "read"}
+    assert job["timeout-minutes"] == 30
+    assert "secrets." not in str(job)
+    assert shared_script_refs_of(job) == [("TirSystem/git-workflows", "v4")]
+    assert commands_of(job) == [f"{RUST_SCRIPT} run"]
+    uploads = [step for step in job["steps"] if str(step.get("uses", "")).startswith("actions/upload-artifact@")]
+    assert len(uploads) == 1
+    assert PUSH_TO_MAIN in uploads[0]["if"]
+    assert uploads[0]["with"] == {"name": "rust-coverage", "path": "${{ runner.temp }}/rust-coverage"}
+
+
+def test_own_ci_rust_coverage_only_publishes_on_a_push_to_main() -> None:
+    job = load_workflow(CI_WORKFLOW)["jobs"]["rust-coverage"]
+    assert job["needs"] == "rust-tests"
+    assert PUSH_TO_MAIN in job["if"]
+    assert job["permissions"] == {"contents": "write"}
+    assert job["timeout-minutes"] == 10
+    assert "secrets." not in str(job)
+    assert shared_script_refs_of(job) == [("TirSystem/git-workflows", "v4")]
+    assert commands_of(job) == [f"{RUST_SCRIPT} publish"]
+    downloads = [step for step in job["steps"] if str(step.get("uses", "")).startswith("actions/download-artifact@")]
+    assert [step["with"] for step in downloads] == [
+        {"name": "rust-coverage", "path": "${{ runner.temp }}/rust-coverage"}
     ]
