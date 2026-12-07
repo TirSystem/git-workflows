@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | ADR-0013 |
-| CrossReference | [MIL-014], [ADR-0009], [ADR-0004], [ADR-0019] |
+| CrossReference | [MIL-014], [MIL-027], [ADR-0009], [ADR-0004], [ADR-0014], [ADR-0019] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-10-27 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; Accepted on a Go review (RC-086); accepted by the author in chat on 2026-10-27 as stand-in for S01, not independent | [1fd6ae4] |
-| 2026-11-23 | Proposed | Jens Tirsvad Nielsen | S01 | Pointer row (RC-117 action): ADR-0019 replaces the file layout of this decision: the workflow file `publish-wiki-pages.yml` is replaced by the job `publish-wiki` of the scoped `cd.yml`; the folder `docs/wiki/` as the opt-in, the script and the token stand | [43cc2f5] |
+| 2026-11-23 | Deprecated | Jens Tirsvad Nielsen | S01 | Pointer row (RC-117 action): ADR-0019 replaces the file layout of this decision: the workflow file `publish-wiki-pages.yml` is replaced by the job `publish-wiki` of the scoped `cd.yml`; the folder `docs/wiki/` as the opt-in, the script and the token stand | [43cc2f5] |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment (MIL-027 task 2): the job publishes a default page `_Footer` where `docs/wiki/` has none; a repository's own `_Footer.md` wins; accepted by S01 in chat on 2026-12-07; Go in RC-167 | [bc9d5a4] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -57,6 +57,30 @@ The rules that follow from it:
 - The script, the page-title rules, the empty-folder protection and the error
   categories of [ADR-0004] and [ADR-0003] are unchanged.
 
+### Amendment (2026-12-07, MIL-027): the default footer
+
+S01 asked in chat on 2026-12-04 for the same footer on every published wiki. Gitea shows the page
+`_Footer` below every page of a wiki, as it shows `_Sidebar` beside it ([ADR-0014]); read back on this
+instance on 2026-12-07 (Evidence of task 1 of [MIL-027]).
+
+- `tools/publish_wiki.py` publishes the page `_Footer` with the text below, byte for byte, when
+  `docs/wiki/` has no `_Footer.md`.
+- A repository that has its own `docs/wiki/_Footer.md` keeps it; the default is never written over it.
+- The default is added before the pages are compared, so a publish where the wiki already has it
+  changes nothing, and the page counts of the log include it.
+- The text lives in one place, the script. No repository copies it.
+
+```markdown
+---
+
+<p align="center">
+  <sub>Created with the <a href="https://git.tirsystem.com/TirSystem/sqa-qc-framework">SQA and QC Framework</a> by TirSystem • <a href="https://git.tirsystem.com/TirSystem/sqa-qc-checklists">Repository on Gitea</a></sub>
+</p>
+```
+
+Options not taken: a `_Footer.md` copied into every repository (one text in many places), and a footer
+written into every page (it changes the content of the pages and their translations).
+
 ## Consequences
 
 **Positive:**
@@ -83,6 +107,10 @@ The rules that follow from it:
 - A scoped workflow cannot be pinned by a repository and follows the major tag
   of the script; a faulty script release reaches all repositories until the tag
   is moved back.
+- Amendment: every wiki of the organisation gets the footer at its next publish, whether the
+  repository asked for it or not; one that wants none or another adds its own `_Footer.md`. The second
+  link of the text goes to `TirSystem/sqa-qc-checklists`, not to the repository of the wiki, as S01
+  decided on 2026-12-04.
 - It reverses a decision reached two weeks earlier ([ADR-0009]) and the
   framework template `templates/ci/publish-wiki.yml` is retired with it.
 
@@ -93,6 +121,8 @@ The rules that follow from it:
   the amendment of the `tools-ref` default stand as history for `@v2`.
 - [ADR-0004] — its token and safety rules stand; its marker is not restored.
 - [ADR-0019] — replaces the file layout of this decision; what stays is listed in its Decision.
+- [MIL-027] — the plan of the amendment.
+- [ADR-0014] — the model of the special page.
 
 ---
 
@@ -101,6 +131,8 @@ The rules that follow from it:
 [ADR-0004]: ./adr-0004-shared-wiki-publishing-opt-in.md
 [ADR-0006]: ./adr-0006-release-process-and-version-pinning.md
 [ADR-0009]: ./adr-0009-wiki-publishing-reusable-workflow.md
-[1fd6ae4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1fd6ae4ee07202dcd57caffdd267758ea20af005
 [ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
 [43cc2f5]: https://git.tirsystem.com/TirSystem/git-workflows/commit/43cc2f5e4b24d3252eaccb6741e43484826531a3
+[MIL-027]: ../milestones/mil-027-wiki-footer.md
+[ADR-0014]: ./adr-0014-wiki-sidebar-and-language-page-names.md
+[bc9d5a4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bc9d5a45de7af6d4d1869bb009ca02322b74266e

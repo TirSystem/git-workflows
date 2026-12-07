@@ -9,7 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-04 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: the framework footer on every wiki that the job `publish-wiki` of `cd.yml` publishes (S01, 2026-12-04); Go in RC-132 | [ccbb0d4] |
+| 2026-12-04 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: the framework footer on every wiki that the job `publish-wiki` of `cd.yml` publishes (S01, 2026-12-04); Go in RC-132 | [ccbb0d4] |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 1: Gitea shows `_Footer` below every page with its centring and links; Go in RC-167 | [bc9d5a4] |
 
 ---
 
@@ -105,6 +106,19 @@ the date is inside the plan window, whose last decision is 2026-12-26 ([PP-001])
 | 4 | Describe it | The README, `guides/adoption-rules.md` (the wiki row), the wiki pages in three languages, the project plan row and the changelog entry under Added (criterion 5). | No | |
 | 5 | Release a minor version and read the wikis back | Merging the changelog entry releases it; read the tag, the release page and `v4` back, and the footer on the wikis of this repository and of `TirSystem/repo-foundry` after their next publish; where no wiki change is due, start `CD` by hand (criterion 6). | No | |
 
+## Evidence of task 1
+
+Read on 2026-12-07 on the wiki of the private scratch repository `TirSystem/ci-readback-scratch`
+(Gitea 28.3.0), signed in with S01's browser session.
+
+| Fact | What the read showed |
+| --- | --- |
+| The pages | `Home`, `Second` and `_Footer` with the text of the Purpose, written through the API |
+| Where the footer is shown | Below the content of both `Home` and `Second`, in its own box |
+| The HTML | `<p align="center">` is kept and the text is centred, `<sub>` is kept, both links are kept with their targets; the sanitiser adds `rel="nofollow"` |
+| The line above | The `---` of the text is drawn as a rule inside the footer box |
+| Afterwards | All three pages were deleted; the wiki lists no page |
+
 ---
 
 [BC-001]: ../business-case.md
@@ -116,3 +130,4 @@ the date is inside the plan window, whose last decision is 2026-12-26 ([PP-001])
 [ADR-0014]: ../adr/adr-0014-wiki-sidebar-and-language-page-names.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ccbb0d4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ccbb0d443648df1f77ba2261f4e53b4a55f8fa2b
+[bc9d5a4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bc9d5a45de7af6d4d1869bb009ca02322b74266e
