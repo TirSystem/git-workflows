@@ -20,6 +20,14 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+### Added
+
+- `tools/rust_tests_job.py` (MIL-032 task 3, ADR-0026): the script of the Rust jobs. `detect` and `detect-format` decide from a root `Cargo.toml` and the opt-out files `.rust-tests-off` and `.rust-format-off`; `format` runs `cargo fmt --all --check`; `run` installs rustup 1.29.3 (SHA-256 checked), the toolchain of `rust-toolchain.toml` or `rust-toolchain` (default 1.100.1) and `cargo-llvm-cov` 0.9.4, runs the tests with line coverage and writes `coverage.xml`, `coverage.md` and `coverage.svg`; `publish` puts them in the `rust/` folder of the `coverage` branch. No workflow calls it yet.
+
+### Changed
+
+- `require`, `published_sha256` and `file_sha256` moved from `tools/python_tests_job.py` to `tools/coverage_branch.py`, so the Python and Rust scripts share them.
+
 ## [4.14.0] - 2026-12-07
 
 ### Added
