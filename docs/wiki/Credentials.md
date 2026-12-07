@@ -141,7 +141,7 @@ It writes with its own secret, so no other token needs to write tags.
 - Calls made (a test compares this list with the script):
   - `GET /repos/{owner}/{repo}` (the default branch)
   - `GET /repos/{owner}/{repo}/branches/{branch}` (the tip of the default branch)
-  - `GET /repos/{owner}/{repo}/commits/{sha}/status` (the status `CI / validate (push)`)
+  - `GET /repos/{owner}/{repo}/commits/{sha}/statuses` (the status `CI / validate (push)`)
   - `GET /repos/{owner}/{repo}/tags`
   - `POST /repos/{owner}/{repo}/releases` (the release page; Gitea creates the version tag with it)
   - `POST /repos/{owner}/{repo}/tags` (the major tag `vN`)

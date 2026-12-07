@@ -20,6 +20,10 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+### Fixed
+
+- A `CD` run started by hand, or run again, on a released commit no longer stops in `wait-for-ci` (MIL-034, ADR-0019). The push of the release tags adds `skipped` statuses with no run to that commit, and the combined commit status answered with them. `tools/cd_pipeline.py` and `tools/release.py` now read every status of the commit (`GET .../commits/{sha}/statuses`, see `guides/credentials.md`) through the new `tools/commit_status.py`: a `skipped` status with no run does not replace an earlier result of the same name, and a name with nothing but such skips still stops. Where two reported names match one check, one that is not a success counts.
+
 ## [4.17.0] - 2026-12-07
 
 ### Added

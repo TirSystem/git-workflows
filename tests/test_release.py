@@ -77,14 +77,16 @@ class FakeGitea:
             return {"default_branch": self.default_branch}
         if path.endswith(f"/branches/{self.default_branch}"):
             return {"commit": {"id": self.tip}}
-        if path.endswith(f"/commits/{SHA}/status"):
+        if path.endswith(f"/commits/{SHA}/statuses"):
+            if not url.endswith("&page=1"):
+                return []
             self.status_reads += 1
             status = self.status
             if isinstance(status, list):
                 status = status.pop(0) if len(status) > 1 else status[0]
             if status is None:
-                return {"statuses": []}
-            return {"statuses": [{"context": self.context, "status": status}]}
+                return []
+            return [{"context": self.context, "status": status}]
         if path.endswith("/tags"):
             return [{"name": name} for name in self.tags] if "page=1" in url else []
         raise AssertionError(f"unexpected request {method} {url}")
@@ -348,7 +350,7 @@ def test_calls_made_are_listed_in_api_calls(env):
     shapes = {
         "": "",
         "/branches/main": "/branches/{branch}",
-        f"/commits/{SHA}/status": "/commits/{sha}/status",
+        f"/commits/{SHA}/statuses": "/commits/{sha}/statuses",
         "/tags/v1": "/tags/{tag}",
     }
     made = {(method, shapes.get(path, path)) for method, path in gitea.calls}
@@ -649,6 +651,6 @@ def test_named_version_or_changelog_without_the_file_is_an_error(no_changelog, s
 
 def test_a_commit_without_statuses_has_no_validation_run() -> None:
     def request(url: str, headers: dict[str, str]) -> dict[str, None]:
-        return {"statuses": None}
+        return None
 
     assert release.find_validation("https://host/api/v1/repos/o/r", {}, request, SHA, CONTEXT) == (None, None)

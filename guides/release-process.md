@@ -57,10 +57,14 @@ status names changed with it, see
    released. If the tag of that entry exists already, there is nothing to release
    and the run ends green, so an edit of the changelog that adds no entry is safe.
    On a push the validation run of step 2 starts at the same time, so the job
-   `wait-for-ci` of **CD** waits for it: it polls the commit status until the
+   `wait-for-ci` of **CD** waits for it: it polls the statuses of the commit until the
    four `CI / ... (push)` statuses are green, 600 seconds by default (a
    repository may set the variable `CD_CI_WAIT_SECONDS`), and a red status stops
-   the **CD** at once. The job `release` has `needs: wait-for-ci`, so
+   the **CD** at once. The push of the release tags adds, to the released commit,
+   `skipped` statuses with no run behind them; such a status does not replace an
+   earlier result of the same name, so a **CD** started by hand or run again on
+   that commit still reads the real result. A name with nothing but such skips
+   stops the **CD**. The job `release` has `needs: wait-for-ci`, so
    `release.py` itself does not wait there (`cd.yml` sets
    `RELEASE_VALIDATION_WAIT_SECONDS=0`); the script's own wait, up to ten minutes,
    still exists when the script is started by hand. The script refuses
