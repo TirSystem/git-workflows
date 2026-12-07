@@ -1,4 +1,4 @@
-<!-- translation of Capabilities.md, source sha256 648195653033 -->
+<!-- translation of Capabilities.md, source sha256 07600c5c085a -->
 
 > Dette er en oversættelse af [`Capabilities`](Capabilities). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -25,5 +25,6 @@ Rækker, der siger Implementeret eller Vejledninger er skrevet, findes i dag. Re
 | C#-formatkontrol | Implementeret som jobbet `csharp-format` i det scopede workflow `.gitea/scoped_workflows/ci.yml` med kommandoerne `detect-format` og `format` i `tools/csharp_tests_job.py` og offline-tests; det kører kun i et C#-repository uden `.csharp-format-off` (MIL-029, ADR-0021) |
 | Python-build og -test med dækning | Implementeret som jobbene `python-tests` og `python-coverage` i det scopede workflow `.gitea/scoped_workflows/ci.yml` med scriptet `tools/python_tests_job.py`, det delte modul `tools/coverage_branch.py` og offline-tests; de kører kun i et Python-repository med tests og gemmer dækningen i mappen `python/` i grenen `coverage` (MIL-030, ADR-0022) |
 | Python-formatkontrol | Implementeret som jobbet `python-format` i det scopede workflow `.gitea/scoped_workflows/ci.yml` med kommandoerne `detect-format` og `format` i `tools/python_tests_job.py` og offline-tests; det kører kun i et Python-repository med tests og uden `.python-format-off`, og `python-tests` venter på det (MIL-030, ADR-0024) |
+| C- og C++-build og test med dækning | Implementeret som jobbene `cpp-tests` og `cpp-coverage` i det scopede workflow `.gitea/scoped_workflows/ci.yml` med scriptet `tools/cpp_tests_job.py`, det delte modul `tools/coverage_branch.py` og offline-tests; de kører kun i et CMake-projekt, der aktiverer testene, og gemmer dækningen i mappen `cpp/` i grenen `coverage` (MIL-031, ADR-0025) |
 | Engelske kommentarer | Implementeret som det genbrugelige workflow `.gitea/workflows/english-comments.yml` med en kommentarudtrækker, en sprogdetektor målt på et korpus (ADR-0012), en kommentar på pull requesten og offline-tests (MIL-013), og som det rapporterende job `english-comments` i det scopede workflow `.gitea/scoped_workflows/ci.yml`, der kører på hver pull request i hvert repository uden en kalder og er aflæst på instansen (MIL-026) ([vejledning](EnglishComments-da)) |
 | Versioneret udgivelse og publicering | Udgivelsesproces, changelog og opgraderingsvejledning er defineret; udgivelsesworkflowet findes, og `v1.0.0` er udgivet (MIL-004) ([vejledning](Upgrading-da)) |

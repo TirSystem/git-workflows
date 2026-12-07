@@ -56,6 +56,8 @@ jobs:
       python: ${{ steps.python.outputs.python }}
       # "true" in a Python project with tests and without .python-format-off; python-format runs only then (ADR-0024)
       python_format: ${{ steps.python-format.outputs.python_format }}
+      # "true" in a CMake project that enables the tests and has no .cpp-tests-off; cpp-tests runs only then (ADR-0025)
+      cpp: ${{ steps.cpp.outputs.cpp }}
     steps:
       - name: Check out the repository with its history
         uses: actions/checkout@v4.2.2
@@ -94,6 +96,10 @@ jobs:
       - name: Find out whether its Python formatting is checked
         id: python-format
         run: python3 shared-scripts/tools/python_tests_job.py detect-format
+
+      - name: Find out whether the repository is a C or C++ project with tests
+        id: cpp
+        run: python3 shared-scripts/tools/cpp_tests_job.py detect
 
   validate:
     name: validate
@@ -411,3 +417,65 @@ jobs:
 
       - name: Commit the coverage to the branch coverage
         run: python3 shared-scripts/tools/python_tests_job.py publish
+
+  cpp-tests:
+    name: cpp-tests
+    needs: secret-scan
+    # Only in a CMake project that enables the tests, unless the root has .cpp-tests-off. Everywhere else
+    # the job is skipped and installs nothing.
+    if: ${{ needs.secret-scan.outputs.cpp == 'true' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4.2.2
+
+      - name: Fetch the shared script
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: TirSystem/git-workflows
+          ref: v4
+          path: shared-scripts
+
+      - name: Build and test with coverage
+        run: python3 shared-scripts/tools/cpp_tests_job.py run
+
+      - name: Keep the coverage files for cpp-coverage
+        if: ${{ gitea.event_name == 'push' && gitea.ref == 'refs/heads/main' }}
+        # Version 4 of the artifact actions is not supported by this git host.
+        uses: actions/upload-artifact@v3.2.1
+        with:
+          name: cpp-coverage
+          path: ${{ runner.temp }}/cpp-coverage
+
+  cpp-coverage:
+    name: cpp-coverage
+    needs: cpp-tests
+    # The only C and C++ job that may write: a push to main only, after green tests, running no code
+    # of the repository.
+    if: ${{ gitea.event_name == 'push' && gitea.ref == 'refs/heads/main' }}
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4.2.2
+
+      - name: Fetch the shared script
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: TirSystem/git-workflows
+          ref: v4
+          path: shared-scripts
+
+      - name: Get the coverage files of cpp-tests
+        uses: actions/download-artifact@v3.1.0
+        with:
+          name: cpp-coverage
+          path: ${{ runner.temp }}/cpp-coverage
+
+      - name: Commit the coverage to the branch coverage
+        run: python3 shared-scripts/tools/cpp_tests_job.py publish
