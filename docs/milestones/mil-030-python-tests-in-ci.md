@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | S01 | Evidence of task 10: `ruff format --check` on the 110 Python repositories, 84 pass and 26 would turn red (22 not opted out); ADR-0024 accepted by S01 in chat on 2026-12-06; Go in RC-161 | [f348851] |
-| 2026-12-08 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 7: the jobs read back, two defects found and fixed (4.17.2, 4.17.3); Go in RC-172 | pending |
+| 2026-12-08 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 7: the jobs read back, two defects found and fixed (4.17.2, 4.17.3); Go in RC-172 | [c090c4b] |
 
 ---
 
@@ -238,3 +238,4 @@ The others, with the files ruff would change: `003-treasure-island` 1, `008-caes
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
 [ADR-0024]: ../adr/adr-0024-python-format-in-ci.md
 [f348851]: https://git.tirsystem.com/TirSystem/git-workflows/commit/f3488510f9080e60ba00d9cee0dab39cddb91f15
+[c090c4b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c090c4bde71f2ba1327a3ea8d26627b536e1f016

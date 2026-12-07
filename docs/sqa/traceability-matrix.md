@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-07 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added RC-155 (the task 7 evidence of MIL-033); MIL-033 row updated | [8cd535a] |
-| 2026-12-08 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added RC-172 (the task 7 evidence of MIL-030); MIL-030 row updated | pending |
+| 2026-12-08 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added RC-172 (the task 7 evidence of MIL-030); MIL-030 row updated | [c090c4b] |
 
 ---
 
@@ -512,3 +512,4 @@ updated whenever an artifact instance is created or reviewed.
 [UC-005]: ../use-cases/uc-005/uc.md
 [ADR-0005]: ../adr/adr-0005-quality-check-contract.md
 [8cd535a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8cd535a1c7226001ba1a6127c76be6a50c41883e
+[c090c4b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c090c4bde71f2ba1327a3ea8d26627b536e1f016

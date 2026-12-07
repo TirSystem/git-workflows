@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-08 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go on the Evidence of task 7 of MIL-030 and the fixes of 4.17.2 and 4.17.3 | pending |
+| 2026-12-08 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go on the Evidence of task 7 of MIL-030 and the fixes of 4.17.2 and 4.17.3 | [c090c4b] |
 
 ---
 
@@ -51,3 +51,4 @@ accepted on the tests and the probe runs, without a read-back of its own.
 [MIL-030]: ../../milestones/mil-030-python-tests-in-ci.md
 [QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md
 [QC-WF-001]: ../../../framework/qc/code/qc-workflow.md
+[c090c4b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c090c4bde71f2ba1327a3ea8d26627b536e1f016
