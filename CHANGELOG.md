@@ -20,6 +20,11 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+### Added
+
+- The scoped `CI` builds and tests every CMake project that enables the tests (MIL-031 task 5, ADR-0025). A fourth step of `secret-scan` runs `tools/cpp_tests_job.py detect` and gives the job output `cpp`; the scan, the other steps and their outputs are unchanged. The job `cpp-tests` runs where the root has a tracked `CMakeLists.txt` that calls `enable_testing()` or `include(CTest)` and no `.cpp-tests-off`, on every pull request and push to `main`, after `secret-scan`, with `contents: read`, a timeout of 30 minutes and the label `ubuntu-latest`: it installs `cmake` 4.5.1 and `gcovr` 8.9 with `pip`, builds a Debug build with `--coverage`, runs `ctest` and is red on a failed build or test or when no test is registered. The job `cpp-coverage` runs only on a push to `main` after green tests, with `contents: write`, and commits `coverage.xml`, `coverage.md` and `coverage.svg` to the folder `cpp/` of the branch `coverage`. Their statuses are `CI / cpp-tests` and `CI / cpp-coverage`; `CD` does not wait for them. A project built with `make` or `meson` is left out with a notice. Credentials: none.
+- The README (the `CI` section, a section C and C++ tests and the capabilities), `guides/adoption-rules.md` (a row C and C++ tests) and the wiki pages `Home` and `Capabilities` in English, Danish and Bahasa Malaysia describe the jobs and the file `.cpp-tests-off` (MIL-031 task 5).
+
 ## [4.13.0] - 2026-12-07
 
 ### Added
