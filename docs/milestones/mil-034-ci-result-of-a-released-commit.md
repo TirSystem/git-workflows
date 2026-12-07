@@ -9,7 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; S01 asked for the fix and accepted the plan in chat on 2026-12-07; Go in RC-169 | [a1a881f] |
+| 2026-12-07 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; S01 asked for the fix and accepted the plan in chat on 2026-12-07; Go in RC-169 | [a1a881f] |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 4: `CD` started by hand on the released commit passes `wait-for-ci`; Go in RC-171 | pending |
 
 ---
 
@@ -82,6 +83,17 @@ the date is inside the plan window, whose last decision is 2026-12-26 ([PP-001])
 | 2 | Read the real CI result | One function that reads every page of the statuses of a commit and picks, for each name, the newest status that is not a skip without a run, used by `tools/cd_pipeline.py` and `tools/release.py`; offline tests for criteria 1 to 4. | No | |
 | 3 | Describe it | `guides/release-process.md`, the wiki pages in three languages and the changelog entry under Fixed. | No | |
 | 4 | Release a patch version and read it back | Merging the changelog entry releases it; then start `CD` by hand on that commit and read `wait-for-ci` (criterion 5). | No | |
+
+## Evidence of task 4
+
+Read on 2026-12-07, after release 4.17.1.
+
+| Fact | What the read showed |
+| --- | --- |
+| The release | CD made `v4.17.1` from the merged changelog and moved `v4`; `v4.17.1`, `v4` and `main` are the commit `aa34c81` |
+| The case | The combined status of `aa34c81` shows all four `CI / ... (push)` as `skipped` with no run, added by the push of the tags |
+| `CD` started by hand | Run 1791, job `wait-for-ci`: `The CI of aa34c81 is green.`; `release` and `sync-milestones` ran |
+| Not part of this milestone | In the same run `publish-wiki` stopped on a refused connection to the instance; its page was already published by the merge before |
 
 ---
 
