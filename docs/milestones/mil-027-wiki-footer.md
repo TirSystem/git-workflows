@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-04 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: the framework footer on every wiki that the job `publish-wiki` of `cd.yml` publishes (S01, 2026-12-04); Go in RC-132 | [ccbb0d4] |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 1: Gitea shows `_Footer` below every page with its centring and links; Go in RC-167 | pending |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 1: Gitea shows `_Footer` below every page with its centring and links; Go in RC-167 | [bc9d5a4] |
 
 ---
 
@@ -130,3 +130,4 @@ Read on 2026-12-07 on the wiki of the private scratch repository `TirSystem/ci-r
 [ADR-0014]: ../adr/adr-0014-wiki-sidebar-and-language-page-names.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ccbb0d4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ccbb0d443648df1f77ba2261f4e53b4a55f8fa2b
+[bc9d5a4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bc9d5a45de7af6d4d1869bb009ca02322b74266e

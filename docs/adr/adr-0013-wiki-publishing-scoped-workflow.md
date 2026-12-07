@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-23 | Proposed | Jens Tirsvad Nielsen | S01 | Pointer row (RC-117 action): ADR-0019 replaces the file layout of this decision: the workflow file `publish-wiki-pages.yml` is replaced by the job `publish-wiki` of the scoped `cd.yml`; the folder `docs/wiki/` as the opt-in, the script and the token stand | [43cc2f5] |
-| 2026-12-07 | Proposed | Jens Tirsvad Nielsen | S01 | Amendment (MIL-027 task 2): the job publishes a default page `_Footer` where `docs/wiki/` has none; a repository's own `_Footer.md` wins | pending |
+| 2026-12-07 | Proposed | Jens Tirsvad Nielsen | S01 | Amendment (MIL-027 task 2): the job publishes a default page `_Footer` where `docs/wiki/` has none; a repository's own `_Footer.md` wins | [bc9d5a4] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -135,3 +135,4 @@ written into every page (it changes the content of the pages and their translati
 [43cc2f5]: https://git.tirsystem.com/TirSystem/git-workflows/commit/43cc2f5e4b24d3252eaccb6741e43484826531a3
 [MIL-027]: ../milestones/mil-027-wiki-footer.md
 [ADR-0014]: ./adr-0014-wiki-sidebar-and-language-page-names.md
+[bc9d5a4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bc9d5a45de7af6d4d1869bb009ca02322b74266e
