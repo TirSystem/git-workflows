@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go on the Evidence of task 4 of MIL-034 | pending |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go on the Evidence of task 4 of MIL-034 | [d76deec] |
 
 ---
 
@@ -43,3 +43,4 @@ Go. Criterion 5 is met. The review is not independent.
 
 [MIL-034]: ../../milestones/mil-034-ci-result-of-a-released-commit.md
 [QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md
+[d76deec]: https://git.tirsystem.com/TirSystem/git-workflows/commit/d76deec546814c09c56f695647fa765eef43d633

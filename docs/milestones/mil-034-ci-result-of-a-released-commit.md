@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-07 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; S01 asked for the fix and accepted the plan in chat on 2026-12-07; Go in RC-169 | [a1a881f] |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 4: `CD` started by hand on the released commit passes `wait-for-ci`; Go in RC-171 | pending |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 4: `CD` started by hand on the released commit passes `wait-for-ci`; Go in RC-171 | [d76deec] |
 
 ---
 
@@ -104,3 +104,4 @@ Read on 2026-12-07, after release 4.17.1.
 [ADR-0017]: ../adr/adr-0017-scoped-release-workflow.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [a1a881f]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a1a881fccd31cf6d399f6147623bf9725f1d5621
+[d76deec]: https://git.tirsystem.com/TirSystem/git-workflows/commit/d76deec546814c09c56f695647fa765eef43d633
