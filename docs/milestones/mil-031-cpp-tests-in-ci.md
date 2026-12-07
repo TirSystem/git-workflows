@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: a C and C++ test job with coverage in the scoped CI, run only in a CMake project, in the way of MIL-028 (S01 asked in chat on 2026-12-05); decisions 1 to 5 as recommended, accepted by S01 in chat on 2026-12-06; Go in RC-143 | [1d8ea41] |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 1: 145 repositories scanned, no CMake project, so none turns red; ADR-0025 records decisions 1 to 5; Go in RC-163 | [e08dbf5] |
+| 2026-12-07 | Deprecated | Jens Tirsvad Nielsen | S01 | Evidence of task 1: 145 repositories scanned, no CMake project, so none turns red; ADR-0025 records decisions 1 to 5; Go in RC-163 | [e08dbf5] |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 6: the script (4.13.0) and the jobs (4.14.0) released and read back in a scratch repository; Go in RC-164 | pending |
 
 ---
 
@@ -127,6 +127,22 @@ and a run in the runner image `docker.gitea.com/runner-images:ubuntu-latest` (Ub
 | The decided command | In a venv, `pip install cmake==4.5.1 gcovr==8.9`; configure with `CFLAGS`, `CXXFLAGS` and `LDFLAGS` set to `--coverage`, build, `ctest --output-on-failure --no-tests=error`, `gcovr --root . --object-directory <build>` ran green on a two-file C project (1 of 2 lines, Cobertura written) |
 | Read-back of the jobs | Needs a scratch CMake repository (task 6) |
 
+
+## Evidence of task 6
+
+Read on 2026-12-07. Release 4.13.0 (the script, tag `v4.13.0` at `1243c2b`) and release 4.14.0 (the
+jobs, tag `v4.14.0` at `edd88af`) each have the major tag `v4` on their commit. The scratch repository
+is `TirSystem/ci-readback-scratch`.
+
+| Fact | What the read showed |
+| --- | --- |
+| A repository that is not C or C++ | `TirSystem/git-workflows`: `cpp-tests` and `cpp-coverage` are `skipped` on the pull request and on the push |
+| A failed test | Pull request 3: `cpp-tests` red; the log has `1 - calc (Failed)` and `::error::[cpp-tests] a test failed or ctest stopped (exit code 8)`; `cpp-coverage` `skipped` |
+| Passing tests | Pull request 4: `cpp-tests` green with `line coverage: 1 of 2 lines (50%); there is no minimum.`; `cpp-coverage` `skipped` on the pull request |
+| The first push to `main` | `cpp-tests` and `cpp-coverage` green; the branch `coverage` has `cpp/coverage.xml`, `cpp/coverage.md` and `cpp/coverage.svg` as `cpp-coverage`, and keeps the `python/` folder |
+| A second push with the same coverage | `cpp-coverage` green and the head of the branch `coverage` unchanged (`62ebf39`) |
+| Defects found while reading back | None in the jobs; the runner image has no `cmake`, so the script installs it with `pip` (decided in ADR-0025) |
+
 ---
 
 [BC-001]: ../business-case.md
@@ -139,5 +155,4 @@ and a run in the runner image `docker.gitea.com/runner-images:ubuntu-latest` (Ub
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
 [ADR-0025]: ../adr/adr-0025-cpp-tests-in-ci.md
-[1d8ea41]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1d8ea4158c0d547433d504f2c234084f97dfc9b9
 [e08dbf5]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e08dbf54a177d80cdfc68890558e4be95a8be06f
