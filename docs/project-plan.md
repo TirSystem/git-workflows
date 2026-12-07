@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-07 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-027 row: issues #435 to #439 (MIL-027 task 4) | [ca57e3e] |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-034 added: a released commit keeps its CI result (S01's request, accepted in chat on 2026-12-07) | pending |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-034 added: a released commit keeps its CI result (S01's request, accepted in chat on 2026-12-07) | [a1a881f] |
 
 ---
 
@@ -471,3 +471,4 @@ no tests, no release process.
 [Milestone MIL-007]: https://git.tirsystem.com/TirSystem/github-action/milestone/95
 [Milestone MIL-008]: https://git.tirsystem.com/TirSystem/github-action/milestone/152
 [ca57e3e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ca57e3e3289c2e9eeb14e4a59722f36c7bfa4ce8
+[a1a881f]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a1a881fccd31cf6d399f6147623bf9725f1d5621

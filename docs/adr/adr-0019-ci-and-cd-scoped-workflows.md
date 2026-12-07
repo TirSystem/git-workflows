@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-03 | Deprecated | Jens Tirsvad Nielsen | S01 | Amendment: the English comments check becomes the fifth `CI` job, report-only, with an opt-out file and two settings files (MIL-026 task 3); reviewed in RC-129, accepted by S01 in chat on 2026-12-03 with the three file names | [006ce9c] |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: a `skipped` status with no run does not replace an earlier one of the same name (MIL-034 task 1); accepted by S01 in chat on 2026-12-07 with the plan | pending |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: a `skipped` status with no run does not replace an earlier one of the same name (MIL-034 task 1); accepted by S01 in chat on 2026-12-07 with the plan | [a1a881f] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -254,3 +254,4 @@ The rules that follow from it:
 [ADR-0012]: ./adr-0012-english-comment-detection.md
 [RC-129]: ../sqa/reviews/rc-129-adr-0019-adr-0012.md
 [006ce9c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/006ce9c1ee8936bb87112add6a96dadde0d19252
+[a1a881f]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a1a881fccd31cf6d399f6147623bf9725f1d5621

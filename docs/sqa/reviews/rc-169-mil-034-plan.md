@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go on MIL-034, its project plan row and the amendment of ADR-0019 | pending |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go on MIL-034, its project plan row and the amendment of ADR-0019 | [a1a881f] |
 
 ---
 
@@ -51,3 +51,4 @@ Go. No reviewed criterion fails. The review is not independent.
 [PP-001]: ../../project-plan.md
 [QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md
 [QC-ADR-001]: ../../../framework/qc/artifacts/qc-adr.md
+[a1a881f]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a1a881fccd31cf6d399f6147623bf9725f1d5621

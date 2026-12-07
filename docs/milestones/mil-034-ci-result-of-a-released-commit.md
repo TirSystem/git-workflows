@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; S01 asked for the fix and accepted the plan in chat on 2026-12-07; Go in RC-169 | pending |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; S01 asked for the fix and accepted the plan in chat on 2026-12-07; Go in RC-169 | [a1a881f] |
 
 ---
 
@@ -91,3 +91,4 @@ the date is inside the plan window, whose last decision is 2026-12-26 ([PP-001])
 [MIL-021]: ./mil-021-ci-and-cd-scoped-workflows.md
 [ADR-0017]: ../adr/adr-0017-scoped-release-workflow.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
+[a1a881f]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a1a881fccd31cf6d399f6147623bf9725f1d5621
