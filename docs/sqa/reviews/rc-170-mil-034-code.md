@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go on the code, tests and documents of MIL-034 | pending |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go on the code, tests and documents of MIL-034 | [153e1de] |
 
 ---
 
@@ -51,3 +51,4 @@ Go. No reviewed criterion fails. The review is not independent.
 [MIL-034]: ../../milestones/mil-034-ci-result-of-a-released-commit.md
 [ADR-0019]: ../../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [QC-PY-001]: ../../../framework/qc/code/qc-programming-python.md
+[153e1de]: https://git.tirsystem.com/TirSystem/git-workflows/commit/153e1de3848238f1f5a0333811b7c182b4477c51
