@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Criterion 4: the existing tests change only their expected pages and counts, because the footer is a new page (S01 decided in chat) | [ca57e3e] |
-| 2026-12-07 | Proposed | Jens Tirsvad Nielsen |  | Evidence of task 5: release 4.17.0 and the footer read back on the wiki of `repo-foundry` | pending |
+| 2026-12-07 | Proposed | Jens Tirsvad Nielsen |  | Evidence of task 5: release 4.17.0 and the footer read back on the wiki of `repo-foundry` | [a783e3c] |
 
 ---
 
@@ -142,3 +142,4 @@ Read on 2026-12-07, after release 4.17.0.
 [ADR-0014]: ../adr/adr-0014-wiki-sidebar-and-language-page-names.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ca57e3e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ca57e3e3289c2e9eeb14e4a59722f36c7bfa4ce8
+[a783e3c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a783e3c624e721a6a54cb9c1f761bc90b15aa162
