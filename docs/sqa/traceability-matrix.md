@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added RC-162 (the Python format job and its descriptions, MIL-030 task 11); PP-001 and MIL-030 rows updated | [26079ea] |
 | 2026-12-07 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added RC-155 (the task 7 evidence of MIL-033); MIL-033 row updated | [8cd535a] |
+| 2026-12-08 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added RC-172 (the task 7 evidence of MIL-030); MIL-030 row updated | [c090c4b] |
 
 ---
 
@@ -78,7 +78,7 @@ updated whenever an artifact instance is created or reviewed.
 | [MIL-027] | MIL | [BC-001], [PP-001], [MIL-014], [MIL-021], [ADR-0013], [ADR-0014], [ADR-0019] | - | [RC-132], [RC-167], [RC-168] |
 | [MIL-028] | MIL | [BC-001], [PP-001], [MIL-021], [MIL-026], [ADR-0010], [ADR-0019] | [ADR-0020] | [RC-133], [RC-134], [RC-135], [RC-136], [RC-137], [RC-138], [RC-142] |
 | [MIL-029] | MIL | [BC-001], [PP-001], [MIL-021], [MIL-026], [MIL-028], [ADR-0019], [ADR-0020] | [ADR-0021] | [RC-139], [RC-140], [RC-141], [RC-151] |
-| [MIL-030] | MIL | [BC-001], [PP-001], [MIL-021], [MIL-028], [ADR-0010], [ADR-0019], [ADR-0020] | [ADR-0022], [ADR-0024] | [RC-143], [RC-146], [RC-147], [RC-148], [RC-156], [RC-157], [RC-158], [RC-159], [RC-160], [RC-161], [RC-162] |
+| [MIL-030] | MIL | [BC-001], [PP-001], [MIL-021], [MIL-028], [ADR-0010], [ADR-0019], [ADR-0020] | [ADR-0022], [ADR-0024] | [RC-143], [RC-146], [RC-147], [RC-148], [RC-156], [RC-157], [RC-158], [RC-159], [RC-160], [RC-161], [RC-162], [RC-172] |
 | [MIL-031] | MIL | [BC-001], [PP-001], [MIL-021], [MIL-028], [MIL-030], [ADR-0010], [ADR-0019], [ADR-0020], [ADR-0025] | - | [RC-143], [RC-144], [RC-163], [RC-164] |
 | [MIL-032] | MIL | [BC-001], [PP-001], [MIL-021], [MIL-028], [MIL-030], [ADR-0010], [ADR-0019], [ADR-0020], [ADR-0026] | - | [RC-143], [RC-145], [RC-165], [RC-166] |
 | [MIL-033] | MIL | [BC-001], [PP-001], [MIL-021], [MIL-028], [MIL-029], [ADR-0019], [ADR-0020], [ADR-0021] | [ADR-0023] | [RC-149], [RC-150], [RC-152], [RC-153], [RC-154], [RC-155] |
@@ -260,6 +260,7 @@ updated whenever an artifact instance is created or reviewed.
 | [RC-169] | RC | [MIL-034], [ADR-0019], [PP-001] | - | - |
 | [RC-170] | RC | [MIL-034], [ADR-0019] | - | - |
 | [RC-171] | RC | [MIL-034] | - | - |
+| [RC-172] | RC | [MIL-030] | - | - |
 
 ## Coverage Notes
 
@@ -500,6 +501,7 @@ updated whenever an artifact instance is created or reviewed.
 [RC-169]: ./reviews/rc-169-mil-034-plan.md
 [RC-170]: ./reviews/rc-170-mil-034-code.md
 [RC-171]: ./reviews/rc-171-mil-034-task-4.md
+[RC-172]: ./reviews/rc-172-mil-030-task-7.md
 [ADR-0008]: ../adr/adr-0008-cpp-csharp-quality-check-contract.md
 [ADR-0009]: ../adr/adr-0009-wiki-publishing-reusable-workflow.md
 [ADR-0007]: ../adr/adr-0007-release-publish-destination.md
@@ -509,5 +511,5 @@ updated whenever an artifact instance is created or reviewed.
 [ADR-0006]: ../adr/adr-0006-release-process-and-version-pinning.md
 [UC-005]: ../use-cases/uc-005/uc.md
 [ADR-0005]: ../adr/adr-0005-quality-check-contract.md
-[26079ea]: https://git.tirsystem.com/TirSystem/git-workflows/commit/26079ead305242eedd4b38482532cd79875e1b4b
 [8cd535a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8cd535a1c7226001ba1a6127c76be6a50c41883e
+[c090c4b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c090c4bde71f2ba1327a3ea8d26627b536e1f016

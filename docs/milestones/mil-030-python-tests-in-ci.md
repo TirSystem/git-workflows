@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | S01 | Tasks 9 to 11 and criterion 10: the format check before the tests for C# and Python, S01's request in chat on 2026-12-06, plan accepted by S01 in chat on 2026-12-06 (the dry run of `sync-project.sh`); Go in RC-160 | [c05b5df] |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 10: `ruff format --check` on the 110 Python repositories, 84 pass and 26 would turn red (22 not opted out); ADR-0024 accepted by S01 in chat on 2026-12-06; Go in RC-161 | [f348851] |
+| 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | S01 | Evidence of task 10: `ruff format --check` on the 110 Python repositories, 84 pass and 26 would turn red (22 not opted out); ADR-0024 accepted by S01 in chat on 2026-12-06; Go in RC-161 | [f348851] |
+| 2026-12-08 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 7: the jobs read back, two defects found and fixed (4.17.2, 4.17.3); Go in RC-172 | [c090c4b] |
 
 ---
 
@@ -176,6 +176,35 @@ be changed from this project. Which of them are fixed, opted out, or whether the
 one instead, is S01's decision before task 2.
 
 
+## Evidence of task 7
+
+Read back on 2026-12-07 and 2026-12-08 from the instance, mostly in `TirSystem/ci-readback-scratch`.
+Run and job numbers are those of that repository unless another is named.
+
+| Criterion | Seen |
+| --- | --- |
+| 3, not Python or opted out | The three Python jobs are `skipped` on pull request 572 of `git-workflows`, which was merged, and on run 12565 of `repo-foundry`. With `.python-tests-off` (run 12573) they are `skipped`, the run is green and the pull request can be merged |
+| 4, red and green | Run 12572: `python-tests` red, the log names `tests/test_calc.py::test_add`. Job 22452: green, "line coverage: 4 of 6 lines (67%)" |
+| 5, the branch `coverage` | Commits `eb12f08`, `b8697bf` and `abc0739` change only `python/`. Jobs 21052, 21168 and 22322 say "Coverage is current; nothing to commit." `python-coverage` is `skipped` on pull requests, and no token is in the logs read. No repository of the instance has both C# and Python, so the untouched root files rest on the offline tests |
+| 6, the C# jobs | `repo-foundry` (`fc05fb6`) and `website-shop-tirsystem-com` (`ee15945`) have their coverage files in the root of `coverage` |
+| 8, releases | The releases `v4.8.0`, `v4.9.0`, `v4.10.0`, `v4.12.0`, `v4.12.1`, `v4.17.2` and `v4.17.3` exist, and `v4` is at `v4.17.3` (`b4c99f4`) |
+| 9, the heavy runner | Run 12565 of `repo-foundry`: `csharp-format` and `csharp-tests` ran on runners with the label `ubuntu-heavy` |
+| 10, the order | Run 12565: `csharp-tests` started after `csharp-format` ended. Run 12611: a badly formatted file, `python-format` red and `python-tests` `skipped`. Run 12628: both format checks opted out, the Python and Rust tests and coverage jobs green |
+
+Two defects of criterion 10 were found and fixed. Both showed only in a repository with a format
+opt-out file, where the run was green:
+
+1. The test job was skipped with the format job (run 12581, and the course repositories
+   `059-blog-capstone-part-2`, `080-dr-semmelweis-handwashing-discovery` and
+   `087-assignment-breakout-game`). The instance evaluates the condition of a job itself when a
+   needed job is skipped, and there `needs.<job>.result == 'skipped'` is false (runs 12586 and 12587).
+   Fixed in 4.17.2 (pull request 573).
+2. The coverage job was then skipped after green tests (run 12608), because a job without `always()`
+   is skipped when any job before it in the chain was (run 12615). Fixed in 4.17.3 (pull request 574).
+
+Both fixes apply to the C#, Python and Rust jobs. The C# ones were not read back: the C# repositories
+read here have the format check on.
+
 ## Evidence of task 10
 
 Run on 2026-12-06 with ruff 0.17.0, read only, on the archives of the `main` of the 110 Python
@@ -208,5 +237,5 @@ The others, with the files ruff would change: `003-treasure-island` 1, `008-caes
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
 [ADR-0024]: ../adr/adr-0024-python-format-in-ci.md
-[c05b5df]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c05b5df0eed2ab7e95bf2f13f3ad7889ee50354c
 [f348851]: https://git.tirsystem.com/TirSystem/git-workflows/commit/f3488510f9080e60ba00d9cee0dab39cddb91f15
+[c090c4b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c090c4bde71f2ba1327a3ea8d26627b536e1f016
