@@ -20,6 +20,10 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+### Fixed
+
+- `cpp-tests` no longer fails on the runner whose label `ubuntu-latest` is the image `ubuntu-24.04` (gcc 13). With `--coverage` the compiler probe that CMake builds in `CMakeFiles/<version>/` leaves a `.gcno` whose source file is gone, and gcovr stopped on it with exit code 64. `tools/cpp_tests_job.py` now tells gcovr to skip that folder with `--exclude-directories`. Found by the read-back of the Rust jobs (MIL-032 task 6); the job passed on the other runner, whose image is newer.
+
 ## [4.16.0] - 2026-12-07
 
 ### Added
