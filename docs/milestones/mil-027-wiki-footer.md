@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 1: Gitea shows `_Footer` below every page with its centring and links; Go in RC-167 | [bc9d5a4] |
 | 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Criterion 4: the existing tests change only their expected pages and counts, because the footer is a new page (S01 decided in chat) | [ca57e3e] |
+| 2026-12-07 | Proposed | Jens Tirsvad Nielsen |  | Evidence of task 5: release 4.17.0 and the footer read back on the wiki of `repo-foundry` | pending |
 
 ---
 
@@ -119,6 +119,18 @@ Read on 2026-12-07 on the wiki of the private scratch repository `TirSystem/ci-r
 | The line above | The `---` of the text is drawn as a rule inside the footer box |
 | Afterwards | All three pages were deleted; the wiki lists no page |
 
+## Evidence of task 5
+
+Read on 2026-12-07, after release 4.17.0.
+
+| Fact | What the read showed |
+| --- | --- |
+| The release | CD made `v4.17.0` and its release page from the merged changelog and moved `v4`; `v4.17.0`, `v4` and `main` are the commit `e97e7e3` |
+| `repo-foundry`, first publish | `CD` started by hand (run 521): `Published 15 page(s) ... 1 created, 0 updated, 0 deleted`; the new page is `_Footer` |
+| `repo-foundry`, the wiki | `Home` shows the footer below the page, centred, with both links and their targets |
+| `repo-foundry`, second publish | `CD` started by hand again (run 522): `Published 15 page(s) ... 0 created, 0 updated, 0 deleted` |
+| `git-workflows`, run by hand on the released commit | Run 1764 stopped in `wait-for-ci`: the tags `v4.17.0` and `v4` made Gitea post `skipped` statuses `CI / ... (push)` on the same commit, over the green ones. The publish needs a newer commit on `main` |
+
 ---
 
 [BC-001]: ../business-case.md
@@ -129,5 +141,4 @@ Read on 2026-12-07 on the wiki of the private scratch repository `TirSystem/ci-r
 [ADR-0013]: ../adr/adr-0013-wiki-publishing-scoped-workflow.md
 [ADR-0014]: ../adr/adr-0014-wiki-sidebar-and-language-page-names.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
-[bc9d5a4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bc9d5a45de7af6d4d1869bb009ca02322b74266e
 [ca57e3e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ca57e3e3289c2e9eeb14e4a59722f36c7bfa4ce8
