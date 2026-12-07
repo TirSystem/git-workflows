@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go on the Evidence of task 5 of MIL-027 | pending |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go on the Evidence of task 5 of MIL-027 | [abbd421] |
 
 ---
 
@@ -45,3 +45,4 @@ Go. Criteria 3 and 6 are met. The review is not independent.
 
 [MIL-027]: ../../milestones/mil-027-wiki-footer.md
 [QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md
+[abbd421]: https://git.tirsystem.com/TirSystem/git-workflows/commit/abbd421153bcc32090e4dc2e4a441d2da7492aad
