@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: a Rust test job with coverage in the scoped CI, run only in a Cargo project, in the way of MIL-028 (S01 asked in chat on 2026-12-05); decisions 1 to 5 as recommended, accepted by S01 in chat on 2026-12-06; Go in RC-143 | [1d8ea41] |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Plan extended as S01 asked in chat on 2026-12-06: a format job `rust-format` before the tests, the chain `secret-scan`, `rust-format`, `rust-tests`, `rust-coverage`; evidence of task 1: 145 repositories scanned, no Cargo project; ADR-0026 records the decisions; Go in RC-165 | [02ab431] |
+| 2026-12-07 | Deprecated | Jens Tirsvad Nielsen | S01 | Plan extended as S01 asked in chat on 2026-12-06: a format job `rust-format` before the tests, the chain `secret-scan`, `rust-format`, `rust-tests`, `rust-coverage`; evidence of task 1: 145 repositories scanned, no Cargo project; ADR-0026 records the decisions; Go in RC-165 | [02ab431] |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 6: the script (4.15.0), the jobs (4.16.0) and a fix of cpp-tests found by the read-back (4.16.1) released and read back in a scratch repository; Go in RC-166 | pending |
 
 ---
 
@@ -129,6 +129,24 @@ and runs in the runner image `docker.gitea.com/runner-images:ubuntu-latest` (Ubu
 | A version found to fail | `cargo-llvm-cov` 0.8.5 stopped with "not found object files" against 1.100.1; 0.9.4 works, so it is pinned |
 | Read-back of the jobs | Needs a scratch Cargo repository (task 6) |
 
+## Evidence of task 6
+
+Read on 2026-12-07. Release 4.15.0 (the script, tag `v4.15.0` at `48fbad4`), release 4.16.0 (the jobs,
+tag `v4.16.0` at `cfb7285`) and release 4.16.1 (a fix of `cpp-tests`, tag `v4.16.1` at `71283aa`) each
+have the major tag `v4` on their commit. The scratch repository is `TirSystem/ci-readback-scratch`.
+
+| Fact | What the read showed |
+| --- | --- |
+| A repository that is not Rust | Pull request 6 (a README change): `rust-format`, `rust-tests` and `rust-coverage` are `skipped`; `TirSystem/git-workflows` shows the same |
+| A badly formatted crate | Pull request 7: `rust-format` red with `cargo fmt --check is red` and the hint about `.rust-format-off`; `rust-tests` and `rust-coverage` `skipped` |
+| A formatted crate with a passing test | Pull request 8: `rust-format` and `rust-tests` green with `line coverage: 6 of 9 lines (67%); there is no minimum.`; `rust-coverage` `skipped` on the pull request |
+| The first push to `main` | The branch `coverage` has `rust/coverage.xml`, `rust/coverage.md` and `rust/coverage.svg` as `rust-coverage`, and keeps `python/` and `cpp/`; `rust/coverage.md` reads 67% (6 of 9 lines, one row `src`) |
+| A second push with the same coverage | `rust-coverage` green with `Coverage is current; nothing to commit.`; the head of the branch `coverage` unchanged (`581d00d`) |
+| Runners | The Rust jobs ran on both runners: `tirsystem-runner-light` (the image `ubuntu-24.04`) and `tirsystem-runner-pc-light` (the image `ubuntu-latest`) |
+| Defects found while reading back | `cpp-tests` failed on the runner with the image `ubuntu-24.04` (gcc 13): with `--coverage` the compiler probe of CMake leaves a `.gcno` whose source is gone and gcovr stopped with exit code 64. Reproduced in both images and fixed in release 4.16.1 (`--exclude-directories` for `CMakeFiles/<version>/`) |
+| Not read back | A failing Rust test on the host (covered by offline tests), and a skipped `rust-format` through `.rust-format-off` (offline tests only) |
+| Runner trouble not caused by the jobs | Two re-runs of a check failed on the PC runner with `Cannot find module .../dist/index.js` while it was updating its cached `actions/checkout`; the next run passed |
+
 ---
 
 [BC-001]: ../business-case.md
@@ -142,5 +160,4 @@ and runs in the runner image `docker.gitea.com/runner-images:ubuntu-latest` (Ubu
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
 [ADR-0024]: ../adr/adr-0024-python-format-in-ci.md
 [ADR-0026]: ../adr/adr-0026-rust-tests-in-ci.md
-[1d8ea41]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1d8ea4158c0d547433d504f2c234084f97dfc9b9
 [02ab431]: https://git.tirsystem.com/TirSystem/git-workflows/commit/02ab43137e3b82d212c38a6f92661096018d3207
