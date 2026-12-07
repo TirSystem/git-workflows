@@ -1,4 +1,4 @@
-<!-- translation of Credentials.md, source sha256 d6deba41b7bf -->
+<!-- translation of Credentials.md, source sha256 85b2db53745c -->
 
 > Dette er en oversættelse af [`Credentials`](Credentials). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -84,7 +84,7 @@ Jobbet `release` i det scopede workflow `CD` (ADR-0017, ADR-0019) opretter versi
 - Kald, der foretages (en test sammenligner listen med scriptet):
   - `GET /repos/{owner}/{repo}` (standardbranchen)
   - `GET /repos/{owner}/{repo}/branches/{branch}` (spidsen af standardbranchen)
-  - `GET /repos/{owner}/{repo}/commits/{sha}/status` (statussen `CI / validate (push)`)
+  - `GET /repos/{owner}/{repo}/commits/{sha}/statuses` (statussen `CI / validate (push)`)
   - `GET /repos/{owner}/{repo}/tags`
   - `POST /repos/{owner}/{repo}/releases` (udgivelsessiden; Gitea opretter versionstagget med den)
   - `POST /repos/{owner}/{repo}/tags` (major-tagget `vN`)

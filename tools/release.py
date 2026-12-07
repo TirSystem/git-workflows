@@ -73,7 +73,7 @@ FIRST_MAJOR_TAG_VERSION = (1, 0, 0)
 API_CALLS = (
     ("GET", ""),
     ("GET", "/branches/{branch}"),
-    ("GET", "/commits/{sha}/status"),
+    ("GET", "/commits/{sha}/statuses"),
     ("GET", "/tags"),
     ("POST", "/releases"),
     ("DELETE", "/tags/{tag}"),
@@ -81,6 +81,19 @@ API_CALLS = (
 )
 _VERSION = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 _TAG = re.compile(r"^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
+
+
+def load_commit_status():
+    """Import tools/commit_status.py, which sits next to this file."""
+    path = Path(__file__).resolve().parent / "commit_status.py"
+    spec = importlib.util.spec_from_file_location("commit_status", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+commit_status = load_commit_status()
 
 
 class WorkflowError(RuntimeError):
@@ -207,14 +220,11 @@ def tip_of(api, headers, request, branch):
 
 def find_validation(api, headers, request, sha, context):
     """Return (context as reported, state) of the validation run, or (None, None)."""
-    status = request(f"{api}/commits/{sha}/status", headers=headers) or {}
-    # Gitea answers null, not an empty list, for a commit without statuses.
-    for item in status.get("statuses") or []:
-        # A scoped workflow reports as "<owner>/<repository>: <context>" in the repository it runs in.
-        found = item.get("context") or ""
-        if found == context or found.endswith(f": {context}"):
-            return found, item.get("status")
-    return None, None
+    try:
+        statuses = commit_status.read_statuses(lambda path: request(f"{api}{path}", headers=headers), sha)
+    except commit_status.UnreadableStatuses as error:
+        raise WorkflowError("api", str(error)) from None
+    return commit_status.find_status(statuses, context)
 
 
 def wait_for_validation(api, headers, request, sha, context, limit, sleep, clock):

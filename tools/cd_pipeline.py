@@ -15,7 +15,8 @@ sync runs on every push. A schedule, a manual start, or a push whose changed fil
 schedule, but Gitea does not run it for a scoped workflow.
 
 wait: the contexts "CI / secret-scan", "CI / validate", "CI / opengrep" and "CI / release-check"
-(event push) of the commit are read from the commit status until each is green or the time is up.
+(event push) of the commit are read from its statuses until each is green or the time is up.
+A skipped status with no run, which a push of tags adds, hides no result (commit_status.py).
 A red status stops the CD at once. A status that is still pending after the wait stops it, and so
 does a missing one on a push; on a schedule or a manual start a missing one is only reported,
 because an old commit may have no CI run.
@@ -29,6 +30,7 @@ Settings come from the environment:
 No value of any secret is read. Every failure is printed as ::error::[category] message.
 """
 
+import importlib.util
 import json
 import os
 import re
@@ -39,6 +41,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable
+from pathlib import Path
+from types import ModuleType
 from typing import Any, NoReturn  # Any: the Gitea and event JSON have no fixed shape
 
 CI_JOBS = ("secret-scan", "validate", "opengrep", "release-check")
@@ -46,7 +50,6 @@ CI_EVENT = "push"
 DEFAULT_WAIT_SECONDS = 600
 POLL_SECONDS = 15
 REQUEST_TIMEOUT_SECONDS = 30
-STATUS_PAGE_SIZE = 100
 RELEASE_PATHS = ("CHANGELOG.md",)
 MILESTONE_PATHS = ("docs/milestones/", "docs/sqa/reviews/")
 WIKI_PATHS = ("docs/wiki/",)
@@ -55,9 +58,22 @@ COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}")
 ZERO_COMMIT = re.compile(r"0{40}")
 SKIPPED_STATES = ("skipped",)
 # Every call the script can make, relative to /repos/{owner}/{repo}.
-API_CALLS = (("GET", "/commits/{sha}/status"),)
+API_CALLS = (("GET", "/commits/{sha}/statuses"),)
 
 Request = Callable[..., Any]
+
+
+def load_commit_status() -> ModuleType:
+    """Import tools/commit_status.py, which sits next to this file."""
+    path = Path(__file__).resolve().parent / "commit_status.py"
+    spec = importlib.util.spec_from_file_location("commit_status", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+commit_status = load_commit_status()
 
 
 class WorkflowError(RuntimeError):
@@ -178,20 +194,14 @@ def parse_wait(raw: str | None) -> int:
 
 def ci_state(statuses: list[dict[str, Any]], job: str) -> tuple[str | None, str | None]:
     """Return (context as reported, state) of the CI job on the push event, or (None, None)."""
-    wanted = f"CI / {job} ({CI_EVENT})"
-    for item in statuses:
-        # A scoped workflow reports as "<owner>/<repository>: <context>" in the repository it runs in.
-        found = str(item.get("context") or "")
-        if found == wanted or found.endswith(f": {wanted}"):
-            return found, item.get("status") or item.get("state")
-    return None, None
+    return commit_status.find_status(statuses, f"CI / {job} ({CI_EVENT})")
 
 
 def read_statuses(api: str, sha: str, headers: dict[str, str], request: Request) -> list[dict[str, Any]]:
-    answer = request(f"{api}/commits/{sha}/status?limit={STATUS_PAGE_SIZE}", headers) or {}
-    # Gitea answers null, not an empty list, for a commit without statuses.
-    statuses = (answer.get("statuses") or []) if isinstance(answer, dict) else []
-    return [item for item in statuses if isinstance(item, dict)]
+    try:
+        return commit_status.read_statuses(lambda path: request(f"{api}{path}", headers), sha)
+    except commit_status.UnreadableStatuses as error:
+        raise WorkflowError("api", str(error)) from None
 
 
 def wait_for_ci(

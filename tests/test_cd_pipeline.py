@@ -66,13 +66,15 @@ class Timeline:
         self.now += seconds
 
     def request(self, url: str, headers: dict[str, str]) -> Any:
+        if not url.endswith("&page=1"):
+            return []  # one page is all the fake has
         self.calls.append((url, headers))
         index = min(len(self.calls) - 1, len(self.answers) - 1)
         return self.answers[index]
 
 
-def answer(*statuses: dict[str, str]) -> dict[str, Any]:
-    return {"statuses": list(statuses)}
+def answer(*statuses: dict[str, str]) -> list[dict[str, str]]:
+    return list(statuses)
 
 
 def run_wait(cd: Any, timeline: Timeline, event: str = "push", limit: int = 60) -> list[str]:
@@ -363,21 +365,30 @@ def test_ci_state_ignores_other_contexts(cd: Any, context: str | None) -> None:
 # ------------------------------------------------------------ read_statuses
 
 
-def test_read_statuses_asks_for_the_commit_and_returns_the_dicts(cd: Any) -> None:
+def test_read_statuses_asks_for_every_page_of_the_commit(cd: Any) -> None:
     calls: list[tuple[str, dict[str, str]]] = []
 
     def request(url: str, headers: dict[str, str]) -> Any:
         calls.append((url, headers))
-        return {"statuses": [{"context": "a"}, "junk", 3, None, {"context": "b"}]}
+        return [{"context": "a"}, "junk", 3, None, {"context": "b"}] if url.endswith("page=1") else []
 
     headers = {"Accept": "application/json"}
     assert cd.read_statuses(API, AFTER, headers, request) == [{"context": "a"}, {"context": "b"}]
-    assert calls == [(f"{API}/commits/{AFTER}/status?limit=100", headers)]
+    base = f"{API}/commits/{AFTER}/statuses?limit=50&page="
+    assert calls == [(f"{base}1", headers), (f"{base}2", headers)]
 
 
-@pytest.mark.parametrize("reply", [None, [], "text", 5, {}, {"other": 1}, {"statuses": None}])
-def test_read_statuses_non_dict_or_empty_answers_give_nothing(cd: Any, reply: Any) -> None:
-    assert cd.read_statuses(API, AFTER, {}, lambda url, headers: reply) == []
+@pytest.mark.parametrize("reply", ["text", 5, {}, {"statuses": []}])
+def test_read_statuses_refuses_an_answer_that_is_no_list(cd: Any, reply: Any) -> None:
+    with pytest.raises(cd.WorkflowError) as caught:
+        cd.read_statuses(API, AFTER, {}, lambda url, headers: reply)
+    assert caught.value.category == "api"
+
+
+def test_wait_for_ci_passes_over_the_skips_of_a_tag_push(cd: Any) -> None:
+    skips = [{**status(job, "skipped"), "id": 70, "target_url": ""} for job in CI_JOB_NAMES]
+    green = [{**item, "id": 30, "target_url": "/run"} for item in all_green()]
+    assert run_wait(cd, Timeline([answer(*skips, *green)])) == []
 
 
 # -------------------------------------------------------------- wait_for_ci
@@ -444,7 +455,7 @@ def test_wait_for_ci_missing_on_a_push_waits_for_the_late_status(cd: Any) -> Non
 
 
 def test_wait_for_ci_manual_start_on_a_commit_without_statuses_reports_every_job(cd: Any) -> None:
-    timeline = Timeline([{"statuses": None}])
+    timeline = Timeline([None])
     assert run_wait(cd, timeline, event="workflow_dispatch") == list(cd.CI_JOBS)
     assert timeline.sleeps == []
 

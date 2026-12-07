@@ -1,4 +1,4 @@
-<!-- translation of Credentials.md, source sha256 d6deba41b7bf -->
+<!-- translation of Credentials.md, source sha256 85b2db53745c -->
 
 > Ini ialah terjemahan [`Credentials`](Credentials). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -84,7 +84,7 @@ Job `release` bagi aliran kerja scoped `CD` (ADR-0017, ADR-0019) mencipta tag ve
 - Panggilan yang dibuat (satu ujian membandingkan senarai ini dengan skrip):
   - `GET /repos/{owner}/{repo}` (cabang lalai)
   - `GET /repos/{owner}/{repo}/branches/{branch}` (hujung cabang lalai)
-  - `GET /repos/{owner}/{repo}/commits/{sha}/status` (status `CI / validate (push)`)
+  - `GET /repos/{owner}/{repo}/commits/{sha}/statuses` (status `CI / validate (push)`)
   - `GET /repos/{owner}/{repo}/tags`
   - `POST /repos/{owner}/{repo}/releases` (halaman keluaran; Gitea mencipta tag versi bersamanya)
   - `POST /repos/{owner}/{repo}/tags` (tag major `vN`)
