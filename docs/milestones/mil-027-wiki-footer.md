@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Criterion 4: the existing tests change only their expected pages and counts, because the footer is a new page (S01 decided in chat) | [ca57e3e] |
-| 2026-12-07 | Proposed | Jens Tirsvad Nielsen |  | Evidence of task 5: release 4.17.0 and the footer read back on the wiki of `repo-foundry` | [a783e3c] |
+| 2026-12-07 | Deprecated | Jens Tirsvad Nielsen | S01 | Criterion 4: the existing tests change only their expected pages and counts, because the footer is a new page (S01 decided in chat) | [ca57e3e] |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 5: release 4.17.0 and the footer read back on the wiki of `repo-foundry` and of this repository; Go in RC-168 | [a783e3c] |
 
 ---
 
@@ -130,6 +130,8 @@ Read on 2026-12-07, after release 4.17.0.
 | `repo-foundry`, the wiki | `Home` shows the footer below the page, centred, with both links and their targets |
 | `repo-foundry`, second publish | `CD` started by hand again (run 522): `Published 15 page(s) ... 0 created, 0 updated, 0 deleted` |
 | `git-workflows`, run by hand on the released commit | Run 1764 stopped in `wait-for-ci`: the tags `v4.17.0` and `v4` made Gitea post `skipped` statuses `CI / ... (push)` on the same commit, over the green ones. The publish needs a newer commit on `main` |
+| `git-workflows`, publish | `CD` started by hand on the next commit of `main` (run 1770): `Published 44 page(s) ... 1 created, 0 updated, 0 deleted`. The first attempt of the job did not start (Docker on the PC runner had no free network range) and was run again |
+| `git-workflows`, the wiki | `Home` shows the footer below the page, centred, with both links and their targets |
 
 ---
 
