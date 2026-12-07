@@ -74,6 +74,10 @@ GCOVR_EXCLUDES = (
     r"shared-scripts/.*",
 )
 
+# CMake compiles a probe in CMakeFiles/<version>/ when it detects the compiler; with --coverage the probe
+# leaves a .gcno whose source file is gone, and gcovr (gcc 13) stops on it. The folder holds no project code.
+GCOVR_SKIPPED_DIRECTORIES = r"(.*/)?CMakeFiles/[0-9][0-9.]*(/.*)?"
+
 SCRIPTS = Path(__file__).resolve().parent
 
 
@@ -260,6 +264,8 @@ def report_command(gcovr: Path, build: Path, report: Path) -> list[str]:
         ".",
         "--object-directory",
         str(build),
+        "--exclude-directories",
+        GCOVR_SKIPPED_DIRECTORIES,
         *excludes,
         "--cobertura",
         str(report),

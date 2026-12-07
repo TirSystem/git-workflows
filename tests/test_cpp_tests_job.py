@@ -5,6 +5,7 @@ repository on disk as `origin`. The run step gets a fake runner that answers for
 environment, CMake, CTest and gcovr, so nothing is installed or built and no host is contacted.
 """
 
+import re
 import shutil
 import subprocess
 from collections.abc import Mapping, Sequence
@@ -344,6 +345,18 @@ class TestRun:
         excluded = [command[i + 1] for i, a in enumerate(command) if a == "--exclude"]
         assert excluded == list(job.GCOVR_EXCLUDES)
         assert command[command.index("--root") + 1] == "."
+
+    def test_gcovr_skips_the_compiler_probe_of_cmake(self, cpp_repo: Path) -> None:
+        runner = FakeRunner()
+        assert job.main(["run"], runner) == 0
+        command, _ = runner.call("report")
+        pattern = command[command.index("--exclude-directories") + 1]
+        assert pattern == job.GCOVR_SKIPPED_DIRECTORIES
+        skipped = re.compile(pattern)
+        assert skipped.fullmatch("/tmp/cpp-tests/build/CMakeFiles/4.5.1/CompilerIdC")
+        assert skipped.fullmatch("CMakeFiles/4.5.1")
+        assert not skipped.fullmatch("/tmp/cpp-tests/build/CMakeFiles/calc.dir")
+        assert not skipped.fullmatch("/tmp/cpp-tests/build/src")
 
     @pytest.mark.parametrize(
         ("failing", "message"),
