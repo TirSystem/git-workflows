@@ -263,7 +263,7 @@ jobs:
     needs: csharp-tests
     # The only job that may write: a push to main only, after green tests, running no code of
     # the repository.
-    if: ${{ gitea.event_name == 'push' && gitea.ref == 'refs/heads/main' }}
+    if: ${{ always() && needs.csharp-tests.result == 'success' && gitea.event_name == 'push' && gitea.ref == 'refs/heads/main' }}
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -405,7 +405,7 @@ jobs:
     needs: python-tests
     # The only Python job that may write: a push to main only, after green tests, running no code
     # of the repository.
-    if: ${{ gitea.event_name == 'push' && gitea.ref == 'refs/heads/main' }}
+    if: ${{ always() && needs.python-tests.result == 'success' && gitea.event_name == 'push' && gitea.ref == 'refs/heads/main' }}
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -552,7 +552,7 @@ jobs:
     needs: rust-tests
     # The only Rust job that may write: a push to main only, after green tests, running no code
     # of the repository.
-    if: ${{ gitea.event_name == 'push' && gitea.ref == 'refs/heads/main' }}
+    if: ${{ always() && needs.rust-tests.result == 'success' && gitea.event_name == 'push' && gitea.ref == 'refs/heads/main' }}
     permissions:
       contents: write
     runs-on: ubuntu-latest
