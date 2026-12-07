@@ -17,6 +17,7 @@ is fetched again, the files are applied on top and the push is retried a bounded
 COVERAGE_BRANCH in the environment names the branch (default coverage). No token is printed.
 """
 
+import html
 import importlib.util
 import os
 import re
@@ -50,6 +51,7 @@ REPORT_PACKAGES = re.compile(
 REPORT_PACKAGE = re.compile(
     rb"<package\b(" + _TAG_BODY + rb")(?:/>|>.*?</package>)", re.DOTALL
 )
+SOURCE_ELEMENT = re.compile(rb"<source>([^<]*)</source>")
 PACKAGE_NAME = re.compile(rb"""\sname=(?:"([^"]*)"|'([^']*)')""")
 
 DEFAULT_COVERAGE_BRANCH = "coverage"
@@ -186,6 +188,53 @@ class CoverageTarget:
         return tuple(branch_path(self.folder, name) for name in COVERAGE_FILES)
 
 
+# the fetched scripts and the framework submodule are never part of the checked code
+IGNORED_PREFIXES = ("framework/", "shared-scripts/")
+
+
+def first_line(path: Path) -> str:
+    """The first line of a file that is not blank, stripped."""
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        if line.strip():
+            return line.strip()
+    return ""
+
+
+def opt_out_reason(directory: Path, name: str) -> str | None:
+    """The reason in an opt-out file, or None when the repository has no such file."""
+    path = directory / name
+    if not path.is_file():
+        return None
+    return first_line(path) or "no reason given"
+
+
+def tracked_files(runner: Runner, directory: Path) -> list[str]:
+    """The tracked files of the repository, without the framework and the fetched scripts."""
+    result = runner(["git", "ls-files", "-z"], cwd=directory, capture=True)
+    if result.returncode != 0:
+        raise JobError(
+            f"git ls-files failed in '{directory.as_posix()}' (exit code {result.returncode})."
+        )
+    return [
+        name
+        for name in result.stdout.split("\0")
+        if name and not name.startswith(IGNORED_PREFIXES)
+    ]
+
+
+def root_files(files: Sequence[str]) -> set[str]:
+    return {name for name in files if "/" not in name}
+
+
+def write_output(name: str, value: str) -> None:
+    """Print a job output and append it to the file GITHUB_OUTPUT names, when it is set."""
+    print(f"{name}={value}")
+    target = os.environ.get("GITHUB_OUTPUT")
+    if target:
+        with open(target, "a", encoding="utf-8", newline="\n") as output:
+            output.write(f"{name}={value}\n")
+
+
 def branch_path(folder: str, name: str) -> str:
     return f"{folder}/{name}" if folder else name
 
@@ -217,6 +266,28 @@ def _sorted_packages(packages: re.Match[bytes]) -> bytes:
             packages.group(3),
         )
     )
+
+
+def _relative_source(text: str, directory: Path) -> str:
+    for root in dict.fromkeys((str(directory), str(directory.resolve()))):
+        if text == root:
+            return "."
+        for separator in dict.fromkeys((os.sep, "/")):
+            prefix = root.rstrip(separator) + separator
+            if text.startswith(prefix):
+                return "./" + text[len(prefix) :].replace("\\", "/")
+    return text
+
+
+def relative_sources(data: bytes, directory: Path) -> bytes:
+    """The report with each <source> inside the repository written relative to it (".")."""
+
+    def replace(match: re.Match[bytes]) -> bytes:
+        text = html.unescape(match.group(1).decode("utf-8"))
+        relative = html.escape(_relative_source(text, directory), quote=False)
+        return b"<source>" + relative.encode("utf-8") + b"</source>"
+
+    return SOURCE_ELEMENT.sub(replace, data)
 
 
 def normalized_report(data: bytes) -> bytes:
