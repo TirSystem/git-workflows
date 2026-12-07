@@ -20,6 +20,8 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.17.0] - 2026-12-07
+
 ### Added
 
 - Every wiki that the job `publish-wiki` publishes gets a default footer (MIL-027, ADR-0013): where `docs/wiki/` has no `_Footer.md`, `tools/publish_wiki.py` publishes the page `_Footer`, which Gitea shows below every page and which links the SQA and QC Framework. A repository's own `docs/wiki/_Footer.md` wins. A footer written by hand in a wiki is replaced at the next publish. The page counts of the log include the footer. The README, `guides/onboarding.md`, `guides/adoption-rules.md` and the wiki pages in three languages say so.
