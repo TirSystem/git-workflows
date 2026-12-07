@@ -36,7 +36,6 @@ no token is printed.
 """
 
 import configparser
-import hashlib
 import importlib.util
 import os
 import re
@@ -84,7 +83,6 @@ UV_PLATFORM = "uv-x86_64-unknown-linux-gnu"
 UV_ARCHIVE = f"{UV_PLATFORM}.tar.gz"
 UV_URL = f"https://github.com/astral-sh/uv/releases/download/{UV_VERSION}/{UV_ARCHIVE}"
 SHA256_SUFFIX = ".sha256"
-SHA256_HEX = re.compile(r"^[0-9a-f]{64}$")
 # installed only when the project did not install them itself
 PYTEST_VERSION = "9.2.0"
 COVERAGE_VERSION = "7.18.0"
@@ -410,21 +408,12 @@ def install_plan(
     return steps
 
 
-def _require(result: CommandResult, what: str) -> None:
-    if result.returncode != 0:
-        raise JobError(f"{what} failed (exit code {result.returncode}).")
+_require = shared.require
+file_sha256 = shared.file_sha256
 
 
 def published_sha256(path: Path) -> str:
-    words = path.read_text(encoding="utf-8", errors="replace").split()
-    digest = words[0].lower() if words else ""
-    if not SHA256_HEX.match(digest):
-        raise JobError(f"the checksum file of uv {UV_VERSION} holds no SHA-256.")
-    return digest
-
-
-def file_sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return shared.published_sha256(path, f"uv {UV_VERSION}")
 
 
 def install_uv(runner: Runner, work: Path) -> Path:

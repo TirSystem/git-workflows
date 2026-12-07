@@ -17,6 +17,7 @@ is fetched again, the files are applied on top and the push is retried a bounded
 COVERAGE_BRANCH in the environment names the branch (default coverage). No token is printed.
 """
 
+import hashlib
 import html
 import importlib.util
 import os
@@ -233,6 +234,28 @@ def write_output(name: str, value: str) -> None:
     if target:
         with open(target, "a", encoding="utf-8", newline="\n") as output:
             output.write(f"{name}={value}\n")
+
+
+SHA256_HEX = re.compile(r"^[0-9a-f]{64}$")
+
+
+def require(result: CommandResult, what: str) -> None:
+    """Raise a JobError that names the step when a command did not succeed."""
+    if result.returncode != 0:
+        raise JobError(f"{what} failed (exit code {result.returncode}).")
+
+
+def published_sha256(path: Path, subject: str) -> str:
+    """The SHA-256 a release publishes in a checksum file (the first word of the file)."""
+    words = path.read_text(encoding="utf-8", errors="replace").split()
+    digest = words[0].lower() if words else ""
+    if not SHA256_HEX.match(digest):
+        raise JobError(f"the checksum file of {subject} holds no SHA-256.")
+    return digest
+
+
+def file_sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def branch_path(folder: str, name: str) -> str:
