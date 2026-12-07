@@ -44,11 +44,16 @@ class TestParseGiteaToken:
 
 
 class TestReadPages:
-    def test_reads_markdown_files_by_stem_and_ignores_other_files(self, publish_wiki, tmp_path):
+    def test_reads_markdown_files_by_stem_and_ignores_other_files(
+        self, publish_wiki, tmp_path
+    ):
         (tmp_path / "Home.md").write_bytes(b"home")
         (tmp_path / "Home.da.md").write_bytes(b"hjem")
         (tmp_path / "Notes.txt").write_bytes(b"ignored")
-        assert publish_wiki.read_pages(tmp_path) == {"Home": b"home", "Home.da": b"hjem"}
+        assert publish_wiki.read_pages(tmp_path) == {
+            "Home": b"home",
+            "Home.da": b"hjem",
+        }
 
     def test_rejects_a_directory_without_pages_so_the_wiki_is_never_wiped(
         self, publish_wiki, tmp_path
@@ -59,7 +64,12 @@ class TestReadPages:
 
 class TestPageTitle:
     @pytest.mark.parametrize(
-        ("key", "title"), [("Home", "Home"), ("Home-da", "Home da"), ("Getting-Started-ms", "Getting Started ms")]
+        ("key", "title"),
+        [
+            ("Home", "Home"),
+            ("Home-da", "Home da"),
+            ("Getting-Started-ms", "Getting Started ms"),
+        ],
     )
     def test_a_hyphen_is_sent_as_a_space(self, publish_wiki, key, title):
         # Gitea keeps a hyphen in a title literal (Home-da.-.md, address Home%2Dda).
@@ -69,22 +79,40 @@ class TestPageTitle:
 class TestPageKey:
     @pytest.mark.parametrize(
         ("name", "key"),
-        [("Home", "Home"), ("Home da", "Home-da"), ("Home-da", "Home-da"), ("Home.da", "Home.da"),
-         ("AI Prompt Template ms", "AI-Prompt-Template-ms"), ("_Sidebar", "_Sidebar")],
+        [
+            ("Home", "Home"),
+            ("Home da", "Home-da"),
+            ("Home-da", "Home-da"),
+            ("Home.da", "Home.da"),
+            ("AI Prompt Template ms", "AI-Prompt-Template-ms"),
+            ("_Sidebar", "_Sidebar"),
+        ],
     )
     def test_a_space_and_a_hyphen_are_the_same_page(self, publish_wiki, name, key):
         assert publish_wiki.page_key(name) == key
 
-    def test_file_names_with_spaces_and_hyphens_are_keyed_the_same(self, publish_wiki, tmp_path):
+    def test_file_names_with_spaces_and_hyphens_are_keyed_the_same(
+        self, publish_wiki, tmp_path
+    ):
         (tmp_path / "Home da.md").write_bytes(b"hjem")
         (tmp_path / "_Sidebar.md").write_bytes(b"menu")
-        assert publish_wiki.read_pages(tmp_path) == {"Home-da": b"hjem", "_Sidebar": b"menu"}
+        assert publish_wiki.read_pages(tmp_path) == {
+            "Home-da": b"hjem",
+            "_Sidebar": b"menu",
+        }
 
     def test_two_files_for_one_page_are_refused(self, publish_wiki, tmp_path):
         (tmp_path / "Home da.md").write_bytes(b"one")
         (tmp_path / "Home-da.md").write_bytes(b"two")
-        with pytest.raises(publish_wiki.WorkflowError, match="name the wiki page Home-da"):
+        with pytest.raises(
+            publish_wiki.WorkflowError, match="name the wiki page Home-da"
+        ):
             publish_wiki.read_pages(tmp_path)
+
+
+def footer(publish_wiki) -> str:
+    """The default footer as Gitea holds it."""
+    return base64.b64encode(publish_wiki.DEFAULT_FOOTER).decode("ascii")
 
 
 class FakeGitea:
@@ -104,7 +132,9 @@ class FakeGitea:
         if url.startswith(f"{WIKI_URL}/pages"):
             if not self.wiki_initialised:
                 raise self.error("configuration", "404")
-            return [{"title": key.replace("-", " "), "sub_url": key} for key in self.wiki]
+            return [
+                {"title": key.replace("-", " "), "sub_url": key} for key in self.wiki
+            ]
         if method == "POST" and url == f"{WIKI_URL}/new":
             self.wiki[body["title"].replace(" ", "-")] = body["content_base64"]
             return None
@@ -150,17 +180,25 @@ class TestPublish:
     ):
         gitea = FakeGitea(
             publish_wiki,
-            wiki={"Home": b64("home v1"), "Credentials": b64("credentials"), "Old": b64("x")},
+            wiki={
+                "Home": b64("home v1"),
+                "Credentials": b64("credentials"),
+                "Old": b64("x"),
+            },
         )
 
         assert run_main(publish_wiki, gitea) == 0
 
-        assert gitea.wiki == {"Home": b64("home v2"), "Credentials": b64("credentials")}
+        assert gitea.wiki == {
+            "Home": b64("home v2"),
+            "Credentials": b64("credentials"),
+            "_Footer": footer(publish_wiki),
+        }
         methods = [(call[0], call[1].rsplit("/", 1)[-1]) for call in gitea.calls]
         assert ("PATCH", "Home") in methods
         assert ("DELETE", "Old") in methods
         assert ("PATCH", "Credentials") not in methods
-        assert "0 created, 1 updated, 1 deleted" in capsys.readouterr().out
+        assert "1 created, 1 updated, 1 deleted" in capsys.readouterr().out
 
     def test_without_prune_pages_outside_the_source_are_kept(
         self, publish_wiki, environment, capsys, monkeypatch
@@ -177,7 +215,7 @@ class TestPublish:
         assert "Credentials" in gitea.wiki
         assert not [call for call in gitea.calls if call[0] == "DELETE"]
         out = capsys.readouterr().out
-        assert "1 created, 1 updated, 0 deleted" in out
+        assert "2 created, 1 updated, 0 deleted" in out
         assert "1 page(s) are in the wiki but not in" in out
         assert "prune" in out
 
@@ -188,24 +226,35 @@ class TestPublish:
 
         assert run_main(publish_wiki, gitea) == 0
 
-        assert set(gitea.wiki) == {"Home", "Credentials"}
-        assert [call[0] for call in gitea.calls].count("POST") == 2
+        assert set(gitea.wiki) == {"Home", "Credentials", "_Footer"}
+        assert [call[0] for call in gitea.calls].count("POST") == 3
 
-    def test_does_nothing_when_the_wiki_is_already_current(self, publish_wiki, environment):
+    def test_does_nothing_when_the_wiki_is_already_current(
+        self, publish_wiki, environment
+    ):
         gitea = FakeGitea(
-            publish_wiki, wiki={"Home": b64("home v2"), "Credentials": b64("credentials")}
+            publish_wiki,
+            wiki={
+                "Home": b64("home v2"),
+                "Credentials": b64("credentials"),
+                "_Footer": footer(publish_wiki),
+            },
         )
 
         assert run_main(publish_wiki, gitea) == 0
 
         assert gitea.writes == []
 
-    def test_sends_the_token_and_never_prints_it(self, publish_wiki, environment, capsys):
+    def test_sends_the_token_and_never_prints_it(
+        self, publish_wiki, environment, capsys
+    ):
         gitea = FakeGitea(publish_wiki)
 
         assert run_main(publish_wiki, gitea) == 0
 
-        assert {call[3]["Authorization"] for call in gitea.calls} == {"token wiki-token"}
+        assert {call[3]["Authorization"] for call in gitea.calls} == {
+            "token wiki-token"
+        }
         output = capsys.readouterr()
         assert "wiki-token" not in output.out + output.err
 
@@ -244,13 +293,21 @@ class TestPageIdentity:
         (environment / "Credentials.md").unlink()
         monkeypatch.setenv("WIKI_PRUNE", "false")
         (environment / "Home da.md").write_text("hjem v2", encoding="utf-8")
-        gitea = FakeGitea(publish_wiki, wiki={"Home-da": b64("hjem v1")})
+        gitea = FakeGitea(
+            publish_wiki,
+            wiki={"Home-da": b64("hjem v1"), "_Footer": footer(publish_wiki)},
+        )
 
         assert run_main(publish_wiki, gitea) == 0
 
-        assert gitea.wiki == {"Home-da": b64("hjem v2")}
+        assert gitea.wiki == {
+            "Home-da": b64("hjem v2"),
+            "_Footer": footer(publish_wiki),
+        }
         assert [call[0] for call in gitea.calls].count("POST") == 0
-        assert ("PATCH", f"{WIKI_URL}/page/Home-da") in [(c[0], c[1]) for c in gitea.calls]
+        assert ("PATCH", f"{WIKI_URL}/page/Home-da") in [
+            (c[0], c[1]) for c in gitea.calls
+        ]
 
     def test_identical_pages_with_spaces_are_a_no_op(self, publish_wiki, environment):
         (environment / "Home.md").unlink()
@@ -258,7 +315,12 @@ class TestPageIdentity:
         (environment / "Home da.md").write_text("hjem", encoding="utf-8")
         (environment / "_Sidebar.md").write_text("menu", encoding="utf-8")
         gitea = FakeGitea(
-            publish_wiki, wiki={"Home-da": b64("hjem"), "_Sidebar": b64("menu")}
+            publish_wiki,
+            wiki={
+                "Home-da": b64("hjem"),
+                "_Sidebar": b64("menu"),
+                "_Footer": footer(publish_wiki),
+            },
         )
 
         assert run_main(publish_wiki, gitea) == 0
@@ -277,7 +339,10 @@ class TestPageIdentity:
 
         assert run_main(publish_wiki, gitea) == 0
 
-        assert gitea.wiki == {"Install-ms": b64("pasang")}
+        assert gitea.wiki == {
+            "Install-ms": b64("pasang"),
+            "_Footer": footer(publish_wiki),
+        }
 
     def test_the_address_wins_over_the_title_and_is_decoded(self, publish_wiki):
         def listing(url, headers=None, **kwargs):
@@ -290,6 +355,59 @@ class TestPageIdentity:
         keys = publish_wiki.list_wiki_titles(WIKI_URL, {}, listing)
 
         assert keys == {"Real-Address", "Only-title", "Café"}
+
+
+class TestDefaultFooter:
+    """MIL-027: a folder without _Footer.md gets the default footer; its own file wins."""
+
+    def test_the_text_is_the_one_of_the_milestone(self, publish_wiki):
+        milestone = REPO_ROOT / "docs" / "milestones" / "mil-027-wiki-footer.md"
+        document = milestone.read_text(encoding="utf-8")
+        fence = "`" * 3
+        start = document.index(f"{fence}markdown") + len(f"{fence}markdown") + 1
+        expected = document[start : document.index(fence, start)]
+        assert publish_wiki.DEFAULT_FOOTER == expected.encode("utf-8")
+
+    def test_a_folder_without_a_footer_gets_the_default_one(
+        self, publish_wiki, environment, capsys
+    ):
+        gitea = FakeGitea(publish_wiki)
+
+        assert run_main(publish_wiki, gitea) == 0
+
+        assert gitea.wiki["_Footer"] == footer(publish_wiki)
+        posted = [call[2]["title"] for call in gitea.calls if call[0] == "POST"]
+        assert "_Footer" in posted
+        assert "Published 3 page(s)" in capsys.readouterr().out
+
+    def test_a_footer_of_the_folder_is_published_instead(
+        self, publish_wiki, environment
+    ):
+        (environment / "_Footer.md").write_text("our footer", encoding="utf-8")
+        gitea = FakeGitea(publish_wiki, wiki={"_Footer": b64("older footer")})
+
+        assert run_main(publish_wiki, gitea) == 0
+
+        assert gitea.wiki["_Footer"] == b64("our footer")
+
+    def test_a_second_publish_changes_nothing(self, publish_wiki, environment, capsys):
+        gitea = FakeGitea(publish_wiki)
+        assert run_main(publish_wiki, gitea) == 0
+        first_writes = len(gitea.writes)
+        capsys.readouterr()
+
+        assert run_main(publish_wiki, gitea) == 0
+
+        assert len(gitea.writes) == first_writes
+        assert "0 created, 0 updated, 0 deleted" in capsys.readouterr().out
+
+    def test_pruning_never_deletes_the_default_footer(self, publish_wiki, environment):
+        gitea = FakeGitea(publish_wiki, wiki={"_Footer": footer(publish_wiki)})
+
+        assert run_main(publish_wiki, gitea) == 0
+
+        assert "_Footer" in gitea.wiki
+        assert not [call for call in gitea.calls if call[0] == "DELETE"]
 
 
 class TestDescribeToken:
@@ -366,7 +484,9 @@ class TestRequestJson:
             (500, "Server Error", "api"),
         ],
     )
-    def test_categorizes_http_errors(self, publish_wiki, monkeypatch, code, reason, category):
+    def test_categorizes_http_errors(
+        self, publish_wiki, monkeypatch, code, reason, category
+    ):
         self.raise_http_error(publish_wiki, monkeypatch, code, reason)
 
         with pytest.raises(publish_wiki.WorkflowError) as caught:
@@ -376,7 +496,9 @@ class TestRequestJson:
         assert f"HTTP {code}" in str(caught.value)
         assert "secret detail" not in str(caught.value)
 
-    def test_reports_unreachable_service_as_api_failure(self, publish_wiki, monkeypatch):
+    def test_reports_unreachable_service_as_api_failure(
+        self, publish_wiki, monkeypatch
+    ):
         def fake_urlopen(request, timeout):
             raise urllib.error.URLError("no route")
 
@@ -415,7 +537,7 @@ class TestExplicitPrune:
 
         assert run_main(publish_wiki, gitea) == 0
 
-        assert set(gitea.wiki) == {"Old", "Home", "Credentials"}
+        assert set(gitea.wiki) == {"Old", "Home", "Credentials", "_Footer"}
         assert "set the prune input to true" in capsys.readouterr().out
 
     def test_prune_true_deletes_pages_outside_the_folder(
@@ -426,7 +548,7 @@ class TestExplicitPrune:
 
         assert run_main(publish_wiki, gitea) == 0
 
-        assert set(gitea.wiki) == {"Home", "Credentials"}
+        assert set(gitea.wiki) == {"Home", "Credentials", "_Footer"}
 
     def test_a_missing_folder_is_a_configuration_error_before_any_request(
         self, publish_wiki, explicit, monkeypatch, tmp_path
@@ -513,7 +635,9 @@ class TestScopedWorkflow:
         assert fetch["repository"] == "TirSystem/git-workflows"
         assert fetch["ref"] == "v4"
 
-    def test_the_folder_check_decides_whether_the_fetch_and_publish_steps_run(self, steps):
+    def test_the_folder_check_decides_whether_the_fetch_and_publish_steps_run(
+        self, steps
+    ):
         assert steps["source"]["name"] == "Look for the wiki folder"
         assert "-d docs/wiki" in steps["source"]["run"]
         condition = "steps.source.outputs.found == 'true'"
@@ -524,7 +648,9 @@ class TestScopedWorkflow:
 def test_this_repository_publishes_docs_wiki_through_the_cd_workflow():
     """The wiki of this repository equals docs/wiki/ (ADR-0009): the folder is the opt-in."""
     assert "publish-wiki" in load_workflow(CD_WORKFLOW)["jobs"]
-    assert not (REPO_ROOT / ".gitea" / "scoped_workflows" / "publish-wiki-pages.yml").exists()
+    assert not (
+        REPO_ROOT / ".gitea" / "scoped_workflows" / "publish-wiki-pages.yml"
+    ).exists()
     assert not (REPO_ROOT / ".gitea" / "workflows" / "publish-own-wiki.yml").exists()
     assert not (REPO_ROOT / ".gitea" / "workflows" / "publish-wiki-pages.yml").exists()
     assert not (REPO_ROOT / "wiki").exists()

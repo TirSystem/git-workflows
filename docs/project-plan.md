@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-033 row: issues #508 to #514 (MIL-033 task 6); the job `csharp-supply-chain` is added to the scoped CI; Go in RC-154 | [13d9f15] |
-| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-030 row: the format check before the tests for C# and Python (ADR-0024, tasks 9 to 11, S01's request in chat on 2026-12-06); issues #520, #525 to #527; Go in RC-162 | pending |
+| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-030 row: the format check before the tests for C# and Python (ADR-0024, tasks 9 to 11, S01's request in chat on 2026-12-06); issues #520, #525 to #527; Go in RC-162 | [ca57e3e] |
+| 2026-12-07 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-027 row: issues #435 to #439 (MIL-027 task 4) | [ca57e3e] |
 
 ---
 
@@ -77,7 +77,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 | A repository without a changelog ends the release job green | [MIL-024] | 2026-11-27 to 2026-12-04 | 2026-12-04 | S05 | None (technical tasks) | The job `release` ends green with a message where there is no `CHANGELOG.md`, released as a patch | Not created yet (the sync runs after acceptance) |
 | The milestone sync creates no duplicates | [MIL-025] | 2026-11-30 to 2026-12-04 | 2026-12-04 | S05 | None (technical tasks) | The scoped sync clones framework v0.28.0 where there is no submodule, released as a patch | Not created yet (the sync runs after acceptance) |
 | The English comments check is a job of the scoped CI | [MIL-026] | 2026-12-02 to 2026-12-11 | 2026-12-11 | S05 | None (technical tasks) | A job `english-comments` in `ci.yml` after `secret-scan`, report-only, with a file to opt out, one script shared with the reusable workflow, released as two minor versions (the script, then the job) | Not created yet (the sync runs after acceptance) |
-| Every published wiki has the framework footer | [MIL-027] | 2026-12-04 to 2026-12-11 | 2026-12-11 | S05 | None (technical tasks) | The job `publish-wiki` publishes the framework footer as the page `_Footer` where a repository has none, ADR-0013 amended, released as the next minor | Not created yet (the sync runs after acceptance) |
+| Every published wiki has the framework footer | [MIL-027] | 2026-12-04 to 2026-12-11 | 2026-12-11 | S05 | None (technical tasks) | The job `publish-wiki` publishes the framework footer as the page `_Footer` where a repository has none, ADR-0013 amended, released as the next minor | #435 to #439 |
 | A C# repository is built and tested by the scoped CI | [MIL-028] | 2026-12-05 to 2026-12-18 | 2026-12-18 | S05 | None (technical tasks) | The jobs `csharp-tests` (read-only) and `csharp-coverage` in `ci.yml` after `secret-scan` that run only in a C# repository, fail on a failed build or test, and on a push to `main` keep the coverage on the branch `coverage`; ADR-0020; released as two minor versions (the script, then the jobs) | #446 to #452 |
 | A C# repository's formatting is checked by the scoped CI | [MIL-029] | 2026-12-05 to 2026-12-18 | 2026-12-18 | S05 | None (technical tasks) | The job `csharp-format` (read-only) in `ci.yml` after `secret-scan` that runs only in a C# repository and fails when `dotnet format --verify-no-changes` would change a file; the opt-out file `.csharp-format-off`; ADR-0021; released as two minor versions (the script in 4.6.0, then the job) | #467 to #473 |
 | A Python repository is tested by the scoped CI | [MIL-030] | 2026-12-06 to 2026-12-22 | 2026-12-22 | S05 | None (technical tasks) | The jobs `python-tests` (read-only) and `python-coverage` in `ci.yml` after `secret-scan` that run only in a Python project with tests, fail on a failed install or test, and on a push to `main` keep the coverage in the folder `python/` of the branch `coverage`; the publish shared by every language; ADR-0022; released as two minor versions (the script, then the jobs); the format check before the tests for C# and Python (ADR-0024, tasks 9 to 11) | #480 to #486, #520, #525 to #527 |
@@ -463,4 +463,4 @@ no tests, no release process.
 [Milestone MIL-006]: https://git.tirsystem.com/TirSystem/github-action/milestone/94
 [Milestone MIL-007]: https://git.tirsystem.com/TirSystem/github-action/milestone/95
 [Milestone MIL-008]: https://git.tirsystem.com/TirSystem/github-action/milestone/152
-[13d9f15]: https://git.tirsystem.com/TirSystem/git-workflows/commit/13d9f159feb5993029495b517872ebffabcbaf17
+[ca57e3e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ca57e3e3289c2e9eeb14e4a59722f36c7bfa4ce8

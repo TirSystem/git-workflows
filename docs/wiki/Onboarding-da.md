@@ -1,4 +1,4 @@
-<!-- translation of Onboarding.md, source sha256 d7dd1e12da64 -->
+<!-- translation of Onboarding.md, source sha256 b14b13b6d0f5 -->
 
 > Dette er en oversættelse af [`Onboarding`](Onboarding). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -44,7 +44,7 @@ Jobbet venter på `CI` for den commit, det kører på. En rød `CI`-status, elle
 
 ## Publicér en wiki (valgfrit)
 
-Jobbet `publish-wiki` i det scopede workflow `CD` kopierer Markdown-siderne i `docs/wiki/` til repositoryets wiki, når en ændring af `docs/wiki/` flettes til `main`. Instansen leverer det til alle repositories, så der er intet at kalde eller kopiere; et repository uden en `docs/wiki/`-mappe springes over. Sider, der er i wikien men ikke i mappen, beholdes. Wikien findes som minimum på engelsk og på produktejerens sprog.
+Jobbet `publish-wiki` i det scopede workflow `CD` kopierer Markdown-siderne i `docs/wiki/` til repositoryets wiki, når en ændring af `docs/wiki/` flettes til `main`. Instansen leverer det til alle repositories, så der er intet at kalde eller kopiere; et repository uden en `docs/wiki/`-mappe springes over. Sider, der er i wikien men ikke i mappen, beholdes. En mappe uden `_Footer.md` får en standardside `_Footer`, som Gitea viser under hver wikiside, og som linker til SQA and QC Framework. Vil du erstatte den, så tilføj din egen `docs/wiki/_Footer.md`; en sidefod skrevet i hånden i wikien erstattes ved næste publicering, så hold din egen i mappen. Wikien findes som minimum på engelsk og på produktejerens sprog.
 
 1. Aktivér wikien i repositoryets indstillinger.
 2. Tilføj Markdown-sider til `docs/wiki/`. Filnavnet er sidens navn: `Home.md` er forsiden. En bindestreg i navnet er et mellemrum i sidens navn: `Home-da.md` er siden "Home da", og et link til den er `[Dansk](Home-da)`.

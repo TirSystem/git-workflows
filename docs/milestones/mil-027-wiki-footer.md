@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-04 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: the framework footer on every wiki that the job `publish-wiki` of `cd.yml` publishes (S01, 2026-12-04); Go in RC-132 | [ccbb0d4] |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 1: Gitea shows `_Footer` below every page with its centring and links; Go in RC-167 | [bc9d5a4] |
+| 2026-12-07 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 1: Gitea shows `_Footer` below every page with its centring and links; Go in RC-167 | [bc9d5a4] |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Criterion 4: the existing tests change only their expected pages and counts, because the footer is a new page (S01 decided in chat) | [ca57e3e] |
 
 ---
 
@@ -64,7 +64,7 @@ repository, a change to `build_wiki.py` or to the pages of `docs/wiki/`, and a c
 | 1 | Gitea shows the page `_Footer` below every page of a wiki, and its HTML (`<p align="center">`, `<sub>`, the two links) is kept by the instance's sanitiser | Found out on the wiki of the scratch repository with a page written by hand and removed again; the rendered page is described here, dated | Assumed, or the footer is shown without its centring or its links |
 | 2 | A repository without `_Footer.md` gets the page `_Footer` with the text of the Purpose, byte for byte; a repository with its own `_Footer.md` keeps it | Offline tests for both cases | The text differs, or a repository's own footer is overwritten |
 | 3 | A publish where the wiki already has the default footer changes nothing; the page counts in the log include the footer | An offline test of a second run, and the log of a run read back | A second run updates `_Footer`, or the counts are wrong |
-| 4 | Every other behaviour of `tools/publish_wiki.py` is unchanged: no secret is printed, an empty folder still publishes nothing and deletes nothing, `WIKI_PRUNE` still decides about other pages | The existing offline tests pass unchanged | An old test had to change |
+| 4 | Every other behaviour of `tools/publish_wiki.py` is unchanged: no secret is printed, an empty folder still publishes nothing and deletes nothing, `WIKI_PRUNE` still decides about other pages | The existing offline tests pass; the only changes to them are the page `_Footer` in their expected pages and page counts | An old test changed in anything else |
 | 5 | The README, `guides/adoption-rules.md`, the wiki pages in three languages and the changelog describe the footer and how a repository replaces it | `python tools/build_wiki.py --check` is clean and `CI` is green | A document contradicts the behaviour, or a check fails |
 | 6 | The change is released by merging the changelog as a minor version, and the footer is shown on the wiki of this repository and of `TirSystem/repo-foundry` after their next publish (a push that changes `docs/wiki/`, or a run of `CD` started by hand, which runs every job) | The tag, the release page and the major tag `v4` are read back through the API, and both wikis show the footer | A release made by hand, `v4` not moved, or a wiki without the footer |
 
@@ -129,5 +129,5 @@ Read on 2026-12-07 on the wiki of the private scratch repository `TirSystem/ci-r
 [ADR-0013]: ../adr/adr-0013-wiki-publishing-scoped-workflow.md
 [ADR-0014]: ../adr/adr-0014-wiki-sidebar-and-language-page-names.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
-[ccbb0d4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ccbb0d443648df1f77ba2261f4e53b4a55f8fa2b
 [bc9d5a4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bc9d5a45de7af6d4d1869bb009ca02322b74266e
+[ca57e3e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ca57e3e3289c2e9eeb14e4a59722f36c7bfa4ce8
