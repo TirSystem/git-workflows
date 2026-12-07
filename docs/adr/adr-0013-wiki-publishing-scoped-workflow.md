@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-23 | Proposed | Jens Tirsvad Nielsen | S01 | Pointer row (RC-117 action): ADR-0019 replaces the file layout of this decision: the workflow file `publish-wiki-pages.yml` is replaced by the job `publish-wiki` of the scoped `cd.yml`; the folder `docs/wiki/` as the opt-in, the script and the token stand | [43cc2f5] |
-| 2026-12-07 | Proposed | Jens Tirsvad Nielsen | S01 | Amendment (MIL-027 task 2): the job publishes a default page `_Footer` where `docs/wiki/` has none; a repository's own `_Footer.md` wins | [bc9d5a4] |
+| 2026-11-23 | Deprecated | Jens Tirsvad Nielsen | S01 | Pointer row (RC-117 action): ADR-0019 replaces the file layout of this decision: the workflow file `publish-wiki-pages.yml` is replaced by the job `publish-wiki` of the scoped `cd.yml`; the folder `docs/wiki/` as the opt-in, the script and the token stand | [43cc2f5] |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment (MIL-027 task 2): the job publishes a default page `_Footer` where `docs/wiki/` has none; a repository's own `_Footer.md` wins; accepted by S01 in chat on 2026-12-07; Go in RC-167 | [bc9d5a4] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
