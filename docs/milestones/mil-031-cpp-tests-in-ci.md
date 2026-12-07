@@ -4,12 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | MIL-031 |
-| CrossReference | [BC-001], [US-001], [MIL-021], [MIL-028], [MIL-030], [ADR-0010], [ADR-0019], [ADR-0020] |
+| CrossReference | [BC-001], [US-001], [MIL-021], [MIL-028], [MIL-030], [ADR-0010], [ADR-0019], [ADR-0020], [ADR-0025] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: a C and C++ test job with coverage in the scoped CI, run only in a CMake project, in the way of MIL-028 (S01 asked in chat on 2026-12-05); decisions 1 to 5 as recommended, accepted by S01 in chat on 2026-12-06; Go in RC-143 | [1d8ea41] |
+| 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: a C and C++ test job with coverage in the scoped CI, run only in a CMake project, in the way of MIL-028 (S01 asked in chat on 2026-12-05); decisions 1 to 5 as recommended, accepted by S01 in chat on 2026-12-06; Go in RC-143 | [1d8ea41] |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 1: 145 repositories scanned, no CMake project, so none turns red; ADR-0025 records decisions 1 to 5; Go in RC-163 | [e08dbf5] |
 
 ---
 
@@ -110,6 +111,22 @@ deadline, and the date is inside the plan window, whose last decision is 2026-12
 | 5 | Add the jobs and describe them | The jobs `cpp-tests` and `cpp-coverage` in `ci.yml` after `secret-scan`; the README, `guides/adoption-rules.md`, the wiki pages in three languages, the project plan row and the changelog entry (criteria 6 and 7). | No | |
 | 6 | Release the jobs and read them back | Merging the changelog entry releases the second version; read the tag, the release page and the major tag back, then the jobs in one CMake repository (a scratch one if task 1 finds none) and in one that is not, and the branch `coverage` after two pushes (criteria 5 and 8). | No | |
 
+
+## Evidence of task 1
+
+Read on 2026-12-07 with the API of the instance (the root of the default branch of each repository)
+and a run in the runner image `docker.gitea.com/runner-images:ubuntu-latest` (Ubuntu 26.04).
+
+| Fact | What the read showed |
+| --- | --- |
+| Repositories scanned | 145 |
+| With `CMakeLists.txt` or `meson.build` in the root | None |
+| With a `Makefile` in the root | `Tirsvad/prime-numbers-c` (active, left out by decision 1) and `TirSystem/repo-foundry-c` (archived) |
+| Repositories the job would turn red | None; no repository is opted out before the release |
+| Tools of the image | `gcc` and `g++` 15.2.0, `make`, `gcov`, `python3` 3.14 with `venv` and `pip`; no `cmake`, `ctest` or `gcovr` |
+| The decided command | In a venv, `pip install cmake==4.5.1 gcovr==8.9`; configure with `CFLAGS`, `CXXFLAGS` and `LDFLAGS` set to `--coverage`, build, `ctest --output-on-failure --no-tests=error`, `gcovr --root . --object-directory <build>` ran green on a two-file C project (1 of 2 lines, Cobertura written) |
+| Read-back of the jobs | Needs a scratch CMake repository (task 6) |
+
 ---
 
 [BC-001]: ../business-case.md
@@ -121,4 +138,6 @@ deadline, and the date is inside the plan window, whose last decision is 2026-12
 [ADR-0010]: ../adr/adr-0010-code-metrics-badges-contract.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
+[ADR-0025]: ../adr/adr-0025-cpp-tests-in-ci.md
 [1d8ea41]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1d8ea4158c0d547433d504f2c234084f97dfc9b9
+[e08dbf5]: https://git.tirsystem.com/TirSystem/git-workflows/commit/e08dbf54a177d80cdfc68890558e4be95a8be06f
