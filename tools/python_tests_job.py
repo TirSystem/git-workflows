@@ -37,7 +37,6 @@ no token is printed.
 
 import configparser
 import hashlib
-import html
 import importlib.util
 import os
 import re
@@ -54,8 +53,6 @@ TAG = "[python-tests]"
 COMMANDS = ("detect", "run", "publish", "detect-format", "format")
 OPT_OUT_FILE = ".python-tests-off"
 FORMAT_OFF_FILE = ".python-format-off"
-# the fetched scripts and the framework submodule are never part of the checked code
-IGNORED_PREFIXES = ("framework/", "shared-scripts/")
 PYPROJECT = "pyproject.toml"
 SETUP_PY = "setup.py"
 SETUP_CFG = "setup.cfg"
@@ -114,7 +111,6 @@ NO_TESTS_COLLECTED = 5
 # a display is never there on the runner; matplotlib draws without one
 HEADLESS_BACKEND = "Agg"
 DISPLAY_VARIABLES = ("DISPLAY", "WAYLAND_DISPLAY")
-SOURCE_ELEMENT = re.compile(rb"<source>([^<]*)</source>")
 
 SCRIPTS = Path(__file__).resolve().parent
 
@@ -148,6 +144,7 @@ JobError = shared.JobError
 CommandResult = shared.CommandResult
 Runner = shared.Runner
 run_command = shared.run_command
+relative_sources = shared.relative_sources
 COVERAGE_FILES = shared.COVERAGE_FILES
 
 
@@ -184,37 +181,15 @@ def coverage_dir() -> Path:
     return Path(configured) if configured else temp_root() / OUTPUT_FOLDER
 
 
-def _first_line(path: Path) -> str:
-    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
-        if line.strip():
-            return line.strip()
-    return ""
+_first_line = shared.first_line
+tracked_files = shared.tracked_files
+root_files = shared.root_files
+write_output = shared.write_output
 
 
 def opt_out_reason(directory: Path, name: str = OPT_OUT_FILE) -> str | None:
     """The reason in an opt-out file, or None when the repository has no such file."""
-    path = directory / name
-    if not path.is_file():
-        return None
-    return _first_line(path) or "no reason given"
-
-
-def tracked_files(runner: Runner, directory: Path) -> list[str]:
-    """The tracked files of the repository, without the framework and the fetched scripts."""
-    result = runner(["git", "ls-files", "-z"], cwd=directory, capture=True)
-    if result.returncode != 0:
-        raise JobError(
-            f"git ls-files failed in '{directory.as_posix()}' (exit code {result.returncode})."
-        )
-    return [
-        name
-        for name in result.stdout.split("\0")
-        if name and not name.startswith(IGNORED_PREFIXES)
-    ]
-
-
-def root_files(files: Sequence[str]) -> set[str]:
-    return {name for name in files if "/" not in name}
+    return shared.opt_out_reason(directory, name)
 
 
 def requirements_of(files: Sequence[str]) -> list[str]:
@@ -257,14 +232,6 @@ def detect_python_format(runner: Runner, directory: Path) -> Detection:
             f"not format-checked: {FORMAT_OFF_FILE} says '{reason}'.",
         )
     return Detection(True)
-
-
-def write_output(name: str, value: str) -> None:
-    print(f"{name}={value}")
-    target = os.environ.get("GITHUB_OUTPUT")
-    if target:
-        with open(target, "a", encoding="utf-8", newline="\n") as output:
-            output.write(f"{name}={value}\n")
 
 
 def detect(runner: Runner, directory: Path) -> int:
@@ -612,28 +579,6 @@ def check_test_result(returncode: int) -> None:
             f"a test failed or pytest stopped (exit code {returncode}); the failing tests "
             "are named in pytest's short test summary above."
         )
-
-
-def _relative_source(text: str, directory: Path) -> str:
-    for root in dict.fromkeys((str(directory), str(directory.resolve()))):
-        if text == root:
-            return "."
-        for separator in dict.fromkeys((os.sep, "/")):
-            prefix = root.rstrip(separator) + separator
-            if text.startswith(prefix):
-                return "./" + text[len(prefix) :].replace("\\", "/")
-    return text
-
-
-def relative_sources(data: bytes, directory: Path) -> bytes:
-    """The report with each <source> inside the repository written relative to it (".")."""
-
-    def replace(match: re.Match[bytes]) -> bytes:
-        text = html.unescape(match.group(1).decode("utf-8"))
-        relative = html.escape(_relative_source(text, directory), quote=False)
-        return b"<source>" + relative.encode("utf-8") + b"</source>"
-
-    return SOURCE_ELEMENT.sub(replace, data)
 
 
 def run(runner: Runner, directory: Path) -> int:

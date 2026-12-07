@@ -20,6 +20,14 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+### Added
+
+- `tools/cpp_tests_job.py`, the script of the C and C++ test jobs (MIL-031 task 3, ADR-0025). It has three commands, `detect`, `run` and `publish`, and no workflow calls it yet; the jobs follow in the next release. `detect` writes the job output `cpp`, true when the root has a tracked `CMakeLists.txt` that calls `enable_testing()` or `include(CTest)` and no `.cpp-tests-off`; a `Makefile` or `meson.build` project is left out with a notice. `run` installs `cmake` 4.5.1 and `gcovr` 8.9 into a virtual environment with `pip`, configures a Debug build outside the repository with `--coverage`, builds, runs `ctest --output-on-failure` (red when no test is registered) and writes `coverage.xml`, `coverage.md` and `coverage.svg` with the line coverage and no minimum. `publish` commits the three files to the folder `cpp/` of the branch `coverage`. Credentials: none.
+
+### Changed
+
+- `tools/coverage_branch.py` now holds `relative_sources`, `tracked_files`, `root_files`, `opt_out_reason`, `first_line` and `write_output`, moved out of `tools/python_tests_job.py`, which keeps the same names; the behaviour of the Python and C# jobs is unchanged.
+
 ## [4.12.1] - 2026-12-07
 
 ### Fixed
