@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: a Rust test job with coverage in the scoped CI, run only in a Cargo project, in the way of MIL-028 (S01 asked in chat on 2026-12-05); decisions 1 to 5 as recommended, accepted by S01 in chat on 2026-12-06; Go in RC-143 | [1d8ea41] |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Plan extended as S01 asked in chat on 2026-12-06: a format job `rust-format` before the tests, the chain `secret-scan`, `rust-format`, `rust-tests`, `rust-coverage`; evidence of task 1: 145 repositories scanned, no Cargo project; ADR-0026 records the decisions; Go in RC-165 | pending |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Plan extended as S01 asked in chat on 2026-12-06: a format job `rust-format` before the tests, the chain `secret-scan`, `rust-format`, `rust-tests`, `rust-coverage`; evidence of task 1: 145 repositories scanned, no Cargo project; ADR-0026 records the decisions; Go in RC-165 | [02ab431] |
 
 ---
 
@@ -143,3 +143,4 @@ and runs in the runner image `docker.gitea.com/runner-images:ubuntu-latest` (Ubu
 [ADR-0024]: ../adr/adr-0024-python-format-in-ci.md
 [ADR-0026]: ../adr/adr-0026-rust-tests-in-ci.md
 [1d8ea41]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1d8ea4158c0d547433d504f2c234084f97dfc9b9
+[02ab431]: https://git.tirsystem.com/TirSystem/git-workflows/commit/02ab43137e3b82d212c38a6f92661096018d3207

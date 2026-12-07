@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: decisions 1 to 5 as recommended in [MIL-032] and accepted by S01 in chat on 2026-12-06; the format job added as S01 asked in chat on 2026-12-06 (the same chain as Python); the details made exact by task 1; Go in RC-165 | pending |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: decisions 1 to 5 as recommended in [MIL-032] and accepted by S01 in chat on 2026-12-06; the format job added as S01 asked in chat on 2026-12-06 (the same chain as Python); the details made exact by task 1; Go in RC-165 | [02ab431] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -147,3 +147,4 @@ Threat Model yet, so no control or entry is named.
 [ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0010]: ./adr-0010-code-metrics-badges-contract.md
 [BC-001]: ../business-case.md
+[02ab431]: https://git.tirsystem.com/TirSystem/git-workflows/commit/02ab43137e3b82d212c38a6f92661096018d3207
