@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-030 row: the format check before the tests for C# and Python (ADR-0024, tasks 9 to 11, S01's request in chat on 2026-12-06); issues #520, #525 to #527; Go in RC-162 | pending |
-| 2026-12-07 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-027 row: issues #435 to #439 (MIL-027 task 4) | pending |
+| 2026-12-06 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-030 row: the format check before the tests for C# and Python (ADR-0024, tasks 9 to 11, S01's request in chat on 2026-12-06); issues #520, #525 to #527; Go in RC-162 | [ca57e3e] |
+| 2026-12-07 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-027 row: issues #435 to #439 (MIL-027 task 4) | [ca57e3e] |
 
 ---
 
@@ -463,3 +463,4 @@ no tests, no release process.
 [Milestone MIL-006]: https://git.tirsystem.com/TirSystem/github-action/milestone/94
 [Milestone MIL-007]: https://git.tirsystem.com/TirSystem/github-action/milestone/95
 [Milestone MIL-008]: https://git.tirsystem.com/TirSystem/github-action/milestone/152
+[ca57e3e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ca57e3e3289c2e9eeb14e4a59722f36c7bfa4ce8

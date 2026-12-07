@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-07 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 1: Gitea shows `_Footer` below every page with its centring and links; Go in RC-167 | [bc9d5a4] |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Criterion 4: the existing tests change only their expected pages and counts, because the footer is a new page (S01 decided in chat) | pending |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Criterion 4: the existing tests change only their expected pages and counts, because the footer is a new page (S01 decided in chat) | [ca57e3e] |
 
 ---
 
@@ -130,3 +130,4 @@ Read on 2026-12-07 on the wiki of the private scratch repository `TirSystem/ci-r
 [ADR-0014]: ../adr/adr-0014-wiki-sidebar-and-language-page-names.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [bc9d5a4]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bc9d5a45de7af6d4d1869bb009ca02322b74266e
+[ca57e3e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ca57e3e3289c2e9eeb14e4a59722f36c7bfa4ce8
