@@ -4,12 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | MIL-032 |
-| CrossReference | [BC-001], [US-001], [MIL-021], [MIL-028], [MIL-030], [ADR-0010], [ADR-0019], [ADR-0020] |
+| CrossReference | [BC-001], [US-001], [MIL-021], [MIL-028], [MIL-030], [ADR-0010], [ADR-0019], [ADR-0020], [ADR-0026] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: a Rust test job with coverage in the scoped CI, run only in a Cargo project, in the way of MIL-028 (S01 asked in chat on 2026-12-05); decisions 1 to 5 as recommended, accepted by S01 in chat on 2026-12-06; Go in RC-143 | [1d8ea41] |
+| 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: a Rust test job with coverage in the scoped CI, run only in a Cargo project, in the way of MIL-028 (S01 asked in chat on 2026-12-05); decisions 1 to 5 as recommended, accepted by S01 in chat on 2026-12-06; Go in RC-143 | [1d8ea41] |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Plan extended as S01 asked in chat on 2026-12-06: a format job `rust-format` before the tests, the chain `secret-scan`, `rust-format`, `rust-tests`, `rust-coverage`; evidence of task 1: 145 repositories scanned, no Cargo project; ADR-0026 records the decisions; Go in RC-165 | [02ab431] |
 
 ---
 
@@ -21,7 +22,7 @@ Rust, as [MIL-028] made for C#).
 
 No workflow of this repository builds, lints or tests Rust today. A scan of all 138 repositories of the instance on 2026-12-06 found no repository with `Cargo.toml` in the root. The job is therefore planned to be ready for the first Rust project, and its read-back needs a scratch repository; task 1 checks it again.
 
-Five questions are S01's to decide. The author's recommendations:
+Five questions are S01's to decide (a sixth, the format check, S01 asked for in chat). The author's recommendations:
 
 1. **What counts as a Rust project.** Recommendation: the root has `Cargo.toml` (a package or a
    workspace), and no file `.rust-tests-off`.
@@ -32,12 +33,16 @@ Five questions are S01's to decide. The author's recommendations:
 3. **Where the result is kept.** Recommendation: the branch `coverage`, folder `rust/`, through the
    module [MIL-030] shares.
 4. **What blocks a merge.** Recommendation: a failed build or test makes the job red; coverage is
-   reported with no minimum. `cargo fmt` and `cargo clippy` are not part of it: they are a lint
-   milestone of their own if S01 wants one.
+   reported with no minimum. `cargo clippy` is not part of it: it is a lint milestone of its own if
+   S01 wants one (`cargo fmt` is question 6).
 5. **Minor or major release.** Recommendation: a minor release after task 1 has found which Rust
    repositories of the instance it would turn red, and those are fixed or opted out first.
+6. **A format check before the tests (added at S01's request in chat, 2026-12-06).** Recommendation: a job
+   `rust-format` runs `cargo fmt --all --check` after `secret-scan`, opt-out `.rust-format-off`
+   (`.rust-tests-off` turns off both), and `rust-tests` waits for it as `python-tests` waits for
+   `python-format` ([ADR-0024]); the chain is `secret-scan`, `rust-format`, `rust-tests`, `rust-coverage`.
 
-The job's names have no space (`rust-tests`, `rust-coverage`; `QC-WF-001` criterion 5).
+The job's names have no space (`rust-format`, `rust-tests`, `rust-coverage`; `QC-WF-001` criterion 5).
 
 ## Deliverable
 
@@ -45,13 +50,13 @@ The job's names have no space (`rust-tests`, `rust-coverage`; `QC-WF-001` criter
   merge, the opt-out file and the folder `rust/`.
 - A script under `tools/` that finds the Cargo project, installs the toolchain, runs the tests with
   coverage and publishes through the shared module of [MIL-030], with offline tests.
-- The jobs `rust-tests` (read-only) and `rust-coverage` (`contents: write`, a push to `main` only) in
+- The jobs `rust-format` (read-only), `rust-tests` (read-only) and `rust-coverage` (`contents: write`, a push to `main` only) in
   `ci.yml`, after `secret-scan`, both skipped in a repository that is not a Cargo project.
 - The README, `guides/adoption-rules.md`, the wiki pages in three languages, the project plan row and
   the changelog.
 - Two releases, as in [MIL-028]: the script, then the jobs.
 
-Not in this milestone: `cargo fmt`, `cargo clippy`, cross-compiling, a matrix of toolchains, a
+Not in this milestone: `cargo clippy`, cross-compiling, a matrix of toolchains, a
 coverage minimum, and a cache of the build between runs.
 
 ## Go / No-Go Criteria
@@ -66,6 +71,7 @@ coverage minimum, and a cache of the build between runs.
 | 6 | Every job of `ci.yml` that existed before keeps its name, its order and its behaviour | The existing tests pass unchanged | An old test had to change |
 | 7 | The README, `guides/adoption-rules.md`, the wiki pages in three languages and the changelog describe the jobs | `python tools/build_wiki.py --check` is clean and `CI` is green | A document contradicts the behaviour |
 | 8 | Both changes are released by merging their changelog entries, and the jobs are seen working in one Cargo repository and skipped in one that is not | The tags, the release pages and the major tag, the runs and the branch `coverage` read back | A release or a run is missing |
+| 9 | A red `rust-format` skips `rust-tests` and `rust-coverage`, and a skipped one (`.rust-format-off`) does not hold them back | Offline tests of the conditions, and a red and a green run read back on a scratch repository | The tests run after a red format check, or a skipped one skips them |
 
 ## Dependencies
 
@@ -101,10 +107,27 @@ the plan window ([PP-001]). The Business Case sets no deadline.
 | --- | --- | --- | --- | --- |
 | 1 | Find the Rust repositories | List every Rust repository of the instance; for each, run the recommended install and `cargo llvm-cov` on its `main` in the runner image and record the result and the time, including the toolchain install (criterion 1). Read only. | No | |
 | 2 | Decide and record | With the list of task 1 and S01's decisions on questions 1 to 5, write the ADR; review it and wait for S01 to accept it (criterion 2). | No | |
-| 3 | Write the script | Under `tools/`, the script that finds the Cargo project, installs the toolchain, runs the tests with coverage and publishes through the shared module, with offline tests for criteria 3 to 5. | No | |
+| 3 | Write the script | Under `tools/`, the script that finds the Cargo project, installs the toolchain, checks the format, runs the tests with coverage and publishes through the shared module, with offline tests for criteria 3 to 5 and 9. | No | |
 | 4 | Release the script | The changelog entry; merging it releases a minor version; read the tag, the release page and the major tag back. | No | |
-| 5 | Add the jobs and describe them | The jobs `rust-tests` and `rust-coverage` in `ci.yml` after `secret-scan`; the README, `guides/adoption-rules.md`, the wiki pages in three languages, the project plan row and the changelog entry (criteria 6 and 7). | No | |
+| 5 | Add the jobs and describe them | The jobs `rust-format`, `rust-tests` and `rust-coverage` in `ci.yml` after `secret-scan`; the README, `guides/adoption-rules.md`, the wiki pages in three languages, the project plan row and the changelog entry (criteria 6 and 7). | No | |
 | 6 | Release the jobs and read them back | Merging the changelog entry releases the second version; read the tag, the release page and the major tag back, then the jobs in one Cargo repository (a scratch one if task 1 finds none) and in one that is not, and the branch `coverage` after two pushes (criteria 5 and 8). | No | |
+
+
+## Evidence of task 1
+
+Read on 2026-12-07 with the API of the instance (the root of the default branch of each repository)
+and runs in the runner image `docker.gitea.com/runner-images:ubuntu-latest` (Ubuntu 26.04, root).
+
+| Fact | What the read showed |
+| --- | --- |
+| Repositories scanned | 145 |
+| With `Cargo.toml`, `Cargo.lock` or a toolchain file in the root | None |
+| Repositories the job would turn red | None; no repository is opted out before the release |
+| Tools of the image | `curl`; no `rustup`, `cargo` or `rustc` |
+| The install | `rustup-init` 1.29.3 (SHA-256 published beside it), toolchain 1.100.1 with the minimal profile, `llvm-tools` and `rustfmt` in about 20 s; `cargo install cargo-llvm-cov --locked` in about 30 s |
+| The decided command | `cargo llvm-cov --workspace --locked --cobertura` ran green on a one-crate project (6 of 9 lines with the inline test counted, Cobertura written); `cargo fmt --all --check` ran green |
+| A version found to fail | `cargo-llvm-cov` 0.8.5 stopped with "not found object files" against 1.100.1; 0.9.4 works, so it is pinned |
+| Read-back of the jobs | Needs a scratch Cargo repository (task 6) |
 
 ---
 
@@ -117,4 +140,7 @@ the plan window ([PP-001]). The Business Case sets no deadline.
 [ADR-0010]: ../adr/adr-0010-code-metrics-badges-contract.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
+[ADR-0024]: ../adr/adr-0024-python-format-in-ci.md
+[ADR-0026]: ../adr/adr-0026-rust-tests-in-ci.md
 [1d8ea41]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1d8ea4158c0d547433d504f2c234084f97dfc9b9
+[02ab431]: https://git.tirsystem.com/TirSystem/git-workflows/commit/02ab43137e3b82d212c38a6f92661096018d3207
