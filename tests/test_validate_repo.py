@@ -773,13 +773,24 @@ def test_own_ci_secret_scan_detects_csharp_with_a_read_only_token() -> None:
     assert [step["run"] for step in detect_rust_format] == [f"{RUST_SCRIPT} detect-format"]
 
 
+def assert_runs_after_format_job(job: dict, format_job: str) -> None:
+    """The tests run after a green or a skipped format job and not after a red one.
+
+    Gitea evaluates the condition of a job itself when a needed job is skipped, and there a comparison
+    with 'skipped' is false, so the condition names the two results that stop the tests instead.
+    """
+    assert f"needs.{format_job}.result != 'failure'" in job["if"]
+    assert f"needs.{format_job}.result != 'cancelled'" in job["if"]
+    assert "'skipped'" not in job["if"]
+
+
 def test_own_ci_csharp_tests_runs_only_in_a_csharp_repository_with_a_read_only_token() -> None:
     job = load_workflow(CI_WORKFLOW)["jobs"]["csharp-tests"]
     assert job["runs-on"] == "ubuntu-heavy"
     assert job["needs"] == ["secret-scan", "csharp-format"]
     assert "needs.secret-scan.outputs.csharp == 'true'" in job["if"]
     assert "needs.secret-scan.result == 'success'" in job["if"]
-    assert "needs.csharp-format.result == 'skipped'" in job["if"]
+    assert_runs_after_format_job(job, "csharp-format")
     assert job["permissions"] == {"contents": "read"}
     assert "secrets." not in str(job)
     assert shared_script_refs_of(job) == [("TirSystem/git-workflows", "v4")]
@@ -865,7 +876,7 @@ def test_own_ci_python_tests_runs_only_in_a_python_repository_with_a_read_only_t
     assert job["needs"] == ["secret-scan", "python-format"]
     assert "needs.secret-scan.outputs.python == 'true'" in job["if"]
     assert "needs.secret-scan.result == 'success'" in job["if"]
-    assert "needs.python-format.result == 'skipped'" in job["if"]
+    assert_runs_after_format_job(job, "python-format")
     assert job["permissions"] == {"contents": "read"}
     assert job["timeout-minutes"] == 30
     assert "secrets." not in str(job)
@@ -942,7 +953,7 @@ def test_own_ci_rust_tests_runs_only_in_a_rust_project_with_a_read_only_token() 
     assert job["needs"] == ["secret-scan", "rust-format"]
     assert "needs.secret-scan.outputs.rust == 'true'" in job["if"]
     assert "needs.secret-scan.result == 'success'" in job["if"]
-    assert "needs.rust-format.result == 'skipped'" in job["if"]
+    assert_runs_after_format_job(job, "rust-format")
     assert job["permissions"] == {"contents": "read"}
     assert job["timeout-minutes"] == 30
     assert "secrets." not in str(job)
