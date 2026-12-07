@@ -251,7 +251,9 @@ def ctest_run_command(ctest: Path, build: Path) -> list[str]:
 
 
 def report_command(gcovr: Path, build: Path, report: Path) -> list[str]:
-    excludes = [argument for pattern in GCOVR_EXCLUDES for argument in ("--exclude", pattern)]
+    excludes = [
+        argument for pattern in GCOVR_EXCLUDES for argument in ("--exclude", pattern)
+    ]
     return [
         str(gcovr),
         "--root",
@@ -266,7 +268,9 @@ def report_command(gcovr: Path, build: Path, report: Path) -> list[str]:
 
 def _require(result: shared.CommandResult, step: str) -> None:
     if result.returncode != 0:
-        raise JobError(f"{step} failed (exit code {result.returncode}); see the output above.")
+        raise JobError(
+            f"{step} failed (exit code {result.returncode}); see the output above."
+        )
 
 
 def registered_tests(result: shared.CommandResult) -> int:
@@ -289,7 +293,9 @@ def run(runner: shared.Runner, directory: Path) -> int:
     bin_dir = venv_bin(work)
     cmake, ctest, gcovr = bin_dir / "cmake", bin_dir / "ctest", bin_dir / "gcovr"
     environment = build_environment()
-    print(f"Building with cmake {CMAKE_VERSION} in {BUILD_TYPE} mode with {COVERAGE_FLAG}.")
+    print(
+        f"Building with cmake {CMAKE_VERSION} in {BUILD_TYPE} mode with {COVERAGE_FLAG}."
+    )
     _require(
         runner(configure_command(cmake, build), cwd=directory, env=environment),
         "the configure step (cmake)",

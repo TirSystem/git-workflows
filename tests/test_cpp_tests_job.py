@@ -142,7 +142,10 @@ class TestDetect:
     ) -> None:
         track(
             repo,
-            {"framework/CMakeLists.txt": CMAKE_LISTS, "shared-scripts/Makefile": "all:\n"},
+            {
+                "framework/CMakeLists.txt": CMAKE_LISTS,
+                "shared-scripts/Makefile": "all:\n",
+            },
         )
         _, out = detect_in(repo, capsys)
         assert out.strip() == "cpp=false"
@@ -150,10 +153,16 @@ class TestDetect:
     def test_the_opt_out_file_gives_false_and_its_reason(
         self, repo: Path, capsys: pytest.CaptureFixture[str]
     ) -> None:
-        track(repo, {"CMakeLists.txt": CMAKE_LISTS, ".cpp-tests-off": "\nNeeds a display.\n"})
+        track(
+            repo,
+            {"CMakeLists.txt": CMAKE_LISTS, ".cpp-tests-off": "\nNeeds a display.\n"},
+        )
         code, out = detect_in(repo, capsys)
         assert code == 0
-        assert "::notice::[cpp-tests] not tested: .cpp-tests-off says 'Needs a display.'." in out
+        assert (
+            "::notice::[cpp-tests] not tested: .cpp-tests-off says 'Needs a display.'."
+            in out
+        )
         assert out.strip().endswith("cpp=false")
 
     @pytest.mark.parametrize("build_file", ["Makefile", "meson.build"])
@@ -363,7 +372,9 @@ class TestRun:
         runner = FakeRunner(failing="test")
         assert job.main(["run"], runner) == 1
         out = capsys.readouterr().out
-        assert "::error::[cpp-tests] a test failed or ctest stopped (exit code 1)" in out
+        assert (
+            "::error::[cpp-tests] a test failed or ctest stopped (exit code 1)" in out
+        )
         assert "named in the output of ctest" in out
         assert "report" not in runner.steps()
         assert not (tmp_path / "runner-temp" / "cpp-coverage").exists()
@@ -394,7 +405,9 @@ class TestRun:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.undo()
-        monkeypatch.setattr(job.shutil, "which", lambda name: None if name == "c++" else "/bin/x")
+        monkeypatch.setattr(
+            job.shutil, "which", lambda name: None if name == "c++" else "/bin/x"
+        )
         assert job.missing_compilers() == ["c++"]
 
     def test_a_report_that_gcovr_did_not_write_is_red(
@@ -510,7 +523,10 @@ class TestPublish:
         push_branch(tmp_path, remote, PYTHON_FILES)
         assert job.main(["publish"]) == 0
         assert remote_files(remote) == sorted([*PYTHON_FILES, *CPP_PATHS])
-        assert remote_git(remote, "show", "coverage:python/coverage.svg") == "<svg>python</svg>"
+        assert (
+            remote_git(remote, "show", "coverage:python/coverage.svg")
+            == "<svg>python</svg>"
+        )
 
     def test_publish_with_the_same_files_commits_nothing(
         self, checkout: Path, remote: Path, capsys: pytest.CaptureFixture[str]
@@ -523,7 +539,11 @@ class TestPublish:
         assert "nothing to commit" in capsys.readouterr().out
 
     def test_publish_is_red_when_the_files_are_missing(
-        self, checkout: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+        self,
+        checkout: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
     ) -> None:
         monkeypatch.setenv("CPP_COVERAGE_DIR", str(tmp_path / "none"))
         assert job.main(["publish"]) == 1
