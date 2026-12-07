@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-07 | Deprecated | Jens Tirsvad Nielsen | S01 | Plan extended as S01 asked in chat on 2026-12-06: a format job `rust-format` before the tests, the chain `secret-scan`, `rust-format`, `rust-tests`, `rust-coverage`; evidence of task 1: 145 repositories scanned, no Cargo project; ADR-0026 records the decisions; Go in RC-165 | [02ab431] |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 6: the script (4.15.0), the jobs (4.16.0) and a fix of cpp-tests found by the read-back (4.16.1) released and read back in a scratch repository; Go in RC-166 | pending |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 6: the script (4.15.0), the jobs (4.16.0) and a fix of cpp-tests found by the read-back (4.16.1) released and read back in a scratch repository; Go in RC-166 | [2bae97a] |
 
 ---
 
@@ -161,3 +161,4 @@ have the major tag `v4` on their commit. The scratch repository is `TirSystem/ci
 [ADR-0024]: ../adr/adr-0024-python-format-in-ci.md
 [ADR-0026]: ../adr/adr-0026-rust-tests-in-ci.md
 [02ab431]: https://git.tirsystem.com/TirSystem/git-workflows/commit/02ab43137e3b82d212c38a6f92661096018d3207
+[2bae97a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/2bae97a54c811c4bf80d94231c64f37372ae6213

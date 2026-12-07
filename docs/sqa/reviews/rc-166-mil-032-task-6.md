@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode: the script, the jobs, their documents and the read-back of tasks 3 to 6 | pending |
+| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode: the script, the jobs, their documents and the read-back of tasks 3 to 6 | [2bae97a] |
 
 ---
 
@@ -65,3 +65,4 @@ label to different images; the Rust jobs ran on both.
 [PP-001]: ../../project-plan.md
 [QC-WF-001]: ../../../framework/qc/code/qc-workflow.md
 [QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md
+[2bae97a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/2bae97a54c811c4bf80d94231c64f37372ae6213
