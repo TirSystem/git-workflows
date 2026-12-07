@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-21 | Accepted | Jens Tirsvad Nielsen | S01 | Objective O9 (a credential committed to a repository stops the pipeline before its other checks) with its scope item, success criterion, risk, assumption and constraint (MIL-021 task 1); reviewed (RC-115), accepted by the author in chat on 2026-11-21 as stand-in for S01, not independent | [ec840da] |
-| 2026-12-07 | Proposed | Jens Tirsvad Nielsen | S01 | Typography: the en dash is replaced with a hyphen, which Gitea marks as ambiguous | pending |
+| 2026-12-07 | Proposed | Jens Tirsvad Nielsen | S01 | Typography: the en dash is replaced with a hyphen, which Gitea marks as ambiguous | [87b5a46] |
 
 ---
 
@@ -186,3 +186,4 @@ Proceed — the first milestone fixes a known defect in the only existing workfl
 
 [SA-001]: ./stakeholder-analysis.md
 [ec840da]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ec840daffe7205cc22ebcf36189fdac88e642567
+[87b5a46]: https://git.tirsystem.com/TirSystem/git-workflows/commit/87b5a4603544c6e497e0b362ae4a2eb7ec1468ba

@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-10-10 | Accepted | Jens Tirsvad Nielsen | S05 | S01 stood in for S05<br>Independence of the review is still open | [0799b43] |
-| 2026-12-07 | Proposed | Jens Tirsvad Nielsen | S01 | Typography: the en dash is replaced with a hyphen, which Gitea marks as ambiguous | pending |
+| 2026-12-07 | Proposed | Jens Tirsvad Nielsen | S01 | Typography: the en dash is replaced with a hyphen, which Gitea marks as ambiguous | [87b5a46] |
 
 ---
 
@@ -47,3 +47,4 @@ Go — all eight criteria pass. S01 gave the Go in chat on 2026-10-10 for the re
 [BC-001]: ../../business-case.md
 [QC-BC-001]: ../../../framework/qc/qc-business-case.md
 [0799b43]: https://git.tirsystem.com/TirSystem/github-action/commit/0799b43888a1fef02fe135818a4a38eff3452a09
+[87b5a46]: https://git.tirsystem.com/TirSystem/git-workflows/commit/87b5a4603544c6e497e0b362ae4a2eb7ec1468ba
