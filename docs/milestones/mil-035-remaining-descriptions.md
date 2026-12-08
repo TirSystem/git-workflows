@@ -4,12 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | MIL-035 |
-| CrossReference | [BC-001], [US-001], [MIL-023], [MIL-024] |
+| CrossReference | [BC-001], [US-001], [MIL-023], [MIL-024], [RC-174] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-08 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; accepted by S01 in chat on 2026-12-08; Go in RC-173 | [fbf7fcd] |
+| 2026-12-08 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; accepted by S01 in chat on 2026-12-08; Go in RC-173 | [fbf7fcd] |
+| 2026-12-08 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of tasks 1 to 4; Go in RC-174 | pending |
 
 ---
 
@@ -84,6 +85,30 @@ Business Case sets no deadline.
 | 4 | Ask repo-foundry to validate the description | Open an issue in `TirSystem/repo-foundry` with the length rule and why, unless one exists (criterion 6). | No | |
 | 5 | Close issue 380 | Close it with the result; what Bing reports after its next crawl is checked by S01 and recorded as an action item of the review. | No | |
 
+## Evidence of tasks 1 to 4
+
+Read on 2026-12-08.
+
+| Criterion | Evidence |
+| --- | --- |
+| 1 and 2 | The 26 descriptions were set through the API, the `description` field only, and each read back: the text is the planned one, and website, visibility, default branch and the enabled features are unchanged |
+| 3 | The Gitea and GitHub descriptions of all 36 repositories are equal. `schema-json` has no push mirror |
+| 4 | 130 public repositories on Gitea: one serves fewer than 25 characters, `MikeMike/clothes-shop`, which is out of scope. No repository of `TirSystem`, `Tirsvad` or `Tirsvad-Udemy-100-days-of-code` is over the limit of the GitHub releases page. Read on `003-treasure-island` and `089-assignment-todo-list`: 126 and 139 characters, 137 and 150 on releases |
+| 5 | The tags, releases and milestones of each repository were counted before and after the 38 runs that were compared: no change. Every start passed the milestone sync as a dry run |
+| 6 | `TirSystem/repo-foundry` had no such issue; issue 354 was opened |
+
+The starts were made with `POST /repos/{owner}/{repo}/actions/workflows/cd.yml/dispatches` and the
+query `scoped_workflow_source_repo_id` of this repository; without it the answer is 404 for a
+scoped workflow. A start also publishes the wiki of a repository that has `docs/wiki/`.
+
+Runs failed on the way, each in a job on the PC runner `tirsystem-runner-pc-light`: it could not
+reach `github.com` to fetch `actions/checkout`, and its log shows timeouts against
+`git.tirsystem.com`. Upgrading both PC runners from `gitea/runner` 6.0.1 to 6.2.0, which S01 asked
+for in chat, did not end the failures. The last 12 repositories were copied with that runner
+stopped, with no failure. Stopping and restarting the runners cut off runs of
+`TirSystem/repo-foundry` (12663, 12667, 12668, 12699) and `TirSystem/website-shop-tirsystem-com`
+(12666).
+
 ## New descriptions
 
 For `TirSystem/schema-json`: `JSON Schemas of TirSystem repositories, readable by editors and tools even when the code is private.`
@@ -127,3 +152,4 @@ These only need the copy of task 2: 010-calc, 015-coffee-machine, 088-assignment
 [MIL-023]: ./mil-023-repository-description-length.md
 [MIL-024]: ./mil-024-no-changelog-nothing-to-release.md
 [fbf7fcd]: https://git.tirsystem.com/TirSystem/git-workflows/commit/fbf7fcd833b4236547799eadfe384f886be03545
+[RC-174]: ../sqa/reviews/rc-174-mil-035-evidence.md
