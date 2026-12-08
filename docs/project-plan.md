@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-07 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-034 added: a released commit keeps its CI result (S01's request, accepted in chat on 2026-12-07) | [a1a881f] |
-| 2026-12-08 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-035 added: the remaining long descriptions are corrected (issue 380); accepted by S01 in chat on 2026-12-08; Go in RC-173 | pending |
+| 2026-12-08 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-035 added: the remaining long descriptions are corrected (issue 380); accepted by S01 in chat on 2026-12-08; Go in RC-173 | [fbf7fcd] |
 
 ---
 
@@ -478,3 +478,4 @@ no tests, no release process.
 [Milestone MIL-007]: https://git.tirsystem.com/TirSystem/github-action/milestone/95
 [Milestone MIL-008]: https://git.tirsystem.com/TirSystem/github-action/milestone/152
 [a1a881f]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a1a881fccd31cf6d399f6147623bf9725f1d5621
+[fbf7fcd]: https://git.tirsystem.com/TirSystem/git-workflows/commit/fbf7fcd833b4236547799eadfe384f886be03545

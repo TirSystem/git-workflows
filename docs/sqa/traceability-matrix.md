@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-08 | Proposed | Jens Tirsvad Nielsen | AI as stand-in for S01 | Added RC-172 (the task 7 evidence of MIL-030); MIL-030 row updated | [c090c4b] |
-| 2026-12-08 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-035 and RC-173 added; accepted by S01 in chat on 2026-12-08; Go in RC-173 | pending |
+| 2026-12-08 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-035 and RC-173 added; accepted by S01 in chat on 2026-12-08; Go in RC-173 | [fbf7fcd] |
 
 ---
 
@@ -516,3 +516,4 @@ updated whenever an artifact instance is created or reviewed.
 [c090c4b]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c090c4bde71f2ba1327a3ea8d26627b536e1f016
 [MIL-035]: ../milestones/mil-035-remaining-descriptions.md
 [RC-173]: ./reviews/rc-173-mil-035-pp-001.md
+[fbf7fcd]: https://git.tirsystem.com/TirSystem/git-workflows/commit/fbf7fcd833b4236547799eadfe384f886be03545

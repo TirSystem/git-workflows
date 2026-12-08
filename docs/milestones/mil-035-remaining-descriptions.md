@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-08 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; accepted by S01 in chat on 2026-12-08; Go in RC-173 | pending |
+| 2026-12-08 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; accepted by S01 in chat on 2026-12-08; Go in RC-173 | [fbf7fcd] |
 
 ---
 
@@ -126,3 +126,4 @@ These only need the copy of task 2: 010-calc, 015-coffee-machine, 088-assignment
 [US-001]: ../user-stories.md
 [MIL-023]: ./mil-023-repository-description-length.md
 [MIL-024]: ./mil-024-no-changelog-nothing-to-release.md
+[fbf7fcd]: https://git.tirsystem.com/TirSystem/git-workflows/commit/fbf7fcd833b4236547799eadfe384f886be03545
