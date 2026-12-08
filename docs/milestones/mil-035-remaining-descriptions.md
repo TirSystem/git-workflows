@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-08 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; accepted by S01 in chat on 2026-12-08; Go in RC-173 | [fbf7fcd] |
-| 2026-12-08 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of tasks 1 to 4; Go in RC-174 | pending |
+| 2026-12-08 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of tasks 1 to 4; Go in RC-174 | [ee4d0c8] |
 
 ---
 
@@ -153,3 +153,4 @@ These only need the copy of task 2: 010-calc, 015-coffee-machine, 088-assignment
 [MIL-024]: ./mil-024-no-changelog-nothing-to-release.md
 [fbf7fcd]: https://git.tirsystem.com/TirSystem/git-workflows/commit/fbf7fcd833b4236547799eadfe384f886be03545
 [RC-174]: ../sqa/reviews/rc-174-mil-035-evidence.md
+[ee4d0c8]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ee4d0c8c2b8997ace4325bd4043143a8ae08a998

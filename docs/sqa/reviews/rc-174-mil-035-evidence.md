@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-08 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go on the Evidence of tasks 1 to 4 of MIL-035 | pending |
+| 2026-12-08 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go on the Evidence of tasks 1 to 4 of MIL-035 | [ee4d0c8] |
 
 ---
 
@@ -50,3 +50,4 @@ not known before its next crawl.
 
 [MIL-035]: ../../milestones/mil-035-remaining-descriptions.md
 [QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md
+[ee4d0c8]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ee4d0c8c2b8997ace4325bd4043143a8ae08a998
