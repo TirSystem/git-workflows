@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; S01 accepted the plan in chat on 2026-12-09; Go in RC-175 | pending |
+| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; S01 accepted the plan in chat on 2026-12-09; Go in RC-175 | [a8a3a41] |
 
 ---
 
@@ -101,3 +101,4 @@ inside the plan window, whose last decision is 2026-12-26 ([PP-001]).
 [MIL-021]: ./mil-021-ci-and-cd-scoped-workflows.md
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
 [ADR-0023]: ../adr/adr-0023-csharp-supply-chain-in-ci.md
+[a8a3a41]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a8a3a41ff1c7aee01e8b674404732745d1fdb0e2

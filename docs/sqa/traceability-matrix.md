@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-08 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | RC-174 added (the evidence of MIL-035) | [ee4d0c8] |
-| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-036 and RC-175 added; accepted by S01 in chat on 2026-12-09; Go in RC-175 | pending |
+| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-036 and RC-175 added; accepted by S01 in chat on 2026-12-09; Go in RC-175 | [a8a3a41] |
 
 ---
 
@@ -522,3 +522,4 @@ updated whenever an artifact instance is created or reviewed.
 [RC-174]: ./reviews/rc-174-mil-035-evidence.md
 [RC-175]: ./reviews/rc-175-mil-036-pp-001.md
 [ee4d0c8]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ee4d0c8c2b8997ace4325bd4043143a8ae08a998
+[a8a3a41]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a8a3a41ff1c7aee01e8b674404732745d1fdb0e2
