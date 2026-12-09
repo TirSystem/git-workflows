@@ -1,5 +1,5 @@
 """Steps of the C# jobs of the scoped workflow ci.yml (ADR-0020, MIL-028; ADR-0021, MIL-029;
-ADR-0023, MIL-033).
+ADR-0023, MIL-033 and MIL-037).
 
 The jobs check out the repository, fetch this file into shared-scripts/ and run one command
 per step:
@@ -20,7 +20,9 @@ per step:
   csharp_tests_job.py supply-chain
                                 in csharp-supply-chain: install the .NET SDK, restore the target
                                 (in locked mode when a packages.lock.json is tracked), write the
-                                CycloneDX SBOM and fail on a package with a known vulnerability
+                                CycloneDX SBOM and fail on a package with a known vulnerability; a
+                                target with a project for Windows is checked with
+                                EnableWindowsTargeting=true
 
 The coverage files and the publish are shared with the other languages' jobs and live in
 coverage_branch.py next to this file; the names this module used before are kept as aliases.
@@ -33,6 +35,10 @@ A scoped job has no inputs, so the settings of a repository come from files at i
                           the repository is tested but its supply chain is not checked; its first
                           line says why
   .csharp-tests-project   the relative path of the solution or project to test
+  .csharp-supply-chain-project
+                          the relative path of the solution or project whose supply chain is
+                          checked, when it is not the one tested (a solution with a Windows-only
+                          project the Linux runner cannot build)
 
 Settings of the job come from the environment:
 
@@ -51,6 +57,7 @@ supply-chain); no token is printed.
 import importlib.util
 import json
 import os
+import posixpath
 import re
 import shlex
 import sys
@@ -75,6 +82,7 @@ OPT_OUT_FILE = ".csharp-tests-off"
 FORMAT_OPT_OUT_FILE = ".csharp-format-off"
 SUPPLY_CHAIN_OPT_OUT_FILE = ".csharp-supply-chain-off"
 PROJECT_FILE = ".csharp-tests-project"
+SUPPLY_CHAIN_PROJECT_FILE = ".csharp-supply-chain-project"
 # the fetched scripts and the framework submodule are never part of the checked code
 IGNORED_PREFIXES = ("framework/", "shared-scripts/")
 SOLUTION_SUFFIXES = (".slnx", ".sln")
@@ -109,6 +117,15 @@ SBOM_TOOL_COMMAND = "dotnet-CycloneDX"
 SBOM_TOOL_VERSION = "6.3.2"
 SBOM_FOLDER = "csharp-supply-chain"
 SBOM_FILE = "bom.json"
+# MSBuild reads an environment variable as a property, so one setting reaches the restore,
+# CycloneDX's own restore and the scan of a target with a project for Windows (MIL-037)
+WINDOWS_TARGETING = "EnableWindowsTargeting"
+# C:/work/App.csproj in a solution written on Windows is outside the repository
+DRIVE_PATH = re.compile(r"^[A-Za-z]:")
+# a project line of a .sln: Project("{type}") = "Name", "src\App\App.csproj", "{guid}"
+SLN_PROJECT = re.compile(
+    r'^Project\("[^"]*"\)\s*=\s*"[^"]*"\s*,\s*"([^"]+)"', re.IGNORECASE | re.MULTILINE
+)
 # dotnet list package --vulnerable exits 0 on a finding, so its versioned JSON report is read
 VULNERABLE_REPORT_VERSION = 1
 PACKAGE_LISTS = ("topLevelPackages", "transitivePackages")
@@ -418,17 +435,18 @@ def _relative_inside(text: str) -> bool:
     )
 
 
-def configured_target(directory: Path) -> str | None:
-    path = directory / PROJECT_FILE
+def configured_target(directory: Path, name: str = PROJECT_FILE) -> str | None:
+    """The target the root file names, None without the file; a bad path is an error."""
+    path = directory / name
     if not path.is_file():
         return None
     target = _first_line(path)
     if not _relative_inside(target):
         raise JobError(
-            f"{PROJECT_FILE} must name a relative path inside the repository, not '{target}'."
+            f"{name} must name a relative path inside the repository, not '{target}'."
         )
     if not (directory / target).exists():
-        raise JobError(f"{PROJECT_FILE} names '{target}', which does not exist.")
+        raise JobError(f"{name} names '{target}', which does not exist.")
     return target
 
 
@@ -698,6 +716,95 @@ class Vulnerability:
     advisory: str
 
 
+def supply_chain_target(directory: Path, files: Sequence[str]) -> str:
+    """The target of .csharp-supply-chain-project, else the target of the tests (MIL-037)."""
+    configured = configured_target(directory, SUPPLY_CHAIN_PROJECT_FILE)
+    return configured if configured is not None else choose_target(directory, files)
+
+
+def _inside_path(base: str, relative: str) -> str | None:
+    """The repository path of a path relative to base, None when it leaves the repository."""
+    text = relative.strip().replace("\\", "/")
+    if not text or text.startswith("/") or DRIVE_PATH.match(text):
+        return None
+    joined = posixpath.normpath(posixpath.join(base, text))
+    return None if joined == ".." or joined.startswith("../") else joined
+
+
+def _solution_entries(directory: Path, target: str) -> list[str]:
+    """The project paths a .slnx or .sln lists, as written in it."""
+    if target.lower().endswith(".slnx"):
+        root = read_project(directory / target)
+        if root is None:
+            return []
+        return [
+            element.get("Path") or ""
+            for element in root.iter()
+            if _local_name(element.tag) == "Project"
+        ]
+    text = (directory / target).read_text(encoding="utf-8-sig", errors="replace")
+    return SLN_PROJECT.findall(text)
+
+
+def target_projects(directory: Path, target: str, files: Sequence[str]) -> list[str]:
+    """The projects of a target: the .csproj itself, those a solution lists, or those below a folder."""
+    normalized = posixpath.normpath(target.replace("\\", "/"))
+    if normalized.lower().endswith(PROJECT_SUFFIX):
+        return [normalized]
+    if normalized.lower().endswith(SOLUTION_SUFFIXES):
+        base = posixpath.dirname(normalized)
+        found = {
+            _inside_path(base, entry)
+            for entry in _solution_entries(directory, normalized)
+        }
+        return sorted(
+            name for name in found if name and name.lower().endswith(PROJECT_SUFFIX)
+        )
+    prefix = "" if normalized == "." else normalized + "/"
+    return [name for name in projects_of(files) if name.startswith(prefix)]
+
+
+def _build_files_above(project: str, files: Sequence[str]) -> list[str]:
+    """The tracked Directory.Build.* files in the project's folder or a folder above it."""
+    folders = {""}
+    folder = posixpath.dirname(project)
+    while folder:
+        folders.add(folder)
+        folder = posixpath.dirname(folder)
+    return [
+        name
+        for name in files
+        if Path(name).name in BUILD_FILE_NAMES and posixpath.dirname(name) in folders
+    ]
+
+
+def _has_windows_framework(path: Path) -> bool:
+    root = read_project(path)
+    return root is not None and any(
+        WINDOWS_TARGET.search(framework) for framework in target_frameworks(root)
+    )
+
+
+def windows_projects(directory: Path, target: str, files: Sequence[str]) -> list[str]:
+    """The projects of the target with a Windows target framework, set in them or above them."""
+    return [
+        project
+        for project in target_projects(directory, target, files)
+        if any(
+            _has_windows_framework(directory / name)
+            for name in (project, *_build_files_above(project, files))
+        )
+    ]
+
+
+def supply_chain_environment(sdk_dir: Path, targets_windows: bool) -> dict[str, str]:
+    """The environment of the restore, CycloneDX and the scan."""
+    environment = dotnet_environment(sdk_dir)
+    if targets_windows:
+        environment[WINDOWS_TARGETING] = "true"
+    return environment
+
+
 def uses_lock_files(files: Sequence[str]) -> bool:
     return any(Path(name).name == LOCK_FILE for name in files)
 
@@ -807,7 +914,12 @@ def read_vulnerabilities(text: str, directory: Path) -> list[Vulnerability]:
 
 
 def _restore(
-    runner: Runner, directory: Path, sdk_dir: Path, target: str, locked: bool
+    runner: Runner,
+    directory: Path,
+    sdk_dir: Path,
+    target: str,
+    locked: bool,
+    environment: dict[str, str],
 ) -> None:
     if not locked:
         print(
@@ -817,7 +929,7 @@ def _restore(
     result = runner(
         restore_command(sdk_dir, target, locked),
         cwd=directory,
-        env=dotnet_environment(sdk_dir),
+        env=environment,
     )
     if result.returncode == 0:
         return
@@ -835,7 +947,12 @@ def _restore(
 
 
 def _write_sbom(
-    runner: Runner, directory: Path, sdk_dir: Path, work: Path, target: str
+    runner: Runner,
+    directory: Path,
+    sdk_dir: Path,
+    work: Path,
+    target: str,
+    environment: dict[str, str],
 ) -> Path:
     tool = install_sbom_tool(runner, sdk_dir, work)
     output = sbom_dir()
@@ -845,7 +962,7 @@ def _write_sbom(
     result = runner(
         sbom_command(tool, target, output),
         cwd=directory,
-        env=dotnet_environment(sdk_dir),
+        env=environment,
     )
     if result.returncode != 0:
         raise JobError(
@@ -859,11 +976,17 @@ def _write_sbom(
     return sbom
 
 
-def _scan(runner: Runner, directory: Path, sdk_dir: Path, target: str) -> None:
+def _scan(
+    runner: Runner,
+    directory: Path,
+    sdk_dir: Path,
+    target: str,
+    environment: dict[str, str],
+) -> None:
     result = runner(
         vulnerable_command(sdk_dir, target),
         cwd=directory,
-        env=dotnet_environment(sdk_dir),
+        env=environment,
         capture=True,
     )
     if result.returncode != 0:
@@ -888,19 +1011,27 @@ def _scan(runner: Runner, directory: Path, sdk_dir: Path, target: str) -> None:
 def check_supply_chain(runner: Runner, directory: Path) -> int:
     """Restore, write the SBOM and fail on a known vulnerable package (ADR-0023)."""
     files = tracked_files(runner, directory)
-    target = choose_target(directory, files)
+    target = supply_chain_target(directory, files)
+    windows = windows_projects(directory, target, files)
     version = sdk_version(directory)
     work = work_dir()
     work.mkdir(parents=True, exist_ok=True)
     script = download_installer(runner, work)
     sdk_dir = install_sdk(runner, script, version, work)
+    environment = supply_chain_environment(sdk_dir, bool(windows))
     print(f"Checking the supply chain of {target} with the .NET SDK {version}.")
-    _restore(runner, directory, sdk_dir, target, uses_lock_files(files))
-    sbom = _write_sbom(runner, directory, sdk_dir, work, target)
+    if windows:
+        print(
+            f"::notice::{SUPPLY_CHAIN_TAG} '{target}' has projects that target Windows "
+            f"({', '.join(windows)}), so the restore, the SBOM and the scan run with "
+            f"{WINDOWS_TARGETING}=true."
+        )
+    _restore(runner, directory, sdk_dir, target, uses_lock_files(files), environment)
+    sbom = _write_sbom(runner, directory, sdk_dir, work, target, environment)
     print(
         f"Wrote the SBOM of {target} with {SBOM_TOOL} {SBOM_TOOL_VERSION} to {sbom.as_posix()}."
     )
-    _scan(runner, directory, sdk_dir, target)
+    _scan(runner, directory, sdk_dir, target, environment)
     print(
         f"::notice::{SUPPLY_CHAIN_TAG} '{target}' has no package with a known vulnerability; "
         "its SBOM is kept as the artifact sbom."

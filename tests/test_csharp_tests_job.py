@@ -1786,6 +1786,264 @@ class TestSupplyChain:
             assert not any("secret-value-1234" in part for part in command)
 
 
+MIXED_PROJECT = (
+    '<Project Sdk="Microsoft.NET.Sdk">\n'
+    "  <PropertyGroup><TargetFrameworks>net10.0;net10.0-windows</TargetFrameworks></PropertyGroup>\n"
+    "</Project>\n"
+)
+NO_FRAMEWORK_PROJECT = '<Project Sdk="Microsoft.NET.Sdk" />\n'
+WINDOWS_BUILD_PROPS = (
+    "<Project>\n"
+    "  <PropertyGroup><TargetFramework>net10.0-windows10.0.19041.0</TargetFramework></PropertyGroup>\n"
+    "</Project>\n"
+)
+APP_SLNX = (
+    "<Solution>\n"
+    '  <Folder Name="/src/">\n'
+    '    <Project Path="src/Calc/Calc.csproj" />\n'
+    '    <Project Path="src\\App\\App.csproj" />\n'
+    "  </Folder>\n"
+    '  <Project Path="../Outside/Outside.csproj" />\n'
+    "</Solution>\n"
+)
+APP_SLN = (
+    "Microsoft Visual Studio Solution File, Format Version 12.00\n"
+    'Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Calc", "src\\Calc\\Calc.csproj", "{1}"\n'
+    "EndProject\n"
+    'Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{2}"\n'
+    "EndProject\n"
+    'Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "App", "src\\App\\App.csproj", "{3}"\n'
+    "EndProject\n"
+    'Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Other", "C:\\work\\O.csproj", "{4}"\n'
+    "EndProject\n"
+)
+
+
+class TestSupplyChainTarget:
+    def test_without_the_file_the_target_of_the_tests_is_checked(self, tmp_path: Path) -> None:
+        write(tmp_path, "Portable.slnx", "<Solution />\n")
+        write(tmp_path, ".csharp-tests-project", "Portable.slnx\n")
+        assert job.supply_chain_target(tmp_path, ["Portable.slnx", "App.slnx"]) == "Portable.slnx"
+
+    def test_the_file_names_the_target_of_the_supply_chain_alone(self, tmp_path: Path) -> None:
+        write(tmp_path, "Portable.slnx", "<Solution />\n")
+        write(tmp_path, "App.slnx", "<Solution />\n")
+        write(tmp_path, ".csharp-tests-project", "Portable.slnx\n")
+        write(tmp_path, ".csharp-supply-chain-project", "\nApp.slnx\n")
+        files = ["Portable.slnx", "App.slnx"]
+        assert job.supply_chain_target(tmp_path, files) == "App.slnx"
+        assert job.choose_target(tmp_path, files) == "Portable.slnx"
+
+    def test_the_file_needs_no_tests_project_file(self, tmp_path: Path) -> None:
+        write(tmp_path, "src/App/App.csproj", WINDOWS_PROJECT)
+        write(tmp_path, ".csharp-supply-chain-project", "src/App/App.csproj\n")
+        assert (
+            job.supply_chain_target(tmp_path, ["A.sln", "B.sln"]) == "src/App/App.csproj"
+        )
+
+    @pytest.mark.parametrize(
+        "target", ["/etc/App.csproj", "../App.csproj", "src/../../App.csproj", ""]
+    )
+    def test_a_path_outside_the_repository_is_refused_and_names_the_file(
+        self, tmp_path: Path, target: str
+    ) -> None:
+        write(tmp_path, ".csharp-supply-chain-project", target + "\n")
+        with pytest.raises(
+            job.JobError,
+            match=r"\.csharp-supply-chain-project must name a relative path",
+        ):
+            job.supply_chain_target(tmp_path, ["App.sln"])
+
+    def test_a_path_that_does_not_exist_is_refused_and_names_the_file(
+        self, tmp_path: Path
+    ) -> None:
+        write(tmp_path, ".csharp-supply-chain-project", "Missing.slnx\n")
+        with pytest.raises(
+            job.JobError,
+            match=r"\.csharp-supply-chain-project names 'Missing.slnx', which does not exist",
+        ):
+            job.supply_chain_target(tmp_path, ["App.sln"])
+
+
+class TestTargetProjects:
+    def test_a_slnx_lists_its_projects_inside_the_repository(self, tmp_path: Path) -> None:
+        write(tmp_path, "App.slnx", APP_SLNX)
+        assert job.target_projects(tmp_path, "App.slnx", []) == [
+            "src/App/App.csproj",
+            "src/Calc/Calc.csproj",
+        ]
+
+    def test_the_paths_of_a_solution_are_relative_to_its_folder(self, tmp_path: Path) -> None:
+        write(
+            tmp_path,
+            "build/App.slnx",
+            '<Solution><Project Path="../src/App/App.csproj" /></Solution>',
+        )
+        assert job.target_projects(tmp_path, "build/App.slnx", []) == ["src/App/App.csproj"]
+
+    def test_a_sln_lists_its_projects_and_not_its_folders_or_other_drives(self, tmp_path: Path) -> None:
+        write(tmp_path, "App.sln", APP_SLN)
+        assert job.target_projects(tmp_path, "App.sln", []) == [
+            "src/App/App.csproj",
+            "src/Calc/Calc.csproj",
+        ]
+
+    def test_a_project_is_its_own_project(self, tmp_path: Path) -> None:
+        assert job.target_projects(tmp_path, "src/App/App.csproj", []) == ["src/App/App.csproj"]
+
+    @pytest.mark.parametrize(
+        ("target", "projects"),
+        [("src", ["src/App/App.csproj", "src/Calc/Calc.csproj"]), (".", None)],
+    )
+    def test_a_folder_holds_the_tracked_projects_below_it(
+        self, tmp_path: Path, target: str, projects: list[str] | None
+    ) -> None:
+        files = ["src/App/App.csproj", "src/Calc/Calc.csproj", "tests/T/T.csproj", "README.md"]
+        expected = projects if projects is not None else files[:3]
+        assert job.target_projects(tmp_path, target, files) == expected
+
+    def test_an_unreadable_slnx_has_no_projects(self, tmp_path: Path) -> None:
+        write(tmp_path, "App.slnx", "<Solution>")
+        assert job.target_projects(tmp_path, "App.slnx", []) == []
+
+
+class TestWindowsProjects:
+    def test_the_windows_projects_of_a_solution_are_named(self, tmp_path: Path) -> None:
+        write(tmp_path, "App.slnx", APP_SLNX)
+        write(tmp_path, "src/App/App.csproj", WINDOWS_PROJECT)
+        write(tmp_path, "src/Calc/Calc.csproj", PORTABLE_PROJECT)
+        assert job.windows_projects(tmp_path, "App.slnx", []) == ["src/App/App.csproj"]
+
+    def test_a_project_with_a_windows_framework_among_others_counts(self, tmp_path: Path) -> None:
+        write(tmp_path, "src/App/App.csproj", MIXED_PROJECT)
+        assert job.windows_projects(tmp_path, "src/App/App.csproj", []) == ["src/App/App.csproj"]
+
+    def test_a_framework_set_in_a_build_file_above_counts(self, tmp_path: Path) -> None:
+        write(tmp_path, "src/App/App.csproj", NO_FRAMEWORK_PROJECT)
+        write(tmp_path, "src/Directory.Build.props", WINDOWS_BUILD_PROPS)
+        files = ["src/App/App.csproj", "src/Directory.Build.props"]
+        assert job.windows_projects(tmp_path, "src/App/App.csproj", files) == [
+            "src/App/App.csproj"
+        ]
+
+    def test_a_build_file_beside_the_project_folder_does_not_count(self, tmp_path: Path) -> None:
+        write(tmp_path, "src/App/App.csproj", NO_FRAMEWORK_PROJECT)
+        write(tmp_path, "tools/Directory.Build.props", WINDOWS_BUILD_PROPS)
+        files = ["src/App/App.csproj", "tools/Directory.Build.props"]
+        assert job.windows_projects(tmp_path, "src/App/App.csproj", files) == []
+
+    def test_a_portable_target_and_a_missing_project_have_none(self, tmp_path: Path) -> None:
+        write(tmp_path, "App.slnx", APP_SLNX)
+        write(tmp_path, "src/Calc/Calc.csproj", PORTABLE_PROJECT)
+        assert job.windows_projects(tmp_path, "App.slnx", []) == []
+
+
+def supply_chain_environments(runner: FakeRunner) -> list[Mapping[str, str]]:
+    """The environments of the restore, CycloneDX and the scan, in that order."""
+    found = [
+        env
+        for command, env in runner.calls
+        if command[1:2] in (["restore"], ["list"])
+        or Path(command[0]).name == "dotnet-CycloneDX"
+    ]
+    assert len(found) == 3
+    assert all(env is not None for env in found)
+    return [env for env in found if env is not None]
+
+
+class TestSupplyChainOfWindowsProjects:
+    @pytest.fixture()
+    def winui_repo(self, csharp_repo: Path) -> Path:
+        """A repository whose test target leaves out its Windows-only program."""
+        track(
+            csharp_repo,
+            {
+                "App.slnx": (
+                    '<Solution><Project Path="src/Calc/Calc.csproj" />'
+                    '<Project Path="src/App/App.csproj" /></Solution>\n'
+                ),
+                "src/App/App.csproj": WINDOWS_PROJECT,
+                ".csharp-tests-project": "Calc.slnx\n",
+            },
+        )
+        return csharp_repo
+
+    def test_without_a_windows_project_nothing_changes(
+        self, csharp_repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        runner = SupplyChainRunner()
+        assert job.main(["supply-chain"], runner) == 0
+        sdk_dir = tmp_path / "runner-temp" / "csharp-tests" / "dotnet"
+        for env in supply_chain_environments(runner):
+            assert "EnableWindowsTargeting" not in env
+            assert env == job.dotnet_environment(sdk_dir)
+        assert "target Windows" not in capsys.readouterr().out
+
+    def test_the_named_target_with_a_windows_project_is_checked_with_windows_targeting(
+        self, winui_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(winui_repo, {".csharp-supply-chain-project": "App.slnx\n"})
+        runner = SupplyChainRunner()
+        assert job.main(["supply-chain"], runner) == 0
+        assert runner.named("dotnet", "restore")[2:] == ["App.slnx"]
+        assert runner.named("dotnet-CycloneDX", "App.slnx")[1] == "App.slnx"
+        assert runner.named("dotnet", "list")[2] == "App.slnx"
+        for env in supply_chain_environments(runner):
+            assert env["EnableWindowsTargeting"] == "true"
+        out = capsys.readouterr().out
+        assert "Checking the supply chain of App.slnx" in out
+        assert (
+            "::notice::[csharp-supply-chain] 'App.slnx' has projects that target Windows "
+            "(src/App/App.csproj), so the restore, the SBOM and the scan run with "
+            "EnableWindowsTargeting=true."
+        ) in out
+
+    def test_a_locked_restore_keeps_locked_mode_with_windows_targeting(
+        self, winui_repo: Path
+    ) -> None:
+        track(
+            winui_repo,
+            {
+                ".csharp-supply-chain-project": "App.slnx\n",
+                "src/App/packages.lock.json": "{}",
+            },
+        )
+        runner = SupplyChainRunner()
+        assert job.main(["supply-chain"], runner) == 0
+        assert runner.named("dotnet", "restore")[2:] == ["App.slnx", "--locked-mode"]
+
+    def test_the_tests_and_the_format_check_keep_their_target(
+        self, winui_repo: Path
+    ) -> None:
+        track(winui_repo, {".csharp-supply-chain-project": "App.slnx\n"})
+        runner = FormatRunner()
+        assert job.main(["format"], runner) == 0
+        assert runner.command("dotnet")[1:3] == ["format", "Calc.slnx"]
+        files = job.tracked_files(job.run_command, winui_repo)
+        assert job.choose_target(winui_repo, files) == "Calc.slnx"
+
+    def test_a_bad_file_is_red_before_anything_is_installed(
+        self, winui_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(winui_repo, {".csharp-supply-chain-project": "../Other.slnx\n"})
+        runner = SupplyChainRunner()
+        assert job.main(["supply-chain"], runner) == 1
+        assert (
+            "::error::[csharp-supply-chain] .csharp-supply-chain-project must name a relative "
+            "path inside the repository, not '../Other.slnx'."
+        ) in capsys.readouterr().out
+        assert runner.calls == []
+
+    def test_a_windows_project_in_the_tests_target_also_gets_windows_targeting(
+        self, csharp_repo: Path
+    ) -> None:
+        track(csharp_repo, {"src/Calc/Calc.csproj": MIXED_PROJECT, ".csharp-tests-project": "src/Calc/Calc.csproj\n"})
+        runner = SupplyChainRunner()
+        assert job.main(["supply-chain"], runner) == 0
+        for env in supply_chain_environments(runner):
+            assert env["EnableWindowsTargeting"] == "true"
+
+
 # --- entry point ----------------------------------------------------------------------------
 
 
