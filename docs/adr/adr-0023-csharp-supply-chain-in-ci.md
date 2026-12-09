@@ -9,7 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: the job `csharp-supply-chain`, its three checks and their target, the pinned CycloneDX version, the opt-out files and a minor release, after task 1 of MIL-033 found no C# repository it would turn red; Go in RC-150 | [17c83d5] |
+| 2026-12-06 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: the job `csharp-supply-chain`, its three checks and their target, the pinned CycloneDX version, the opt-out files and a minor release, after task 1 of MIL-033 found no C# repository it would turn red; Go in RC-150 | [17c83d5] |
+| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | S01 | The upload of the SBOM uses `actions/upload-artifact@v7.0.2`, the version of `csharp-tests` after the amendment of ADR-0020 (MIL-036 task 1); accepted by S01 in chat on 2026-12-09 with the plan; Go in RC-176 | pending |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -103,7 +104,7 @@ with `contents: read` and a timeout of 20 minutes. It runs `csharp_tests_job.py 
 
 The SBOM is written before the scan, so a run that is red for a vulnerability still keeps the SBOM. A
 second step of the job, `if: always()`, keeps `bom.json` as the run artifact `sbom` with
-`actions/upload-artifact@v3.2.1`, the version `csharp-tests` uses, and ignores a missing file.
+`actions/upload-artifact@v7.0.2`, the version `csharp-tests` uses, and ignores a missing file.
 
 **Statuses.** `CI / csharp-supply-chain`, with the event in brackets; `skipped` in a repository that is
 not C#, or with either opt-out file. `CD` does not wait for it.

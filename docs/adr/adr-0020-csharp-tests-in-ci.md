@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | ADR-0020 |
-| CrossReference | [MIL-028], [ADR-0019], [ADR-0010], [BC-001] |
+| CrossReference | [MIL-028], [ADR-0019], [ADR-0010], [BC-001], [MIL-036], [ADR-0023] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Decision step 2: the runtimes of the target frameworks are installed beside the SDK, after the read-back of task 7 on `repo-foundry` (SDK 11, tests on `net10.0`); fix chosen by S01 in chat on 2026-12-05; Go in RC-137 | [4a00b36] |
-| 2026-12-05 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Decision step 6: the packages of `coverage.xml` are put in order of name, after the read-back of task 7 on `repo-foundry` (a re-run of the same push committed again); Go in RC-138 | [65c215c] |
+| 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Decision step 6: the packages of `coverage.xml` are put in order of name, after the read-back of task 7 on `repo-foundry` (a re-run of the same push committed again); Go in RC-138 | [65c215c] |
+| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: the artifact actions are `upload-artifact@v7.0.2` and `download-artifact@v8.0.2`, the version `checkout@v7.0.1` is named with them (MIL-036 task 1); accepted by S01 in chat on 2026-12-09 with the plan; Go in RC-176 | pending |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -108,11 +108,11 @@ push to `main`, with `contents: read` and a timeout of 30 minutes. It runs
    total and one row per assembly, with no date and no commit) and `coverage.svg` (the badge of
    [ADR-0010], label `coverage`, its colours and limits), so the same coverage gives the same bytes.
 7. On a push to `main` only, keeps the three files as the run artifact `csharp-coverage`
-   (`actions/upload-artifact@v3.2.1`, the version this instance supports).
+   (`actions/upload-artifact@v7.0.2`; see the amendment of 2026-12-09 below).
 
 **The job `csharp-coverage`** (`name: csharp-coverage`) needs `csharp-tests`, runs only on a push to
 `main` when `csharp-tests` succeeded, with `contents: write`. It runs none of the repository's code:
-it downloads the artifact (`actions/download-artifact@v3.1.0`) and runs `csharp_tests_job.py publish`,
+it downloads the artifact (`actions/download-artifact@v8.0.2`) and runs `csharp_tests_job.py publish`,
 which commits the three files to the root of the branch `coverage` as `csharp-coverage
 <csharp-coverage@invalid>` with the token of the run:
 
@@ -125,6 +125,29 @@ which commits the three files to the root of the branch `coverage` as `csharp-co
 repository that is not C#, or with `.csharp-tests-off`, both are `skipped`; on a pull request
 `csharp-coverage` is `skipped`. `CD` does not wait for them; `wait-for-ci` keeps reading the four jobs
 of [ADR-0019].
+
+**Amendment of 2026-12-09 ([MIL-036]): the versions of the actions.** The text above said that
+`upload-artifact@v3.2.1` was the version this instance supports, and the workflows pinned
+`checkout@v4.2.2`, `upload-artifact@v3.2.1` and `download-artifact@v3.1.0`. S01 asked on 2026-12-09
+whether every action should move to the newest version. Three options were weighed: keep the old
+pins (they work, but they are two major versions behind, and the comment in `ci.yml` that version 4
+of the artifact actions is not supported was never tested again); move to the last release of the
+next generation (`upload-artifact@v4.6.2`, which `guides/code-metrics.md` already shows), which
+only postpones the question; or move to the current releases. The trial on the scratch repository
+`ci-readback-scratch` (Gitea 28.3.0, runner 6.2.0) decided it for the current releases: run 12853
+with `checkout@v7.0.1`, `upload-artifact@v7.0.2` and `download-artifact@v8.0.2` passed 10 of 12 jobs
+(the two failures were timeouts of the PC runner's connection, not of the versions), and 96 of 96
+jobs of the hand-over of `csharp-tests` and `csharp-coverage` (the files of a folder uploaded in one
+job and downloaded in the next, a nested file, and an upload of a missing file ignored as in
+[ADR-0023]) passed on `rootless-runner`, `tirsystem-runner-light`, `tirsystem-runner-heavy` and
+`tirsystem-runner-pc-heavy`. So the pins are `actions/checkout@v7.0.1`,
+`actions/upload-artifact@v7.0.2` and `actions/download-artifact@v8.0.2`, each an exact release tag
+(QC-WF-001 criterion 8); the upload and the download of one hand-over use the pair of this
+amendment, because the formats of the old and the new generation do not meet. The comment on the
+upload steps is removed. The PC light runner reuses a downloaded action, so each new version is
+downloaded from GitHub once on every runner; the trial puts the three versions in those caches
+before the release. [ADR-0023] keeps the version of `csharp-tests` for its upload of the SBOM, so it
+moves with this amendment.
 
 **Release.** The script is released first (a minor version), because the jobs fetch it at `v4`; the
 jobs follow in the next minor version.
@@ -151,6 +174,7 @@ jobs follow in the next minor version.
 - A project that targets only Windows is not tested; a repository that mixes Windows-only and portable
   projects needs `.csharp-tests-project` or `.csharp-tests-off`.
 - `secret-scan` gets a second purpose, a detection step; its scan and its status are unchanged.
+- The actions stay at the pinned versions until the next amendment; a new version is downloaded from GitHub once on every runner, and the PC runners reuse a downloaded action, so a download that fails on the first job with a new version turns that job red (amendment of 2026-12-09).
 
 **Security:** the trust boundary is the token of the run. A pull request's code (its build and tests)
 runs with `contents: read`; `contents: write` is given only to `csharp-coverage`, on a push to `main`,
@@ -164,6 +188,8 @@ Model yet, so no control or entry is named.
 - [ADR-0019] — `ci.yml` gets two jobs and a step in `secret-scan`; the four jobs that `CD` waits for are
   unchanged, so it is not amended.
 - [ADR-0010] — the badge format and `tools/badges.py` are reused; its branch `badges` is not touched.
+- [MIL-036] — the milestone of the amendment of 2026-12-09, which moves the pins of the actions.
+- [ADR-0023] — its upload of the SBOM uses the version of `csharp-tests`, so it follows the amendment.
 - [BC-001] — objectives O4 and O5.
 
 ---
@@ -172,5 +198,6 @@ Model yet, so no control or entry is named.
 [ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0010]: ./adr-0010-code-metrics-badges-contract.md
 [BC-001]: ../business-case.md
-[4a00b36]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4a00b36d4787750d70008b889b7697bb5fc70ef7
+[MIL-036]: ../milestones/mil-036-action-versions.md
+[ADR-0023]: ./adr-0023-csharp-supply-chain-in-ci.md
 [65c215c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/65c215ce4d7f8269c426fe8a07a24961f0f7dc31
