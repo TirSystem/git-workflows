@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | PP-001 |
-| CrossReference | [BC-001], [SA-001], [ADR-0002], [US-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-016], [MIL-017], [MIL-018], [MIL-019], [MIL-020], [MIL-021], [MIL-022], [MIL-023], [MIL-024], [MIL-025], [MIL-026], [MIL-027], [MIL-028], [MIL-029], [MIL-030], [MIL-031], [MIL-032], [MIL-033], [MIL-034], [MIL-035], [RC-105], [RC-112], [RC-108], [RC-096], [RC-090], [RC-118], [RC-125], [RC-128] |
+| CrossReference | [BC-001], [SA-001], [ADR-0002], [US-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-016], [MIL-017], [MIL-018], [MIL-019], [MIL-020], [MIL-021], [MIL-022], [MIL-023], [MIL-024], [MIL-025], [MIL-026], [MIL-027], [MIL-028], [MIL-029], [MIL-030], [MIL-031], [MIL-032], [MIL-033], [MIL-034], [MIL-035], [MIL-036], [RC-105], [RC-112], [RC-108], [RC-096], [RC-090], [RC-118], [RC-125], [RC-128] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-034 added: a released commit keeps its CI result (S01's request, accepted in chat on 2026-12-07) | [a1a881f] |
-| 2026-12-08 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-035 added: the remaining long descriptions are corrected (issue 380); accepted by S01 in chat on 2026-12-08; Go in RC-173 | [fbf7fcd] |
+| 2026-12-08 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-035 added: the remaining long descriptions are corrected (issue 380); accepted by S01 in chat on 2026-12-08; Go in RC-173 | [fbf7fcd] |
+| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-036 added: the workflows use the current versions of the actions (S01's question of 2026-12-09); accepted by S01 in chat on 2026-12-09; Go in RC-175 | [a8a3a41] |
 
 ---
 
@@ -46,6 +46,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 - MIL-033 (the supply-chain checks of a C# repository in the scoped CI) runs from 2026-12-06 to its Target Date, 2026-12-18, proposed by the author; S01 asked for it in chat on 2026-12-05, because a workflow that other repositories could use lives in git-workflows, not in a project's repository. It adds the job `csharp-supply-chain` next to `csharp-tests` and `csharp-format` and reuses the script of MIL-028 and MIL-029 (release 4.7.0). It traces to objective O4. The date is inside the plan window; accepted by S01 in chat on 2026-12-06.
 - MIL-034 (a released commit keeps its CI result) runs from 2026-12-07 to its Target Date, 2026-12-18, proposed by the author; S01 asked for it in chat on 2026-12-07, after a `CD` started by hand on a released commit stopped in `wait-for-ci`. It narrows how the wait of MIL-021 reads a commit status and traces to objective O4. The date is inside the plan window; accepted by S01 in chat on 2026-12-07.
 - MIL-035 (the remaining long descriptions are corrected) runs from 2026-12-08 to its Target Date, 2026-12-11, proposed by the author; it finishes the host changes that issue 380 records and MIL-023 left out, and uses the delivery of MIL-023 and MIL-024. It traces to objective O1. The date is inside the plan window (last decision date 2026-12-26).
+- MIL-036 (the workflows use the current versions of the actions) runs from 2026-12-09 to its Target Date, 2026-12-16, proposed by the author; S01 asked on 2026-12-09 whether every action should move to the newest version, and a trial on the scratch repository showed that `checkout@v7.0.1`, `upload-artifact@v7.0.2` and `download-artifact@v8.0.2` work on this instance, which ADR-0020 had limited to the older ones. It changes the pins of the scoped workflows of MIL-021 and the C# jobs of MIL-028 to MIL-033 and traces to objective O4. The date is inside the plan window (last decision date 2026-12-26).
 - Work on a milestone starts only after its `MIL-*` document is `Accepted`.
 - Dates were confirmed on 2026-10-10 by S01, standing in for S05 (ADR-0002).
 
@@ -88,6 +89,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 | A C# repository's supply chain is checked by the scoped CI | [MIL-033] | 2026-12-06 to 2026-12-18 | 2026-12-18 | S05 | None (technical tasks) | The job `csharp-supply-chain` (read-only) in `ci.yml` after `secret-scan` that runs only in a C# repository: the restore in locked mode where lock files are tracked, the vulnerable-package scan and the CycloneDX SBOM kept as the artifact `sbom`; the opt-out file `.csharp-supply-chain-off`; ADR-0023; two minor releases (the script, then the job) | #508 to #514 |
 | A released commit keeps its CI result | [MIL-034] | 2026-12-07 to 2026-12-18 | 2026-12-18 | S05 | None (technical tasks) | `wait-for-ci` and the release validation pass over a `skipped` status with no run behind it; ADR-0019 amended; a patch release | Not created yet (the sync runs after acceptance) |
 | The remaining long descriptions are corrected | [MIL-035] | 2026-12-08 to 2026-12-11 | 2026-12-11 | S05 | None (technical tasks) | New descriptions for 25 repositories and `schema-json`, 36 GitHub mirrors brought up to date and read back, an issue in `repo-foundry` | Not created yet (the sync runs after acceptance) |
+| The workflows use the current versions of the actions | [MIL-036] | 2026-12-09 to 2026-12-16 | 2026-12-16 | S05 | None (technical tasks) | `checkout` 7.0.1, `upload-artifact` 7.0.2 and `download-artifact` 8.0.2 in every workflow of this repository, ADR-0020 amended, the C# job pair tried on the scratch repository on every kind of runner, a minor release and three repositories read back | Not created yet (the sync runs after acceptance) |
 
 ```plantuml
 @startgantt
@@ -160,6 +162,8 @@ Project starts 2026-10-05
 [MIL-034 Go/No-Go] happens 2026-12-18
 [MIL-035 Descriptions] starts 2026-12-08 and ends 2026-12-11
 [MIL-035 Go/No-Go] happens 2026-12-11
+[MIL-036 Action versions] starts 2026-12-09 and ends 2026-12-16
+[MIL-036 Go/No-Go] happens 2026-12-16
 @endgantt
 ```
 
@@ -201,6 +205,7 @@ Project starts 2026-10-05
 | Every C# repository of the organisation has its lock files, its vulnerable packages and its SBOM checked on each pull request, with no workflow of its own | [MIL-033] |
 | A run of `CD` started by hand or run again on a released commit does its jobs, and nothing is published from an unchecked commit | [MIL-034] |
 | The public repositories and their GitHub mirrors serve descriptions that search engines accept | [MIL-035] |
+| Every workflow of this repository uses the current versions of the checkout and artifact actions, and the CI of a C# repository, another repository and this one stays green | [MIL-036] |
 
 ## Dependencies
 
@@ -230,6 +235,7 @@ MIL-001 → MIL-002 → MIL-003 → MIL-004
                                   task 3 of MIL-030 → MIL-031, MIL-032
                                 release 4.7.0 of MIL-029 → MIL-033
                                                  MIL-021 → MIL-034
+                                     ADR-0020 + MIL-021 → MIL-036
 ```
 
 A No-Go moves every later window by the rework time of the failed milestone.
@@ -263,6 +269,7 @@ A No-Go moves every later window by the rework time of the failed milestone.
 | The test jobs turn red every repository of the instance whose tests fail on the runner, or run the tests twice where a repository's own workflow runs them (MIL-030 to MIL-032) | Pull requests in those repositories are blocked, or wait longer | Task 1 of each milestone lists the repositories and the result of the job's command on their `main` before the job is released; those it would turn red are fixed or opted out with the language's `-tests-off` file first, or the release is a major one. A repository's own test workflow is left to that repository. Task 1 of MIL-030 found ten Python repositories on 2026-12-06: nine are opted out with `.python-tests-off`, and `sports-club-management` is left to S01. |
 | The supply-chain job turns red every C# repository with an out-of-date lock file or a package with a known vulnerability, and a new advisory can turn a repository red without a change of its own (MIL-033) | Pull requests in those repositories are blocked until the package is updated or the lock file restored | Task 1 lists the repositories it would turn red before the job is released (none on 2026-12-06, ADR-0023); they are fixed or opted out with `.csharp-supply-chain-off` first, or the release is a major one (decision 4); the log names the package and the advisory. |
 | Starting `CD` by hand in many repositories runs every job, so a repository could release or publish something nobody meant to, and the runs queue on the runners (MIL-035) | An unwanted release, or other runs wait | One repository is tried first; a repository with a `CHANGELOG.md` is looked at before its start; the milestone sync is a dry run; the starts are made a few at a time. |
+| A new version of an action turns the CI of every repository red at once, because the scoped workflows run everywhere, or the PC runner fails to download a version it has not cached (MIL-036) | Pull requests in all repositories are blocked until the pins are restored | The job pair is tried on the scratch repository on every kind of runner and the new versions are put in the runner caches before the merge (tasks 2 and 3); three repositories are read back after the release; a red job caused by an action is answered by a patch release that restores the old pins the same day. |
 
 ## Open Issues
 
@@ -462,6 +469,7 @@ no tests, no release process.
 [MIL-033]: ./milestones/mil-033-csharp-supply-chain-in-ci.md
 [MIL-034]: ./milestones/mil-034-ci-result-of-a-released-commit.md
 [MIL-035]: ./milestones/mil-035-remaining-descriptions.md
+[MIL-036]: ./milestones/mil-036-action-versions.md
 [RC-105]: ./sqa/reviews/rc-105-mil-020-pp-001.md
 [RC-108]: ./sqa/reviews/rc-108-mil-018-window.md
 [RC-112]: ./sqa/reviews/rc-112-mil-021-pp-001.md
@@ -477,5 +485,5 @@ no tests, no release process.
 [Milestone MIL-006]: https://git.tirsystem.com/TirSystem/github-action/milestone/94
 [Milestone MIL-007]: https://git.tirsystem.com/TirSystem/github-action/milestone/95
 [Milestone MIL-008]: https://git.tirsystem.com/TirSystem/github-action/milestone/152
-[a1a881f]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a1a881fccd31cf6d399f6147623bf9725f1d5621
 [fbf7fcd]: https://git.tirsystem.com/TirSystem/git-workflows/commit/fbf7fcd833b4236547799eadfe384f886be03545
+[a8a3a41]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a8a3a41ff1c7aee01e8b674404732745d1fdb0e2
