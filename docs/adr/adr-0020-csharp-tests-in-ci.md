@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Decision step 6: the packages of `coverage.xml` are put in order of name, after the read-back of task 7 on `repo-foundry` (a re-run of the same push committed again); Go in RC-138 | [65c215c] |
-| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: the artifact actions are `upload-artifact@v7.0.2` and `download-artifact@v8.0.2`, the version `checkout@v7.0.1` is named with them (MIL-036 task 1); accepted by S01 in chat on 2026-12-09 with the plan; Go in RC-176 | pending |
+| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: the artifact actions are `upload-artifact@v7.0.2` and `download-artifact@v8.0.2`, the version `checkout@v7.0.1` is named with them (MIL-036 task 1); accepted by S01 in chat on 2026-12-09 with the plan; Go in RC-176 | [8b4f6e1] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -201,3 +201,4 @@ Model yet, so no control or entry is named.
 [MIL-036]: ../milestones/mil-036-action-versions.md
 [ADR-0023]: ./adr-0023-csharp-supply-chain-in-ci.md
 [65c215c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/65c215ce4d7f8269c426fe8a07a24961f0f7dc31
+[8b4f6e1]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8b4f6e16fc01acc50801236f12ea6500574a55b5

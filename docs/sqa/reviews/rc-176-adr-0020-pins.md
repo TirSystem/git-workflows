@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version | pending |
+| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version | [8b4f6e1] |
 
 ---
 
@@ -69,3 +69,4 @@ Go. All criteria of the delta pass and no finding blocks the amendment. The revi
 [ADR-0020]: ../../adr/adr-0020-csharp-tests-in-ci.md
 [ADR-0023]: ../../adr/adr-0023-csharp-supply-chain-in-ci.md
 [QC-ADR-001]: ../../../framework/qc/artifacts/qc-adr.md
+[8b4f6e1]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8b4f6e16fc01acc50801236f12ea6500574a55b5
