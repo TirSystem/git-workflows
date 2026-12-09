@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-09 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | RC-176 added (the amendment of ADR-0020 and ADR-0023, MIL-036 task 1); Go in RC-176 | [8b4f6e1] |
-| 2026-12-10 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-037 and RC-177 added; accepted by S01 in chat on 2026-12-10; Go in RC-177 | pending |
+| 2026-12-10 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-037 and RC-177 added; accepted by S01 in chat on 2026-12-10; Go in RC-177 | [cc1cb2d] |
 
 ---
 
@@ -528,3 +528,4 @@ updated whenever an artifact instance is created or reviewed.
 [RC-176]: ./reviews/rc-176-adr-0020-pins.md
 [RC-177]: ./reviews/rc-177-mil-037-pp-001.md
 [8b4f6e1]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8b4f6e16fc01acc50801236f12ea6500574a55b5
+[cc1cb2d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/cc1cb2d60f05023dd5115cd4fd084d59d5f43642

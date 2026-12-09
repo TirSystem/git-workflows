@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-09 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-036 added: the workflows use the current versions of the actions (S01's question of 2026-12-09); accepted by S01 in chat on 2026-12-09; Go in RC-175 | [a8a3a41] |
-| 2026-12-10 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-037 added: the jobs of the scoped CI run on the runner that fits them (S01's edit of the labels); accepted by S01 in chat on 2026-12-10; Go in RC-177 | pending |
+| 2026-12-10 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-037 added: the jobs of the scoped CI run on the runner that fits them (S01's edit of the labels); accepted by S01 in chat on 2026-12-10; Go in RC-177 | [cc1cb2d] |
 
 ---
 
@@ -494,3 +494,4 @@ no tests, no release process.
 [Milestone MIL-007]: https://git.tirsystem.com/TirSystem/github-action/milestone/95
 [Milestone MIL-008]: https://git.tirsystem.com/TirSystem/github-action/milestone/152
 [a8a3a41]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a8a3a41ff1c7aee01e8b674404732745d1fdb0e2
+[cc1cb2d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/cc1cb2d60f05023dd5115cd4fd084d59d5f43642

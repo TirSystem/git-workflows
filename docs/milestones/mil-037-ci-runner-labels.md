@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-10 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; S01 accepted the plan in chat on 2026-12-10; Go in RC-177 | pending |
+| 2026-12-10 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; S01 accepted the plan in chat on 2026-12-10; Go in RC-177 | [cc1cb2d] |
 
 ---
 
@@ -94,3 +94,4 @@ inside the plan window, whose last decision is 2026-12-26 ([PP-001]).
 [PP-001]: ../project-plan.md
 [MIL-021]: ./mil-021-ci-and-cd-scoped-workflows.md
 [MIL-036]: ./mil-036-action-versions.md
+[cc1cb2d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/cc1cb2d60f05023dd5115cd4fd084d59d5f43642
