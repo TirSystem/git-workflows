@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 dcba02b71e1a -->
+<!-- translation of Home.md, source sha256 04bca5330eb4 -->
 
 > Ini ialah terjemahan [`Home`](Home). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 

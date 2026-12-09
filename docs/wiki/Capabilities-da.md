@@ -1,4 +1,4 @@
-<!-- translation of Capabilities.md, source sha256 83e3a1933f80 -->
+<!-- translation of Capabilities.md, source sha256 b3ff8a35a1ac -->
 
 > Dette er en oversættelse af [`Capabilities`](Capabilities). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
