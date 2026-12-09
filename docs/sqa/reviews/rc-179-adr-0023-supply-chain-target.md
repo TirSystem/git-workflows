@@ -3,8 +3,8 @@
 ## Metadata
 | Key | Value |
 | --- | --- |
-| ID | RC-178 |
-| CrossReference | [ADR-0023], [MIL-037] |
+| ID | RC-179 |
+| CrossReference | [ADR-0023], [MIL-038] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
@@ -17,7 +17,7 @@
 
 - Instance reviewed: the amendment of 2026-12-09 of [ADR-0023] (`.csharp-supply-chain-project`, Windows targeting for a target with a Windows project, the runtime identifier of a Native AOT project, the release; one Negative consequence added)
 - Checklist used: [QC-ADR-001]
-- Scope: delta review of the changed passages, reason: task 2 of [MIL-037]; the decision must be reviewed before the script changes
+- Scope: delta review of the changed passages, reason: task 2 of [MIL-038]; the decision must be reviewed before the script changes
 - Language and domain: n/a (technical type)
 - Language reviewer: none
 - Mode: supervised, not independent (the AI wrote the amendment and this review); S01 accepted the plan, and with it decisions 1 to 4 of its Deliverable, in chat on 2026-12-09
@@ -33,7 +33,7 @@
 | 4 | Decision is stated unhedged and matches an evaluated option | Pass | Decisions 1 to 4; the third option. |
 | 5 | Consequences list both Positive and Negative outcomes | Pass | A Negative consequence was added: the restore of the Windows packages takes longer, and a Native AOT lock file needs `linux-x64`. The Positive ones already cover the SBOM and the scan of every target. |
 | 6 | Quality-attribute impacts are named where the decision affects them | Pass | Performance (about 1.5 minutes of restore in the trial, inside the job's timeout) and compatibility (the runtime identifiers of a Native AOT project) are named. |
-| 7 | Affected Artifacts are listed as links, and each is also in CrossReference | Pass | [MIL-037] was added to both. |
+| 7 | Affected Artifacts are listed as links, and each is also in CrossReference | Pass | [MIL-038] was added to both. |
 | 8 | Status changes are new Version History rows with a Change summary and Commit link; retained rows are never rewritten | Pass | One new `Accepted` row, the row of MIL-036 `Deprecated`, the initial row of MIL-033 dropped with its link; the commit is resolved after the commit. |
 | 11 | Status is one of the allowed values in every row | Pass | `Accepted` and `Deprecated` only. |
 | 12 | A decision that affects security or a trust boundary names its consequences | Pass | The trust boundary is unchanged: the job still runs the repository's restore with `contents: read`. `EnableWindowsTargeting` only lets the SDK restore the Windows targeting packs from the sources the repository already uses; no token or permission is added. The new file is checked to name a path inside the repository. |
@@ -67,6 +67,6 @@ Go. All criteria of the delta pass and no finding blocks the amendment. The revi
 ---
 
 [ADR-0023]: ../../adr/adr-0023-csharp-supply-chain-in-ci.md
-[MIL-037]: ../../milestones/mil-037-supply-chain-target.md
+[MIL-038]: ../../milestones/mil-038-supply-chain-target.md
 [QC-ADR-001]: ../../../framework/qc/artifacts/qc-adr.md
 [16f40de]: https://git.tirsystem.com/TirSystem/git-workflows/commit/16f40de60348574a35318e6bf348d8afd226b8ab

@@ -1,10 +1,10 @@
-# Review of MIL-037 task 3: the supply-chain target and Windows targeting
+# Review of MIL-038 task 3: the supply-chain target and Windows targeting
 
 ## Metadata
 | Key | Value |
 | --- | --- |
-| ID | RC-179 |
-| CrossReference | [MIL-037], [ADR-0023] |
+| ID | RC-180 |
+| CrossReference | [MIL-038], [ADR-0023] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
@@ -15,7 +15,7 @@
 
 ## Artifact Under Review
 
-- Instance reviewed: task 3 of [MIL-037]: `.csharp-supply-chain-project`, the projects of a target and `EnableWindowsTargeting` in `tools/csharp_tests_job.py`, and their tests in `tests/test_csharp_tests_job.py`
+- Instance reviewed: task 3 of [MIL-038]: `.csharp-supply-chain-project`, the projects of a target and `EnableWindowsTargeting` in `tools/csharp_tests_job.py`, and their tests in `tests/test_csharp_tests_job.py`
 - Checklist used: [QC-PY-001]
 - Scope: delta review of the two files, reason: the command `supply-chain` changes as the amendment of [ADR-0023] of 2026-12-09 decides
 - Language and domain: n/a (source code)
@@ -39,7 +39,7 @@
 | PY 14 | One place per piece of knowledge | Pass | `configured_target` takes the file name instead of being copied; the environment is built once and passed to the three steps. |
 | PY 16 | SOLID | Pass | Each step is a small function; the target, the projects and the environment are independent of the runner. |
 
-Criterion 2 of [MIL-037]: every test that existed passes unchanged; `python -m pytest` runs 1750 tests,
+Criterion 2 of [MIL-038]: every test that existed passes unchanged; `python -m pytest` runs 1750 tests,
 all green, with the new ones in it.
 
 ## Evidence Checked
@@ -55,7 +55,7 @@ all green, with the new ones in it.
 | F2 | The test of "nothing changes" would have passed if an environment were `None`. | Low | Fixed: the helper asserts that all three have one |
 | F3 | A `TargetFramework` with a `Condition` (for example only on Windows) counts as Windows, and every `Directory.Build.*` above a project counts, not only the nearest. The setting is then added where MSBuild would not need it; it only lets the SDK restore the Windows targeting packs. | Info | Accepted: the decision says "set in its own file or above it", and a false positive leaves the check correct |
 | F4 | Only `.csproj` projects count, as in the rest of the script; a Windows `.vbproj` or `.fsproj` gets no setting. | Info | Accepted: the job is for C# |
-| F5 | A repository in which every project targets only Windows is still skipped by the detection, so the file does not reach it. | Info | Out of scope of [MIL-037], named in its Deliverable |
+| F5 | A repository in which every project targets only Windows is still skipped by the detection, so the file does not reach it. | Info | Out of scope of [MIL-038], named in its Deliverable |
 
 ## Overall Verdict
 
@@ -67,7 +67,7 @@ None: no criterion fails and the verdict has no condition.
 
 ---
 
-[MIL-037]: ../../milestones/mil-037-supply-chain-target.md
+[MIL-038]: ../../milestones/mil-038-supply-chain-target.md
 [ADR-0023]: ../../adr/adr-0023-csharp-supply-chain-in-ci.md
 [QC-PY-001]: ../../../framework/qc/code/qc-programming-python.md
 [16f40de]: https://git.tirsystem.com/TirSystem/git-workflows/commit/16f40de60348574a35318e6bf348d8afd226b8ab

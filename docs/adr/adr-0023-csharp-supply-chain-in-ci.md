@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | ADR-0023 |
-| CrossReference | [MIL-033], [MIL-037], [ADR-0021], [ADR-0020], [ADR-0019], [BC-001] |
+| CrossReference | [MIL-033], [MIL-038], [ADR-0021], [ADR-0020], [ADR-0019], [BC-001] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-09 | Deprecated | Jens Tirsvad Nielsen | S01 | The upload of the SBOM uses `actions/upload-artifact@v7.0.2`, the version of `csharp-tests` after the amendment of ADR-0020 (MIL-036 task 1); accepted by S01 in chat on 2026-12-09 with the plan; Go in RC-176 | [8b4f6e1] |
-| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: `.csharp-supply-chain-project` names the target of this job alone, and a target with a Windows project is checked with `EnableWindowsTargeting=true` (MIL-037 task 2, the trial of task 1 as evidence); accepted by S01 in chat on 2026-12-09 with the plan; Go in RC-178 | [16f40de] |
+| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: `.csharp-supply-chain-project` names the target of this job alone, and a target with a Windows project is checked with `EnableWindowsTargeting=true` (MIL-038 task 2, the trial of task 1 as evidence); accepted by S01 in chat on 2026-12-09 with the plan; Go in RC-179 | [16f40de] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -109,12 +109,12 @@ second step of the job, `if: always()`, keeps `bom.json` as the run artifact `sb
 **Statuses.** `CI / csharp-supply-chain`, with the event in brackets; `skipped` in a repository that is
 not C#, or with either opt-out file. `CD` does not wait for it.
 
-**Amendment of 2026-12-09 ([MIL-037]): the target of a repository with a Windows-only project.**
+**Amendment of 2026-12-09 ([MIL-038]): the target of a repository with a Windows-only project.**
 The text above checks the target of `csharp-tests`. A repository whose program targets only Windows
 (a WinUI 3 program, `net10.0-windows10.0.19041.0`) cannot build that project on the Linux runner, so it
 keeps the project out of its test target, and this job then never restores it: the SBOM has none of
 its packages and the scan never reads them. The first such repository, `chimney-wise`, needs both for
-control B05 of its security baseline. Task 1 of [MIL-037] tried the three checks on Linux on
+control B05 of its security baseline. Task 1 of [MIL-038] tried the three checks on Linux on
 2026-12-09 (SDK 10.0.405, CycloneDX 6.3.2, a copy of `chimney-wise` with its lock files): without
 Windows targeting the restore stops with NETSDK1100, CycloneDX, which restores each project itself,
 exits 5, and the scan reports "Restore failed"; with `EnableWindowsTargeting=true` in the environment
@@ -125,7 +125,7 @@ leaves the other two red. Three options were weighed: name the target in `.cshar
 every C# job (then `csharp-tests` and `csharp-format` try to build the Windows project and turn red);
 scan every tracked project, not one target (CycloneDX and the scan take one solution or project, and a
 repository may keep samples or tools out of its solution on purpose); or a file of this job's own. S01
-accepted the last with the plan of [MIL-037]:
+accepted the last with the plan of [MIL-038]:
 
 1. An optional root file `.csharp-supply-chain-project` names the target of this job alone. It is read
    as `.csharp-tests-project` is: its first non-empty line, a relative path inside the repository that
@@ -180,7 +180,7 @@ in the shop the job meets its control B05.
 ## Affected Artifacts
 
 - [MIL-033] — the milestone this decision belongs to; its tasks 3 to 7 build what is decided here.
-- [MIL-037] — the amendment of 2026-12-09; its tasks 3 to 5 build it.
+- [MIL-038] — the amendment of 2026-12-09; its tasks 3 to 5 build it.
 - [ADR-0021] — the pattern of a second detection step and opt-out file; unchanged.
 - [ADR-0020] — the script gets two commands, `detect-supply-chain` and `supply-chain`; its commands and
   jobs are unchanged, so it is not amended.
@@ -190,7 +190,7 @@ in the shop the job meets its control B05.
 ---
 
 [MIL-033]: ../milestones/mil-033-csharp-supply-chain-in-ci.md
-[MIL-037]: ../milestones/mil-037-supply-chain-target.md
+[MIL-038]: ../milestones/mil-038-supply-chain-target.md
 [ADR-0021]: ./adr-0021-csharp-format-in-ci.md
 [ADR-0020]: ./adr-0020-csharp-tests-in-ci.md
 [ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md

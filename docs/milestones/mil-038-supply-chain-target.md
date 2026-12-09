@@ -3,13 +3,13 @@
 ## Metadata
 | Key | Value |
 | --- | --- |
-| ID | MIL-037 |
+| ID | MIL-038 |
 | CrossReference | [BC-001], [US-001], [PP-001], [MIL-033], [MIL-036], [ADR-0020], [ADR-0023] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: an optional `.csharp-supply-chain-project` names the target of `csharp-supply-chain` alone, and a target with Windows projects is checked with Windows targeting enabled; the trial of task 1 (2026-12-09) as evidence; accepted by S01 in chat on 2026-12-09; Go in RC-177 | [16f40de] |
+| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: an optional `.csharp-supply-chain-project` names the target of `csharp-supply-chain` alone, and a target with Windows projects is checked with Windows targeting enabled; the trial of task 1 (2026-12-09) as evidence; accepted by S01 in chat on 2026-12-09; Go in RC-178 | [16f40de] |
 
 ---
 

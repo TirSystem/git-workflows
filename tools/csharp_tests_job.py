@@ -1,5 +1,5 @@
 """Steps of the C# jobs of the scoped workflow ci.yml (ADR-0020, MIL-028; ADR-0021, MIL-029;
-ADR-0023, MIL-033 and MIL-037).
+ADR-0023, MIL-033 and MIL-038).
 
 The jobs check out the repository, fetch this file into shared-scripts/ and run one command
 per step:
@@ -118,7 +118,7 @@ SBOM_TOOL_VERSION = "6.3.2"
 SBOM_FOLDER = "csharp-supply-chain"
 SBOM_FILE = "bom.json"
 # MSBuild reads an environment variable as a property, so one setting reaches the restore,
-# CycloneDX's own restore and the scan of a target with a project for Windows (MIL-037)
+# CycloneDX's own restore and the scan of a target with a project for Windows (MIL-038)
 WINDOWS_TARGETING = "EnableWindowsTargeting"
 # C:/work/App.csproj in a solution written on Windows is outside the repository
 DRIVE_PATH = re.compile(r"^[A-Za-z]:")
@@ -717,7 +717,7 @@ class Vulnerability:
 
 
 def supply_chain_target(directory: Path, files: Sequence[str]) -> str:
-    """The target of .csharp-supply-chain-project, else the target of the tests (MIL-037)."""
+    """The target of .csharp-supply-chain-project, else the target of the tests (MIL-038)."""
     configured = configured_target(directory, SUPPLY_CHAIN_PROJECT_FILE)
     return configured if configured is not None else choose_target(directory, files)
 
