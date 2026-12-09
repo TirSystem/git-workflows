@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-09 | Deprecated | Jens Tirsvad Nielsen | S01 | The upload of the SBOM uses `actions/upload-artifact@v7.0.2`, the version of `csharp-tests` after the amendment of ADR-0020 (MIL-036 task 1); accepted by S01 in chat on 2026-12-09 with the plan; Go in RC-176 | [8b4f6e1] |
-| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: `.csharp-supply-chain-project` names the target of this job alone, and a target with a Windows project is checked with `EnableWindowsTargeting=true` (MIL-037 task 2, the trial of task 1 as evidence); accepted by S01 in chat on 2026-12-09 with the plan; Go in RC-178 | pending |
+| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: `.csharp-supply-chain-project` names the target of this job alone, and a target with a Windows project is checked with `EnableWindowsTargeting=true` (MIL-037 task 2, the trial of task 1 as evidence); accepted by S01 in chat on 2026-12-09 with the plan; Go in RC-178 | [16f40de] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -196,3 +196,4 @@ in the shop the job meets its control B05.
 [ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
 [BC-001]: ../business-case.md
 [8b4f6e1]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8b4f6e16fc01acc50801236f12ea6500574a55b5
+[16f40de]: https://git.tirsystem.com/TirSystem/git-workflows/commit/16f40de60348574a35318e6bf348d8afd226b8ab

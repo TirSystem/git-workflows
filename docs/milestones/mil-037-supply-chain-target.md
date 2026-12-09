@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: an optional `.csharp-supply-chain-project` names the target of `csharp-supply-chain` alone, and a target with Windows projects is checked with Windows targeting enabled; the trial of task 1 (2026-12-09) as evidence; accepted by S01 in chat on 2026-12-09; Go in RC-177 | pending |
+| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: an optional `.csharp-supply-chain-project` names the target of `csharp-supply-chain` alone, and a target with Windows projects is checked with Windows targeting enabled; the trial of task 1 (2026-12-09) as evidence; accepted by S01 in chat on 2026-12-09; Go in RC-177 | [16f40de] |
 
 ---
 
@@ -134,3 +134,4 @@ deadline, and the date is inside the plan window, whose last decision is 2026-12
 [MIL-036]: ./mil-036-action-versions.md
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
 [ADR-0023]: ../adr/adr-0023-csharp-supply-chain-in-ci.md
+[16f40de]: https://git.tirsystem.com/TirSystem/git-workflows/commit/16f40de60348574a35318e6bf348d8afd226b8ab

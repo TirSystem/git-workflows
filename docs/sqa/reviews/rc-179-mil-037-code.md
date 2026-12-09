@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 | Proposed | Jens Tirsvad Nielsen | S01 | Initial version | pending |
+| 2026-12-09 | Proposed | Jens Tirsvad Nielsen | S01 | Initial version | [16f40de] |
 
 ---
 
@@ -70,3 +70,4 @@ None: no criterion fails and the verdict has no condition.
 [MIL-037]: ../../milestones/mil-037-supply-chain-target.md
 [ADR-0023]: ../../adr/adr-0023-csharp-supply-chain-in-ci.md
 [QC-PY-001]: ../../../framework/qc/code/qc-programming-python.md
+[16f40de]: https://git.tirsystem.com/TirSystem/git-workflows/commit/16f40de60348574a35318e6bf348d8afd226b8ab

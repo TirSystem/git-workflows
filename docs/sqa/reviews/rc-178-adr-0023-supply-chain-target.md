@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version | pending |
+| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version | [16f40de] |
 
 ---
 
@@ -69,3 +69,4 @@ Go. All criteria of the delta pass and no finding blocks the amendment. The revi
 [ADR-0023]: ../../adr/adr-0023-csharp-supply-chain-in-ci.md
 [MIL-037]: ../../milestones/mil-037-supply-chain-target.md
 [QC-ADR-001]: ../../../framework/qc/artifacts/qc-adr.md
+[16f40de]: https://git.tirsystem.com/TirSystem/git-workflows/commit/16f40de60348574a35318e6bf348d8afd226b8ab
