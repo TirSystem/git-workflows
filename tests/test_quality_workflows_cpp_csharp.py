@@ -111,7 +111,7 @@ def test_cpp_inputs_and_exact_defaults() -> None:
 def test_csharp_inputs_and_exact_sdk_default() -> None:
     inputs = inputs_of(CSHARP_WORKFLOW)
     assert set(inputs) == {"working-directory", "project", "dotnet-sdk-version", "tools-ref"}
-    assert inputs["dotnet-sdk-version"]["default"] == "10.0.401"
+    assert inputs["dotnet-sdk-version"]["default"] == "10.0.405"
 
 
 def test_cpp_script_and_workflow_do_not_mention_cppcheck() -> None:
@@ -518,7 +518,7 @@ def csharp_env(dotnet_stub: Path, tmp_path: Path, **extra: str) -> dict[str, str
     values = {
         "WORKING_DIRECTORY": ".",
         "PROJECT": "",
-        "DOTNET_SDK_VERSION": "10.0.401",
+        "DOTNET_SDK_VERSION": "10.0.405",
         "DOTNET_ROOT": (tmp_path / "dotnet-root").as_posix(),
         "QC_DOTNET": dotnet_stub.as_posix(),
     }
@@ -585,7 +585,7 @@ class TestCsharpInstall:
             'dir=""\n'
             'while [ "$#" -gt 0 ]; do [ "$1" = --install-dir ] && dir="$2"; shift; done\n'
             'mkdir -p "$dir"\n'
-            "printf '#!/usr/bin/env bash\\necho 10.0.401\\n' > \"$dir/dotnet\"\n"
+            "printf '#!/usr/bin/env bash\\necho 10.0.405\\n' > \"$dir/dotnet\"\n"
             'chmod +x "$dir/dotnet"\n',
             encoding="utf-8",
             newline="\n",
@@ -598,9 +598,9 @@ class TestCsharpInstall:
             **csharp_env(dotnet_stub, tmp_path, QC_DOTNET_INSTALL_SCRIPT=installer.as_posix()),
         )
         assert result.returncode == 0, result.stdout + result.stderr
-        assert calls and "--version 10.0.401" in calls[0]
+        assert calls and "--version 10.0.405" in calls[0]
         assert f"--install-dir {root.as_posix()}" in calls[0]
-        assert "10.0.401" in result.stdout
+        assert "10.0.405" in result.stdout
 
 
 class TestCsharpRun:

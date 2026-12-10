@@ -94,7 +94,7 @@ TEST_SDK_PACKAGE = "Microsoft.NET.Test.Sdk"
 ENTITY_DECLARATION = b"<!ENTITY"
 
 # kept equal to the dotnet-sdk-version default of quality-checks-csharp.yml by an offline test
-DEFAULT_SDK_VERSION = "10.0.401"
+DEFAULT_SDK_VERSION = "10.0.405"
 EXACT_VERSION = re.compile(r"^\d+\.\d+\.\d+$")
 GLOBAL_JSON = "global.json"
 # MSBuild imports these files into every project below them; they often set the target framework
