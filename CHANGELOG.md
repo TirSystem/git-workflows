@@ -20,10 +20,6 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
-### Fixed
-
-- The C# jobs install the .NET SDK 10.0.405 (runtime 10.0.16, 2026-12-08) instead of 10.0.401 (runtime 10.0.12) where a repository's `global.json` names no exact SDK (MIL-039, the amendment of ADR-0020 of 2026-12-10). This applies to `csharp-tests`, `csharp-format` and `csharp-supply-chain` of the scoped `CI` and to the default of the input `dotnet-sdk-version` of `quality-checks-csharp.yml`. The four security releases of .NET 10 since 10.0.401 fix 87 CVEs. The default is the latest security release of its feature band, and a move to a newer patch of the same band is a Fixed entry when no C# repository of the organisation turns red: the trial of MIL-039 task 1 found none. A repository with an exact `sdk.version` in `global.json` keeps its own SDK and moves it itself. The README, `guides/quality-checks-csharp.md` and the wiki pages `Home` and `QualityChecksCSharp` in English, Danish and Bahasa Malaysia name the new default.
-
 ## [4.18.0] - 2026-12-10
 
 ### Added
@@ -33,6 +29,10 @@ Each release lists its changes in these groups, in this order:
 ### Changed
 
 - The jobs of the scoped `CI` run on the runner label that fits them, instead of `ubuntu-latest`. The six jobs that build or test or scan packages (`csharp-tests`, `csharp-format`, `csharp-supply-chain`, `python-tests`, `cpp-tests` and `rust-tests`) run on `ubuntu-heavy` (3 CPUs, 2 GB, one job at a time), and the eleven others (`secret-scan`, `validate`, `opengrep`, `release-check`, `english-comments`, `csharp-coverage`, `python-format`, `python-coverage`, `cpp-coverage`, `rust-format` and `rust-coverage`) on `ubuntu-light` (1 CPU, 1.5 GB, three jobs at a time). The instance must have runners with both labels, or the jobs wait for one; on 2026-12-10 `ubuntu-light` is a label of `tirsystem-runner-light` and `tirsystem-runner-pc-light`, not of `rootless-runner`, so the light jobs wait for those two. The README and the wiki page Home say it in three languages.
+
+### Fixed
+
+- The C# jobs install the .NET SDK 10.0.405 (runtime 10.0.16, 2026-12-08) instead of 10.0.401 (runtime 10.0.12) where a repository's `global.json` names no exact SDK (MIL-039, the amendment of ADR-0020 of 2026-12-10). This applies to `csharp-tests`, `csharp-format` and `csharp-supply-chain` of the scoped `CI` and to the default of the input `dotnet-sdk-version` of `quality-checks-csharp.yml`. The four security releases of .NET 10 since 10.0.401 fix 87 CVEs. The default is the latest security release of its feature band, and a move to a newer patch of the same band is a Fixed entry when no C# repository of the organisation turns red: the trial of MIL-039 task 1 found none. A repository with an exact `sdk.version` in `global.json` keeps its own SDK and moves it itself. The README, `guides/quality-checks-csharp.md` and the wiki pages `Home` and `QualityChecksCSharp` in English, Danish and Bahasa Malaysia name the new default. This entry was written for the next release, but the merge that brought it was the commit that 4.18.0 tagged, so 4.18.0 holds it.
 
 ## [4.17.3] - 2026-12-08
 
