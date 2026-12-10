@@ -23,7 +23,7 @@ on:
       dotnet-sdk-version:
         description: "Exact .NET SDK version, 10 or later (no channel, no range)"
         type: string
-        default: "10.0.401"
+        default: "10.0.405"
       tools-ref:
         description: "Tag or branch of TirSystem/git-workflows whose tools/quality-checks-csharp.sh is run; pin it to the exact tag together with the workflow"
         type: string

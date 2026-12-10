@@ -29,7 +29,7 @@ jobs:
 | --- | --- | --- |
 | `working-directory` | `.` | Directory, relative to the repository root, whose files are checked |
 | `project` | empty | Solution or project file, relative to `working-directory`; empty uses the single `*.sln` or `*.slnx`, else the single `*.csproj`, that is tracked there |
-| `dotnet-sdk-version` | `10.0.401` | Exact version of the .NET SDK, 10 or later; a channel such as `10.0`, a range and a version below 10 are refused |
+| `dotnet-sdk-version` | `10.0.405` | Exact version of the .NET SDK, 10 or later; a channel such as `10.0`, a range and a version below 10 are refused. The default is the latest security release of its feature band, and a move to a newer patch is a Fixed release (ADR-0020) |
 | `tools-ref` | `v4` | Tag or branch of `TirSystem/git-workflows` from which the script `tools/quality-checks-csharp.sh` is fetched |
 
 Reference the workflow at the major tag (`@v1`) or at an exact tag, never at
@@ -81,7 +81,7 @@ a notice. Project tests are not run.
 To reproduce a run on your machine, use the same SDK:
 
 ```bash
-dotnet --version        # 10.0.401
+dotnet --version        # 10.0.405
 dotnet format src/App.sln --verify-no-changes
 dotnet build src/App.sln -warnaserror
 ```
@@ -90,7 +90,7 @@ dotnet build src/App.sln -warnaserror
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `[configuration] dotnet-sdk-version '<x>' is not an exact stable version 10 or later` | A channel, a range, a preview or a version below 10 | Give an exact version such as `10.0.401` |
+| `[configuration] dotnet-sdk-version '<x>' is not an exact stable version 10 or later` | A channel, a range, a preview or a version below 10 | Give an exact version such as `10.0.405` |
 | `[configuration] working-directory must be a relative path inside the repository.` | An absolute path or `..` | Use a path inside the repository |
 | `[configuration] C# files exist but no solution or project was found` | The repository has `*.cs` files and no `*.sln`, `*.slnx` or `*.csproj` in the working directory | Add one, or set `working-directory` |
 | `[configuration] Several solutions or projects were found` | More than one candidate | Set the input `project` |

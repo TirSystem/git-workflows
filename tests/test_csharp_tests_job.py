@@ -629,7 +629,7 @@ class TestRun:
         ]
         assert runner.command("bash")[2:] == [
             "--version",
-            "10.0.401",
+            "10.0.405",
             "--install-dir",
             str(work / "dotnet"),
             "--no-path",
@@ -668,7 +668,7 @@ class TestRun:
         ("failing", "message"),
         [
             ("curl", "the download of dotnet-install.sh failed"),
-            ("bash", "the install of the .NET SDK 10.0.401 failed"),
+            ("bash", "the install of the .NET SDK 10.0.405 failed"),
             ("dotnet", "the install of dotnet-coverage 18.12.0 failed"),
         ],
     )
@@ -1342,7 +1342,7 @@ class TestFormat:
         assert job.main(["format"], runner) == 0
         work = tmp_path / "runner-temp" / "csharp-tests"
         assert runner.command("bash")[2:] == [
-            "--version", "10.0.401", "--install-dir", str(work / "dotnet"), "--no-path",
+            "--version", "10.0.405", "--install-dir", str(work / "dotnet"), "--no-path",
         ]  # fmt: skip
         assert runner.command("dotnet") == [
             str(work / "dotnet" / "dotnet"), "format", "Calc.slnx", "--verify-no-changes",
@@ -1350,7 +1350,7 @@ class TestFormat:
         environment = runner.environment("format")
         assert environment["DOTNET_ROOT"] == str(work / "dotnet")
         out = capsys.readouterr().out
-        assert "Checking the formatting of Calc.slnx with the .NET SDK 10.0.401." in out
+        assert "Checking the formatting of Calc.slnx with the .NET SDK 10.0.405." in out
         assert "::notice::[csharp-format] 'Calc.slnx' is formatted as its .editorconfig asks." in out
 
     def test_format_installs_no_runtime_and_no_coverage_tool(self, csharp_repo: Path) -> None:
@@ -1604,7 +1604,7 @@ class TestSupplyChain:
         dotnet = str(work / "dotnet" / "dotnet")
         sbom = tmp_path / "runner-temp" / "csharp-supply-chain"
         assert runner.command("bash")[2:] == [
-            "--version", "10.0.401", "--install-dir", str(work / "dotnet"), "--no-path",
+            "--version", "10.0.405", "--install-dir", str(work / "dotnet"), "--no-path",
         ]  # fmt: skip
         assert runner.named("dotnet", "restore") == [dotnet, "restore", "Calc.slnx"]
         assert runner.named("dotnet", "install") == [
@@ -1627,7 +1627,7 @@ class TestSupplyChain:
         assert restore_at < programs.index("dotnet-CycloneDX Calc.slnx") < programs.index("dotnet list")
         assert (sbom / "bom.json").is_file()
         out = capsys.readouterr().out
-        assert "Checking the supply chain of Calc.slnx with the .NET SDK 10.0.401." in out
+        assert "Checking the supply chain of Calc.slnx with the .NET SDK 10.0.405." in out
         assert (
             "::notice::[csharp-supply-chain] no packages.lock.json is tracked, so the restore of "
             "'Calc.slnx' checks no lock file."

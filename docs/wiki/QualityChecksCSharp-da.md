@@ -1,4 +1,4 @@
-<!-- translation of QualityChecksCSharp.md, source sha256 5e803a4792f3 -->
+<!-- translation of QualityChecksCSharp.md, source sha256 49e9918b6970 -->
 
 > Dette er en oversættelse af [`QualityChecksCSharp`](QualityChecksCSharp). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -31,7 +31,7 @@ jobs:
 | --- | --- | --- |
 | `working-directory` | `.` | Mappe, relativt til repositoryets rod, hvis filer kontrolleres |
 | `project` | tom | Solution- eller projektfil, relativt til `working-directory`; tom bruger den eneste sporede `*.sln` eller `*.slnx`, ellers den eneste `*.csproj`, der er sporet dér |
-| `dotnet-sdk-version` | `10.0.401` | Præcis version af .NET SDK, 10 eller nyere; en kanal som `10.0`, et interval og en version under 10 afvises |
+| `dotnet-sdk-version` | `10.0.405` | Præcis version af .NET SDK, 10 eller nyere; en kanal som `10.0`, et interval og en version under 10 afvises |
 | `tools-ref` | `v4` | Tag eller gren i `TirSystem/git-workflows`, hvorfra scriptet `tools/quality-checks-csharp.sh` hentes |
 
 Henvis til workflowet ved major-tagget (`@v1`) eller et præcist tag, aldrig ved `main`. Et kald ved et præcist tag er kun fuldt fastlåst, når `tools-ref` angiver samme tag. Se opgraderingsvejledningen. SDK-versionen er præcis: at hæve standardværdien er en ny udgivelse af dette repository, ikke en stille ændring.
@@ -69,7 +69,7 @@ Usporede filer kontrolleres ikke. Et repository uden `*.cs`-filer består med en
 For at gentage en kørsel på din egen maskine skal du bruge samme SDK:
 
 ```bash
-dotnet --version        # 10.0.401
+dotnet --version        # 10.0.405
 dotnet format src/App.sln --verify-no-changes
 dotnet build src/App.sln -warnaserror
 ```
@@ -78,7 +78,7 @@ dotnet build src/App.sln -warnaserror
 
 | Meddelelse | Årsag | Rettelse |
 | --- | --- | --- |
-| `[configuration] dotnet-sdk-version '<x>' is not an exact stable version 10 or later` | En kanal, et interval, en preview eller en version under 10 | Angiv en præcis version som `10.0.401` |
+| `[configuration] dotnet-sdk-version '<x>' is not an exact stable version 10 or later` | En kanal, et interval, en preview eller en version under 10 | Angiv en præcis version som `10.0.405` |
 | `[configuration] working-directory must be a relative path inside the repository.` | En absolut sti eller `..` | Brug en sti inde i repositoryet |
 | `[configuration] C# files exist but no solution or project was found` | Repositoryet har `*.cs`-filer og ingen `*.sln`, `*.slnx` eller `*.csproj` i arbejdsmappen | Tilføj en, eller sæt `working-directory` |
 | `[configuration] Several solutions or projects were found` | Mere end én kandidat | Sæt inputtet `project` |

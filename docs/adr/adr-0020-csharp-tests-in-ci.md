@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | ADR-0020 |
-| CrossReference | [MIL-028], [ADR-0019], [ADR-0010], [BC-001], [MIL-036], [ADR-0023] |
+| CrossReference | [MIL-028], [ADR-0019], [ADR-0010], [BC-001], [MIL-036], [ADR-0023], [MIL-039], [ADR-0008] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-05 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Decision step 6: the packages of `coverage.xml` are put in order of name, after the read-back of task 7 on `repo-foundry` (a re-run of the same push committed again); Go in RC-138 | [65c215c] |
-| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: the artifact actions are `upload-artifact@v7.0.2` and `download-artifact@v8.0.2`, the version `checkout@v7.0.1` is named with them (MIL-036 task 1); accepted by S01 in chat on 2026-12-09 with the plan; Go in RC-176 | [8b4f6e1] |
+| 2026-12-09 | Deprecated | Jens Tirsvad Nielsen | S01 | Amendment: the artifact actions are `upload-artifact@v7.0.2` and `download-artifact@v8.0.2`, the version `checkout@v7.0.1` is named with them (MIL-036 task 1); accepted by S01 in chat on 2026-12-09 with the plan; Go in RC-176 | [8b4f6e1] |
+| 2026-12-10 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: the default SDK is 10.0.405, the latest security release of its band; how the default follows later patches and how such a move is released (MIL-039 task 2); accepted by S01 in chat on 2026-12-10 with the plan; Go in RC-182 | pending |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -89,7 +89,8 @@ push to `main`, with `contents: read` and a timeout of 30 minutes. It runs
    only `.slnx` or `.sln` of the repository; otherwise the only `.csproj`. Anything else is red with a
    message that names the candidates and the file `.csharp-tests-project`.
 2. Installs the exact .NET SDK of `global.json` (`sdk.version`, when it is an exact `x.y.z`), else
-   10.0.401, the default of `quality-checks-csharp.yml`; an offline test keeps the two defaults equal.
+   the default SDK, the same as the default of `quality-checks-csharp.yml`; an offline test keeps the
+   two defaults equal. The default is 10.0.405 (10.0.401 until the amendment of 2026-12-10 below).
    It uses `dotnet-install.sh` into the runner's temporary folder, as `quality-checks-csharp.sh` does.
    Beside the SDK it installs the .NET and ASP.NET Core runtimes (`--runtime dotnet` and
    `--runtime aspnetcore`, the latest patch of the channel) of every target framework `net<x>.<y>`
@@ -149,6 +150,52 @@ downloaded from GitHub once on every runner; the trial puts the three versions i
 before the release. [ADR-0023] keeps the version of `csharp-tests` for its upload of the SBOM, so it
 moves with this amendment.
 
+**Amendment of 2026-12-10 ([MIL-039]): the default SDK follows the security releases.** The default
+was 10.0.401, which carries runtime 10.0.12 of 2026-09-08. Microsoft's release metadata of .NET 10
+(read on 2026-12-10) lists four security releases since then: runtimes 10.0.13, 10.0.14, 10.0.15 and
+10.0.16. They fix 44, 4, 16 and 23 CVEs; the SDKs of band 4xx are 10.0.402 to 10.0.405. A repository
+without its own SDK was tested on a runtime with published vulnerabilities, and the format and
+supply-chain checks ran that SDK's tools on the code of every pull request. S01 asked on 2026-12-10
+for the update.
+
+Three options were weighed:
+
+- **Keep an exact pin and move it by hand when a security release comes out.**
+- **Take a channel (`10.0`) or the latest patch at run time**, which [ADR-0008] refuses: a run could
+  change result with no change of either repository, and the log would not say which SDK the default
+  means.
+- **Leave the default and ask each repository to pin its own SDK in `global.json`**, which leaves every
+  repository without a pin exposed until it acts.
+
+The first is chosen:
+
+1. The default SDK of the C# jobs and of `quality-checks-csharp.yml` is the latest SDK of its feature
+   band that Microsoft has released as a security release, as an exact version: 10.0.405 on
+   2026-12-10. Channels and ranges are still refused ([ADR-0008]).
+2. A move to a newer patch of the same band is a Fixed entry, released as a patch or as part of the next
+   release, when the milestone's trial finds no C# repository of the organisation that the move turns
+   red. A new band, a new major version, or a repository the trial turns red makes it Breaking
+   (`guides/release-process.md`).
+3. A repository with an exact `sdk.version` in `global.json` keeps its own SDK, as step 2 above says;
+   the default does not override it.
+
+The trial of [MIL-039] task 1 (2026-12-10) gives the evidence for decision 2:
+
+- **Repositories scanned:** every repository of the six organisations the token sees, 138 active ones.
+- **Five are C#; four pin their own SDK:** `sports-club-management` 10.0.401, `repo-foundry` 11.0.100,
+  `chimney-wise` 10.0.405 and `website-shop-tirsystem-com` 10.0.404.
+- **One uses the default:** `vl-staal/chimney-wise-excel`, with seven projects that target `net8.0`.
+- **The results on it are the same with both SDKs.** On a read-only copy of its `main`, with
+  `sdk:10.0.405` and `sdk:10.0.401` and runtime 8.0.34:
+  - the restore and `dotnet format --verify-no-changes` pass on all seven projects;
+  - the tests pass (83, 184 and 45);
+  - the vulnerable-package scan reports the same two advisories in its three test projects.
+- **Its jobs are already red, for another reason:** it has no solution and no `.csharp-tests-project`,
+  so the target choice of step 1 stops before the SDK is installed.
+- **No repository calls `quality-checks-csharp.yml`.**
+
+So the move to 10.0.405 is a Fixed entry. It is released with the next release.
+
 **Release.** The script is released first (a minor version), because the jobs fetch it at `v4`; the
 jobs follow in the next minor version.
 
@@ -162,6 +209,8 @@ jobs follow in the next minor version.
   the repository.
 - A repository that is not C# runs nothing more: both jobs are `skipped`.
 - The coverage of `main` is a stable file set on its own branch, with a badge a README can show.
+- A repository without its own SDK is built, tested and checked on the latest security release of
+  the band, and the log still names one exact SDK (amendment of 2026-12-10).
 
 **Negative:**
 
@@ -173,6 +222,8 @@ jobs follow in the next minor version.
   pinned.
 - A project that targets only Windows is not tested; a repository that mixes Windows-only and portable
   projects needs `.csharp-tests-project` or `.csharp-tests-off`.
+- The default SDK goes out of date with every security release of .NET until it is moved; a repository
+  that pins its SDK in `global.json` must move its own pin (amendment of 2026-12-10).
 - `secret-scan` gets a second purpose, a detection step; its scan and its status are unchanged.
 - The actions stay at the pinned versions until the next amendment; a new version is downloaded from GitHub once on every runner, and the PC runners reuse a downloaded action, so a download that fails on the first job with a new version turns that job red (amendment of 2026-12-09).
 
@@ -190,6 +241,9 @@ Model yet, so no control or entry is named.
 - [ADR-0010] — the badge format and `tools/badges.py` are reused; its branch `badges` is not touched.
 - [MIL-036] — the milestone of the amendment of 2026-12-09, which moves the pins of the actions.
 - [ADR-0023] — its upload of the SBOM uses the version of `csharp-tests`, so it follows the amendment.
+- [MIL-039] — the milestone of the amendment of 2026-12-10, which moves the default SDK.
+- [ADR-0008] — the contract of `quality-checks-csharp.yml` keeps the exact version and refuses a
+  channel; its default moves with this amendment, so it is not amended.
 - [BC-001] — objectives O4 and O5.
 
 ---
@@ -200,5 +254,6 @@ Model yet, so no control or entry is named.
 [BC-001]: ../business-case.md
 [MIL-036]: ../milestones/mil-036-action-versions.md
 [ADR-0023]: ./adr-0023-csharp-supply-chain-in-ci.md
-[65c215c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/65c215ce4d7f8269c426fe8a07a24961f0f7dc31
+[MIL-039]: ../milestones/mil-039-dotnet-sdk-security-patch.md
+[ADR-0008]: ./adr-0008-cpp-csharp-quality-check-contract.md
 [8b4f6e1]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8b4f6e16fc01acc50801236f12ea6500574a55b5
