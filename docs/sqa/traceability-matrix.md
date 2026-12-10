@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-10 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-037 and RC-177 added; accepted by S01 in chat on 2026-12-10; Go in RC-177; MIL-038 and RC-178 to RC-180 renumbered when main took MIL-037 and RC-177 | [cc1cb2d] |
-| 2026-12-10 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | RC-181 added (the runner labels of the jobs of the scoped CI); Go in RC-181 | pending |
+| 2026-12-10 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | RC-181 added (the runner labels of the jobs of the scoped CI); Go in RC-181 | [bb99ac7] |
 
 ---
 
@@ -542,3 +542,4 @@ updated whenever an artifact instance is created or reviewed.
 [RC-181]: ./reviews/rc-181-ci-runner-labels.md
 [RC-177]: ./reviews/rc-177-mil-037-pp-001.md
 [cc1cb2d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/cc1cb2d60f05023dd5115cd4fd084d59d5f43642
+[bb99ac7]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bb99ac71556e982966a0b234118e312cfb96d928

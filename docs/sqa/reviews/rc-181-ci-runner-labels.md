@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-10 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode; the edit of `ci.yml` is S01's own, the review is not independent | pending |
+| 2026-12-10 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; verdict Go in autonomous mode; the edit of `ci.yml` is S01's own, the review is not independent | [bb99ac7] |
 
 ---
 
@@ -59,3 +59,4 @@ Go. No reviewed criterion fails; F1 is a consequence the author of the edit may 
 [ADR-0020]: ../../adr/adr-0020-csharp-tests-in-ci.md
 [RC-159]: ./rc-159-ci-heavy-runner.md
 [QC-WF-001]: ../../../framework/qc/code/qc-workflow.md
+[bb99ac7]: https://git.tirsystem.com/TirSystem/git-workflows/commit/bb99ac71556e982966a0b234118e312cfb96d928
