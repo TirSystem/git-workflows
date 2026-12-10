@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-09 | Deprecated | Jens Tirsvad Nielsen | S01 | Amendment: the artifact actions are `upload-artifact@v7.0.2` and `download-artifact@v8.0.2`, the version `checkout@v7.0.1` is named with them (MIL-036 task 1); accepted by S01 in chat on 2026-12-09 with the plan; Go in RC-176 | [8b4f6e1] |
-| 2026-12-10 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: the default SDK is 10.0.405, the latest security release of its band; how the default follows later patches and how such a move is released (MIL-039 task 2); accepted by S01 in chat on 2026-12-10 with the plan; Go in RC-182 | pending |
+| 2026-12-10 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: the default SDK is 10.0.405, the latest security release of its band; how the default follows later patches and how such a move is released (MIL-039 task 2); accepted by S01 in chat on 2026-12-10 with the plan; Go in RC-182 | [6beb45d] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -257,3 +257,4 @@ Model yet, so no control or entry is named.
 [MIL-039]: ../milestones/mil-039-dotnet-sdk-security-patch.md
 [ADR-0008]: ./adr-0008-cpp-csharp-quality-check-contract.md
 [8b4f6e1]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8b4f6e16fc01acc50801236f12ea6500574a55b5
+[6beb45d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6beb45deac70626455e7dc7fb3e359ebf5c4e003

@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-10 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version | pending |
+| 2026-12-10 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version | [6beb45d] |
 
 ---
 
@@ -92,3 +92,4 @@ and the changelog entry is Fixed.
 [MIL-039]: ../../milestones/mil-039-dotnet-sdk-security-patch.md
 [ADR-0008]: ../../adr/adr-0008-cpp-csharp-quality-check-contract.md
 [QC-ADR-001]: ../../../framework/qc/artifacts/qc-adr.md
+[6beb45d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6beb45deac70626455e7dc7fb3e359ebf5c4e003

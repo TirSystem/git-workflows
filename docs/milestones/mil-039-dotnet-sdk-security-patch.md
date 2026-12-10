@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-10 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: the default .NET SDK of the C# jobs moves from 10.0.401 to 10.0.405, the security patch of 2026-12-08; ADR-0020 says how the default follows later patches and how such a change is released; S01 asked for it in chat on 2026-12-10; accepted by S01 in chat on 2026-12-10; Go in RC-181 | pending |
+| 2026-12-10 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: the default .NET SDK of the C# jobs moves from 10.0.401 to 10.0.405, the security patch of 2026-12-08; ADR-0020 says how the default follows later patches and how such a change is released; S01 asked for it in chat on 2026-12-10; accepted by S01 in chat on 2026-12-10; Go in RC-181 | [6beb45d] |
 
 ---
 
@@ -133,3 +133,4 @@ Business Case sets no deadline, and the date is inside the plan window, whose la
 [MIL-038]: ./mil-038-supply-chain-target.md
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
 [ADR-0008]: ../adr/adr-0008-cpp-csharp-quality-check-contract.md
+[6beb45d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6beb45deac70626455e7dc7fb3e359ebf5c4e003

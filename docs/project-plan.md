@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-10 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-037 added: the jobs of the scoped CI run on the runner that fits them (S01's edit of the labels); accepted by S01 in chat on 2026-12-10; Go in RC-177; MIL-038 renumbered from MIL-037 when main took that number | [cc1cb2d] |
-| 2026-12-10 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-039 added: the C# jobs install the patched .NET SDK 10.0.405 (S01's request of 2026-12-10); accepted by S01 in chat on 2026-12-10; Go in RC-181 | pending |
+| 2026-12-10 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-039 added: the C# jobs install the patched .NET SDK 10.0.405 (S01's request of 2026-12-10); accepted by S01 in chat on 2026-12-10; Go in RC-181 | [6beb45d] |
 
 ---
 
@@ -510,3 +510,4 @@ no tests, no release process.
 [Milestone MIL-007]: https://git.tirsystem.com/TirSystem/github-action/milestone/95
 [Milestone MIL-008]: https://git.tirsystem.com/TirSystem/github-action/milestone/152
 [cc1cb2d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/cc1cb2d60f05023dd5115cd4fd084d59d5f43642
+[6beb45d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6beb45deac70626455e7dc7fb3e359ebf5c4e003
