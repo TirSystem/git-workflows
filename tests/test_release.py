@@ -428,7 +428,7 @@ def test_release_job_has_read_permission_and_a_fixed_name():
 def test_release_check_job_has_read_permission_and_a_fixed_name():
     job = release_check_job()
     assert job["permissions"] == {"contents": "read"}
-    assert job["runs-on"] == "ubuntu-latest"
+    assert job["runs-on"] == "ubuntu-light"
     assert job["timeout-minutes"] == 5
 
 

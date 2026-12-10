@@ -839,13 +839,20 @@ def test_own_ci_csharp_supply_chain_keeps_the_sbom_of_every_run() -> None:
     }
 
 
-def test_own_ci_only_the_dotnet_jobs_use_the_heavy_runner() -> None:
+def test_own_ci_builds_and_tests_run_on_the_heavy_runner_and_the_rest_on_the_light_one() -> None:
     jobs = load_workflow(CI_WORKFLOW)["jobs"]
     heavy = {key for key, job in jobs.items() if job["runs-on"] == "ubuntu-heavy"}
-    assert heavy == {"csharp-tests", "csharp-format", "csharp-supply-chain"}
+    assert heavy == {
+        "csharp-tests",
+        "csharp-format",
+        "csharp-supply-chain",
+        "python-tests",
+        "cpp-tests",
+        "rust-tests",
+    }
     for key, job in jobs.items():
         if key not in heavy:
-            assert job["runs-on"] == "ubuntu-latest", key
+            assert job["runs-on"] == "ubuntu-light", key
 
 
 def assert_publishes_after_green_tests(job: dict, tests_job: str) -> None:
@@ -870,7 +877,7 @@ def test_own_ci_csharp_coverage_only_publishes_on_a_push_to_main() -> None:
 
 def test_own_ci_python_format_runs_only_where_formatting_is_checked_with_a_read_only_token() -> None:
     job = load_workflow(CI_WORKFLOW)["jobs"]["python-format"]
-    assert job["runs-on"] == "ubuntu-latest"
+    assert job["runs-on"] == "ubuntu-light"
     assert job["needs"] == "secret-scan"
     assert "needs.secret-scan.outputs.python_format == 'true'" in job["if"]
     assert job["permissions"] == {"contents": "read"}
@@ -916,7 +923,7 @@ def test_own_ci_python_coverage_only_publishes_on_a_push_to_main() -> None:
 
 def test_own_ci_cpp_tests_runs_only_in_a_cmake_project_with_tests_with_a_read_only_token() -> None:
     job = load_workflow(CI_WORKFLOW)["jobs"]["cpp-tests"]
-    assert job["runs-on"] == "ubuntu-latest"
+    assert job["runs-on"] == "ubuntu-heavy"
     assert job["needs"] == "secret-scan"
     assert "needs.secret-scan.outputs.cpp == 'true'" in job["if"]
     assert job["permissions"] == {"contents": "read"}
@@ -947,7 +954,7 @@ def test_own_ci_cpp_coverage_only_publishes_on_a_push_to_main() -> None:
 
 def test_own_ci_rust_format_runs_only_where_formatting_is_checked_with_a_read_only_token() -> None:
     job = load_workflow(CI_WORKFLOW)["jobs"]["rust-format"]
-    assert job["runs-on"] == "ubuntu-latest"
+    assert job["runs-on"] == "ubuntu-light"
     assert job["needs"] == "secret-scan"
     assert "needs.secret-scan.outputs.rust_format == 'true'" in job["if"]
     assert job["permissions"] == {"contents": "read"}
@@ -960,7 +967,7 @@ def test_own_ci_rust_format_runs_only_where_formatting_is_checked_with_a_read_on
 
 def test_own_ci_rust_tests_runs_only_in_a_rust_project_with_a_read_only_token() -> None:
     job = load_workflow(CI_WORKFLOW)["jobs"]["rust-tests"]
-    assert job["runs-on"] == "ubuntu-latest"
+    assert job["runs-on"] == "ubuntu-heavy"
     assert job["needs"] == ["secret-scan", "rust-format"]
     assert "needs.secret-scan.outputs.rust == 'true'" in job["if"]
     assert "needs.secret-scan.result == 'success'" in job["if"]

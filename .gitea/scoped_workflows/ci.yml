@@ -42,7 +42,7 @@ jobs:
     name: secret-scan
     permissions:
       contents: read
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-light
     timeout-minutes: 10
     outputs:
       # "true" in a C# repository; csharp-tests runs only then (ADR-0020)
@@ -118,7 +118,7 @@ jobs:
     needs: secret-scan
     permissions:
       contents: read
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-light
     timeout-minutes: 10
     steps:
       - name: Check out the repository
@@ -142,7 +142,7 @@ jobs:
     needs: secret-scan
     permissions:
       contents: read
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-light
     timeout-minutes: 15
     steps:
       - name: Check out the repository
@@ -166,7 +166,7 @@ jobs:
     needs: secret-scan
     permissions:
       contents: read
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-light
     timeout-minutes: 5
     steps:
       - name: Check out the repository
@@ -193,7 +193,7 @@ jobs:
       contents: read
       issues: write
       pull-requests: write
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-light
     timeout-minutes: 15
     env:
       # report: a finding is a warning and the job ends green; a later milestone sets block
@@ -266,7 +266,7 @@ jobs:
     if: ${{ always() && needs.csharp-tests.result == 'success' && gitea.event_name == 'push' && gitea.ref == 'refs/heads/main' }}
     permissions:
       contents: write
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-light
     timeout-minutes: 10
     steps:
       - name: Check out the repository
@@ -351,7 +351,7 @@ jobs:
     if: ${{ needs.secret-scan.outputs.python_format == 'true' }}
     permissions:
       contents: read
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-light
     timeout-minutes: 10
     steps:
       - name: Check out the repository
@@ -376,7 +376,7 @@ jobs:
     if: ${{ always() && needs.secret-scan.result == 'success' && needs.secret-scan.outputs.python == 'true' && needs.python-format.result != 'failure' && needs.python-format.result != 'cancelled' }}
     permissions:
       contents: read
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-heavy
     timeout-minutes: 30
     steps:
       - name: Check out the repository
@@ -408,7 +408,7 @@ jobs:
     if: ${{ always() && needs.python-tests.result == 'success' && gitea.event_name == 'push' && gitea.ref == 'refs/heads/main' }}
     permissions:
       contents: write
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-light
     timeout-minutes: 10
     steps:
       - name: Check out the repository
@@ -438,7 +438,7 @@ jobs:
     if: ${{ needs.secret-scan.outputs.cpp == 'true' }}
     permissions:
       contents: read
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-heavy
     timeout-minutes: 30
     steps:
       - name: Check out the repository
@@ -470,7 +470,7 @@ jobs:
     if: ${{ gitea.event_name == 'push' && gitea.ref == 'refs/heads/main' }}
     permissions:
       contents: write
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-light
     timeout-minutes: 10
     steps:
       - name: Check out the repository
@@ -499,7 +499,7 @@ jobs:
     if: ${{ needs.secret-scan.outputs.rust_format == 'true' }}
     permissions:
       contents: read
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-light
     timeout-minutes: 10
     steps:
       - name: Check out the repository
@@ -523,7 +523,7 @@ jobs:
     if: ${{ always() && needs.secret-scan.result == 'success' && needs.secret-scan.outputs.rust == 'true' && needs.rust-format.result != 'failure' && needs.rust-format.result != 'cancelled' }}
     permissions:
       contents: read
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-heavy
     timeout-minutes: 30
     steps:
       - name: Check out the repository
@@ -555,7 +555,7 @@ jobs:
     if: ${{ always() && needs.rust-tests.result == 'success' && gitea.event_name == 'push' && gitea.ref == 'refs/heads/main' }}
     permissions:
       contents: write
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-light
     timeout-minutes: 10
     steps:
       - name: Check out the repository
