@@ -20,13 +20,19 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+### Fixed
+
+- The C# jobs install the .NET SDK 10.0.405 (runtime 10.0.16, 2026-12-08) instead of 10.0.401 (runtime 10.0.12) where a repository's `global.json` names no exact SDK (MIL-039, the amendment of ADR-0020 of 2026-12-10). This applies to `csharp-tests`, `csharp-format` and `csharp-supply-chain` of the scoped `CI` and to the default of the input `dotnet-sdk-version` of `quality-checks-csharp.yml`. The four security releases of .NET 10 since 10.0.401 fix 87 CVEs. The default is the latest security release of its feature band, and a move to a newer patch of the same band is a Fixed entry when no C# repository of the organisation turns red: the trial of MIL-039 task 1 found none. A repository with an exact `sdk.version` in `global.json` keeps its own SDK and moves it itself. The README, `guides/quality-checks-csharp.md` and the wiki pages `Home` and `QualityChecksCSharp` in English, Danish and Bahasa Malaysia name the new default.
+
+## [4.18.0] - 2026-12-10
+
 ### Added
 
 - `csharp-supply-chain` checks a C# project that targets only Windows (MIL-038, the amendment of ADR-0023 of 2026-12-09). An optional root file `.csharp-supply-chain-project` names the solution or project of this job alone, read as `.csharp-tests-project` is; a repository whose WinUI program is kept out of the test target names there the solution that holds it, and `csharp-tests` and `csharp-format` keep their target. When a project of the target has a `-windows` target framework (in its file or a `Directory.Build.*` above it), the restore, CycloneDX and `dotnet list package --vulnerable` run with `EnableWindowsTargeting=true` in their environment, and a notice names those projects; on Linux all three fail without it. A target without such a project runs exactly as before; the test target of a repository is built by `csharp-tests` on Linux and so has none, and a repository changes only when it adds the file. A Native AOT project's lock file written on Windows does not match the runner unless the project names `linux-x64` in its `RuntimeIdentifiers`; the README says so. The adoption rule C# supply chain names the file. Credentials: none.
 
-### Fixed
+### Changed
 
-- The C# jobs install the .NET SDK 10.0.405 (runtime 10.0.16, 2026-12-08) instead of 10.0.401 (runtime 10.0.12) where a repository's `global.json` names no exact SDK (MIL-039, the amendment of ADR-0020 of 2026-12-10). This applies to `csharp-tests`, `csharp-format` and `csharp-supply-chain` of the scoped `CI` and to the default of the input `dotnet-sdk-version` of `quality-checks-csharp.yml`. The four security releases of .NET 10 since 10.0.401 fix 87 CVEs. The default is the latest security release of its feature band, and a move to a newer patch of the same band is a Fixed entry when no C# repository of the organisation turns red: the trial of MIL-039 task 1 found none. A repository with an exact `sdk.version` in `global.json` keeps its own SDK and moves it itself. The README, `guides/quality-checks-csharp.md` and the wiki pages `Home` and `QualityChecksCSharp` in English, Danish and Bahasa Malaysia name the new default.
+- The jobs of the scoped `CI` run on the runner label that fits them, instead of `ubuntu-latest`. The six jobs that build or test or scan packages (`csharp-tests`, `csharp-format`, `csharp-supply-chain`, `python-tests`, `cpp-tests` and `rust-tests`) run on `ubuntu-heavy` (3 CPUs, 2 GB, one job at a time), and the eleven others (`secret-scan`, `validate`, `opengrep`, `release-check`, `english-comments`, `csharp-coverage`, `python-format`, `python-coverage`, `cpp-coverage`, `rust-format` and `rust-coverage`) on `ubuntu-light` (1 CPU, 1.5 GB, three jobs at a time). The instance must have runners with both labels, or the jobs wait for one; on 2026-12-10 `ubuntu-light` is a label of `tirsystem-runner-light` and `tirsystem-runner-pc-light`, not of `rootless-runner`, so the light jobs wait for those two. The README and the wiki page Home say it in three languages.
 
 ## [4.17.3] - 2026-12-08
 

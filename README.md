@@ -442,7 +442,7 @@ deactivate Workflow
 ## 📋 Requirements
 
 - A Gitea instance with Actions enabled and a runner providing `ubuntu-latest` with `python3`
-- For the scoped `CI` in C# repositories, a second runner with the label `ubuntu-heavy` (3 CPUs and 2 GB suit it): `csharp-tests` and `csharp-format` run there, and wait while it is busy
+- For the scoped `CI`, two kinds of runner: one with the label `ubuntu-light` (1 CPU and 1.5 GB suit it) for the checks, the formats and the publishing of the coverage, and one with the label `ubuntu-heavy` (3 CPUs and 2 GB suit it) for `csharp-tests`, `csharp-format`, `csharp-supply-chain`, `python-tests`, `cpp-tests` and `rust-tests`; a job waits while the runners of its label are busy
 - A configured GitHub push mirror on the Gitea repository (at most one; repositories without a mirror are skipped successfully)
 - Repository secrets:
   - `TOKEN_FOR_GITEA_REPO`: Gitea API token (the token only, no JSON)
