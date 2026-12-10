@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-10 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-037 added: the jobs of the scoped CI run on the runner that fits them (S01's edit of the labels); accepted by S01 in chat on 2026-12-10; Go in RC-177; MIL-038 renumbered from MIL-037 when main took that number | [cc1cb2d] |
-| 2026-12-10 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-039 added: the C# jobs install the patched .NET SDK 10.0.405 (S01's request of 2026-12-10); accepted by S01 in chat on 2026-12-10; Go in RC-181 | [6beb45d] |
+| 2026-12-10 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-039 added: the C# jobs install the patched .NET SDK 10.0.405 (S01's request of 2026-12-10); accepted by S01 in chat on 2026-12-10; Go in RC-182 | [6beb45d] |
 
 ---
 

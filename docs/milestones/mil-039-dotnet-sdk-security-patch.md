@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-10 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: the default .NET SDK of the C# jobs moves from 10.0.401 to 10.0.405, the security patch of 2026-12-08; ADR-0020 says how the default follows later patches and how such a change is released; S01 asked for it in chat on 2026-12-10; accepted by S01 in chat on 2026-12-10; Go in RC-181 | [6beb45d] |
+| 2026-12-10 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: the default .NET SDK of the C# jobs moves from 10.0.401 to 10.0.405, the security patch of 2026-12-08; ADR-0020 says how the default follows later patches and how such a change is released; S01 asked for it in chat on 2026-12-10; accepted by S01 in chat on 2026-12-10; Go in RC-182 | [6beb45d] |
 
 ---
 
