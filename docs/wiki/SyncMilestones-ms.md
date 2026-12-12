@@ -1,4 +1,4 @@
-<!-- translation of SyncMilestones.md, source sha256 81d71d852148 -->
+<!-- translation of SyncMilestones.md, source sha256 e95609e26b84 -->
 
 > Ini ialah terjemahan [`SyncMilestones`](SyncMilestones). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -71,8 +71,8 @@ Baris log menamakan sumber dan tag atau commit yang digunakan.
 
 Tiada apa-apa diterbitkan mengikut jadual: `cd.yml` mengisytiharkan jadual harian, tetapi Gitea tidak menyokong `schedule` dalam aliran kerja scoped. Apabila push tidak menerbitkan pencapaian yang diterima, mulakan `CD` secara manual dengan `dry_run` dimatikan.
 
-Permulaan manual `CD` menjalankan setiap job di dalamnya; dan `dry_run`
-mengenai kesemuanya: selagi ia dihidupkan, tiada apa-apa dikeluarkan, diterbitkan atau disegerakkan. Job bermula selepas `wait-for-ci`, yang menunggu sehingga
+Permulaan manual `CD` menjalankan setiap job di dalamnya; `dry_run` hanya
+berkaitan job ini. Job bermula selepas `wait-for-ci`, yang menunggu sehingga
 empat status `CI` bagi commit itu hijau (lihat [proses keluaran](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/release-process.md)).
 `--accepted-only` sentiasa disertakan. `CD` mempunyai satu kumpulan konkurensi
 bagi setiap commit (`cd-<sha>`), jadi larian bagi commit yang berbeza boleh

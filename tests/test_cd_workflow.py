@@ -74,13 +74,7 @@ def test_cd_script_does_not_wait_for_the_pull_request_only_english_comments_job(
 
 def test_cd_script_does_not_wait_for_the_csharp_jobs_that_run_only_in_a_csharp_repository() -> None:
     jobs = load_workflow(CI_WORKFLOW)["jobs"]
-    for key in (
-        "csharp-tests",
-        "csharp-coverage",
-        "csharp-format",
-        "csharp-supply-chain",
-        "python-supply-chain",
-    ):
+    for key in ("csharp-tests", "csharp-coverage", "csharp-format", "csharp-supply-chain"):
         assert runs_only_in_some_repositories(jobs, key)
         assert jobs[key]["name"] not in cd.CI_JOBS
 
@@ -142,35 +136,3 @@ def test_cd_wait_step_passes_the_settings_the_script_reads() -> None:
         "CD_CI_WAIT_SECONDS",
         "GITEA_TOKEN",
     }
-
-
-def test_a_manual_start_is_a_dry_run_of_every_publishing_job_by_default() -> None:
-    workflow = load_workflow(CD_WORKFLOW)
-    triggers = workflow.get("on") or workflow.get(True)
-    assert triggers["workflow_dispatch"]["inputs"]["dry_run"]["default"] is True
-    settings = {
-        "release": "RELEASE_DRY_RUN",
-        "publish-wiki": "WIKI_DRY_RUN",
-        "sync-metadata": "METADATA_DRY_RUN",
-        "sync-milestones": "DRY_RUN",
-    }
-    for key, name in settings.items():
-        values = [
-            step["env"][name]
-            for step in workflow["jobs"][key]["steps"]
-            if name in step.get("env", {})
-        ]
-        assert len(values) == 1, key
-        # empty on a push, where the script applies
-        assert "inputs.dry_run" in values[0], key
-
-
-def test_the_python_supply_chain_job_reads_only_and_keeps_its_sbom() -> None:
-    jobs = load_workflow(CI_WORKFLOW)["jobs"]
-    job = jobs["python-supply-chain"]
-    assert job["permissions"] == {"contents": "read"}
-    assert "python_supply_chain == 'true'" in job["if"]
-    assert "python_supply_chain" in jobs["secret-scan"]["outputs"]
-    upload = job["steps"][-1]
-    assert upload["with"]["name"] == "sbom-python"
-

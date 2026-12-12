@@ -84,10 +84,10 @@ status names changed with it, see
    queue in the group `release` and none is cancelled.
 
    To retry a release that failed, start **CD** by hand on the default branch
-   in the Actions tab, with `dry_run` switched off. A manual start runs the job
-   `release` and also the other `CD` jobs (milestone sync, wiki publishing,
-   metadata sync); all of them are a dry run while the input `dry_run` is `true`,
-   the default. With it off, `release` releases the newest entry. In a repository without `CHANGELOG.md` the job `release`
+   in the Actions tab. A manual start runs the job `release` and also the other
+   `CD` jobs (milestone sync, wiki publishing, metadata sync); the milestone sync
+   is a dry run by default there (the input `dry_run` is `true`). It releases
+   the newest entry. In a repository without `CHANGELOG.md` the job `release`
    ends green and says that there is nothing to release: the changelog is the
    opt-in, so the token is not asked for and nothing is read or written on the
    host. A repository with the file stays red when it cannot be read, when it
