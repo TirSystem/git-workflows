@@ -628,7 +628,9 @@ class TestScopedWorkflow:
         assert step["env"]["WIKI_DIR"] == "docs/wiki"
         assert step["env"]["WIKI_PRUNE"] == "false"
         assert step["run"] == "python3 shared-scripts/tools/publish_wiki.py"
-        assert "inputs." not in str(job)
+        # the only input the job reads is the dry run of a manual start (MIL-040)
+        assert step["env"]["WIKI_DRY_RUN"] == "${{ inputs.dry_run || 'false' }}"
+        assert str(job).count("inputs.") == 1
 
     def test_the_script_is_fetched_at_v4(self, steps):
         fetch = steps["Fetch the shared script"]["with"]
