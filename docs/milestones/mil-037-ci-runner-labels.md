@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-10 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; S01 accepted the plan in chat on 2026-12-10; Go in RC-177 | [cc1cb2d] |
-| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | S01 | Criterion 5 now measures the wait for a free runner (S01's decision in chat on 2026-12-12, taken after the results were read); Evidence of task 2 added; Go in RC-184 | pending |
+| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | S01 | Criterion 5 now measures the wait for a free runner (S01's decision in chat on 2026-12-12, taken after the results were read); Evidence of task 2 added; Go in RC-184 | [809cc73] |
 
 ---
 
@@ -120,3 +120,4 @@ Read on 2026-12-12 from the API of the instance.
 [MIL-036]: ./mil-036-action-versions.md
 [RC-184]: ../sqa/reviews/rc-184-mil-037-read-back.md
 [cc1cb2d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/cc1cb2d60f05023dd5115cd4fd084d59d5f43642
+[809cc73]: https://git.tirsystem.com/TirSystem/git-workflows/commit/809cc7317e20dd5f489962ab62ef9e3ec0811505

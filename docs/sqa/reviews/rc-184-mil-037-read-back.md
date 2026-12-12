@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version | pending |
+| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version | [809cc73] |
 
 ---
 
@@ -65,3 +65,4 @@ Go. All five criteria pass, criterion 5 only in its changed form (F1). The revie
 [MIL-037]: ../../milestones/mil-037-ci-runner-labels.md
 [RC-181]: ./rc-181-ci-runner-labels.md
 [QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md
+[809cc73]: https://git.tirsystem.com/TirSystem/git-workflows/commit/809cc7317e20dd5f489962ab62ef9e3ec0811505
