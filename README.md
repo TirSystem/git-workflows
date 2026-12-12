@@ -286,10 +286,10 @@ The status is `CI / csharp-supply-chain`, with the event in brackets; it is `ski
 
 #### 🐍 Python supply chain
 
-A job checks the packages of a Python repository and keeps its software bill of materials (SBOM), with no caller ([ADR-0027](docs/adr/adr-0027-python-supply-chain-in-ci.md), MIL-040). A step of `secret-scan` finds out whether it runs: the root has `pyproject.toml`, `setup.py`, `uv.lock` or a `requirements*.txt`, with or without tests, and no `.python-supply-chain-off`, whose first line gives the reason.
+A job checks the packages of a Python repository and keeps its software bill of materials (SBOM), with no caller ([ADR-0027](docs/adr/adr-0027-python-supply-chain-in-ci.md), MIL-040). A step of `secret-scan` finds out whether it runs: the root has `pyproject.toml`, `setup.py`, `uv.lock`, `poetry.lock` or a `requirements*.txt`, with or without tests, and no `.python-supply-chain-off`, whose first line gives the reason.
 
-- `python-supply-chain` runs on every pull request and every push to `main`, after `secret-scan`, with `contents: read` and a timeout of 30 minutes. It installs the project with `uv` as `python-tests` does, lists what was installed with `uv pip freeze` and gives the list to `pip-audit` 2.10.1 (pinned here), which writes a CycloneDX SBOM and fails on a package with a known vulnerability; each one is a red line with the package, its version and the advisory.
-- A dependency installed from a path or a git address has no released version to look up: it is named in a warning and is not in the SBOM.
+- `python-supply-chain` runs on every pull request and every push to `main`, after `secret-scan`, with `contents: read` and a timeout of 30 minutes. It installs nothing: it reads every package of `uv.lock` (which must match `pyproject.toml`) or `poetry.lock`, resolves without a lock what `pyproject.toml` (every extra and group) or `setup.py` declares, and resolves each `requirements*.txt` alone, with `uv`. `pip-audit` 2.10.1 (pinned here) writes a CycloneDX SBOM of the list and fails on a package with a known vulnerability; each one is a red line with the package, its version and the advisory. Poetry dependencies without `poetry.lock` are red.
+- A dependency from a path or a git address, or one the advisory service does not know, is named in a warning and is not in the SBOM.
 - The run keeps the SBOM as the artifact `sbom-python` (`bom.json`), also when the scan is red.
 
 The status is `CI / python-supply-chain`, with the event in brackets; it is `skipped` where the job does not run, and `CD` does not wait for it. A new advisory can turn a repository red without a change of its own: move the package to a fixed version.

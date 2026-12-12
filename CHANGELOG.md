@@ -22,7 +22,7 @@ Each release lists its changes in these groups, in this order:
 
 ### Added
 
-- `CI` checks the dependencies of a Python repository (MIL-040, ADR-0027): the job `python-supply-chain` installs the project, writes a CycloneDX SBOM kept as the run artifact `sbom-python` and fails on a package with a known vulnerability (pip-audit 2.10.1). It runs where the root has `pyproject.toml`, `setup.py`, `uv.lock` or a `requirements*.txt`; `.python-supply-chain-off` turns it off. Credentials: none.
+- `CI` checks the dependencies of a Python repository (MIL-040, ADR-0027): the job `python-supply-chain` lists the dependencies of the lock files or of what the project declares, writes a CycloneDX SBOM kept as the run artifact `sbom-python` and fails on a package with a known vulnerability (pip-audit 2.10.1). It runs where the root has `pyproject.toml`, `setup.py`, `uv.lock`, `poetry.lock` or a `requirements*.txt`; `.python-supply-chain-off` turns it off. Credentials: none.
 
 ### Changed
 

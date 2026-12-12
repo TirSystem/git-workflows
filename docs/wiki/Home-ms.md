@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 ab4d376daf79 -->
+<!-- translation of Home.md, source sha256 2a9b2e7cd42d -->
 
 > Ini ialah terjemahan [`Home`](Home). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -281,10 +281,10 @@ Statusnya ialah `CI / csharp-supply-chain`, dengan peristiwa dalam kurungan; ia 
 
 #### Rantaian bekalan Python
 
-Satu job menyemak pakej repositori Python dan menyimpan senarai bahan perisiannya (SBOM), tanpa pemanggil ([ADR-0027](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0027-python-supply-chain-in-ci.md), MIL-040). Satu langkah `secret-scan` menentukan sama ada ia berjalan: akar mempunyai `pyproject.toml`, `setup.py`, `uv.lock` atau `requirements*.txt`, dengan atau tanpa ujian, dan tiada `.python-supply-chain-off`, yang baris pertamanya memberi sebabnya.
+Satu job menyemak pakej repositori Python dan menyimpan senarai bahan perisiannya (SBOM), tanpa pemanggil ([ADR-0027](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0027-python-supply-chain-in-ci.md), MIL-040). Satu langkah `secret-scan` menentukan sama ada ia berjalan: akar mempunyai `pyproject.toml`, `setup.py`, `uv.lock`, `poetry.lock` atau `requirements*.txt`, dengan atau tanpa ujian, dan tiada `.python-supply-chain-off`, yang baris pertamanya memberi sebabnya.
 
-- `python-supply-chain` berjalan pada setiap pull request dan setiap push ke `main`, selepas `secret-scan`, dengan `contents: read` dan had masa 30 minit. Ia memasang projek dengan `uv` seperti yang dilakukan `python-tests`, menyenaraikan apa yang dipasang dengan `uv pip freeze` dan memberikan senarai itu kepada `pip-audit` 2.10.1 (dikunci di sini), yang menulis SBOM CycloneDX dan gagal apabila sesuatu pakej mempunyai kerentanan yang diketahui; setiap satu ialah baris merah dengan pakej, versinya dan nasihat keselamatan.
-- Kebergantungan yang dipasang daripada laluan atau alamat git tiada versi terbitan untuk dicari: ia dinamakan dalam amaran dan tidak berada dalam SBOM.
+- `python-supply-chain` berjalan pada setiap pull request dan setiap push ke `main`, selepas `secret-scan`, dengan `contents: read` dan had masa 30 minit. Ia tidak memasang apa-apa: ia membaca setiap pakej dalam `uv.lock` (yang mesti sepadan dengan `pyproject.toml`) atau `poetry.lock`, menyelesaikan tanpa fail kunci apa yang diisytiharkan oleh `pyproject.toml` (setiap extra dan kumpulan) atau `setup.py`, dan menyelesaikan setiap `requirements*.txt` secara berasingan, dengan `uv`. `pip-audit` 2.10.1 (dikunci di sini) menulis SBOM CycloneDX bagi senarai itu dan gagal apabila sesuatu pakej mempunyai kerentanan yang diketahui; setiap satu ialah baris merah dengan pakej, versinya dan nasihat keselamatan. Kebergantungan Poetry tanpa `poetry.lock` menjadikannya merah.
+- Kebergantungan daripada laluan atau alamat git, atau yang tidak dikenali oleh perkhidmatan nasihat, dinamakan dalam amaran dan tidak berada dalam SBOM.
 - Larian menyimpan SBOM sebagai artifak `sbom-python` (`bom.json`), juga apabila imbasan merah.
 
 Statusnya ialah `CI / python-supply-chain`, dengan peristiwa dalam kurungan; ia `skipped` apabila job itu tidak berjalan, dan `CD` tidak menunggunya. Nasihat keselamatan baharu boleh menjadikan repositori merah tanpa perubahan olehnya sendiri: pindahkan pakej kepada versi yang dibetulkan.

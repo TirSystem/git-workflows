@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 ab4d376daf79 -->
+<!-- translation of Home.md, source sha256 2a9b2e7cd42d -->
 
 > Dette er en oversættelse af [`Home`](Home). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -281,10 +281,10 @@ Statussen er `CI / csharp-supply-chain`, med begivenheden i parentes; den er `sk
 
 #### Python-forsyningskæde
 
-Et job kontrollerer pakkerne i et Python-repository og gemmer dets stykliste over software (SBOM), uden en kalder ([ADR-0027](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0027-python-supply-chain-in-ci.md), MIL-040). Et trin i `secret-scan` finder ud af, om det kører: roden har `pyproject.toml`, `setup.py`, `uv.lock` eller en `requirements*.txt`, med eller uden tests, og ingen `.python-supply-chain-off`, hvis første linje giver begrundelsen.
+Et job kontrollerer pakkerne i et Python-repository og gemmer dets stykliste over software (SBOM), uden en kalder ([ADR-0027](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0027-python-supply-chain-in-ci.md), MIL-040). Et trin i `secret-scan` finder ud af, om det kører: roden har `pyproject.toml`, `setup.py`, `uv.lock`, `poetry.lock` eller en `requirements*.txt`, med eller uden tests, og ingen `.python-supply-chain-off`, hvis første linje giver begrundelsen.
 
-- `python-supply-chain` kører på hver pull request og hvert push til `main`, efter `secret-scan`, med `contents: read` og en tidsgrænse på 30 minutter. Det installerer projektet med `uv`, som `python-tests` gør, lister det installerede med `uv pip freeze` og giver listen til `pip-audit` 2.10.1 (fastlåst her), som skriver en CycloneDX-SBOM og fejler på en pakke med en kendt sårbarhed; hver enkelt er en rød linje med pakken, dens version og sikkerhedsmeddelelsen.
-- En afhængighed, der er installeret fra en sti eller en git-adresse, har ingen udgivet version at slå op: den nævnes i en advarsel og er ikke i SBOM'en.
+- `python-supply-chain` kører på hver pull request og hvert push til `main`, efter `secret-scan`, med `contents: read` og en tidsgrænse på 30 minutter. Det installerer intet: det læser alle pakker i `uv.lock` (som skal svare til `pyproject.toml`) eller `poetry.lock`, opløser uden en låsefil det, `pyproject.toml` (alle extras og grupper) eller `setup.py` erklærer, og opløser hver `requirements*.txt` for sig, med `uv`. `pip-audit` 2.10.1 (fastlåst her) skriver en CycloneDX-SBOM over listen og fejler på en pakke med en kendt sårbarhed; hver enkelt er en rød linje med pakken, dens version og sikkerhedsmeddelelsen. Poetry-afhængigheder uden `poetry.lock` er røde.
+- En afhængighed fra en sti eller en git-adresse, eller en, sårbarhedstjenesten ikke kender, nævnes i en advarsel og er ikke i SBOM'en.
 - Kørslen gemmer SBOM'en som artefaktet `sbom-python` (`bom.json`), også når skanningen er rød.
 
 Statussen er `CI / python-supply-chain`, med begivenheden i parentes; den er `skipped`, hvor jobbet ikke kører, og `CD` venter ikke på den. En ny sikkerhedsmeddelelse kan gøre et repository rødt uden en ændring i det selv: flyt pakken til en rettet version.
