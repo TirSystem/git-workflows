@@ -13,6 +13,12 @@ per step:
                                 in secret-scan: write the job output python_format=true|false
   python_tests_job.py format    in python-format: install uv and the pinned ruff and run
                                 ruff format --check on the repository (ADR-0024)
+  python_tests_job.py detect-supply-chain
+                                in secret-scan: write the job output python_supply_chain=true|false
+  python_tests_job.py supply-chain
+                                in python-supply-chain: install the project, list what was
+                                installed, write the SBOM bom.json with pip-audit and fail on a
+                                package with a known vulnerability (ADR-0027)
 
 The coverage files and the publish are shared with the other languages' jobs and live in
 coverage_branch.py next to this file.
@@ -21,6 +27,8 @@ A scoped job has no inputs, so the settings of a repository come from files at i
 
   .python-tests-off       the repository is not tested and not format-checked; its first line says why
   .python-format-off      the repository is not format-checked (ADR-0024); its first line says why
+  .python-supply-chain-off
+                          the dependencies are not checked (ADR-0027); its first line says why
   .python-version         the first word is the Python version to test with
   pyproject.toml          requires-python gives the version when .python-version is missing
 
@@ -30,13 +38,15 @@ Settings of the job come from the environment:
   RUNNER_TEMP           where uv, the Python builds and its cache go (default the temporary folder)
   PYTHON_COVERAGE_DIR   the folder of the three coverage files (default RUNNER_TEMP/python-coverage)
   COVERAGE_BRANCH       the branch the files are committed to (default coverage)
+  PYTHON_SBOM_DIR       the folder of the SBOM bom.json (default RUNNER_TEMP/python-supply-chain)
 
-Every message is printed as ::notice::, ::warning:: or ::error:: with the tag [python-tests];
-no token is printed.
+Every message is printed as ::notice::, ::warning:: or ::error:: with the tag [python-tests]
+([python-supply-chain] for the two supply-chain commands); no token is printed.
 """
 
 import configparser
 import importlib.util
+import json
 import os
 import re
 import sys
@@ -49,9 +59,19 @@ from types import ModuleType
 from typing import TYPE_CHECKING
 
 TAG = "[python-tests]"
-COMMANDS = ("detect", "run", "publish", "detect-format", "format")
+SUPPLY_CHAIN_TAG = "[python-supply-chain]"
+COMMANDS = (
+    "detect",
+    "run",
+    "publish",
+    "detect-format",
+    "format",
+    "detect-supply-chain",
+    "supply-chain",
+)
 OPT_OUT_FILE = ".python-tests-off"
 FORMAT_OFF_FILE = ".python-format-off"
+SUPPLY_CHAIN_OFF_FILE = ".python-supply-chain-off"
 PYPROJECT = "pyproject.toml"
 SETUP_PY = "setup.py"
 SETUP_CFG = "setup.cfg"
@@ -79,6 +99,12 @@ RUFF_VERSION = "0.17.0"
 RUFF_EXCLUDES = ("framework", "shared-scripts")
 
 UV_VERSION = "0.13.13"
+# the supply-chain job (ADR-0027): one pip-audit version for every repository
+PIP_AUDIT_VERSION = "2.10.1"
+SBOM_FOLDER = "python-supply-chain"
+SBOM_FILE = "bom.json"
+# a line of `uv pip freeze` that names a released version, which pip-audit can look up
+PINNED = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*==[^\s;@]+$")
 UV_PLATFORM = "uv-x86_64-unknown-linux-gnu"
 UV_ARCHIVE = f"{UV_PLATFORM}.tar.gz"
 UV_URL = f"https://github.com/astral-sh/uv/releases/download/{UV_VERSION}/{UV_ARCHIVE}"
@@ -651,6 +677,155 @@ def format_check(runner: Runner, directory: Path) -> int:
     return 0
 
 
+# --- supply chain ---------------------------------------------------------------------------
+
+
+def sbom_dir() -> Path:
+    configured = os.environ.get("PYTHON_SBOM_DIR")
+    return Path(configured) if configured else temp_root() / SBOM_FOLDER
+
+
+def detect_python_supply_chain(runner: Runner, directory: Path) -> Detection:
+    """True in a Python project, with or without tests, unless the root opts out."""
+    reason = opt_out_reason(directory, SUPPLY_CHAIN_OFF_FILE)
+    if reason is not None:
+        return Detection(
+            False,
+            "notice",
+            f"not checked: {SUPPLY_CHAIN_OFF_FILE} says '{reason}'.",
+        )
+    files = tracked_files(runner, directory)
+    roots = root_files(files)
+    # setup.cfg alone cannot be installed, so it does not make a Python project here
+    return Detection(
+        any(name in roots for name in (PYPROJECT, SETUP_PY, UV_LOCK))
+        or bool(requirements_of(files))
+    )
+
+
+def detect_supply_chain(runner: Runner, directory: Path) -> int:
+    """Write the job output python_supply_chain; the step never fails the scan it belongs to."""
+    try:
+        detection = detect_python_supply_chain(runner, directory)
+    except (JobError, OSError) as error:
+        detection = Detection(
+            False,
+            "warning",
+            f"the repository could not be read ({error}); nothing is checked.",
+        )
+    if detection.message:
+        print(f"::{detection.level}::{SUPPLY_CHAIN_TAG} {detection.message}")
+    write_output("python_supply_chain", "true" if detection.is_python else "false")
+    return 0
+
+
+def split_frozen(frozen: str) -> tuple[list[str], list[str]]:
+    """The lines of `uv pip freeze` that pip-audit can look up, and the others."""
+    lines = [line.strip() for line in frozen.splitlines() if line.strip()]
+    pinned = [line for line in lines if PINNED.match(line)]
+    return pinned, [line for line in lines if not PINNED.match(line)]
+
+
+def audit_command(uv: Path, requirements: Path, sbom: Path) -> list[str]:
+    return [
+        str(uv),
+        "tool",
+        "run",
+        "--from",
+        f"pip-audit=={PIP_AUDIT_VERSION}",
+        "pip-audit",
+        "--requirement",
+        str(requirements),
+        "--no-deps",
+        "--disable-pip",
+        "--progress-spinner",
+        "off",
+        "--format",
+        "cyclonedx-json",
+        "--output",
+        str(sbom),
+    ]
+
+
+def vulnerable_packages(sbom: Path) -> list[str]:
+    """One line per vulnerability of the SBOM: the package, its version and the advisory."""
+    try:
+        document = json.loads(sbom.read_text(encoding="utf-8"))
+        names = {
+            component["bom-ref"]: f"{component['name']} {component.get('version', '')}"
+            for component in document.get("components", [])
+        }
+        found = {
+            f"{names.get(affected['ref'], affected['ref'])}: {vulnerability['id']}"
+            for vulnerability in document.get("vulnerabilities", [])
+            for affected in vulnerability.get("affects", [])
+        }
+        return sorted(found)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return []
+
+
+def supply_chain(runner: Runner, directory: Path) -> int:
+    files = tracked_files(runner, directory)
+    pyproject = read_pyproject(directory)
+    version = python_version(directory, pyproject)
+    steps = install_plan(directory, files, pyproject, version)
+    work = work_dir()
+    work.mkdir(parents=True, exist_ok=True)
+    uv = install_uv(runner, work)
+    environment = job_environment(work)
+    install_project(runner, uv, directory, steps, environment)
+    listed = runner(
+        [
+            str(uv),
+            "pip",
+            "freeze",
+            "--exclude-editable",
+            "--python",
+            str(venv_python(directory)),
+        ],
+        cwd=directory,
+        env=environment,
+        capture=True,
+    )
+    _require(listed, "the list of installed packages (uv pip freeze)")
+    pinned, others = split_frozen(listed.stdout)
+    for line in others:
+        print(
+            f"::warning::{SUPPLY_CHAIN_TAG} not checked and not in the SBOM, because it "
+            f"is no released version: {line.split(' @ ')[0]}"
+        )
+    requirements = work / "installed.txt"
+    requirements.write_text("".join(f"{line}\n" for line in pinned), encoding="utf-8")
+    output = sbom_dir()
+    output.mkdir(parents=True, exist_ok=True)
+    sbom = output / SBOM_FILE
+    sbom.unlink(missing_ok=True)
+    print(
+        f"Checking {len(pinned)} installed package(s) with pip-audit {PIP_AUDIT_VERSION} "
+        f"and uv {UV_VERSION}."
+    )
+    audited = runner(audit_command(uv, requirements, sbom), cwd=work, env=environment)
+    if not sbom.is_file():
+        raise JobError(
+            f"pip-audit wrote no SBOM (exit code {audited.returncode}); the reason is in "
+            "the output above."
+        )
+    for line in vulnerable_packages(sbom):
+        print(f"::error::{SUPPLY_CHAIN_TAG} {line}")
+    if audited.returncode != 0:
+        raise JobError(
+            f"pip-audit is red (exit code {audited.returncode}). Move each package named "
+            f"above to a fixed version, or add {SUPPLY_CHAIN_OFF_FILE} with the reason "
+            "as its first line."
+        )
+    print(
+        f"::notice::{SUPPLY_CHAIN_TAG} no known vulnerability; the SBOM lists "
+        f"{len(pinned)} package(s)."
+    )
+    return 0
+
+
 # --- publish --------------------------------------------------------------------------------
 
 
@@ -672,14 +847,19 @@ def main(argv: list[str], runner: Runner = run_command) -> int:
         return detect(runner, directory)
     if argv[0] == "detect-format":
         return detect_format(runner, directory)
+    if argv[0] == "detect-supply-chain":
+        return detect_supply_chain(runner, directory)
+    tag = SUPPLY_CHAIN_TAG if argv[0] == "supply-chain" else TAG
     try:
+        if argv[0] == "supply-chain":
+            return supply_chain(runner, directory)
         if argv[0] == "run":
             return run(runner, directory)
         if argv[0] == "format":
             return format_check(runner, directory)
         return publish(runner, directory)
     except (JobError, OSError) as error:
-        print(f"::error::{TAG} {error}")
+        print(f"::error::{tag} {error}")
         return 1
 
 

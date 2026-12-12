@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | ADR-0017 |
-| CrossReference | [MIL-018], [MIL-020], [MIL-017], [ADR-0006], [ADR-0007], [ADR-0016], [RC-107], [ADR-0019] |
+| CrossReference | [MIL-018], [MIL-020], [MIL-017], [ADR-0006], [ADR-0007], [ADR-0016], [RC-107], [ADR-0019], [MIL-040] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-06 | Accepted | Jens Tirsvad Nielsen | S01 | Amended by MIL-020: the release starts on a push that changes the changelog, with no inputs and no dry run; reviewed (RC-107), accepted by the author in chat as stand-in for S01, not independent | [a9cf545] |
 | 2026-11-23 | Proposed | Jens Tirsvad Nielsen | S01 | Pointer row (RC-117 action): ADR-0019 replaces the file layout of this decision: the workflow file `release.yml` is replaced by the job `release` of the scoped `cd.yml` and the pull request check `release-check` of `ci.yml`; the release rules and the secret stand | [43cc2f5] |
+| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Amendment: a manual start of `CD` is a dry run unless the input says to apply (MIL-040); accepted as stand-in, autonomous mode; Go in RC-184 | pending |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -143,6 +143,16 @@ with no inputs, to retry a release that failed. The rules:
   tests; the workflow always writes.
 - The secret, its scope, the calls made and the permissions are unchanged.
 
+## Amendment: a manual start is a dry run (MIL-040)
+
+A manual start of `CD` runs every job, so it could release, publish a wiki or change a repository's
+description without anyone meaning to. The input `dry_run`, which exists for the milestone sync and
+defaults to true, now applies to the jobs `release`, `publish-wiki` and `sync-metadata` as well: each
+prints what it would do and writes nothing. Clearing the box applies, and a push applies as before.
+This brings back a dry run of the release, which the amendment of MIL-020 removed from the workflow;
+the release still has no version input. The scripts read the setting from the release that carries
+them, so `cd.yml` passes it only from then ([MIL-040] criterion 6).
+
 ## Consequences
 
 **Positive:**
@@ -192,6 +202,6 @@ with no inputs, to retry a release that failed. The rules:
 [ADR-0006]: ./adr-0006-release-process-and-version-pinning.md
 [ADR-0007]: ./adr-0007-release-publish-destination.md
 [ADR-0016]: ./adr-0016-scoped-validation-workflow.md
-[a9cf545]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a9cf54546529f54fe3c4f7e5b37321b8d222bef4
 [ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
 [43cc2f5]: https://git.tirsystem.com/TirSystem/git-workflows/commit/43cc2f5e4b24d3252eaccb6741e43484826531a3
+[MIL-040]: ../milestones/mil-040-devsecops-supply-chain-and-dry-run.md

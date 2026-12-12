@@ -1,0 +1,102 @@
+# A Python repository's dependencies are checked, and a manual CD run changes nothing by default
+
+## Metadata
+| Key | Value |
+| --- | --- |
+| ID | MIL-040 |
+| CrossReference | [BC-001], [US-001], [PP-001], [MIL-021], [MIL-030], [MIL-033], [ADR-0017], [ADR-0019], [ADR-0027] |
+
+## Version History
+| Date | Status | Author | Reviewer | Change | Commit |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: tasks 4 and 5 of MIL-015 of `sqa-and-qc`; accepted as stand-in, autonomous mode, on S01's go-ahead in chat; Go in RC-184 | pending |
+
+---
+
+## Purpose
+
+Decide how the scoped pipeline scans the dependencies of a Python repository and writes its software
+bill of materials (SBOM), and how a manual start of `cd.yml` changes nothing unless a person asks it
+to. These are tasks 4 and 5 of the milestone MIL-015 (DevSecOps controls) of the repository
+`TirSystem/sqa-and-qc`, which S01 asked to have built on 2026-12-12.
+
+One fact orders the work. A file in `.gitea/scoped_workflows/` is read live from `main`, so a merge
+changes every repository at once, while its scripts are fetched at the major tag `v4` and change only
+at a release ([ADR-0019]). A workflow that calls a command `v4` does not have turns every repository
+it runs in red, and a `cd.yml` that sets a dry-run setting `v4` does not read writes for real. So the
+scripts are merged and released first, and the workflows merge after the tag holds them.
+
+## Deliverable
+
+- The decisions: [ADR-0027] (the job `python-supply-chain`) and the amendment of [ADR-0017] (the
+  manual start of `CD` is a dry run).
+- `tools/python_tests_job.py` with the commands `detect-supply-chain` and `supply-chain`, and
+  `tools/publish_wiki.py` and `tools/sync_github_metadata.py` with a dry-run setting, with offline
+  tests. Unset, the settings keep today's behaviour.
+- After a release holds the scripts: the job in `ci.yml`, the dry run in `cd.yml`, their tests, the
+  README, the adoption rules, the wiki pages in three languages and the changelog entry.
+
+Not in this milestone: the date of the release, which MIL-015 of `sqa-and-qc` decides; Rust, C and
+C++ dependencies; signing or provenance.
+
+## Go / No-Go Criteria
+
+| # | Criterion (objectively checkable) | Go | No-Go |
+| --- | --- | --- | --- |
+| 1 | The decisions are recorded and reviewed before the scripts change | [ADR-0027] and the amendment of [ADR-0017] have a `Go` review (RC) | A script changes first |
+| 2 | A Python repository's dependencies are scanned and its SBOM written | Offline tests show the commands; a recorded run of `pip-audit` at the pinned version rejects a package with a known vulnerability and writes a CycloneDX SBOM | A vulnerable package passes, or no SBOM is written |
+| 3 | Another repository is not checked, and an opted-out one says why | Offline tests: no Python project file gives no job; `.python-supply-chain-off` gives a notice with its reason | A repository is checked or skipped silently against these |
+| 4 | With the setting on, a script writes nothing and says what it would write | Offline tests of the wiki and metadata scripts: no `POST`, `PATCH`, `PUT` or `DELETE`, and the plan is printed; unset, the calls are those of today | A write under dry run, or a changed call without it |
+| 5 | A manual start of `CD` changes nothing by default | `cd.yml` passes the input `dry_run` to the release, wiki, metadata and milestone jobs; a push applies as today; tests show both | A job writes on a manual start with the default input |
+| 6 | No repository turns red from the order of the merges | The workflows merge only after `v4` holds the commands they call | A workflow names a command `v4` does not have |
+| 7 | Released safely | Before the release, the scan is run on the Python repositories of the instance, and each that would turn red is fixed or opted out; the release type follows `guides/release-process.md` | A repository turns red on the day of the release without being known |
+
+## Dependencies
+
+| Depends on | Reason |
+| --- | --- |
+| [MIL-021], release 4.0.0 (delivered) | The scoped `CI` and `CD` this milestone extends |
+| [MIL-030], release 4.9.0 (delivered) | The install of a Python project with `uv`, which the scan reuses |
+| [MIL-033], release 4.11.0 (delivered) | The same checks for C#, whose shape this follows |
+| S01 | Decides when the release that carries the scripts is made (criterion 6) |
+
+## Traceability
+
+| Business Case objective / KPI / user story | Reference |
+| --- | --- |
+| O4 (shared quality-check workflows) | [BC-001] |
+| User stories | [US-001] (no new story: the tasks are technical) |
+
+## Ownership
+
+| Role | Stakeholder ID (SA) |
+| --- | --- |
+| Owner | S05 |
+| Approving reviewer | S01 |
+
+## Target Date
+
+2026-12-24, proposed by the author: inside the plan window, whose last decision is 2026-12-26
+([PP-001]). The scripts are ready first; the workflows wait for the release.
+
+## Tasks
+
+| # | Task | Summary | Needs its own Use Case/User Story? | Reference |
+| --- | --- | --- | --- | --- |
+| 1 | Record the decisions | Write [ADR-0027] and amend [ADR-0017], and review them (criterion 1). | No | |
+| 2 | Add the Python supply-chain commands | `detect-supply-chain` and `supply-chain` in `tools/python_tests_job.py`, with tests and a recorded run of `pip-audit` on a vulnerable package (criteria 2 and 3). | No | |
+| 3 | Add the dry-run settings | `WIKI_DRY_RUN` in `tools/publish_wiki.py` and `METADATA_DRY_RUN` in `tools/sync_github_metadata.py`, with tests (criterion 4). | No | |
+| 4 | Wire the workflows | After the release: the job in `ci.yml`, the dry run in `cd.yml`, tests, README, adoption rules, wiki pages and changelog entry (criteria 5 and 6). | No | |
+| 5 | Release and read it back | Try the scan on the Python repositories, fix or opt out, release, and read the job back in one repository (criterion 7). | No | |
+
+---
+
+[BC-001]: ../business-case.md
+[US-001]: ../user-stories.md
+[PP-001]: ../project-plan.md
+[MIL-021]: ./mil-021-ci-and-cd-scoped-workflows.md
+[MIL-030]: ./mil-030-python-tests-in-ci.md
+[MIL-033]: ./mil-033-csharp-supply-chain-in-ci.md
+[ADR-0017]: ../adr/adr-0017-scoped-release-workflow.md
+[ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
+[ADR-0027]: ../adr/adr-0027-python-supply-chain-in-ci.md
