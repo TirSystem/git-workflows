@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-23 | Proposed | Jens Tirsvad Nielsen | S01 | Pointer row (RC-117 action): ADR-0019 replaces the file layout of this decision: the workflow file `release.yml` is replaced by the job `release` of the scoped `cd.yml` and the pull request check `release-check` of `ci.yml`; the release rules and the secret stand | [43cc2f5] |
-| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Amendment: a manual start of `CD` is a dry run unless the input says to apply (MIL-040); accepted as stand-in, autonomous mode; Go in RC-184 | [1e5cfe8] |
+| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Amendment: a manual start of `CD` is a dry run unless the input says to apply (MIL-040); accepted as stand-in, autonomous mode; Go in RC-185 | [1e5cfe8] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
