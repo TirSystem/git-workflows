@@ -23,6 +23,9 @@ name: CI
 # the branch "coverage". python-format (ADR-0024) checks the formatting of that repository with ruff
 # and python-tests waits for it, so its chain is secret-scan, python-format, python-tests,
 # python-coverage. cd.yml does not wait for any of them.
+# python-supply-chain (ADR-0027, MIL-040) runs in a Python project without .python-supply-chain-off:
+# it installs the project, scans what was installed with pip-audit and keeps a CycloneDX SBOM as the
+# run artifact "sbom-python".
 # csharp-supply-chain (ADR-0023, MIL-033) runs in a C# repository without
 # .csharp-supply-chain-off: a locked restore, a scan for vulnerable packages and a CycloneDX
 # SBOM, kept as the run artifact "sbom".
@@ -56,6 +59,8 @@ jobs:
       python: ${{ steps.python.outputs.python }}
       # "true" in a Python project with tests and without .python-format-off; python-format runs only then (ADR-0024)
       python_format: ${{ steps.python-format.outputs.python_format }}
+      # "true" in a Python project without .python-supply-chain-off; python-supply-chain runs only then (ADR-0027)
+      python_supply_chain: ${{ steps.python-supply-chain.outputs.python_supply_chain }}
       # "true" in a CMake project that enables the tests and has no .cpp-tests-off; cpp-tests runs only then (ADR-0025)
       cpp: ${{ steps.cpp.outputs.cpp }}
       # "true" in a Rust project with a root Cargo.toml and without .rust-tests-off; rust-tests runs only then (ADR-0026)
@@ -100,6 +105,10 @@ jobs:
       - name: Find out whether its Python formatting is checked
         id: python-format
         run: python3 shared-scripts/tools/python_tests_job.py detect-format
+
+      - name: Find out whether its Python packages are checked
+        id: python-supply-chain
+        run: python3 shared-scripts/tools/python_tests_job.py detect-supply-chain
 
       - name: Find out whether the repository is a C or C++ project with tests
         id: cpp
@@ -429,6 +438,39 @@ jobs:
 
       - name: Commit the coverage to the branch coverage
         run: python3 shared-scripts/tools/python_tests_job.py publish
+
+  python-supply-chain:
+    name: python-supply-chain
+    needs: secret-scan
+    # Only in a Python project without .python-supply-chain-off; everywhere else the job is skipped.
+    if: ${{ needs.secret-scan.outputs.python_supply_chain == 'true' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-heavy
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4.2.2
+
+      - name: Fetch the shared script
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: TirSystem/git-workflows
+          ref: v4
+          path: shared-scripts
+
+      - name: Install the project, write the SBOM and scan for vulnerable packages
+        run: python3 shared-scripts/tools/python_tests_job.py supply-chain
+
+      - name: Keep the SBOM
+        # Also when the scan is red, so the SBOM of every run can be read.
+        if: ${{ always() }}
+        # Version 4 of the artifact actions is not supported by this git host.
+        uses: actions/upload-artifact@v3.2.1
+        with:
+          name: sbom-python
+          path: ${{ runner.temp }}/python-supply-chain/bom.json
+          if-no-files-found: ignore
 
   cpp-tests:
     name: cpp-tests

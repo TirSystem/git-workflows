@@ -65,7 +65,7 @@ Nothing publishes on a schedule: `cd.yml` declares a daily one, but Gitea does n
 support `schedule` in a scoped workflow. When a push did not publish an accepted
 milestone, start `CD` by hand with `dry_run` switched off.
 
-A manual start of `CD` runs every job of it; `dry_run` concerns only this job.
+A manual start of `CD` runs every job of it, and `dry_run` concerns them all: while it is on, nothing is released, published or synced.
 The job starts after `wait-for-ci`, which waits until the four `CI` statuses of the
 commit are green (see the [release process](release-process.md)).
 `--accepted-only` is always passed. `CD` has one concurrency group per commit
