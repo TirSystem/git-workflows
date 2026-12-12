@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: tasks 4 and 5 of MIL-015 of `sqa-and-qc`; accepted as stand-in, autonomous mode, on S01's go-ahead in chat; Go in RC-184 | pending |
+| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: tasks 4 and 5 of MIL-015 of `sqa-and-qc`; accepted as stand-in, autonomous mode, on S01's go-ahead in chat; Go in RC-184 | [1e5cfe8] |
 
 ---
 
@@ -100,3 +100,4 @@ C++ dependencies; signing or provenance.
 [ADR-0017]: ../adr/adr-0017-scoped-release-workflow.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0027]: ../adr/adr-0027-python-supply-chain-in-ci.md
+[1e5cfe8]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1e5cfe87681e14c85e235a77cd7638f1fa603f4e

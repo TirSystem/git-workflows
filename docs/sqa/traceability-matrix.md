@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-10 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-039, RC-182 and RC-183 added (the plan of MIL-039 and the amendment of ADR-0020); the duplicate rows of PP-001, BC-001, US-001 and MIL-036 merged; accepted by S01 in chat on 2026-12-10; Go in RC-182 and RC-183 | [6beb45d] |
-| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-040, ADR-0027 and RC-184 added; accepted as stand-in, autonomous mode; Go in RC-184 | pending |
+| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-040, ADR-0027 and RC-184 added; accepted as stand-in, autonomous mode; Go in RC-184 | [1e5cfe8] |
 
 ---
 
@@ -550,3 +550,4 @@ updated whenever an artifact instance is created or reviewed.
 [RC-183]: ./reviews/rc-183-adr-0020-default-sdk.md
 [RC-184]: ./reviews/rc-184-mil-040-pp-001-adr.md
 [6beb45d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6beb45deac70626455e7dc7fb3e359ebf5c4e003
+[1e5cfe8]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1e5cfe87681e14c85e235a77cd7638f1fa603f4e

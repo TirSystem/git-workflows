@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-23 | Proposed | Jens Tirsvad Nielsen | S01 | Pointer row (RC-117 action): ADR-0019 replaces the file layout of this decision: the workflow file `release.yml` is replaced by the job `release` of the scoped `cd.yml` and the pull request check `release-check` of `ci.yml`; the release rules and the secret stand | [43cc2f5] |
-| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Amendment: a manual start of `CD` is a dry run unless the input says to apply (MIL-040); accepted as stand-in, autonomous mode; Go in RC-184 | pending |
+| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Amendment: a manual start of `CD` is a dry run unless the input says to apply (MIL-040); accepted as stand-in, autonomous mode; Go in RC-184 | [1e5cfe8] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -205,3 +205,4 @@ them, so `cd.yml` passes it only from then ([MIL-040] criterion 6).
 [ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
 [43cc2f5]: https://git.tirsystem.com/TirSystem/git-workflows/commit/43cc2f5e4b24d3252eaccb6741e43484826531a3
 [MIL-040]: ../milestones/mil-040-devsecops-supply-chain-and-dry-run.md
+[1e5cfe8]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1e5cfe87681e14c85e235a77cd7638f1fa603f4e
