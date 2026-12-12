@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-13 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; accepted as stand-in, autonomous mode; Go in RC-186 | pending |
+| 2026-12-13 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; accepted as stand-in, autonomous mode; Go in RC-186 | [a9ff980] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -76,3 +76,4 @@ passed or only reported, because only `sqa-and-qc` sets a start number and it ha
 [ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0027]: ./adr-0027-python-supply-chain-in-ci.md
 [BC-001]: ../business-case.md
+[a9ff980]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a9ff980bbec123f451c3726667c3fe41308c431d

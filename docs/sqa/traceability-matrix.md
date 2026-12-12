@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-12 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-040, ADR-0027 and RC-185 added; accepted as stand-in, autonomous mode; Go in RC-185 | [1e5cfe8] |
-| 2026-12-13 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-041, ADR-0028 and RC-186 added; accepted as stand-in, autonomous mode; Go in RC-186 | pending |
+| 2026-12-13 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-041, ADR-0028 and RC-186 added; accepted as stand-in, autonomous mode; Go in RC-186 | [a9ff980] |
 
 ---
 
@@ -558,3 +558,4 @@ updated whenever an artifact instance is created or reviewed.
 [RC-185]: ./reviews/rc-185-mil-040-pp-001-adr.md
 [RC-186]: ./reviews/rc-186-mil-041-pp-001-adr-0028.md
 [1e5cfe8]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1e5cfe87681e14c85e235a77cd7638f1fa603f4e
+[a9ff980]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a9ff980bbec123f451c3726667c3fe41308c431d

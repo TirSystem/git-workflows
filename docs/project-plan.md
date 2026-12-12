@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-12 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-040 added: the Python dependency scan and the dry run of a manual `CD`; accepted as stand-in, autonomous mode, on S01's go-ahead in chat; Go in RC-185 | [1e5cfe8] |
-| 2026-12-13 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-041 added: the job that runs the framework's checks on every pull request; accepted as stand-in, autonomous mode, on S01's go-ahead in chat; Go in RC-186 | pending |
+| 2026-12-13 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-041 added: the job that runs the framework's checks on every pull request; accepted as stand-in, autonomous mode, on S01's go-ahead in chat; Go in RC-186 | [a9ff980] |
 
 ---
 
@@ -526,3 +526,4 @@ no tests, no release process.
 [Milestone MIL-007]: https://git.tirsystem.com/TirSystem/github-action/milestone/95
 [Milestone MIL-008]: https://git.tirsystem.com/TirSystem/github-action/milestone/152
 [1e5cfe8]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1e5cfe87681e14c85e235a77cd7638f1fa603f4e
+[a9ff980]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a9ff980bbec123f451c3726667c3fe41308c431d

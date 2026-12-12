@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-13 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: task 6 of MIL-015 of `sqa-and-qc`; accepted as stand-in, autonomous mode, on S01's go-ahead in chat; Go in RC-186 | pending |
+| 2026-12-13 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: task 6 of MIL-015 of `sqa-and-qc`; accepted as stand-in, autonomous mode, on S01's go-ahead in chat; Go in RC-186 | [a9ff980] |
 
 ---
 
@@ -91,3 +91,4 @@ Not in this milestone: the checks themselves (framework), the release date (MIL-
 [MIL-040]: ./mil-040-devsecops-supply-chain-and-dry-run.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0028]: ../adr/adr-0028-framework-checks-in-ci.md
+[a9ff980]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a9ff980bbec123f451c3726667c3fe41308c431d
