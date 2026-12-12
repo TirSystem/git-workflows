@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-12 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; accepted as stand-in, autonomous mode; Go in RC-184 | [1e5cfe8] |
-| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | The job installs nothing: it reads the lock files or resolves what is declared, after the code review found packages an install leaves out; accepted as stand-in, autonomous mode; Go in RC-184 | [61c3f1f] |
+| 2026-12-12 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; accepted as stand-in, autonomous mode; Go in RC-185 | [1e5cfe8] |
+| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | The job installs nothing: it reads the lock files or resolves what is declared, after the code review found packages an install leaves out; accepted as stand-in, autonomous mode; Go in RC-185 | [61c3f1f] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 

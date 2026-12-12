@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: tasks 4 and 5 of MIL-015 of `sqa-and-qc`; accepted as stand-in, autonomous mode, on S01's go-ahead in chat; Go in RC-184 | [1e5cfe8] |
+| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: tasks 4 and 5 of MIL-015 of `sqa-and-qc`; accepted as stand-in, autonomous mode, on S01's go-ahead in chat; Go in RC-185 | [1e5cfe8] |
 
 ---
 

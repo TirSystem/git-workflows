@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-10 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-039 added: the C# jobs install the patched .NET SDK 10.0.405 (S01's request of 2026-12-10); accepted by S01 in chat on 2026-12-10; Go in RC-182 | [6beb45d] |
-| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-040 added: the Python dependency scan and the dry run of a manual `CD`; accepted as stand-in, autonomous mode, on S01's go-ahead in chat; Go in RC-184 | [1e5cfe8] |
+| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-040 added: the Python dependency scan and the dry run of a manual `CD`; accepted as stand-in, autonomous mode, on S01's go-ahead in chat; Go in RC-185 | [1e5cfe8] |
 
 ---
 
