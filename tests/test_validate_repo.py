@@ -700,6 +700,7 @@ def test_own_ci_workflow_has_the_documented_shape() -> None:
         "python-format",
         "python-tests",
         "python-coverage",
+        "python-supply-chain",
         "cpp-tests",
         "cpp-coverage",
         "rust-format",
@@ -751,6 +752,7 @@ def test_own_ci_secret_scan_detects_csharp_with_a_read_only_token() -> None:
         "csharp_supply_chain": "${{ steps.csharp-supply-chain.outputs.csharp_supply_chain }}",
         "python": "${{ steps.python.outputs.python }}",
         "python_format": "${{ steps.python-format.outputs.python_format }}",
+        "python_supply_chain": "${{ steps.python-supply-chain.outputs.python_supply_chain }}",
         "cpp": "${{ steps.cpp.outputs.cpp }}",
         "rust": "${{ steps.rust.outputs.rust }}",
         "rust_format": "${{ steps.rust-format.outputs.rust_format }}",
@@ -847,6 +849,7 @@ def test_own_ci_builds_and_tests_run_on_the_heavy_runner_and_the_rest_on_the_lig
         "csharp-format",
         "csharp-supply-chain",
         "python-tests",
+        "python-supply-chain",
         "cpp-tests",
         "rust-tests",
     }
