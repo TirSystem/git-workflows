@@ -20,6 +20,14 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+### Added
+
+- `CI` runs the framework's checks on every pull request (MIL-041, ADR-0028): the job
+  `framework-checks` checks the workflow files, the security baseline and the review records of a
+  repository with the framework, and of the framework itself. It needs the secret
+  `TOKEN_FOR_GITEA_REPO`. A check that the pinned framework version does not have is skipped with a
+  notice.
+
 ## [4.18.0] - 2026-12-10
 
 ### Added
