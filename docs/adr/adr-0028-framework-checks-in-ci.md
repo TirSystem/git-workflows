@@ -39,7 +39,7 @@ Option 1.
 - `framework_checks_job.py fetch` gets the submodule `framework` with its own submodules, from the
   fixed address of `TirSystem/sqa-qc-framework` on this instance, not from the address in
   `.gitmodules`. It is the only step with `TOKEN_FOR_GITEA_REPO`, and the token is sent to this
-  instance only. In the framework itself it gets the submodule `qc`.
+  instance only. In the framework itself it gets the submodule `qc`, also from its fixed address.
 - `framework_checks_job.py run` runs `check-workflows.sh`, `check-baseline.sh` and
   `check-reviews.sh` from `framework/scripts/`, or `scripts/` in the framework. All three run; the job
   is red when one is. `actionlint` 1.7.12 is checked against its SHA-256, and PyYAML is pinned.
