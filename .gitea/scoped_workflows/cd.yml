@@ -11,11 +11,9 @@ name: CD
 # manual start, and keeps the behaviour, the script, the secrets and the opt-in of
 # the workflow it replaces:
 #   release          ADR-0017: the changelog is the trigger; needs TOKEN_FOR_GITEA_RELEASE
-#   sync-milestones  ADR-0018: the folder docs/milestones/ is the opt-in
+#   sync-milestones  ADR-0018: the folder docs/milestones/ is the opt-in; a manual start is a dry run
 #   publish-wiki     ADR-0013: the folder docs/wiki/ is the opt-in
 #   sync-metadata    the description and topics of the GitHub mirror, on every push
-# A manual start is a dry run of all four jobs unless dry_run is turned off (ADR-0017, MIL-040);
-# a push has no input and applies.
 # The statuses are "CD / <job> (<event>)". The scripts are files of TirSystem/git-workflows
 # (tools/), fetched at the major tag v4.
 on:
@@ -24,7 +22,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Preview only: release, publish, sync and create nothing"
+        description: "Milestone sync: preview only, create nothing"
         type: boolean
         default: true
   # Never starts a run: Gitea does not support schedule in a scoped workflow (MIL-023 task 4).
@@ -117,8 +115,7 @@ jobs:
           GITEA_API_URL: ${{ gitea.api_url }}
           SOURCE_REPOSITORY: ${{ gitea.repository }}
           RELEASE_CREDENTIALS: ${{ secrets.TOKEN_FOR_GITEA_RELEASE }}
-          # "false" on a push; on a manual start the input, a dry run unless turned off
-          RELEASE_DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          RELEASE_DRY_RUN: "false"
           RELEASE_EVENT: ${{ gitea.event_name }}
           RELEASE_SHA: ${{ gitea.sha }}
           # wait-for-ci has already waited; the release checks the same status once, with no wait.
@@ -204,7 +201,6 @@ jobs:
           WIKI_CREDENTIALS: ${{ secrets.TOKEN_FOR_GITEA_WIKI }}
           WIKI_DIR: docs/wiki
           WIKI_PRUNE: "false"
-          WIKI_DRY_RUN: ${{ inputs.dry_run || 'false' }}
         run: python3 shared-scripts/tools/publish_wiki.py
 
   sync-metadata:
@@ -229,5 +225,4 @@ jobs:
           GITEA_CREDENTIALS: ${{ secrets.TOKEN_FOR_GITEA_REPO }}
           SOURCE_REPOSITORY: ${{ gitea.repository }}
           TOKEN_FOR_GITHUB_REPO: ${{ secrets.TOKEN_FOR_GITHUB_REPO }}
-          METADATA_DRY_RUN: ${{ inputs.dry_run || 'false' }}
         run: python3 shared-scripts/tools/sync_github_metadata.py

@@ -467,7 +467,7 @@ def test_release_step_passes_the_settings_the_script_reads():
         "GITEA_API_URL": "${{ gitea.api_url }}",
         "SOURCE_REPOSITORY": "${{ gitea.repository }}",
         "RELEASE_CREDENTIALS": "${{ secrets.TOKEN_FOR_GITEA_RELEASE }}",
-        "RELEASE_DRY_RUN": "${{ inputs.dry_run || 'false' }}",
+        "RELEASE_DRY_RUN": "false",
         "RELEASE_EVENT": "${{ gitea.event_name }}",
         "RELEASE_SHA": "${{ gitea.sha }}",
         "VALIDATION_CONTEXT": CONTEXT,
