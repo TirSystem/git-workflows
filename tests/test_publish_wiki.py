@@ -662,3 +662,30 @@ def test_the_script_has_no_marker_path():
     source = (REPO_ROOT / "tools" / "publish_wiki.py").read_text(encoding="utf-8")
     assert "MARKER_NAME" not in source
     assert "parse_marker" not in source
+
+
+class TestDryRun:
+    def test_nothing_is_written_and_the_plan_is_printed(
+        self, publish_wiki, environment, monkeypatch, capsys
+    ):
+        monkeypatch.setenv("WIKI_DRY_RUN", "true")
+        monkeypatch.setenv("WIKI_PRUNE", "true")
+        before = {"Home": b64("home v1"), "Old": b64("x")}
+        gitea = FakeGitea(publish_wiki, wiki=dict(before))
+
+        assert run_main(publish_wiki, gitea) == 0
+
+        assert gitea.wiki == before
+        assert all(call[0] == "GET" for call in gitea.calls)
+        output = capsys.readouterr().out
+        assert "would be updated: Home" in output
+        assert "would be deleted: Old" in output
+        assert "nothing was written" in output
+
+    def test_another_word_is_an_error(self, publish_wiki):
+        with pytest.raises(publish_wiki.WorkflowError, match="WIKI_DRY_RUN"):
+            publish_wiki.parse_dry_run_setting("yes")
+
+    @pytest.mark.parametrize("text", [None, "", "false"])
+    def test_unset_applies(self, publish_wiki, text):
+        assert publish_wiki.parse_dry_run_setting(text) is False

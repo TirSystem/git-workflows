@@ -16,6 +16,8 @@ copied as it is.
 
 Every failure is printed as ``ERROR: [category] message`` with the categories
 configuration, credentials, permissions and api; no secret value is printed.
+
+METADATA_DRY_RUN=true reads both hosts and writes nothing (ADR-0017, MIL-040).
 """
 
 import json
@@ -194,7 +196,19 @@ def warn_about_description(
     )
 
 
+def parse_dry_run_setting(text: str | None) -> bool:
+    """Return the boolean of METADATA_DRY_RUN: unset or empty is false."""
+    word = (text or "").strip().lower()
+    if word in ("", "true", "false"):
+        return word == "true"
+    raise WorkflowError(
+        "configuration",
+        f"METADATA_DRY_RUN must be 'true' or 'false', not '{(text or '').strip()}'.",
+    )
+
+
 def main() -> int:
+    dry_run = parse_dry_run_setting(os.environ.get("METADATA_DRY_RUN"))
     gitea_token = parse_gitea_token(os.environ.get("GITEA_CREDENTIALS"))
     source_owner, source_repo = split_repository(
         os.environ.get("SOURCE_REPOSITORY")
@@ -258,6 +272,14 @@ def main() -> int:
             "editing the description and topics needs administration access.",
         )
     print("Preflight passed: Gitea and GitHub accepted the credentials.")
+
+    if dry_run:
+        print(
+            "Dry run: nothing was written; the description and "
+            f"{len(source.get('topics') or [])} topic(s) would be set on "
+            f"{github_owner}/{github_repo}."
+        )
+        return 0
 
     request_json(
         github_api_url,

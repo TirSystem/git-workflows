@@ -7,6 +7,7 @@ contacted.
 """
 
 import hashlib
+import json
 import shutil
 import subprocess
 from collections.abc import Mapping, Sequence
@@ -1159,7 +1160,7 @@ def test_a_wrong_subcommand_is_a_configuration_error(
     assert (
         capsys.readouterr().out.strip()
         == "::error::[configuration] usage: python_tests_job.py "
-        "detect|run|publish|detect-format|format"
+        "detect|run|publish|detect-format|format|detect-supply-chain|supply-chain"
     )
 
 
@@ -1169,3 +1170,162 @@ def test_the_script_runs_as_a_process(repo: Path) -> None:
         cwd=repo, text=True, capture_output=True, check=False,
     )  # fmt: skip
     assert (result.returncode, result.stdout.strip()) == (0, "python=false")
+
+
+# --- supply chain (MIL-040, ADR-0027) -------------------------------------------------------
+
+
+class TestDetectSupplyChain:
+    @pytest.mark.parametrize(
+        "name", ["pyproject.toml", "setup.py", "uv.lock", "requirements-dev.txt"]
+    )
+    def test_a_python_project_without_tests_is_checked(
+        self, repo: Path, name: str, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(repo, {name: ""})
+        assert job.detect_supply_chain(job.run_command, repo) == 0
+        assert "python_supply_chain=true" in capsys.readouterr().out
+
+    @pytest.mark.parametrize("name", ["README.md", "setup.cfg", "sub/pyproject.toml"])
+    def test_another_repository_is_not(
+        self, repo: Path, name: str, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(repo, {name: ""})
+        assert job.detect_supply_chain(job.run_command, repo) == 0
+        assert "python_supply_chain=false" in capsys.readouterr().out
+
+    def test_an_opted_out_repository_says_why(
+        self, repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(repo, {"pyproject.toml": "", ".python-supply-chain-off": "no packages\n"})
+        assert job.detect_supply_chain(job.run_command, repo) == 0
+        output = capsys.readouterr().out
+        assert "python_supply_chain=false" in output
+        assert "no packages" in output
+
+
+class TestResolvedPackages:
+    def test_markers_extras_and_local_labels_are_read(self, tmp_path: Path) -> None:
+        pins, others = job.resolved_packages(
+            "# c\n--index-url x\npywin32==306 ; sys_platform == 'win32'\n"
+            "torch==2.5.1+cpu\nuvicorn[standard]==0.30.0\n-e .\n"
+            "local @ file:///elsewhere\n",
+            tmp_path,
+        )
+        assert pins == [("pywin32", "306"), ("torch", "2.5.1"), ("uvicorn", "0.30.0")]
+        assert others == ["local"]
+
+
+class TestLockedPackages:
+    def test_every_released_package_of_a_lock_is_read(self, tmp_path: Path) -> None:
+        lock = tmp_path / "uv.lock"
+        lock.write_text(
+            '[[package]]\nname="app"\nversion="1"\nsource={editable="."}\n'
+            '[[package]]\nname="six"\nversion="1.17.0"\nsource={registry="https://x"}\n'
+            '[[package]]\nname="six"\nversion="1.16.0"\nsource={registry="https://x"}\n'
+            '[[package]]\nname="mine"\nversion="1"\nsource={git="https://x"}\n',
+            encoding="utf-8",
+        )
+        pins, others = job.locked_packages(lock)
+        assert pins == [("six", "1.17.0"), ("six", "1.16.0")]
+        assert others == ["mine"]
+
+    def test_two_versions_are_audited_in_two_lists(self) -> None:
+        layers = job.audit_layers([("Six", "1.17.0"), ("six", "1.16.0"), ("idna", "3")])
+        assert layers == [[("idna", "3"), ("six", "1.16.0")], [("six", "1.17.0")]]
+
+
+class TestProjectInputs:
+    def test_all_extras_and_groups_of_a_project(self, tmp_path: Path) -> None:
+        document = {"project": {"name": "x"}, "dependency-groups": {"docs": []}}
+        assert job.project_inputs(tmp_path, document) == [
+            ["pyproject.toml", "--all-extras", "--group", "pyproject.toml:docs"]
+        ]
+
+    def test_poetry_without_a_lock_is_red(self, tmp_path: Path) -> None:
+        document = {"tool": {"poetry": {"dependencies": {"six": "1"}}}}
+        with pytest.raises(job.JobError, match="poetry.lock"):
+            job.project_inputs(tmp_path, document)
+
+
+SBOM = {
+    "components": [{"bom-ref": "a", "name": "requests", "version": "2.19.0"}],
+    "vulnerabilities": [{"id": "PYSEC-1", "affects": [{"ref": "a"}]}],
+}
+
+
+class AuditRunner:
+    """Answers for git, curl, tar and uv; pip-audit writes the SBOM it is given."""
+
+    def __init__(self, sbom: dict | None, returncode: int) -> None:
+        self.sbom = sbom
+        self.returncode = returncode
+        self.commands: list[list[str]] = []
+
+    def __call__(self, command, *, cwd=None, env=None, capture=False):
+        self.commands.append(list(command))
+        if command[0] == "git":
+            return job.run_command(command, cwd=cwd, env=env, capture=capture)
+        if command[0] == "curl":
+            target = Path(command[-1])
+            if target.name.endswith(".sha256"):
+                target.write_text(f"{UV_SHA256}  uv", encoding="utf-8")
+            else:
+                target.write_bytes(UV_ARCHIVE_BYTES)
+        if "compile" in command:
+            output = Path(command[command.index("--output-file") + 1])
+            output.write_text("requests==2.19.0\n", encoding="utf-8")
+        if "pip-audit" in command:
+            if self.sbom is not None:
+                output = Path(command[command.index("--output") + 1])
+                output.write_text(json.dumps(self.sbom), encoding="utf-8")
+            return job.CommandResult(self.returncode)
+        return job.CommandResult(0)
+
+
+@pytest.fixture()
+def audit_repo(repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.setenv("RUNNER_TEMP", str(tmp_path / "runner"))
+    monkeypatch.delenv("PYTHON_SBOM_DIR", raising=False)
+    track(repo, {"requirements.txt": "requests==2.19.0\n"})
+    monkeypatch.chdir(repo)
+    return repo
+
+
+def sbom_of(tmp_path: Path) -> Path:
+    return tmp_path / "runner" / "python-supply-chain" / "bom.json"
+
+
+class TestSupplyChain:
+    def test_a_vulnerable_package_is_named_and_red(
+        self, audit_repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        runner = AuditRunner(SBOM, 1)
+        assert job.main(["supply-chain"], runner) == 1
+        output = capsys.readouterr().out
+        assert "requests 2.19.0: PYSEC-1" in output
+        assert "[python-supply-chain] pip-audit is red" in output
+        assert sbom_of(tmp_path).is_file()
+
+    def test_a_clean_project_is_green_with_an_sbom(
+        self, audit_repo: Path, tmp_path: Path
+    ) -> None:
+        runner = AuditRunner({"components": [{"name": "requests"}]}, 0)
+        assert job.main(["supply-chain"], runner) == 0
+        assert sbom_of(tmp_path).is_file()
+        audit = next(c for c in runner.commands if "pip-audit" in c)
+        assert "pip-audit==2.10.1" in audit
+        assert "--disable-pip" in audit
+
+    def test_no_sbom_is_red(
+        self, audit_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        assert job.main(["supply-chain"], AuditRunner(None, 0)) == 1
+        assert "wrote no SBOM" in capsys.readouterr().out
+
+    def test_a_package_the_service_does_not_know_is_named(
+        self, audit_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        assert job.main(["supply-chain"], AuditRunner({"components": []}, 0)) == 0
+        assert "does not know it: requests 2.19.0" in capsys.readouterr().out
+

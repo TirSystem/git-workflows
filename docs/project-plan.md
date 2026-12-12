@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | PP-001 |
-| CrossReference | [BC-001], [SA-001], [ADR-0002], [US-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-016], [MIL-017], [MIL-018], [MIL-019], [MIL-020], [MIL-021], [MIL-022], [MIL-023], [MIL-024], [MIL-025], [MIL-026], [MIL-027], [MIL-028], [MIL-029], [MIL-030], [MIL-031], [MIL-032], [MIL-033], [MIL-034], [MIL-035], [MIL-036], [MIL-038], [RC-105], [RC-112], [RC-108], [RC-096], [RC-090], [RC-118], [RC-125], [RC-128], [MIL-037], [MIL-039] |
+| CrossReference | [BC-001], [SA-001], [ADR-0002], [US-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-016], [MIL-017], [MIL-018], [MIL-019], [MIL-020], [MIL-021], [MIL-022], [MIL-023], [MIL-024], [MIL-025], [MIL-026], [MIL-027], [MIL-028], [MIL-029], [MIL-030], [MIL-031], [MIL-032], [MIL-033], [MIL-034], [MIL-035], [MIL-036], [MIL-038], [RC-105], [RC-112], [RC-108], [RC-096], [RC-090], [RC-118], [RC-125], [RC-128], [MIL-037], [MIL-039], [MIL-040] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-10 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-037 added: the jobs of the scoped CI run on the runner that fits them (S01's edit of the labels); accepted by S01 in chat on 2026-12-10; Go in RC-177; MIL-038 renumbered from MIL-037 when main took that number | [cc1cb2d] |
-| 2026-12-10 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-039 added: the C# jobs install the patched .NET SDK 10.0.405 (S01's request of 2026-12-10); accepted by S01 in chat on 2026-12-10; Go in RC-182 | [6beb45d] |
+| 2026-12-10 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-039 added: the C# jobs install the patched .NET SDK 10.0.405 (S01's request of 2026-12-10); accepted by S01 in chat on 2026-12-10; Go in RC-182 | [6beb45d] |
+| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-040 added: the Python dependency scan and the dry run of a manual `CD`; accepted as stand-in, autonomous mode, on S01's go-ahead in chat; Go in RC-185 | [1e5cfe8] |
 
 ---
 
@@ -50,6 +50,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 - MIL-038 (the supply-chain job covers the Windows-only C# projects) runs from 2026-12-09 to its Target Date, 2026-12-16, proposed by the author; S01 chose on 2026-12-09 to close here the gap that `chimney-wise` found: its WinUI project is kept out of the test target, so the job of MIL-033 never checks that project's packages. It extends the script of MIL-033 (release 4.11.0) and traces to objective O4. The date is inside the plan window (last decision date 2026-12-26); accepted by S01 in chat on 2026-12-09.
 - MIL-037 (the jobs of the scoped CI run on the runner that fits them) runs from 2026-12-09 to its Target Date, 2026-12-11, proposed by the author; S01 changed the labels of the 17 jobs of `ci.yml` to `ubuntu-light` and `ubuntu-heavy` on 2026-12-09 and asked for a pull request, and a change that touches the tests needs a milestone task. It follows the label of MIL-030 task 8 and comes before task 3 of MIL-036, which changes lines of the same file. It traces to objective O4. The date is inside the plan window (last decision date 2026-12-26).
 - MIL-039 (the C# jobs install the patched .NET SDK) runs from 2026-12-10 to its Target Date, 2026-12-17, proposed by the author; S01 asked on 2026-12-10 to update the .NET SDK, because the default 10.0.401 (runtime 10.0.12) lacks four security releases (runtime 10.0.13 to 10.0.16). It changes the default of the C# jobs of MIL-028 to MIL-033 and of the reusable workflow of MIL-007, and traces to objective O4. The date is inside the plan window (last decision date 2026-12-26).
+- MIL-040 (a Python repository's dependencies are checked, and a manual `CD` run changes nothing by default) runs from 2026-12-12 to its Target Date, 2026-12-24, proposed by the author; S01 asked on 2026-12-12 to have tasks 4 and 5 of MIL-015 of `sqa-and-qc` built. It needs releases 4.0.0, 4.9.0 and 4.11.0 (delivered). Its workflows merge only after a release holds the scripts, and `sqa-and-qc` decides when that release is made. The date is inside the window.
 - Work on a milestone starts only after its `MIL-*` document is `Accepted`.
 - Dates were confirmed on 2026-10-10 by S01, standing in for S05 (ADR-0002).
 
@@ -96,6 +97,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 | The supply-chain job covers the Windows-only C# projects | [MIL-038] | 2026-12-09 to 2026-12-16 | 2026-12-16 | S05 | None (technical tasks) | The optional root file `.csharp-supply-chain-project` names the target of `csharp-supply-chain` alone; a target with a Windows project is restored, written to the SBOM and scanned with Windows targeting enabled; ADR-0023 amended; a minor release, read back in `chimney-wise` | Not created yet (the sync runs after acceptance) |
 | The jobs of the scoped CI run on the runner that fits them | [MIL-037] | 2026-12-09 to 2026-12-11 | 2026-12-11 | S05 | None (technical tasks) | `runs-on` of the 17 jobs of `ci.yml` (six on `ubuntu-heavy`, eleven on `ubuntu-light`), the tests, README, wiki pages and changelog entry, a minor release and three repositories read back with the time each job waited | Not created yet (the sync runs after acceptance) |
 | The C# jobs install the patched .NET SDK | [MIL-039] | 2026-12-10 to 2026-12-17 | 2026-12-17 | S05 | None (technical tasks) | The default SDK of the C# jobs and of `quality-checks-csharp.yml` moves from 10.0.401 to 10.0.405, tried first on every C# repository that uses it; ADR-0020 amended with the rule for later patches; a release, read back in two C# repositories | Not created yet (the sync runs after acceptance) |
+| Python dependencies are checked, and a manual CD run changes nothing by default | [MIL-040] | 2026-12-12 to 2026-12-24 | 2026-12-24 | S05 | None (technical tasks) | The job `python-supply-chain` (ADR-0027) and a dry run of a manual `CD` (ADR-0017); scripts first, workflows after a release | Not created yet (the sync runs after acceptance) |
 
 ```plantuml
 @startgantt
@@ -176,6 +178,8 @@ Project starts 2026-10-05
 [MIL-037 Go/No-Go] happens 2026-12-11
 [MIL-039 Patched .NET SDK] starts 2026-12-10 and ends 2026-12-17
 [MIL-039 Go/No-Go] happens 2026-12-17
+[MIL-040 Python scan and dry run] starts 2026-12-12 and ends 2026-12-24
+[MIL-040 Go/No-Go] happens 2026-12-24
 @endgantt
 ```
 
@@ -221,6 +225,7 @@ Project starts 2026-10-05
 | A C# repository whose Windows-only project is not tested on Linux still has that project's packages in its SBOM and in the vulnerability scan | [MIL-038] |
 | The jobs of the scoped CI start on the runner label that fits them, and the CI of a C# repository, another repository and this one stays green | [MIL-037] |
 | Every C# repository that uses the default SDK is tested and checked on a .NET runtime with no published vulnerability fixed since | [MIL-039] |
+| A Python repository's dependencies are scanned and listed in an SBOM, and a manual run of the publishing pipeline writes nothing unless asked | [MIL-040] |
 
 ## Dependencies
 
@@ -254,6 +259,7 @@ MIL-001 → MIL-002 → MIL-003 → MIL-004
                                 release 4.11.0 of MIL-033 → MIL-038
                         release 4.9.0 of MIL-030 → MIL-037 → MIL-036 task 3
                   MIL-007 + MIL-028 + MIL-029 + MIL-033 → MIL-039
+               releases 4.0.0, 4.9.0 and 4.11.0 → MIL-040
 ```
 
 A No-Go moves every later window by the rework time of the failed milestone.
@@ -291,6 +297,7 @@ A No-Go moves every later window by the rework time of the failed milestone.
 | Windows targeting on the Linux runner restores packages that only Windows uses (the Windows App SDK, the Native AOT packs), so the job of such a repository takes longer, and a lock file written on Windows does not match the runner for a Native AOT project (MIL-038) | A slower check, or a red locked restore in a repository that adds the file | The setting is used only for a target with a Windows project and only where the repository adds the file; the trial of task 1 took under two minutes for the restore of `chimney-wise`, inside the job's 20 minutes; the README and the adoption rule name the runtime identifier `linux-x64` that makes the lock file match. |
 | A job gets a label that no online runner has, or the light runners are too few for the eleven light jobs, so pull requests in every repository wait (MIL-037) | Pull requests in all repositories are blocked until a runner takes the jobs | The runner list of the instance is read when the change is reviewed and the day of the release; the time each job waited is read back in three repositories; a job that waits more than 10 minutes is answered by a patch release that restores the labels the same day. |
 | The new SDK turns a C# repository red, through a changed analyzer, format rule or restore, in every repository that uses the default at once (MIL-039) | Pull requests in those repositories are blocked until they are fixed or pin their SDK | Task 1 tries SDK 10.0.405 on every C# repository that uses the default before the change; a red one makes the release Breaking (ADR-0020 amendment, decision 2) or is fixed first; a repository can pin its SDK in `global.json` |
+| The scan turns red every Python repository with a package that has a known vulnerability, and the workflows are merged before the scripts are released (MIL-040) | Pull requests in those repositories are blocked, or every Python repository fails on a command that does not exist | MIL-040 criteria 6 and 7: the workflows merge after the release, and the scan is tried on the Python repositories first |
 
 ## Open Issues
 
@@ -494,6 +501,7 @@ no tests, no release process.
 [MIL-038]: ./milestones/mil-038-supply-chain-target.md
 [MIL-037]: ./milestones/mil-037-ci-runner-labels.md
 [MIL-039]: ./milestones/mil-039-dotnet-sdk-security-patch.md
+[MIL-040]: ./milestones/mil-040-devsecops-supply-chain-and-dry-run.md
 [RC-105]: ./sqa/reviews/rc-105-mil-020-pp-001.md
 [RC-108]: ./sqa/reviews/rc-108-mil-018-window.md
 [RC-112]: ./sqa/reviews/rc-112-mil-021-pp-001.md
@@ -509,5 +517,5 @@ no tests, no release process.
 [Milestone MIL-006]: https://git.tirsystem.com/TirSystem/github-action/milestone/94
 [Milestone MIL-007]: https://git.tirsystem.com/TirSystem/github-action/milestone/95
 [Milestone MIL-008]: https://git.tirsystem.com/TirSystem/github-action/milestone/152
-[cc1cb2d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/cc1cb2d60f05023dd5115cd4fd084d59d5f43642
 [6beb45d]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6beb45deac70626455e7dc7fb3e359ebf5c4e003
+[1e5cfe8]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1e5cfe87681e14c85e235a77cd7638f1fa603f4e

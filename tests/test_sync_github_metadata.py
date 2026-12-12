@@ -442,3 +442,23 @@ class TestDescriptionWarning:
         assert description not in output.out
         assert "gh-token" not in output.out + output.err
         assert "gitea-token" not in output.out + output.err
+
+
+class TestDryRun:
+    def test_reads_both_hosts_and_writes_nothing(
+        self, sync, environment, monkeypatch, capsys
+    ):
+        monkeypatch.setenv("METADATA_DRY_RUN", "true")
+        api = FakeApi([{"remote_address": "git@github.com:Org/repo.git"}])
+        sync["request_json"] = api
+
+        assert sync["main"]() == 0
+
+        assert [call[0] for call in api.calls] == ["GET", "GET", "GET"]
+        assert "nothing was written" in capsys.readouterr().out
+
+    def test_another_word_is_an_error(self, sync, environment, monkeypatch):
+        monkeypatch.setenv("METADATA_DRY_RUN", "1")
+        with pytest.raises(RuntimeError, match="METADATA_DRY_RUN"):
+            sync["main"]()
+

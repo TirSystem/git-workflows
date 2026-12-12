@@ -17,6 +17,8 @@ MIL-027); a folder with its own _Footer.md keeps it.
 
 Every failure is printed as ``ERROR: [category] message`` with the categories
 configuration, credentials, permissions and api; no secret value is printed.
+
+WIKI_DRY_RUN=true reads the wiki, prints what would change and writes nothing (MIL-040).
 """
 
 import base64
@@ -100,6 +102,17 @@ def parse_prune_setting(text):
     raise WorkflowError(
         "configuration",
         f"The prune input must be 'true' or 'false', not '{(text or '').strip()}'.",
+    )
+
+
+def parse_dry_run_setting(text):
+    """Return the boolean of WIKI_DRY_RUN: unset or empty is false."""
+    word = (text or "").strip().lower()
+    if word in ("", "true", "false"):
+        return word == "true"
+    raise WorkflowError(
+        "configuration",
+        f"WIKI_DRY_RUN must be 'true' or 'false', not '{(text or '').strip()}'.",
     )
 
 
@@ -230,11 +243,12 @@ def read_wiki_page(wiki_url, title, headers, send):
     return base64.b64decode((page or {}).get("content_base64", ""))
 
 
-def publish(pages, wiki_url, headers, send, prune):
+def publish(pages, wiki_url, headers, send, prune, dry_run=False):
     """Create and update the pages; delete the others only when prune is set.
 
     Returns the titles created, updated and deleted, and the titles that were
-    left in the wiki because pruning is off.
+    left in the wiki because pruning is off. With dry_run set it reads the wiki
+    and returns the same lists, and writes nothing.
     """
     existing = list_wiki_titles(wiki_url, headers, send)
     current = {
@@ -250,13 +264,18 @@ def publish(pages, wiki_url, headers, send, prune):
             "message": COMMIT_MESSAGE,
         }
         if title not in existing:
-            send(f"{wiki_url}/new", method="POST", headers=headers, body=body)
+            if not dry_run:
+                send(f"{wiki_url}/new", method="POST", headers=headers, body=body)
             result["created"].append(title)
         elif current[title] != content:
             quoted = urllib.parse.quote(title, safe="")
-            send(
-                f"{wiki_url}/page/{quoted}", method="PATCH", headers=headers, body=body
-            )
+            if not dry_run:
+                send(
+                    f"{wiki_url}/page/{quoted}",
+                    method="PATCH",
+                    headers=headers,
+                    body=body,
+                )
             result["updated"].append(title)
 
     for title in sorted(existing - pages.keys()):
@@ -264,7 +283,8 @@ def publish(pages, wiki_url, headers, send, prune):
             result["kept"].append(title)
             continue
         quoted = urllib.parse.quote(title, safe="")
-        send(f"{wiki_url}/page/{quoted}", method="DELETE", headers=headers)
+        if not dry_run:
+            send(f"{wiki_url}/page/{quoted}", method="DELETE", headers=headers)
         result["deleted"].append(title)
     return result
 
@@ -274,6 +294,7 @@ def main():
     owner, repo = split_repository(os.environ.get("SOURCE_REPOSITORY"))
 
     prune = parse_prune_setting(os.environ.get("WIKI_PRUNE"))
+    dry_run = parse_dry_run_setting(os.environ.get("WIKI_DRY_RUN"))
     if not wiki_dir.is_dir():
         raise WorkflowError(
             "configuration",
@@ -306,7 +327,9 @@ def main():
             )
         print("Preflight passed: Gitea accepted the token and the wiki is enabled.")
 
-        result = publish(pages, f"{repository_url}/wiki", headers, request_json, prune)
+        result = publish(
+            pages, f"{repository_url}/wiki", headers, request_json, prune, dry_run
+        )
     except WorkflowError as error:
         if error.category == "credentials":
             raise WorkflowError(
@@ -314,6 +337,16 @@ def main():
             ) from None
         raise
 
+    if dry_run:
+        for change in ("created", "updated", "deleted"):
+            for title in result[change]:
+                print(f"Dry run: would be {change}: {page_title(title)}")
+        print(
+            f"Dry run: nothing was written to the wiki of {owner}/{repo}: "
+            f"{len(result['created'])} to create, {len(result['updated'])} to update, "
+            f"{len(result['deleted'])} to delete."
+        )
+        return 0
     print(
         f"Published {len(pages)} page(s) to the wiki of {owner}/{repo}: "
         f"{len(result['created'])} created, {len(result['updated'])} updated, "
