@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-12 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; accepted as stand-in, autonomous mode; Go in RC-184 | [1e5cfe8] |
-| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | The job installs nothing: it reads the lock files or resolves what is declared, after the code review found packages an install leaves out; accepted as stand-in, autonomous mode; Go in RC-184 | pending |
+| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | The job installs nothing: it reads the lock files or resolves what is declared, after the code review found packages an install leaves out; accepted as stand-in, autonomous mode; Go in RC-184 | [61c3f1f] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -86,3 +86,4 @@ list ended with exit code 0 and an SBOM with no component.
 [ADR-0023]: ./adr-0023-csharp-supply-chain-in-ci.md
 [BC-001]: ../business-case.md
 [1e5cfe8]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1e5cfe87681e14c85e235a77cd7638f1fa603f4e
+[61c3f1f]: https://git.tirsystem.com/TirSystem/git-workflows/commit/61c3f1ff83ef4739fd4f27e93dd03c059e478e42
