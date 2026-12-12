@@ -16,8 +16,9 @@ per step:
   python_tests_job.py detect-supply-chain
                                 in secret-scan: write the job output python_supply_chain=true|false
   python_tests_job.py supply-chain
-                                in python-supply-chain: install the project, list what was
-                                installed, write the SBOM bom.json with pip-audit and fail on a
+                                in python-supply-chain: list every dependency of the lock files or,
+                                without one, resolve what the project files declare (nothing is
+                                installed), write the SBOM bom.json with pip-audit and fail on a
                                 package with a known vulnerability (ADR-0027)
 
 The coverage files and the publish are shared with the other languages' jobs and live in
@@ -104,7 +105,11 @@ PIP_AUDIT_VERSION = "2.10.1"
 SBOM_FOLDER = "python-supply-chain"
 SBOM_FILE = "bom.json"
 # a line of `uv pip freeze` that names a released version, which pip-audit can look up
-PINNED = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*==[^\s;@]+$")
+PINNED = re.compile(
+    r"^([A-Za-z0-9][A-Za-z0-9._-]*)(?:\[[^\]]*\])?==([^\s;@+]+)(?:\+\S+)?$"
+)
+POETRY_LOCK = "poetry.lock"
+RELEASE_NUMBER = re.compile(r"^\d+(\.\d+){1,2}$")
 UV_PLATFORM = "uv-x86_64-unknown-linux-gnu"
 UV_ARCHIVE = f"{UV_PLATFORM}.tar.gz"
 UV_URL = f"https://github.com/astral-sh/uv/releases/download/{UV_VERSION}/{UV_ARCHIVE}"
@@ -698,7 +703,7 @@ def detect_python_supply_chain(runner: Runner, directory: Path) -> Detection:
     roots = root_files(files)
     # setup.cfg alone cannot be installed, so it does not make a Python project here
     return Detection(
-        any(name in roots for name in (PYPROJECT, SETUP_PY, UV_LOCK))
+        any(name in roots for name in (PYPROJECT, SETUP_PY, UV_LOCK, POETRY_LOCK))
         or bool(requirements_of(files))
     )
 
@@ -719,11 +724,163 @@ def detect_supply_chain(runner: Runner, directory: Path) -> int:
     return 0
 
 
-def split_frozen(frozen: str) -> tuple[list[str], list[str]]:
-    """The lines of `uv pip freeze` that pip-audit can look up, and the others."""
-    lines = [line.strip() for line in frozen.splitlines() if line.strip()]
-    pinned = [line for line in lines if PINNED.match(line)]
-    return pinned, [line for line in lines if not PINNED.match(line)]
+def normalized_package(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def locked_packages(path: Path) -> tuple[list[tuple[str, str]], list[str]]:
+    """Every released package of a uv.lock or poetry.lock, and the names of the others.
+
+    A lock file holds every extra, group, workspace member and platform, so nothing has to
+    be installed or resolved.
+    """
+    try:
+        document = tomllib.loads(path.read_text(encoding="utf-8"))
+        pins: list[tuple[str, str]] = []
+        others: list[str] = []
+        for package in document.get("package", []):
+            source = package.get("source") or {}
+            kind = source.get("type", "")
+            if "editable" in source or "virtual" in source:
+                continue  # the project itself and the members of its workspace
+            if kind in ("git", "directory", "file", "url") or any(
+                key in source for key in ("git", "url", "path", "directory")
+            ):
+                others.append(str(package["name"]))
+            else:
+                version = str(package["version"]).split("+")[0]
+                pins.append((str(package["name"]), version))
+    except (ValueError, KeyError, TypeError, AttributeError) as error:
+        raise JobError(f"{path.name} could not be read ({error}).") from error
+    return pins, others
+
+
+def resolved_packages(
+    text: str, directory: Path
+) -> tuple[list[tuple[str, str]], list[str]]:
+    """The pins of a `uv pip compile` output, and the lines that are no released version."""
+    pins: list[tuple[str, str]] = []
+    others: list[str] = []
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith(("#", "--")):
+            continue
+        line = line.split(" ;")[0].split(" #")[0].rstrip(" \\")
+        match = PINNED.match(line)
+        if match:
+            pins.append((match.group(1), match.group(2)))
+            continue
+        target = line.removeprefix("-e ").split(" @ ")[-1].rstrip("/")
+        if target not in (".", f"file://{directory.as_posix()}", directory.as_posix()):
+            others.append(line.split(" @ ")[0])
+    return pins, others
+
+
+def project_inputs(directory: Path, pyproject: Mapping[str, object]) -> list[list[str]]:
+    """The `uv pip compile` arguments for what the project files declare, without a lock."""
+    project = _table(pyproject, "project")
+    groups = list(_table(pyproject, "dependency-groups"))
+    group_options = [
+        argument for name in groups for argument in ("--group", f"{PYPROJECT}:{name}")
+    ]
+    if project:
+        return [[PYPROJECT, "--all-extras", *group_options]]
+    if _table(pyproject, "tool", "poetry", "dependencies"):
+        raise JobError(
+            f"Poetry's dependencies are read from {POETRY_LOCK}; commit it, or add "
+            f"{SUPPLY_CHAIN_OFF_FILE} with the reason as its first line."
+        )
+    inputs: list[list[str]] = [group_options] if groups else []
+    setup_cfg = directory / SETUP_CFG
+    if (directory / SETUP_PY).is_file():
+        inputs.append([SETUP_PY, "--all-extras"])
+    elif setup_cfg.is_file() and "install_requires" in setup_cfg.read_text(
+        encoding="utf-8", errors="replace"
+    ):
+        inputs.append([SETUP_CFG, "--all-extras"])
+    return inputs
+
+
+def compile_command(
+    uv: Path, arguments: Sequence[str], version: str, output: Path
+) -> list[str]:
+    target = ["--python-version", version] if RELEASE_NUMBER.match(version) else []
+    return [
+        str(uv),
+        "pip",
+        "compile",
+        *arguments,
+        "--universal",
+        "--no-header",
+        "--no-annotate",
+        *target,
+        "--output-file",
+        str(output),
+    ]
+
+
+def dependencies(
+    runner: Runner,
+    uv: Path,
+    directory: Path,
+    files: Sequence[str],
+    pyproject: Mapping[str, object],
+    environment: Mapping[str, str],
+) -> tuple[list[tuple[str, str]], list[str]]:
+    """Every dependency the repository locks or declares, and those with no release."""
+    roots = root_files(files)
+    pins: list[tuple[str, str]] = []
+    others: list[str] = []
+    version = python_version(directory, pyproject)
+    inputs: list[list[str]] = []
+    if UV_LOCK in roots:
+        _require(
+            runner([str(uv), "lock", "--check"], cwd=directory, env=environment),
+            f"the check that {UV_LOCK} matches {PYPROJECT} (uv lock --check)",
+        )
+    locks = [name for name in (UV_LOCK, POETRY_LOCK) if name in roots]
+    for name in locks:
+        found, unreleased = locked_packages(directory / name)
+        pins += found
+        others += unreleased
+    if not locks:
+        inputs = project_inputs(directory, pyproject)
+    # every requirements file is resolved alone, so no file hides a pin of another
+    inputs += [[name] for name in requirements_of(files)]
+    output = work_dir() / "resolved.txt"
+    for arguments in inputs:
+        output.unlink(missing_ok=True)
+        what = " ".join(arguments)
+        _require(
+            runner(
+                compile_command(uv, arguments, version, output),
+                cwd=directory,
+                env=environment,
+            ),
+            f"the resolution of {what} (uv pip compile)",
+        )
+        found, unreleased = resolved_packages(
+            output.read_text(encoding="utf-8"), directory
+        )
+        pins += found
+        others += unreleased
+    return pins, sorted(set(others))
+
+
+def audit_layers(pins: Sequence[tuple[str, str]]) -> list[list[tuple[str, str]]]:
+    """Lists with each package once, because pip-audit refuses two versions in one list."""
+    versions: dict[str, set[str]] = {}
+    for name, version in pins:
+        versions.setdefault(normalized_package(name), set()).add(version)
+    depth = max((len(found) for found in versions.values()), default=1)
+    return [
+        [
+            (name, sorted(found)[layer])
+            for name, found in sorted(versions.items())
+            if layer < len(found)
+        ]
+        for layer in range(depth)
+    ]
 
 
 def audit_command(uv: Path, requirements: Path, sbom: Path) -> list[str]:
@@ -747,6 +904,53 @@ def audit_command(uv: Path, requirements: Path, sbom: Path) -> list[str]:
     ]
 
 
+def audit(
+    runner: Runner,
+    uv: Path,
+    pins: Sequence[tuple[str, str]],
+    environment: Mapping[str, str],
+    sbom: Path,
+) -> int:
+    """Run pip-audit over the layers and write one SBOM; return the worst exit code."""
+    work = work_dir()
+    merged: dict = {}
+    worst = 0
+    for number, layer in enumerate(audit_layers(pins)):
+        requirements = work / f"audit-{number}.txt"
+        requirements.write_text(
+            "".join(f"{name}=={version}\n" for name, version in layer), encoding="utf-8"
+        )
+        part = work / f"bom-{number}.json"
+        part.unlink(missing_ok=True)
+        result = runner(
+            audit_command(uv, requirements, part), cwd=work, env=environment
+        )
+        worst = max(worst, result.returncode)
+        if not part.is_file():
+            raise JobError(
+                f"pip-audit wrote no SBOM (exit code {result.returncode}); the reason is "
+                "in the output above."
+            )
+        document = json.loads(part.read_text(encoding="utf-8"))
+        listed = {
+            normalized_package(component["name"])
+            for component in document.get("components", [])
+        }
+        for name, version in layer:
+            if name not in listed:
+                print(
+                    f"::warning::{SUPPLY_CHAIN_TAG} not checked and not in the SBOM, because "
+                    f"the advisory service does not know it: {name} {version}"
+                )
+        if not merged:
+            merged = document
+            continue
+        for key in ("components", "vulnerabilities"):
+            merged.setdefault(key, []).extend(document.get(key, []))
+    sbom.write_text(json.dumps(merged, indent=2), encoding="utf-8")
+    return worst
+
+
 def vulnerable_packages(sbom: Path) -> list[str]:
     """One line per vulnerability of the SBOM: the package, its version and the advisory."""
     try:
@@ -768,60 +972,37 @@ def vulnerable_packages(sbom: Path) -> list[str]:
 def supply_chain(runner: Runner, directory: Path) -> int:
     files = tracked_files(runner, directory)
     pyproject = read_pyproject(directory)
-    version = python_version(directory, pyproject)
-    steps = install_plan(directory, files, pyproject, version)
     work = work_dir()
     work.mkdir(parents=True, exist_ok=True)
     uv = install_uv(runner, work)
     environment = job_environment(work)
-    install_project(runner, uv, directory, steps, environment)
-    listed = runner(
-        [
-            str(uv),
-            "pip",
-            "freeze",
-            "--exclude-editable",
-            "--python",
-            str(venv_python(directory)),
-        ],
-        cwd=directory,
-        env=environment,
-        capture=True,
-    )
-    _require(listed, "the list of installed packages (uv pip freeze)")
-    pinned, others = split_frozen(listed.stdout)
-    for line in others:
-        print(
-            f"::warning::{SUPPLY_CHAIN_TAG} not checked and not in the SBOM, because it "
-            f"is no released version: {line.split(' @ ')[0]}"
-        )
-    requirements = work / "installed.txt"
-    requirements.write_text("".join(f"{line}\n" for line in pinned), encoding="utf-8")
     output = sbom_dir()
     output.mkdir(parents=True, exist_ok=True)
     sbom = output / SBOM_FILE
     sbom.unlink(missing_ok=True)
+    pins, others = dependencies(runner, uv, directory, files, pyproject, environment)
+    for name in others:
+        print(
+            f"::warning::{SUPPLY_CHAIN_TAG} not checked and not in the SBOM, because it "
+            f"is no released version: {name}"
+        )
     print(
-        f"Checking {len(pinned)} installed package(s) with pip-audit {PIP_AUDIT_VERSION} "
+        f"Checking {len(set(pins))} package version(s) with pip-audit {PIP_AUDIT_VERSION} "
         f"and uv {UV_VERSION}."
     )
-    audited = runner(audit_command(uv, requirements, sbom), cwd=work, env=environment)
-    if not sbom.is_file():
-        raise JobError(
-            f"pip-audit wrote no SBOM (exit code {audited.returncode}); the reason is in "
-            "the output above."
-        )
+    returncode = audit(runner, uv, pins, environment, sbom)
     for line in vulnerable_packages(sbom):
         print(f"::error::{SUPPLY_CHAIN_TAG} {line}")
-    if audited.returncode != 0:
+    if returncode != 0:
         raise JobError(
-            f"pip-audit is red (exit code {audited.returncode}). Move each package named "
-            f"above to a fixed version, or add {SUPPLY_CHAIN_OFF_FILE} with the reason "
-            "as its first line."
+            f"pip-audit is red (exit code {returncode}). Move each package named above to "
+            f"a fixed version, or add {SUPPLY_CHAIN_OFF_FILE} with the reason as its "
+            "first line."
         )
+    listed = len(json.loads(sbom.read_text(encoding="utf-8")).get("components", []))
     print(
         f"::notice::{SUPPLY_CHAIN_TAG} no known vulnerability; the SBOM lists "
-        f"{len(pinned)} package(s)."
+        f"{listed} package(s)."
     )
     return 0
 

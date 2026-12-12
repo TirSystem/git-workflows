@@ -9,7 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version | [1e5cfe8] |
+| 2026-12-12 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version | [1e5cfe8] |
+| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Delta: ADR-0027 changed after the code review | pending |
 
 ---
 
@@ -81,6 +82,17 @@ ADR-0027 and the amendment of ADR-0017 against [QC-ADR-001]:
 | --- | --- | --- | --- |
 | F1 | MIL-015 of `sqa-and-qc` releases this work at its task 9, after its reviews, while the workflows here can only merge after a release. The order of release and workflow merge needs S01's decision. | Medium | Open; MIL-040 criterion 6 holds the merge until then |
 | F2 | The Python repositories that the scan would turn red are not known yet. | Medium | Open; MIL-040 task 5, before the release |
+
+## Delta after the code review
+
+A separate AI agent reviewed the first scripts (commit `1e5cfe8`) and found that installing a project
+as `python-tests` does leaves out dependencies, so the scan could be green without reading them
+(Poetry, uv workspaces, other extras and groups, local version labels, requirements files hiding each
+other), and that fine repositories could turn red. ADR-0027 and the script were changed: nothing is
+installed. Criteria 2, 4 and 5 of [QC-ADR-001] still pass for the new decision. The reported layouts
+were run in a `python:3.13` container on 2026-12-12: the workspace, the extras and groups, the
+`poetry.lock` and the stale lock turn red, and a `setup.py` project is green with its SBOM. The fixes
+were not reviewed again by another agent.
 
 ## Overall Verdict
 

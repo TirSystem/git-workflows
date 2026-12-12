@@ -1204,13 +1204,48 @@ class TestDetectSupplyChain:
         assert "no packages" in output
 
 
-class TestSplitFrozen:
-    def test_only_released_versions_are_looked_up(self) -> None:
-        pinned, others = job.split_frozen(
-            "requests==2.19.0\n\nlocal @ file:///tmp/x\nRuff==0.17.0\n"
+class TestResolvedPackages:
+    def test_markers_extras_and_local_labels_are_read(self, tmp_path: Path) -> None:
+        pins, others = job.resolved_packages(
+            "# c\n--index-url x\npywin32==306 ; sys_platform == 'win32'\n"
+            "torch==2.5.1+cpu\nuvicorn[standard]==0.30.0\n-e .\n"
+            "local @ file:///elsewhere\n",
+            tmp_path,
         )
-        assert pinned == ["requests==2.19.0", "Ruff==0.17.0"]
-        assert others == ["local @ file:///tmp/x"]
+        assert pins == [("pywin32", "306"), ("torch", "2.5.1"), ("uvicorn", "0.30.0")]
+        assert others == ["local"]
+
+
+class TestLockedPackages:
+    def test_every_released_package_of_a_lock_is_read(self, tmp_path: Path) -> None:
+        lock = tmp_path / "uv.lock"
+        lock.write_text(
+            '[[package]]\nname="app"\nversion="1"\nsource={editable="."}\n'
+            '[[package]]\nname="six"\nversion="1.17.0"\nsource={registry="https://x"}\n'
+            '[[package]]\nname="six"\nversion="1.16.0"\nsource={registry="https://x"}\n'
+            '[[package]]\nname="mine"\nversion="1"\nsource={git="https://x"}\n',
+            encoding="utf-8",
+        )
+        pins, others = job.locked_packages(lock)
+        assert pins == [("six", "1.17.0"), ("six", "1.16.0")]
+        assert others == ["mine"]
+
+    def test_two_versions_are_audited_in_two_lists(self) -> None:
+        layers = job.audit_layers([("Six", "1.17.0"), ("six", "1.16.0"), ("idna", "3")])
+        assert layers == [[("idna", "3"), ("six", "1.16.0")], [("six", "1.17.0")]]
+
+
+class TestProjectInputs:
+    def test_all_extras_and_groups_of_a_project(self, tmp_path: Path) -> None:
+        document = {"project": {"name": "x"}, "dependency-groups": {"docs": []}}
+        assert job.project_inputs(tmp_path, document) == [
+            ["pyproject.toml", "--all-extras", "--group", "pyproject.toml:docs"]
+        ]
+
+    def test_poetry_without_a_lock_is_red(self, tmp_path: Path) -> None:
+        document = {"tool": {"poetry": {"dependencies": {"six": "1"}}}}
+        with pytest.raises(job.JobError, match="poetry.lock"):
+            job.project_inputs(tmp_path, document)
 
 
 SBOM = {
@@ -1237,8 +1272,9 @@ class AuditRunner:
                 target.write_text(f"{UV_SHA256}  uv", encoding="utf-8")
             else:
                 target.write_bytes(UV_ARCHIVE_BYTES)
-        if "freeze" in command:
-            return job.CommandResult(0, "requests==2.19.0\n")
+        if "compile" in command:
+            output = Path(command[command.index("--output-file") + 1])
+            output.write_text("requests==2.19.0\n", encoding="utf-8")
         if "pip-audit" in command:
             if self.sbom is not None:
                 output = Path(command[command.index("--output") + 1])
@@ -1274,7 +1310,7 @@ class TestSupplyChain:
     def test_a_clean_project_is_green_with_an_sbom(
         self, audit_repo: Path, tmp_path: Path
     ) -> None:
-        runner = AuditRunner({"components": []}, 0)
+        runner = AuditRunner({"components": [{"name": "requests"}]}, 0)
         assert job.main(["supply-chain"], runner) == 0
         assert sbom_of(tmp_path).is_file()
         audit = next(c for c in runner.commands if "pip-audit" in c)
@@ -1286,4 +1322,10 @@ class TestSupplyChain:
     ) -> None:
         assert job.main(["supply-chain"], AuditRunner(None, 0)) == 1
         assert "wrote no SBOM" in capsys.readouterr().out
+
+    def test_a_package_the_service_does_not_know_is_named(
+        self, audit_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        assert job.main(["supply-chain"], AuditRunner({"components": []}, 0)) == 0
+        assert "does not know it: requests 2.19.0" in capsys.readouterr().out
 

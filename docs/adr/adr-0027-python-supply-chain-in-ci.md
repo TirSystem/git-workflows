@@ -9,7 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; accepted as stand-in, autonomous mode; Go in RC-184 | [1e5cfe8] |
+| 2026-12-12 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version; accepted as stand-in, autonomous mode; Go in RC-184 | [1e5cfe8] |
+| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | The job installs nothing: it reads the lock files or resolves what is declared, after the code review found packages an install leaves out; accepted as stand-in, autonomous mode; Go in RC-184 | pending |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -34,14 +35,20 @@ Options:
 Option 1.
 
 - `ci.yml` gets the job `python-supply-chain`, after `secret-scan`, with `contents: read` only.
-- It runs in a repository with `pyproject.toml`, `setup.py`, `setup.cfg` or a `requirements*.txt` at
-  its root, with or without tests. The root file `.python-supply-chain-off` turns it off, and its
+- It runs in a repository with `pyproject.toml`, `setup.py`, `uv.lock`, `poetry.lock` or a
+  `requirements*.txt` at its root, with or without tests. The root file `.python-supply-chain-off` turns it off, and its
   first line is printed as the reason.
-- The project is installed as `python-tests` installs it ([ADR-0022]), and `uv pip freeze
-  --exclude-editable` lists what was installed.
-- `pip-audit` 2.10.1 reads that list with `--no-deps --disable-pip`, writes `bom.json` (CycloneDX
-  JSON) and ends red on a package with a known vulnerability. The SBOM is kept as the run artifact
-  `sbom-python`, also when the scan is red, so a repository with C# and Python keeps both.
+- Nothing is installed. The packages of `uv.lock` (after `uv lock --check`) and `poetry.lock` are
+  read from the files, which hold every extra, group, workspace member and platform. Without a lock,
+  `uv pip compile --universal` resolves `pyproject.toml` with every extra and group, or `setup.py`.
+  Each `requirements*.txt` is resolved alone, so no file hides a pin of another. Poetry dependencies
+  without `poetry.lock` are red. (The first version installed the project as `python-tests` does; the
+  code review of 2026-12-12 showed packages that install left out.)
+- `pip-audit` 2.10.1 reads the lists with `--no-deps --disable-pip`, one list per version where a
+  package has several, writes `bom.json` (CycloneDX JSON) and ends red on a package with a known
+  vulnerability. A package the advisory service does not know, or one from a path or a git address,
+  is named in a warning. The SBOM is kept as the run artifact `sbom-python`, also when the scan is
+  red, so a repository with C# and Python keeps both.
 - No ignore list: a finding is fixed by moving the package, or the repository opts out with a reason.
 
 Trial of 2026-12-12 with `pip-audit` 2.10.1: `requests==2.19.0` ended with exit code 1 and an SBOM that
@@ -53,8 +60,10 @@ list ended with exit code 0 and an SBOM with no component.
 - A Python repository with a vulnerable package turns red, and a new advisory can turn it red without
   a change of its own. Before the release, the scan is tried on the Python repositories of the
   instance ([MIL-040] criterion 7), and the release type follows the release guide.
-- The job installs the project, which runs the project's own build code, on a read-only token, as
-  `python-tests` does.
+- Resolving a project that declares its dependencies in `setup.py` or computes them runs its build
+  code, on a read-only token.
+- The SBOM lists what is locked or declared for every platform, which is more than one installation
+  holds; without a lock it names the newest versions that are allowed on the day.
 - `pip-audit` sends package names and versions to the advisory service.
 - The pin of `pip-audit` is kept by hand, as the pins of `ruff` and `uv` are. Its own dependencies are
   not pinned by hash.
