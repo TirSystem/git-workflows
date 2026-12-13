@@ -36,10 +36,16 @@ name: CI
 # 1.5 GB) and the light runner has no ICU library, so the .NET SDK cannot even start there; the other
 # jobs stay on ubuntu-latest, a label of the light runner.
 # The scripts are files of TirSystem/git-workflows (tools/), fetched at the major tag v4.
+# Inputs: none. Secrets: TOKEN_FOR_GITEA_REPO (framework-checks, to fetch the private framework);
+# every other job uses only the token of the run.
+# It changes, outside its own run: the branch "coverage" (the three coverage jobs, on a push to
+# main) and a comment on the pull request (english-comments). It keeps run artifacts.
+# Host: Gitea (the server answers version 28.3.0), with runners labelled ubuntu-light,
+# ubuntu-latest and ubuntu-heavy. It uses the gitea context, so it does not run on GitHub Actions.
 on:
   pull_request:
   push:
-    branches: [ main ]
+    branches: [main]
   workflow_dispatch:
 
 jobs:

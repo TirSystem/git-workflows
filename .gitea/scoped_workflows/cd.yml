@@ -18,9 +18,16 @@ name: CD
 # a push has no input and applies.
 # The statuses are "CD / <job> (<event>)". The scripts are files of TirSystem/git-workflows
 # (tools/), fetched at the major tag v4.
+# Inputs: dry_run (manual start). Secrets: TOKEN_FOR_GITEA_RELEASE (release), TOKEN_FOR_GITEA_REPO
+# and TOKEN_FOR_GITEA_ISSUES (sync-milestones), TOKEN_FOR_GITEA_WIKI (publish-wiki),
+# TOKEN_FOR_GITEA_REPO and TOKEN_FOR_GITHUB_REPO (sync-metadata).
+# It changes, outside its own run: tags and releases, milestones and issues, the wiki, and the
+# description and topics of the GitHub mirror.
+# Host: Gitea (the server answers version 28.3.0). It uses the gitea context, so it does not run on
+# GitHub Actions.
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   workflow_dispatch:
     inputs:
       dry_run:
