@@ -9,7 +9,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 import pytest
-from workflow_source import REPO_ROOT, load_script
+from workflow_source import CI_WORKFLOW, REPO_ROOT, load_script, load_workflow
 
 job = load_script(
     REPO_ROOT / "tools" / "framework_checks_job.py", "framework_checks_job"
@@ -193,3 +193,13 @@ class TestRun:
 def test_an_unknown_command_is_refused(capsys: pytest.CaptureFixture[str]) -> None:
     assert job.main(["nonsense"], FakeRunner()) == 1
     assert "usage" in capsys.readouterr().out
+
+
+def test_the_ci_job_gives_the_token_to_the_fetch_step_only() -> None:
+    ci = load_workflow(CI_WORKFLOW)["jobs"]["framework-checks"]
+    assert ci["permissions"] == {"contents": "read"}
+    assert ci["if"] == "${{ gitea.event_name == 'pull_request' }}"
+    assert ci["steps"][0]["with"] == {"persist-credentials": False}
+    with_secret = [step for step in ci["steps"] if "secrets." in str(step)]
+    assert [step["run"].split()[-1] for step in with_secret] == ["fetch"]
+    assert ci["steps"][-1]["run"].endswith("framework_checks_job.py run")

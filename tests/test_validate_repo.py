@@ -693,6 +693,7 @@ def test_own_ci_workflow_has_the_documented_shape() -> None:
         "opengrep",
         "release-check",
         "english-comments",
+        "framework-checks",
         "csharp-tests",
         "csharp-coverage",
         "csharp-format",

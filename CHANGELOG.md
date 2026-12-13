@@ -23,6 +23,11 @@ Each release lists its changes in these groups, in this order:
 ### Added
 
 - `CI` checks the dependencies of a Python repository (MIL-040, ADR-0027): the job `python-supply-chain` lists the dependencies of the lock files or of what the project declares, writes a CycloneDX SBOM kept as the run artifact `sbom-python` and fails on a package with a known vulnerability (pip-audit 2.10.1). It runs where the root has `pyproject.toml`, `setup.py`, `uv.lock`, `poetry.lock` or a `requirements*.txt`; `.python-supply-chain-off` turns it off. Credentials: none.
+- `CI` runs the framework's checks on every pull request (MIL-041, ADR-0028): the job
+  `framework-checks` checks the workflow files, the security baseline and the review records of a
+  repository with the framework, and of the framework itself. It needs the secret
+  `TOKEN_FOR_GITEA_REPO`. A check that the pinned framework version does not have is skipped with a
+  notice.
 
 ### Changed
 
