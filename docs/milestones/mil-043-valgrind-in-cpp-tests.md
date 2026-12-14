@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-14 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: the Valgrind check of the job `cpp-tests`, asked for by S01 in chat on 2026-12-14 | pending |
-| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | S01 | Accepted by S01 in chat on 2026-12-14 with the five recommended choices; Go in RC-189. Numbered 043, as 042 is taken on another branch | pending |
+| 2026-12-14 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: the Valgrind check of the job `cpp-tests`, asked for by S01 in chat on 2026-12-14 | [4d6ce13] |
+| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | S01 | Accepted by S01 in chat on 2026-12-14 with the five recommended choices; Go in RC-189. Numbered 043, as 042 is taken on another branch | [4d6ce13] |
 
 ---
 
@@ -131,3 +131,4 @@ The job script of this branch, run on probe projects in the same image on 2026-1
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0025]: ../adr/adr-0025-cpp-tests-in-ci.md
 [ADR-0029]: ../adr/adr-0029-valgrind-in-cpp-tests.md
+[4d6ce13]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4d6ce13e96dca9c4e2752ad4f480dee159213547

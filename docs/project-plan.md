@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-13 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-041 added: the job that runs the framework's checks on every pull request; accepted as stand-in, autonomous mode, on S01's go-ahead in chat; Go in RC-186 | [a9ff980] |
-| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-043 added: the job `cpp-tests` checks C and C++ for memory leaks with Valgrind; accepted by S01 in chat on 2026-12-14, Go in RC-189 | pending |
+| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-043 added: the job `cpp-tests` checks C and C++ for memory leaks with Valgrind; accepted by S01 in chat on 2026-12-14, Go in RC-189 | [4d6ce13] |
 
 ---
 
@@ -534,3 +534,4 @@ no tests, no release process.
 [Milestone MIL-007]: https://git.tirsystem.com/TirSystem/github-action/milestone/95
 [Milestone MIL-008]: https://git.tirsystem.com/TirSystem/github-action/milestone/152
 [a9ff980]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a9ff980bbec123f451c3726667c3fe41308c431d
+[4d6ce13]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4d6ce13e96dca9c4e2752ad4f480dee159213547

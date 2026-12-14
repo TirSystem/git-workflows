@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: the five choices of [MIL-043], accepted by S01 in chat on 2026-12-14, with the mechanism proven in the runner image; Go in RC-190 | pending |
+| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: the five choices of [MIL-043], accepted by S01 in chat on 2026-12-14, with the mechanism proven in the runner image; Go in RC-190 | [4d6ce13] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -86,3 +86,4 @@ distribution's package archive, whose packages `apt-get` verifies by signature.
 [ADR-0025]: ./adr-0025-cpp-tests-in-ci.md
 [ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
 [BC-001]: ../business-case.md
+[4d6ce13]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4d6ce13e96dca9c4e2752ad4f480dee159213547
