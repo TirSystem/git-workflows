@@ -4,12 +4,12 @@
 | Key | Value |
 | --- | --- |
 | ID | PP-001 |
-| CrossReference | [BC-001], [SA-001], [ADR-0002], [US-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-016], [MIL-017], [MIL-018], [MIL-019], [MIL-020], [MIL-021], [MIL-022], [MIL-023], [MIL-024], [MIL-025], [MIL-026], [MIL-027], [MIL-028], [MIL-029], [MIL-030], [MIL-031], [MIL-032], [MIL-033], [MIL-034], [MIL-035], [MIL-036], [MIL-038], [RC-105], [RC-112], [RC-108], [RC-096], [RC-090], [RC-118], [RC-125], [RC-128], [MIL-037], [MIL-039], [MIL-040], [MIL-041], [MIL-043] |
+| CrossReference | [BC-001], [SA-001], [ADR-0002], [US-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-016], [MIL-017], [MIL-018], [MIL-019], [MIL-020], [MIL-021], [MIL-022], [MIL-023], [MIL-024], [MIL-025], [MIL-026], [MIL-027], [MIL-028], [MIL-029], [MIL-030], [MIL-031], [MIL-032], [MIL-033], [MIL-034], [MIL-035], [MIL-036], [MIL-038], [RC-105], [RC-112], [RC-108], [RC-096], [RC-090], [RC-118], [RC-125], [RC-128], [MIL-037], [MIL-039], [MIL-040], [MIL-041], [MIL-042], [MIL-043] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-13 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-041 added: the job that runs the framework's checks on every pull request; accepted as stand-in, autonomous mode, on S01's go-ahead in chat; Go in RC-186 | [a9ff980] |
+| 2026-12-14 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-042 added: the tests of a C# repository start after its format and supply-chain checks; accepted by S01 in chat on 2026-12-14 with the plan; Go in RC-187 | [2e20d1e] |
 | 2026-12-14 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-043 added: the job `cpp-tests` checks C and C++ for memory leaks with Valgrind; accepted by S01 in chat on 2026-12-14, Go in RC-189 | [4d6ce13] |
 
 ---
@@ -52,6 +52,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 - MIL-039 (the C# jobs install the patched .NET SDK) runs from 2026-12-10 to its Target Date, 2026-12-17, proposed by the author; S01 asked on 2026-12-10 to update the .NET SDK, because the default 10.0.401 (runtime 10.0.12) lacks four security releases (runtime 10.0.13 to 10.0.16). It changes the default of the C# jobs of MIL-028 to MIL-033 and of the reusable workflow of MIL-007, and traces to objective O4. The date is inside the plan window (last decision date 2026-12-26).
 - MIL-040 (a Python repository's dependencies are checked, and a manual `CD` run changes nothing by default) runs from 2026-12-12 to its Target Date, 2026-12-24, proposed by the author; S01 asked on 2026-12-12 to have tasks 4 and 5 of MIL-015 of `sqa-and-qc` built. It needs releases 4.0.0, 4.9.0 and 4.11.0 (delivered). Its workflows merge only after a release holds the scripts, and `sqa-and-qc` decides when that release is made. The date is inside the window.
 - MIL-041 (every pull request is checked for its workflows, security baseline and review records) runs from 2026-12-13 to its Target Date, 2026-12-24, proposed by the author; S01 asked on 2026-12-13 to have task 6 of MIL-015 of `sqa-and-qc` built. It needs release 4.0.0 (delivered). Its workflow merges only after a release holds the job script. The date is inside the window.
+- MIL-042 (a C# repository's tests start after its format and supply-chain checks) runs from 2026-12-14 to its Target Date, 2026-12-24, proposed by the author; S01 asked for it in chat on 2026-12-14. It changes only the order of the jobs of the scoped `CI`.
 - MIL-043 (C and C++ tests are checked for memory leaks with Valgrind) runs from 2026-12-14 to its Target Date, 2026-12-24, proposed by the author; S01 asked for it in chat on 2026-12-14. It extends the job `cpp-tests` of MIL-031 and needs releases 4.13.0 and 4.14.0 (delivered). The date is inside the window.
 - Work on a milestone starts only after its `MIL-*` document is `Accepted`.
 - Dates were confirmed on 2026-10-10 by S01, standing in for S05 (ADR-0002).
@@ -101,6 +102,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 | The C# jobs install the patched .NET SDK | [MIL-039] | 2026-12-10 to 2026-12-17 | 2026-12-17 | S05 | None (technical tasks) | The default SDK of the C# jobs and of `quality-checks-csharp.yml` moves from 10.0.401 to 10.0.405, tried first on every C# repository that uses it; ADR-0020 amended with the rule for later patches; a release, read back in two C# repositories | Not created yet (the sync runs after acceptance) |
 | Python dependencies are checked, and a manual CD run changes nothing by default | [MIL-040] | 2026-12-12 to 2026-12-24 | 2026-12-24 | S05 | None (technical tasks) | The job `python-supply-chain` (ADR-0027) and a dry run of a manual `CD` (ADR-0017); scripts first, workflows after a release | Not created yet (the sync runs after acceptance) |
 | Every pull request is checked for its workflows, security baseline and review records | [MIL-041] | 2026-12-13 to 2026-12-24 | 2026-12-24 | S05 | None (technical tasks) | The job `framework-checks` (ADR-0028); script first, workflow after a release | Not created yet (the sync runs after acceptance) |
+| A C# repository's tests start after its format and supply-chain checks | [MIL-042] | 2026-12-14 to 2026-12-24 | 2026-12-24 | S05 | None (technical tasks) | The changed order of the C# jobs in `ci.yml` (amendment of ADR-0023) and a recorded run | Not started |
 | C and C++ tests are checked for memory leaks | [MIL-043] | 2026-12-14 to 2026-12-24 | 2026-12-24 | S05 | None (technical tasks) | Valgrind in the job `cpp-tests`; an ADR; one release | Not created yet (the sync runs after acceptance) |
 
 ```plantuml
@@ -186,6 +188,8 @@ Project starts 2026-10-05
 [MIL-040 Go/No-Go] happens 2026-12-24
 [MIL-041 Framework checks job] starts 2026-12-13 and ends 2026-12-24
 [MIL-041 Go/No-Go] happens 2026-12-24
+[MIL-042 C# job order] starts 2026-12-14 and ends 2026-12-24
+[MIL-042 Go/No-Go] happens 2026-12-24
 [MIL-043 Valgrind in cpp-tests] starts 2026-12-14 and ends 2026-12-24
 [MIL-043 Go/No-Go] happens 2026-12-24
 @endgantt
@@ -235,6 +239,7 @@ Project starts 2026-10-05
 | Every C# repository that uses the default SDK is tested and checked on a .NET runtime with no published vulnerability fixed since | [MIL-039] |
 | A Python repository's dependencies are scanned and listed in an SBOM, and a manual run of the publishing pipeline writes nothing unless asked | [MIL-040] |
 | Every pull request of a repository with the framework is checked for its workflows, security baseline and review records | [MIL-041] |
+| The tests of a C# repository start after its format and supply-chain checks have ended | [MIL-042] |
 | A C or C++ repository whose tests leak memory is found by the scoped CI | [MIL-043] |
 
 ## Dependencies
@@ -271,6 +276,7 @@ MIL-001 → MIL-002 → MIL-003 → MIL-004
                   MIL-007 + MIL-028 + MIL-029 + MIL-033 → MIL-039
                releases 4.0.0, 4.9.0 and 4.11.0 → MIL-040
                                 release 4.0.0 → MIL-041
+          MIL-028 + MIL-029 + MIL-033 → MIL-042
                       releases 4.13.0 and 4.14.0 → MIL-043
 ```
 
@@ -311,6 +317,7 @@ A No-Go moves every later window by the rework time of the failed milestone.
 | The new SDK turns a C# repository red, through a changed analyzer, format rule or restore, in every repository that uses the default at once (MIL-039) | Pull requests in those repositories are blocked until they are fixed or pin their SDK | Task 1 tries SDK 10.0.405 on every C# repository that uses the default before the change; a red one makes the release Breaking (ADR-0020 amendment, decision 2) or is fixed first; a repository can pin its SDK in `global.json` |
 | The scan turns red every Python repository with a package that has a known vulnerability, and the workflows are merged before the scripts are released (MIL-040) | Pull requests in those repositories are blocked, or every Python repository fails on a command that does not exist | MIL-040 criteria 6 and 7: the workflows merge after the release, and the scan is tried on the Python repositories first |
 | The review check turns red a repository that sets a start number, or the job cannot fetch the private framework (MIL-041) | Pull requests are blocked | MIL-041 criterion 6: the checks are run on every repository before the release; the job names a missing secret |
+| The tests of a C# repository wait for the supply-chain check, so a run takes longer where the heavy runners are busy, in every C# repository at once (MIL-042) | Slower pull requests | MIL-042 criterion 5 records the time; the earlier order is one line to restore |
 | The Valgrind check turns red a C or C++ repository that leaks, or reports findings from a build tool, or the install fails (MIL-043) | Pull requests in those repositories are blocked | MIL-043 criteria 2, 3 and 5: a recorded run proves what is judged, the repositories are tried before the release, and `.cpp-valgrind-off` opts one out |
 
 ## Open Issues
@@ -517,6 +524,7 @@ no tests, no release process.
 [MIL-039]: ./milestones/mil-039-dotnet-sdk-security-patch.md
 [MIL-040]: ./milestones/mil-040-devsecops-supply-chain-and-dry-run.md
 [MIL-041]: ./milestones/mil-041-devsecops-framework-checks-job.md
+[MIL-042]: ./milestones/mil-042-csharp-tests-wait-for-both-checks.md
 [MIL-043]: ./milestones/mil-043-valgrind-in-cpp-tests.md
 [RC-105]: ./sqa/reviews/rc-105-mil-020-pp-001.md
 [RC-108]: ./sqa/reviews/rc-108-mil-018-window.md
@@ -533,5 +541,5 @@ no tests, no release process.
 [Milestone MIL-006]: https://git.tirsystem.com/TirSystem/github-action/milestone/94
 [Milestone MIL-007]: https://git.tirsystem.com/TirSystem/github-action/milestone/95
 [Milestone MIL-008]: https://git.tirsystem.com/TirSystem/github-action/milestone/152
-[a9ff980]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a9ff980bbec123f451c3726667c3fe41308c431d
+[2e20d1e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/2e20d1e6d6631d5f90653270e254c7e3bef1a8b3
 [4d6ce13]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4d6ce13e96dca9c4e2752ad4f480dee159213547
