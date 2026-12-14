@@ -249,7 +249,7 @@ class TestInstall:
         fake = fake_subprocess()
         assert job.main(["install"]) == 0
         [(venv_command, _), (pip_command, _)] = fake.calls
-        assert venv_command[1:3] == ["-m", "venv"]
+        assert venv_command[1:5] == ["-I", "-m", "venv", "--clear"]
         assert pip_command[0] == str(job.venv_python(job.venv_dir()))
         assert job.LANGID_REQUIREMENT in pip_command
         assert job.numpy_requirement(sys.version_info[:2]) in pip_command

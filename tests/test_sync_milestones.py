@@ -122,7 +122,7 @@ def test_framework_uses_the_project_submodule_when_it_has_the_script(
     fake = patch_run(monkeypatch, sync, FakeRuns(describe="v0.17.0-3-gabc"))
     sync.framework()
     assert fake.commands() == [
-        ["git", "submodule", "update", "--init", "--recursive", "--depth=1"],
+        ["git", "submodule", "update", "--init", "--recursive", "--depth=1", "framework"],
         ["git", "-C", "framework", "describe", "--tags", "--always"],
     ]
     out = capsys.readouterr().out
@@ -132,8 +132,28 @@ def test_framework_uses_the_project_submodule_when_it_has_the_script(
     assert environment["GIT_CONFIG_COUNT"] == "2"
     assert environment["GIT_CONFIG_KEY_0"] == "url.https://git.tirsystem.com/.insteadOf"
     assert environment["GIT_CONFIG_VALUE_0"] == "ssh://git@git.tirsystem.com:10022/"
-    assert environment["GIT_CONFIG_KEY_1"] == "http.extraheader"
+    assert environment["GIT_CONFIG_KEY_1"] == "http.https://git.tirsystem.com/.extraheader"
     assert environment["GIT_CONFIG_VALUE_1"] == f"Authorization: token {REPO_TOKEN}"
+
+
+@pytest.mark.parametrize(
+    ("url", "sent"),
+    [
+        ("https://git.tirsystem.com/TirSystem/sqa-qc-framework.git", True),
+        ("https://other.example/x.git", False),
+        ("https://git.tirsystem.com.other.example/x.git", False),
+    ],
+)
+def test_git_sends_the_token_to_the_instance_only(sync: Any, url: str, sent: bool) -> None:
+    """Read back with git itself which header it would send for a URL."""
+    found = subprocess.run(
+        ["git", "config", "--get-urlmatch", "http.extraheader", url],
+        env=sync.git_environment(REPO_TOKEN),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert (REPO_TOKEN in found.stdout) is sent
 
 
 def test_framework_clones_the_pinned_release_without_a_submodule(

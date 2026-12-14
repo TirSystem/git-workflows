@@ -152,9 +152,9 @@ def install(directory: Path) -> int:
     venv = venv_dir()
     requirements = [LANGID_REQUIREMENT, numpy_requirement(sys.version_info[:2])]
     try:
-        subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True, timeout=INSTALL_TIMEOUT_SECONDS)  # nosemgrep
+        subprocess.run([sys.executable, "-I", "-m", "venv", "--clear", str(venv)], check=True, timeout=INSTALL_TIMEOUT_SECONDS)  # nosemgrep
         subprocess.run(  # nosemgrep
-            [str(venv_python(venv)), "-m", "pip", "install", "--quiet", *requirements],
+            [str(venv_python(venv)), "-I", "-m", "pip", "install", "--quiet", *requirements],
             check=True,
             timeout=INSTALL_TIMEOUT_SECONDS,
         )

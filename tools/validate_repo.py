@@ -69,8 +69,10 @@ def tool_command(name: str) -> str:
 def install() -> None:
     """Create the virtual environment and install the pinned tools."""
     venv = venv_dir()
+    # The folder is in the checkout, so a pull request can put files in it: --clear removes them.
+    # -I keeps a module of the repository, such as venv.py, from being run instead of Python's own.
     for command in (
-        [sys.executable, "-m", "venv", venv],
+        [sys.executable, "-I", "-m", "venv", "--clear", venv],
         [
             os.path.join(venv, "bin", "pip"),
             "install",
