@@ -20,6 +20,21 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.19.0] - 2026-12-14
+
+### Added
+
+- Commands and settings that no workflow uses yet: the dependency check of a Python repository
+  (`python_tests_job.py detect-supply-chain` and `supply-chain`), a dry-run setting of
+  `publish_wiki.py` and `sync_github_metadata.py`, and `framework_checks_job.py`, which runs the
+  framework's checks.
+
+### Fixed
+
+- Credentials and tools: the check jobs create their Python environment fresh and apart from the
+  files of the checked-out repository, and `sync_milestones.py` sends the git token to the git
+  host only and fetches only the `framework` submodule.
+
 ## [4.18.0] - 2026-12-10
 
 ### Added

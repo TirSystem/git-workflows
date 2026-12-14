@@ -606,7 +606,7 @@ def test_install_creates_the_environment_and_installs_pinned_tools(
     monkeypatch.setenv("VALIDATE_VENV", "venv3")
     calls = fake_install(monkeypatch, validate)
     validate.install()
-    assert calls[0] == [sys.executable, "-m", "venv", "venv3"]
+    assert calls[0] == [sys.executable, "-I", "-m", "venv", "--clear", "venv3"]
     assert calls[1][0] == str(Path("venv3") / "bin" / "pip")
     assert calls[1][1:] == [
         "install",
@@ -615,6 +615,24 @@ def test_install_creates_the_environment_and_installs_pinned_tools(
         "shellcheck-py==0.10.0.1",
         "shfmt-py==3.11.0.2",
     ]
+
+
+def test_the_environment_is_made_fresh_and_without_the_modules_of_the_repository(
+    validate: Any, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A file the change commits in the folder is removed, and its venv.py is not run."""
+    run = subprocess.run
+    calls = fake_install(monkeypatch, validate)
+    validate.install()
+    monkeypatch.undo()
+    planted = tmp_path / ".validate-venv" / "bin" / "python"
+    planted.parent.mkdir(parents=True)
+    planted.write_text("planted", encoding="utf-8")
+    marker = tmp_path / "ran"
+    (tmp_path / "venv.py").write_text(f"open({str(marker)!r}, 'w').close()\n", encoding="utf-8")
+    assert run(calls[0], cwd=tmp_path, check=False).returncode == 0
+    assert not marker.exists()
+    assert not planted.exists() or planted.read_bytes() != b"planted"
 
 
 @pytest.mark.parametrize("failing_call", [1, 2])

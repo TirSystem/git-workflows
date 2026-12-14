@@ -82,14 +82,17 @@ def https_prefix() -> str:
 
 
 def git_environment(token: str) -> dict[str, str]:
-    """Return the environment that lets git use HTTPS with ``token``; the token stays out of the command line."""
+    """Return the environment that lets git use HTTPS with ``token``; the token stays out of the command line.
+
+    The header is set for the instance only, so no other host named in the repository receives it.
+    """
     environment = dict(os.environ)
     environment.update(
         {
             "GIT_CONFIG_COUNT": "2",
             "GIT_CONFIG_KEY_0": f"url.{https_prefix()}.insteadOf",
             "GIT_CONFIG_VALUE_0": SSH_PREFIX,
-            "GIT_CONFIG_KEY_1": "http.extraheader",
+            "GIT_CONFIG_KEY_1": f"http.{https_prefix()}.extraheader",
             "GIT_CONFIG_VALUE_1": f"Authorization: token {token}",
         }
     )
@@ -130,7 +133,7 @@ def framework() -> None:
     environment = git_environment(token)
     if Path(PUBLISH_SCRIPT).is_file():
         run_git(
-            ["git", "submodule", "update", "--init", "--recursive", "--depth=1"],
+            ["git", "submodule", "update", "--init", "--recursive", "--depth=1", Path(PUBLISH_SCRIPT).parts[0]],
             environment,
             "The submodule update",
         )
