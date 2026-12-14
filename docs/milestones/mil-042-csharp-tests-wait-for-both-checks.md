@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-14 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: the C# jobs of the scoped `CI` form one pipeline after `secret-scan`, asked by S01 in chat on 2026-12-14; accepted by S01 in chat on 2026-12-14 with the plan; Go in RC-187 | [2e20d1e] |
-| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 3: two runs of `repo-foundry` show the new order; Go in RC-189 | pending |
+| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 3: two runs of `repo-foundry` show the new order; Go in RC-189 | [c725a87] |
 
 ---
 
@@ -108,3 +108,4 @@ allowed. Two runs after the change are too few to say what it costs in time.
 [RC-188]: ../sqa/reviews/rc-188-adr-0023-tests-wait.md
 [2e20d1e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/2e20d1e6d6631d5f90653270e254c7e3bef1a8b3
 [RC-189]: ../sqa/reviews/rc-189-mil-042-read-back.md
+[c725a87]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c725a87d022368f5e594ab36875584fd4ffef2bc
