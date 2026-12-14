@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 f4670d71764c -->
+<!-- translation of Home.md, source sha256 1055cf0a0865 -->
 
 > Dette er en oversættelse af [`Home`](Home). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -302,6 +302,7 @@ To job mere bygger og tester et CMake-projekt med dækning, uden en kalder og ud
 
 - `cpp-tests` kører på hver pull request og hvert push til `main`, efter `secret-scan`, med `contents: read`. Det bruger oversætterne fra runnerens image, installerer `cmake` 4.5.1 og `gcovr` 8.9 med `pip` i en mappe for sig, konfigurerer et Debug-build uden for repositoryet med `--coverage`, bygger, kører `ctest --output-on-failure` og udskriver linjedækningen. En mislykket konfiguration, build eller test gør det rødt, og loggen nævner de fejlende tests; det gør et projekt uden registrerede tests også. Dækningen har intet minimum.
 - `cpp-coverage` kører kun ved et push til `main` efter grønne tests, med `contents: write`, og kører ingen kode fra repositoryet: det committer `coverage.xml` (Cobertura), `coverage.md` (totalen og én række pr. mappe) og `coverage.svg` (mærket) til mappen `cpp/` i grenen `coverage` og committer intet, når de ikke er ændret. De andre sprogs filer bliver, hvor de er, så et repository med flere beholder dem alle. En README viser mærket med `![coverage](https://git.tirsystem.com/OWNER/REPO/raw/branch/coverage/cpp/coverage.svg)`.
+- `cpp-tests` kontrollerer derefter hukommelsen ([ADR-0029](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0029-valgrind-in-cpp-tests.md), MIL-043): det installerer `valgrind` med `apt-get` og kører testene en gang til under det, inklusive de programmer, de starter. Hukommelse, der er definitivt, indirekte eller muligvis tabt, eller en anden fejl fra Memcheck gør jobbet rødt, og loggen viser rapporten. En sporet `valgrind.supp` i roden bruges som undertrykkelser (suppressions). En fil `.cpp-valgrind-off` i roden udelader kun denne kontrol, og dens første linje giver årsagen, for eksempel når projektet bygger med AddressSanitizer eller starter en fortolker i en test.
 
 Statussene er `CI / cpp-tests` og `CI / cpp-coverage`, hver med hændelsen i parentes; `CD` venter ikke på dem. Et repository fravælger med `.cpp-tests-off`, hvis første linje giver årsagen, for eksempel når testene kræver en skærm, en tjeneste, et bibliotek, som runnerens image mangler, eller en anden oversætter end `gcc`. Et repository, der kører sine tests i en egen workflow, kører dem to gange, indtil det fjerner den workflow.
 

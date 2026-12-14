@@ -20,6 +20,13 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+### Added
+
+- The job `cpp-tests` of the scoped `CI` checks the memory of a C or C++ repository (ADR-0029, MIL-043): after the
+  tests it installs `valgrind` and runs them again under it. A leak or another Memcheck error makes the job red.
+  `.cpp-valgrind-off` leaves the check out and a tracked `valgrind.supp` suppresses findings. The repositories of the
+  instance were listed first: none turns red. The adoption rule of "C and C++ tests" says so.
+
 ## [4.19.0] - 2026-12-14
 
 ### Added

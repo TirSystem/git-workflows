@@ -1,8 +1,8 @@
-"""Offline tests for tools/cpp_tests_job.py (MIL-031 task 3, ADR-0025).
+"""Offline tests for tools/cpp_tests_job.py (MIL-031 task 3, ADR-0025; MIL-043, ADR-0029).
 
 The detect and publish steps run against real git repositories in tmp_path, with a bare
 repository on disk as `origin`. The run step gets a fake runner that answers for the virtual
-environment, CMake, CTest and gcovr, so nothing is installed or built and no host is contacted.
+environment, CMake, CTest, gcovr, apt-get and Valgrind, so nothing is installed or built and no host is contacted.
 """
 
 import re
@@ -215,7 +215,11 @@ class FakeRunner:
         tests: int = 1,
         report: str | None = REPORT,
         timestamp: str = "1796605590",
+        errors: int = 0,
+        logs: int = 1,
     ) -> None:
+        self.errors = errors
+        self.logs = logs
         self.failing = failing
         self.tests = tests
         self.report = report
@@ -236,6 +240,17 @@ class FakeRunner:
         step = self.step(command)
         if step == self.failing:
             return job.CommandResult(1)
+        if step == "cmake-dir":
+            return job.CommandResult(0, "/opt/cmake/bin\n")
+        if step == "memcheck":
+            option = next(a for a in command if a.startswith("--log-file="))
+            folder = Path(option.partition("=")[2]).parent
+            for number in range(self.logs):
+                (folder / f"{number}.log").write_text(
+                    f"==1== ERROR SUMMARY: {self.errors} errors from 1 contexts\n",
+                    encoding="utf-8",
+                )
+            return job.CommandResult(1 if self.errors else 0)
         if step == "list":
             return job.CommandResult(0, f"Test project x\nTotal Tests: {self.tests}\n")
         if step == "report" and self.report is not None:
@@ -249,6 +264,12 @@ class FakeRunner:
     @staticmethod
     def step(command: Sequence[str]) -> str:
         program = Path(command[0]).name
+        if program == "apt-get":
+            return "apt"
+        if program == "valgrind":
+            return "memcheck"
+        if job.CMAKE_BIN_CODE in command:
+            return "cmake-dir"
         if "venv" in command:
             return "venv"
         if "pip" in command:
@@ -280,6 +301,8 @@ def cpp_repo(repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Pat
     monkeypatch.setenv("RUNNER_TEMP", str(tmp_path / "runner-temp"))
     monkeypatch.chdir(repo)
     monkeypatch.setattr(job, "missing_compilers", lambda: [])
+    # the runner has no valgrind, so the job installs it
+    monkeypatch.setattr(job.shutil, "which", lambda name: None)
     return repo
 
 
@@ -291,6 +314,7 @@ class TestRun:
         assert job.main(["run"], runner) == 0
         assert runner.steps() == [
             "venv", "pip", "configure", "build", "list", "test", "report",
+            "apt", "apt", "cmake-dir", "memcheck",
         ]  # fmt: skip
         assert (
             "::notice::[cpp-tests] line coverage: 1 of 2 lines (50%); there is no minimum."
@@ -367,6 +391,9 @@ class TestRun:
             ("build", "the build (cmake --build) failed"),
             ("list", "the list of the tests (ctest -N) failed"),
             ("report", "the coverage report (gcovr) failed"),
+            ("apt", "the install of valgrind (apt-get) failed"),
+            ("cmake-dir", "the search for the ctest program of CMake failed"),
+            ("memcheck", "a test failed or ctest stopped under Valgrind"),
         ],
     )  # fmt: skip
     def test_a_failed_step_is_red_and_names_the_step(
@@ -460,6 +487,89 @@ class TestRun:
         monkeypatch.setenv("CPP_COVERAGE_DIR", str(tmp_path / "elsewhere"))
         assert job.main(["run"], FakeRunner()) == 0
         assert (tmp_path / "elsewhere" / "coverage.xml").is_file()
+
+
+# --- memory check ---------------------------------------------------------------------------
+
+
+class TestMemoryCheck:
+    def test_valgrind_runs_the_real_ctest_on_every_child_process(
+        self, cpp_repo: Path, tmp_path: Path
+    ) -> None:
+        runner = FakeRunner()
+        assert job.main(["run"], runner) == 0
+        command, _ = runner.call("memcheck")
+        assert command[0] == "valgrind"
+        for option in job.VALGRIND_OPTIONS:
+            assert option in command
+        ctest = str(Path("/opt/cmake/bin") / "ctest")
+        build = str(tmp_path / "runner-temp" / "cpp-tests" / "build")
+        assert command[command.index(ctest) :] == [
+            ctest, "--test-dir", build, "--output-on-failure",
+        ]  # fmt: skip
+        assert not any(a.startswith("--suppressions=") for a in command)
+
+    def test_an_installed_valgrind_is_not_installed_again(
+        self, cpp_repo: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        real = shutil.which("git")
+        monkeypatch.setattr(
+            job.shutil,
+            "which",
+            lambda name: "/usr/bin/valgrind" if name == "valgrind" else real,
+        )
+        runner = FakeRunner()
+        assert job.main(["run"], runner) == 0
+        assert "apt" not in runner.steps()
+
+    def test_a_memory_error_is_red_even_when_ctest_is_green(
+        self, cpp_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        class GreenCtest(FakeRunner):
+            def __call__(self, command: Sequence[str], **kwargs: object) -> object:
+                result = super().__call__(command, **kwargs)  # type: ignore[arg-type]
+                if self.step(command) == "memcheck":
+                    return job.CommandResult(0)
+                return result
+
+        assert job.main(["run"], GreenCtest(errors=2)) == 1
+        out = capsys.readouterr().out
+        assert "ERROR SUMMARY: 2 errors" in out
+        assert "::error::[cpp-tests] Valgrind found memory errors in 1 process" in out
+        assert "valgrind.supp" in out
+
+    def test_no_report_is_red(
+        self, cpp_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        assert job.main(["run"], FakeRunner(logs=0)) == 1
+        assert "Valgrind wrote no report" in capsys.readouterr().out
+
+    def test_the_opt_out_file_keeps_the_tests_and_leaves_out_valgrind(
+        self, cpp_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(cpp_repo, {".cpp-valgrind-off": "Uses AddressSanitizer.\n"})
+        runner = FakeRunner()
+        assert job.main(["run"], runner) == 0
+        assert runner.steps()[-1] == "report"
+        assert "test" in runner.steps()
+        assert (
+            "no memory check: .cpp-valgrind-off says 'Uses AddressSanitizer.'."
+            in capsys.readouterr().out
+        )
+
+    @pytest.mark.parametrize("tracked", [True, False])
+    def test_only_a_tracked_suppression_file_is_used(
+        self, cpp_repo: Path, tracked: bool
+    ) -> None:
+        if tracked:
+            track(cpp_repo, {"valgrind.supp": "# none\n"})
+        else:
+            write(cpp_repo, "valgrind.supp", "# none\n")
+        runner = FakeRunner()
+        assert job.main(["run"], runner) == 0
+        command, _ = runner.call("memcheck")
+        option = f"--suppressions={cpp_repo / 'valgrind.supp'}"
+        assert (option in command) is tracked
 
 
 # --- publish --------------------------------------------------------------------------------
