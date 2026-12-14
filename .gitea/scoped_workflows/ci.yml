@@ -2,7 +2,7 @@ name: CI
 
 # Scoped workflow (ADR-0019, MIL-021): the Gitea instance runs it in every repository of the
 # organization, so there is no caller. It is the checking half of the pipeline; cd.yml is the
-# publishing half. Its decisions are ADR-0012 and ADR-0015 to ADR-0028.
+# publishing half. Its decisions are ADR-0012 and ADR-0015 to ADR-0029.
 # Triggers: a pull request, a push to main and a manual start. Inputs: none.
 # Secrets: TOKEN_FOR_GITEA_REPO (framework-checks, to fetch the private framework); every other
 # job uses only the token of the run, and only the coverage jobs keep it in the checkout.
@@ -12,14 +12,15 @@ name: CI
 # secret-scan runs first; every other job needs it and is skipped when it is red.
 #   for every repository: validate, opengrep, release-check; english-comments and framework-checks
 #     run on a pull request only, and english-comments reports without blocking (MIL-026)
-#   C#:      csharp-format, then csharp-tests, then csharp-coverage; csharp-supply-chain
+#   C#:      csharp-format beside csharp-supply-chain, then csharp-tests, then csharp-coverage
 #   Python:  python-format, then python-tests, then python-coverage; python-supply-chain
-#   C, C++:  cpp-tests, then cpp-coverage
+#   C, C++:  cpp-tests (with a Valgrind memory check, MIL-043), then cpp-coverage
 #   Rust:    rust-format, then rust-tests, then rust-coverage
 # A language job runs only where secret-scan finds that language and no opt-out file. A skipped
-# format job does not hold the tests back; a red one does. The coverage jobs run on a push to main
-# only and run no code of the repository. They alone may write to the repository; the only other
-# job with write access is english-comments, which may write on issues and pull requests.
+# format job does not hold the tests back; a red one does. A red csharp-supply-chain does not
+# (MIL-042). The coverage jobs run on a push to main only and run no code of the repository. They
+# alone may write to the repository; the only other job with write access is english-comments,
+# which may write on issues and pull requests.
 # The statuses are "CI / <job> (<event>)". cd.yml waits for secret-scan, validate, opengrep and
 # release-check of a push before it releases or publishes, and for no other.
 # Concurrency: a newer run of the same pull request cancels the older one.
@@ -284,11 +285,13 @@ jobs:
 
   csharp-tests:
     name: csharp-tests
-    needs: [secret-scan, csharp-format]
-    # Only in a C# repository, after csharp-format. A skipped csharp-format (the opt-out file)
-    # does not hold the tests back; a red one or a red secret-scan does. Everywhere else the job
-    # is skipped and installs nothing.
-    if: ${{ always() && needs.secret-scan.result == 'success' && needs.secret-scan.outputs.csharp == 'true' && needs.csharp-format.result != 'failure' && needs.csharp-format.result != 'cancelled' }}
+    needs: [secret-scan, csharp-format, csharp-supply-chain]
+    # Only in a C# repository, after csharp-format and csharp-supply-chain, which run side by side
+    # (MIL-042). A skipped check (its opt-out file) does not hold the tests back. A red
+    # csharp-format or a red secret-scan does; a red csharp-supply-chain does not, so a new
+    # advisory never takes the test result away. Everywhere else the job is skipped and installs
+    # nothing.
+    if: ${{ always() && needs.secret-scan.result == 'success' && needs.secret-scan.outputs.csharp == 'true' && needs.csharp-format.result != 'failure' && needs.csharp-format.result != 'cancelled' && needs.csharp-supply-chain.result != 'cancelled' }}
     permissions:
       contents: read
     runs-on: ubuntu-heavy

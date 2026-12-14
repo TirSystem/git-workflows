@@ -37,6 +37,19 @@ Each release lists its changes in these groups, in this order:
   milestone sync checks out with the run token in place of `TOKEN_FOR_GITEA_REPO`. A test that needs
   to fetch with git from the repository during a job no longer has a token for it.
 
+## [4.20.0] - 2026-12-14
+
+### Added
+
+- The job `cpp-tests` of the scoped `CI` checks the memory of a C or C++ repository (ADR-0029, MIL-043): after the
+  tests it installs `valgrind` and runs them again under it. A leak or another Memcheck error makes the job red.
+  `.cpp-valgrind-off` leaves the check out and a tracked `valgrind.supp` suppresses findings. The repositories of the
+  instance were listed first: none turns red. The adoption rule of "C and C++ tests" says so.
+
+### Changed
+
+- In a C# repository `csharp-tests` of the scoped `CI` starts after `csharp-supply-chain` as well as after `csharp-format`; the two checks run side by side. A red `csharp-supply-chain` does not stop the tests. No job or status changes its name (MIL-042, the amendment of ADR-0023). The scoped workflow is read live from `main`, so this applies without a release.
+
 ## [4.19.0] - 2026-12-14
 
 ### Added
