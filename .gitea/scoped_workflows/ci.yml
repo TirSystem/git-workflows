@@ -18,7 +18,8 @@ name: CI
 #   Rust:    rust-format, then rust-tests, then rust-coverage
 # A language job runs only where secret-scan finds that language and no opt-out file. A skipped
 # format job does not hold the tests back; a red one does. The coverage jobs run on a push to main
-# only; they alone may write, and they run no code of the repository.
+# only and run no code of the repository. They alone may write to the repository; the only other
+# job with write access is english-comments, which may write on issues and pull requests.
 # The statuses are "CI / <job> (<event>)". cd.yml waits for secret-scan, validate, opengrep and
 # release-check of a push before it releases or publishes, and for no other.
 # Concurrency: a newer run of the same pull request cancels the older one.
@@ -320,7 +321,7 @@ jobs:
   csharp-coverage:
     name: csharp-coverage
     needs: csharp-tests
-    # The only job that may write: a push to main only, after green tests, running no code of
+    # The only C# job that may write: a push to main only, after green tests, running no code of
     # the repository.
     if: ${{ always() && needs.csharp-tests.result == 'success' && gitea.event_name == 'push' && gitea.ref == 'refs/heads/main' }}
     permissions:
