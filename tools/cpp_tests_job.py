@@ -1,12 +1,13 @@
-"""Steps of the C and C++ jobs of the scoped workflow ci.yml (ADR-0025, MIL-031).
+"""Steps of the C and C++ jobs of the scoped workflow ci.yml (ADR-0025, ADR-0029, MIL-031, MIL-043).
 
 The jobs check out the repository, fetch this file into shared-scripts/ and run one command
 per step:
 
   cpp_tests_job.py detect    in secret-scan: write the job output cpp=true|false
   cpp_tests_job.py run       in cpp-tests: install CMake and gcovr into a virtual environment,
-                             configure, build and test the project with coverage, and write
-                             coverage.xml, coverage.md and coverage.svg
+                             configure, build and test the project with coverage, write
+                             coverage.xml, coverage.md and coverage.svg, and run the tests again
+                             under Valgrind (installed with apt-get when the runner has none)
   cpp_tests_job.py publish   in cpp-coverage: commit the three files to the folder cpp/ of the
                              coverage branch, and nothing when none of them changed
 
@@ -17,6 +18,8 @@ A scoped job has no inputs, so the settings of a repository come from files at i
 
   CMakeLists.txt     the project; it must call enable_testing() or include(CTest)
   .cpp-tests-off     the repository is not built and tested; its first line says why
+  .cpp-valgrind-off  the tests run, but not under Valgrind; its first line says why
+  valgrind.supp      suppressions for Valgrind, when the file is tracked
 
 Settings of the job come from the environment:
 
@@ -77,6 +80,20 @@ GCOVR_EXCLUDES = (
 # CMake compiles a probe in CMakeFiles/<version>/ when it detects the compiler; with --coverage the probe
 # leaves a .gcno whose source file is gone, and gcovr (gcc 13) stops on it. The folder holds no project code.
 GCOVR_SKIPPED_DIRECTORIES = r"(.*/)?CMakeFiles/[0-9][0-9.]*(/.*)?"
+
+VALGRIND_OPT_OUT_FILE = ".cpp-valgrind-off"
+SUPPRESSIONS_FILE = "valgrind.supp"
+VALGRIND_LOG_FOLDER = "valgrind-logs"
+VALGRIND_OPTIONS = (
+    "--trace-children=yes",
+    "--leak-check=full",
+    "--errors-for-leak-kinds=definite,indirect,possible",
+    "--error-exitcode=1",
+)
+# a test can hide the exit code of a program (PASS_REGULAR_EXPRESSION, a shell), so every log is read
+MEMORY_ERRORS = re.compile(r"ERROR SUMMARY: [1-9][0-9,]* errors")
+# the ctest of the virtual environment is a Python script; Valgrind must start the real program
+CMAKE_BIN_CODE = "import cmake; print(cmake.CMAKE_BIN_DIR)"
 
 SCRIPTS = Path(__file__).resolve().parent
 
@@ -279,6 +296,79 @@ def _require(result: shared.CommandResult, step: str) -> None:
         )
 
 
+# --- memory check ---------------------------------------------------------------------------
+
+
+def install_valgrind(runner: shared.Runner, directory: Path) -> None:
+    """Install valgrind from the distribution of the image, unless the runner has it."""
+    if shutil.which("valgrind") is not None:
+        return
+    for command in (
+        ["apt-get", "update", "--quiet"],
+        ["apt-get", "install", "--yes", "--quiet", "valgrind"],
+    ):
+        _require(runner(command, cwd=directory), "the install of valgrind (apt-get)")
+
+
+def real_ctest(runner: shared.Runner, directory: Path, work: Path) -> Path:
+    command = [str(venv_bin(work) / "python"), "-c", CMAKE_BIN_CODE]
+    found = runner(command, cwd=directory, capture=True)
+    _require(found, "the search for the ctest program of CMake")
+    return Path(found.stdout.strip()) / "ctest"
+
+
+def memory_check_command(
+    ctest: Path, build: Path, logs: Path, suppressions: Path | None
+) -> list[str]:
+    command = ["valgrind", *VALGRIND_OPTIONS, f"--log-file={logs}/%p.log"]
+    if suppressions is not None:
+        command.append(f"--suppressions={suppressions}")
+    return [*command, *ctest_run_command(ctest, build)]
+
+
+def check_memory(
+    runner: shared.Runner, directory: Path, work: Path, environment: dict[str, str]
+) -> None:
+    """Run the tests again under Valgrind; raise when a process has a memory error."""
+    reason = shared.opt_out_reason(directory, VALGRIND_OPT_OUT_FILE)
+    if reason is not None:
+        print(
+            f"::notice::{TAG} no memory check: {VALGRIND_OPT_OUT_FILE} says '{reason}'."
+        )
+        return
+    install_valgrind(runner, directory)
+    ctest = real_ctest(runner, directory, work)
+    logs = work / VALGRIND_LOG_FOLDER
+    shutil.rmtree(logs, ignore_errors=True)
+    logs.mkdir(parents=True)
+    suppressions = None
+    if SUPPRESSIONS_FILE in root_files(tracked_files(runner, directory)):
+        suppressions = directory / SUPPRESSIONS_FILE
+    command = memory_check_command(ctest, work / BUILD_FOLDER, logs, suppressions)
+    checked = runner(command, cwd=directory, env=environment)
+    reports = [
+        log.read_text(encoding="utf-8", errors="replace")
+        for log in sorted(logs.iterdir())
+    ]
+    findings = [report for report in reports if MEMORY_ERRORS.search(report)]
+    for report in findings:
+        print(report)
+    if findings:
+        raise JobError(
+            f"Valgrind found memory errors in {len(findings)} process(es); the reports above "
+            f"name them. Fix them, add a suppression to {SUPPRESSIONS_FILE}, or add "
+            f"{VALGRIND_OPT_OUT_FILE} with the reason as its first line."
+        )
+    if checked.returncode != 0:
+        raise JobError(
+            f"a test failed or ctest stopped under Valgrind (exit code {checked.returncode}); "
+            "Valgrind is slow, so look for a test with a time limit."
+        )
+    if not reports:
+        raise JobError("Valgrind wrote no report, so the memory was not checked.")
+    print(f"::notice::{TAG} Valgrind: no memory error in {len(reports)} process(es).")
+
+
 def registered_tests(result: shared.CommandResult) -> int:
     found = TEST_COUNT.search(result.stdout)
     return int(found.group(1)) if found else 0
@@ -338,6 +428,8 @@ def run(runner: shared.Runner, directory: Path) -> int:
         f"::notice::{TAG} line coverage: {coverage.covered} of {coverage.valid} lines "
         f"({coverage.percent}%); there is no minimum."
     )
+    # after the report: a second run of the tests would change its hit counts
+    check_memory(runner, directory, work, environment)
     return 0
 
 

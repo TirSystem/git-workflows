@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 a1feb12d8fae -->
+<!-- translation of Home.md, source sha256 54cdce0e30fd -->
 
 > Ini ialah terjemahan [`Home`](Home). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -302,6 +302,7 @@ Dua job lagi membina dan menguji projek CMake dengan liputan, tanpa pemanggil da
 
 - `cpp-tests` berjalan pada setiap pull request dan setiap push ke `main`, selepas `secret-scan`, dengan `contents: read`. Ia menggunakan pengkompil imej runner, memasang `cmake` 4.5.1 dan `gcovr` 8.9 dengan `pip` ke dalam folder sendiri, mengkonfigurasi binaan Debug di luar repositori dengan `--coverage`, membina, menjalankan `ctest --output-on-failure` dan mencetak liputan baris. Konfigurasi, binaan atau ujian yang gagal menjadikannya merah dan log menamakan ujian yang gagal; begitu juga projek yang tidak mendaftarkan sebarang ujian. Liputan tiada minimum.
 - `cpp-coverage` berjalan hanya pada push ke `main` selepas ujian hijau, dengan `contents: write`, dan tidak menjalankan kod repositori: ia melakukan commit `coverage.xml` (Cobertura), `coverage.md` (jumlah dan satu baris bagi setiap direktori) dan `coverage.svg` (lencana) ke folder `cpp/` cabang `coverage`, dan tidak melakukan commit apa-apa apabila ia tidak berubah. Fail bahasa lain kekal di tempatnya, jadi repositori dengan beberapa bahasa menyimpan semuanya. README menunjukkan lencana dengan `![coverage](https://git.tirsystem.com/OWNER/REPO/raw/branch/coverage/cpp/coverage.svg)`.
+- `cpp-tests` kemudian memeriksa memori ([ADR-0029](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/docs/adr/adr-0029-valgrind-in-cpp-tests.md), MIL-043): ia memasang `valgrind` dengan `apt-get` dan menjalankan ujian sekali lagi di bawahnya, termasuk program yang dimulakan oleh ujian. Memori yang hilang secara pasti, tidak langsung atau mungkin, atau ralat lain daripada Memcheck, menjadikan job itu merah dan log menunjukkan laporannya. Fail `valgrind.supp` yang dijejaki di akar digunakan sebagai penindasan (suppressions). Fail `.cpp-valgrind-off` di akar hanya meninggalkan semakan ini, dan baris pertamanya memberikan sebab, contohnya apabila projek dibina dengan AddressSanitizer atau memulakan penterjemah dalam ujian.
 
 Statusnya ialah `CI / cpp-tests` dan `CI / cpp-coverage`, masing-masing dengan peristiwa dalam kurungan; `CD` tidak menunggunya. Repositori memilih keluar dengan `.cpp-tests-off`, yang baris pertamanya memberikan sebab, contohnya apabila ujiannya memerlukan paparan, perkhidmatan, pustaka yang tiada pada imej runner atau pengkompil selain `gcc`. Repositori yang menjalankan ujiannya dalam aliran kerja sendiri menjalankannya dua kali sehingga ia membuang aliran kerja itu.
 
