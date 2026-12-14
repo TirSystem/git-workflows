@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-13 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-041 added: the job that runs the framework's checks on every pull request; accepted as stand-in, autonomous mode, on S01's go-ahead in chat; Go in RC-186 | [a9ff980] |
-| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-042 added: the tests of a C# repository start after its format and supply-chain checks; accepted by S01 in chat on 2026-12-14 with the plan; Go in RC-187 | pending |
+| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-042 added: the tests of a C# repository start after its format and supply-chain checks; accepted by S01 in chat on 2026-12-14 with the plan; Go in RC-187 | [2e20d1e] |
 
 ---
 
@@ -534,3 +534,4 @@ no tests, no release process.
 [Milestone MIL-007]: https://git.tirsystem.com/TirSystem/github-action/milestone/95
 [Milestone MIL-008]: https://git.tirsystem.com/TirSystem/github-action/milestone/152
 [a9ff980]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a9ff980bbec123f451c3726667c3fe41308c431d
+[2e20d1e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/2e20d1e6d6631d5f90653270e254c7e3bef1a8b3

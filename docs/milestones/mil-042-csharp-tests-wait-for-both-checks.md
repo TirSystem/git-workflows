@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: the C# jobs of the scoped `CI` form one pipeline after `secret-scan`, asked by S01 in chat on 2026-12-14; accepted by S01 in chat on 2026-12-14 with the plan; Go in RC-187 | pending |
+| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: the C# jobs of the scoped `CI` form one pipeline after `secret-scan`, asked by S01 in chat on 2026-12-14; accepted by S01 in chat on 2026-12-14 with the plan; Go in RC-187 | [2e20d1e] |
 
 ---
 
@@ -90,3 +90,4 @@ merged. It needs no new script and no release.
 [ADR-0023]: ../adr/adr-0023-csharp-supply-chain-in-ci.md
 [RC-187]: ../sqa/reviews/rc-187-mil-042-pp-001.md
 [RC-188]: ../sqa/reviews/rc-188-adr-0023-tests-wait.md
+[2e20d1e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/2e20d1e6d6631d5f90653270e254c7e3bef1a8b3

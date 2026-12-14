@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version | pending |
+| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version | [2e20d1e] |
 
 ---
 
@@ -57,3 +57,4 @@ Go. Every Mandatory criterion is `Pass` or `N-A`.
 [ADR-0023]: ../../adr/adr-0023-csharp-supply-chain-in-ci.md
 [MIL-042]: ../../milestones/mil-042-csharp-tests-wait-for-both-checks.md
 [QC-ADR-001]: ../../../framework/qc/artifacts/qc-adr.md
+[2e20d1e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/2e20d1e6d6631d5f90653270e254c7e3bef1a8b3
