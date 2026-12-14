@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | MIL-043 |
-| CrossReference | [BC-001], [US-001], [PP-001], [MIL-021], [MIL-031], [ADR-0019], [ADR-0025], [ADR-0029] |
+| CrossReference | [BC-001], [US-001], [PP-001], [MIL-021], [MIL-031], [ADR-0019], [ADR-0025], [ADR-0029], [RC-192] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-14 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: the Valgrind check of the job `cpp-tests`, asked for by S01 in chat on 2026-12-14 | [4d6ce13] |
-| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | S01 | Accepted by S01 in chat on 2026-12-14 with the five recommended choices; Go in RC-191. Numbered 043, as 042 is taken on another branch | [4d6ce13] |
+| 2026-12-14 | Deprecated | Jens Tirsvad Nielsen | S01 | Accepted by S01 in chat on 2026-12-14 with the five recommended choices; Go in RC-191. Numbered 043, as 042 is taken on another branch | [4d6ce13] |
+| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 5: release 4.20.0 and the read-back of `cpp-tests` in the scratch repository; Go in RC-192, accepted by S01 in chat | pending |
 
 ---
 
@@ -121,6 +121,20 @@ The job script of this branch, run on probe projects in the same image on 2026-1
 | A leak behind `PASS_REGULAR_EXPRESSION` | Red, although CTest reported every test passed |
 | The leak with `.cpp-valgrind-off` | Green; the tests run and the reason is printed |
 
+## Evidence of task 5
+
+Released as 4.20.0 on 2026-12-14; `v4` points to `86bc687`. Read the same day in
+`TirSystem/ci-readback-scratch`, commit `0151f47`, run 13244, job `cpp-tests`; times are UTC.
+
+| Fact | What the read showed |
+| --- | --- |
+| Script used | `tools/cpp_tests_job.py` checked out at the tag `v4` (`86bc687`) |
+| Result | Green; 1 test of 1 passed with and without Valgrind 3.22.0 |
+| Valgrind | No memory error in 2 processes |
+| Install of `valgrind` | About 23 s (13:41:59 to 13:42:22) |
+| Check | About 5 s (13:42:22 to 13:42:27) |
+| Whole job | 74 s (13:41:22 to 13:42:36), on a heavy runner |
+
 ---
 
 [BC-001]: ../business-case.md
@@ -132,3 +146,4 @@ The job script of this branch, run on probe projects in the same image on 2026-1
 [ADR-0025]: ../adr/adr-0025-cpp-tests-in-ci.md
 [ADR-0029]: ../adr/adr-0029-valgrind-in-cpp-tests.md
 [4d6ce13]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4d6ce13e96dca9c4e2752ad4f480dee159213547
+[RC-192]: ../sqa/reviews/rc-192-mil-043-read-back.md
