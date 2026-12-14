@@ -20,6 +20,8 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.20.0] - 2026-12-14
+
 ### Added
 
 - The job `cpp-tests` of the scoped `CI` checks the memory of a C or C++ repository (ADR-0029, MIL-043): after the
