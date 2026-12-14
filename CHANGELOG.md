@@ -32,6 +32,10 @@ Each release lists its changes in these groups, in this order:
 ### Changed
 
 - A manual start of `CD` is a dry run of the release, wiki and metadata jobs too, unless `dry_run` is turned off (MIL-040, the amendment of ADR-0017); a push applies as before. The release type of this entry and the job above follows `guides/release-process.md` once the scan has been tried on the Python repositories.
+- `CI` cancels the older run of a pull request when a newer one starts.
+- Credentials: only the coverage jobs, which push, keep the run token in their checkout, and the
+  milestone sync checks out with the run token in place of `TOKEN_FOR_GITEA_REPO`. A test that needs
+  to fetch with git from the repository during a job no longer has a token for it.
 
 ## [4.19.0] - 2026-12-14
 

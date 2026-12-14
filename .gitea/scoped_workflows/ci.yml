@@ -1,52 +1,44 @@
 name: CI
 
-# Scoped workflow (ADR-0019, MIL-021): it runs in every repository of an organization, so there
-# is no caller and no input. It is the checking half of the pipeline; cd.yml is the other half.
-# The first job, secret-scan, reads what the change adds for a credential (Gitleaks, a pinned and
-# checksum-verified binary) and fails before anything else runs. validate, opengrep,
-# release-check and english-comments each need only secret-scan, so they run side by side and one
-# red job does not hide another; when secret-scan is red the others are skipped. Each job keeps the
-# behaviour, the scripts and the opt-ins of the workflow it replaces (ADR-0016 validate.yml,
-# ADR-0015 opengrep.yml, the pull request check of ADR-0017 release.yml, ADR-0012
-# english-comments.yml). The statuses are "CI / secret-scan", "CI / validate", "CI / opengrep",
-# "CI / release-check" and "CI / english-comments", each with the event in brackets; cd.yml reads
-# the first four on a push before it releases or publishes. english-comments runs on pull requests
-# only and reports without blocking (the amendment of ADR-0019 of 2026-12-03, MIL-026).
-# csharp-tests and csharp-coverage (ADR-0020, MIL-028) run only in a C# repository, which a step
-# of secret-scan finds out: csharp-tests builds and tests it with coverage on a read-only token,
-# and on a push to main csharp-coverage, the only job that may write, commits the coverage to the
-# branch "coverage" without running any code of the repository. csharp-format (ADR-0021, MIL-029)
-# checks the formatting of a C# repository with dotnet format, and csharp-tests waits for it, so
-# the chain is secret-scan, csharp-format, csharp-tests, csharp-coverage. python-tests and python-coverage
-# (ADR-0022, MIL-030) do the same as csharp-tests and csharp-coverage for a Python repository with
-# tests, which a second step of secret-scan finds out: the coverage goes to the folder python/ of
-# the branch "coverage". python-format (ADR-0024) checks the formatting of that repository with ruff
-# and python-tests waits for it, so its chain is secret-scan, python-format, python-tests,
-# python-coverage. cd.yml does not wait for any of them.
-# python-supply-chain (ADR-0027, MIL-040) runs in a Python project without .python-supply-chain-off:
-# it lists the locked or declared dependencies, scans them with pip-audit and keeps a CycloneDX SBOM
-# as the run artifact "sbom-python".
-# framework-checks (ADR-0028, MIL-041) runs on pull requests: the framework's checks of the
-# workflows, the security baseline and the review records, in a repository that has the framework.
-# csharp-supply-chain (ADR-0023, MIL-033) runs in a C# repository without
-# .csharp-supply-chain-off: a locked restore, a scan for vulnerable packages and a CycloneDX
-# SBOM, kept as the run artifact "sbom".
-# csharp-tests, csharp-format and csharp-supply-chain run on the runner labelled ubuntu-heavy (3 CPUs,
-# 2 GB, one job at a time), because a .NET build and its tests do not fit the light runner (1 CPU,
-# 1.5 GB) and the light runner has no ICU library, so the .NET SDK cannot even start there; the other
-# jobs stay on ubuntu-latest, a label of the light runner.
-# The scripts are files of TirSystem/git-workflows (tools/), fetched at the major tag v4.
-# Inputs: none. Secrets: TOKEN_FOR_GITEA_REPO (framework-checks, to fetch the private framework);
-# every other job uses only the token of the run.
-# It changes, outside its own run: the branch "coverage" (the three coverage jobs, on a push to
+# Scoped workflow (ADR-0019, MIL-021): the Gitea instance runs it in every repository of the
+# organization, so there is no caller. It is the checking half of the pipeline; cd.yml is the
+# publishing half. Its decisions are ADR-0012 and ADR-0015 to ADR-0028.
+# Triggers: a pull request, a push to main and a manual start. Inputs: none.
+# Secrets: TOKEN_FOR_GITEA_REPO (framework-checks, to fetch the private framework); every other
+# job uses only the token of the run, and only the coverage jobs keep it in the checkout.
+# It changes, outside its own run: the branch "coverage" (the four coverage jobs, on a push to
 # main) and a comment on the pull request (english-comments). It keeps run artifacts.
-# Host: Gitea (the server answers version 28.3.0), with runners labelled ubuntu-light,
-# ubuntu-latest and ubuntu-heavy. It uses the gitea context, so it does not run on GitHub Actions.
+#
+# secret-scan runs first; every other job needs it and is skipped when it is red.
+#   for every repository: validate, opengrep, release-check; english-comments and framework-checks
+#     run on a pull request only, and english-comments reports without blocking (MIL-026)
+#   C#:      csharp-format, then csharp-tests, then csharp-coverage; csharp-supply-chain
+#   Python:  python-format, then python-tests, then python-coverage; python-supply-chain
+#   C, C++:  cpp-tests, then cpp-coverage
+#   Rust:    rust-format, then rust-tests, then rust-coverage
+# A language job runs only where secret-scan finds that language and no opt-out file. A skipped
+# format job does not hold the tests back; a red one does. The coverage jobs run on a push to main
+# only; they alone may write, and they run no code of the repository.
+# The statuses are "CI / <job> (<event>)". cd.yml waits for secret-scan, validate, opengrep and
+# release-check of a push before it releases or publishes, and for no other.
+# Concurrency: a newer run of the same pull request cancels the older one.
+# Runners: ubuntu-heavy (3 CPUs, 2 GB, one job at a time) for the builds and tests of C#, Python,
+# C, C++ and Rust, the C# format check and both supply chain jobs; ubuntu-light (1 CPU, 1.5 GB, no
+# ICU library) for every other job.
+# Host: Gitea (the server answers version 28.3.0). It uses the gitea context, so it does not run
+# on GitHub Actions.
+# The scripts are files of TirSystem/git-workflows (tools/), fetched at the major tag v4.
 on:
   pull_request:
   push:
     branches: [main]
   workflow_dispatch:
+
+# A pull request has one group per branch, so a newer run cancels the older one. A push has one per
+# commit, because cd.yml waits for the statuses of each commit.
+concurrency:
+  group: ci-${{ gitea.event_name }}-${{ gitea.event_name == 'pull_request' && gitea.ref || gitea.sha }}
+  cancel-in-progress: true
 
 jobs:
   secret-scan:
@@ -79,11 +71,13 @@ jobs:
       - name: Check out the repository with its history
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -140,10 +134,13 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -164,10 +161,13 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -188,10 +188,13 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -220,11 +223,13 @@ jobs:
       - name: Check out the repository with its history
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -263,6 +268,7 @@ jobs:
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -289,10 +295,13 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -350,10 +359,13 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -373,10 +385,13 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -406,10 +421,13 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -431,10 +449,13 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -492,10 +513,13 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -526,10 +550,13 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -587,10 +614,13 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -611,10 +641,13 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts

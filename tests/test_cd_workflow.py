@@ -1,8 +1,10 @@
 """Checks that cd.yml and the script tools/cd_pipeline.py agree, and that every CD job is well formed."""
 
 import re
+from pathlib import Path
 from typing import Any  # YAML documents have no fixed shape
 
+import pytest
 from workflow_source import (
     CD_WORKFLOW,
     CI_WORKFLOW,
@@ -174,3 +176,21 @@ def test_the_python_supply_chain_job_reads_only_and_keeps_its_sbom() -> None:
     upload = job["steps"][-1]
     assert upload["with"]["name"] == "sbom-python"
 
+
+@pytest.mark.parametrize("path", [CI_WORKFLOW, CD_WORKFLOW], ids=["ci", "cd"])
+def test_only_a_job_that_pushes_keeps_the_token_in_its_checkout(path: Path) -> None:
+    """A job runs code of the repository or of a pull request; the token is not left on disk for it."""
+    for name, job_ in load_workflow(path)["jobs"].items():
+        kept = [
+            step.get("with", {}).get("persist-credentials", True)
+            for step in job_["steps"]
+            if str(step.get("uses", "")).startswith("actions/checkout@")
+        ]
+        assert set(kept) <= {name.endswith("-coverage")}, name
+
+
+def test_a_newer_run_of_a_pull_request_cancels_the_older_one() -> None:
+    concurrency = load_workflow(CI_WORKFLOW)["concurrency"]
+    assert concurrency["cancel-in-progress"] is True
+    # a push keeps one group per commit: cd.yml waits for the statuses of each
+    assert "pull_request' && gitea.ref || gitea.sha" in concurrency["group"]

@@ -476,11 +476,16 @@ class TestCiJob:
 
     def test_the_checkout_has_the_whole_history(self, ci_job: dict[str, object]) -> None:
         checkout = ci_step(ci_job, "Check out the repository with its history")
-        assert checkout["with"] == {"fetch-depth": 0}
+        assert checkout["with"] == {"persist-credentials": False, "fetch-depth": 0}
 
     def test_the_scripts_are_fetched_at_the_major_tag(self, ci_job: dict[str, object]) -> None:
         fetch = ci_step(ci_job, "Fetch the shared script")
-        assert fetch["with"] == {"repository": "TirSystem/git-workflows", "ref": "v4", "path": "shared-scripts"}
+        assert fetch["with"] == {
+            "persist-credentials": False,
+            "repository": "TirSystem/git-workflows",
+            "ref": "v4",
+            "path": "shared-scripts",
+        }
 
     @pytest.mark.parametrize(("step", "command"), [(INSTALL_STEP, "install"), (RUN_STEP, "run")])
     def test_the_steps_run_the_job_script(self, ci_job: dict[str, object], step: str, command: str) -> None:

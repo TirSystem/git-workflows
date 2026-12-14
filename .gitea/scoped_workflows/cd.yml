@@ -62,11 +62,13 @@ jobs:
       - name: Check out the repository with its history
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -86,6 +88,7 @@ jobs:
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -111,10 +114,13 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -145,11 +151,12 @@ jobs:
       - name: Check out the project
         uses: actions/checkout@v4.2.2
         with:
-          token: ${{ secrets.TOKEN_FOR_GITEA_REPO }}
+          persist-credentials: false
 
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -186,6 +193,8 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Look for the wiki folder
         id: source
@@ -199,6 +208,7 @@ jobs:
         if: steps.source.outputs.found == 'true'
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -226,6 +236,7 @@ jobs:
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
