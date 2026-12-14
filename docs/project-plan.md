@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-14 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | MIL-042 added: the tests of a C# repository start after its format and supply-chain checks; accepted by S01 in chat on 2026-12-14 with the plan; Go in RC-187 | [2e20d1e] |
-| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-043 added: the job `cpp-tests` checks C and C++ for memory leaks with Valgrind; accepted by S01 in chat on 2026-12-14, Go in RC-189 | [4d6ce13] |
+| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-043 added: the job `cpp-tests` checks C and C++ for memory leaks with Valgrind; accepted by S01 in chat on 2026-12-14, Go in RC-191 | [4d6ce13] |
 
 ---
 

@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-14 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: the Valgrind check of the job `cpp-tests`, asked for by S01 in chat on 2026-12-14 | [4d6ce13] |
-| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | S01 | Accepted by S01 in chat on 2026-12-14 with the five recommended choices; Go in RC-189. Numbered 043, as 042 is taken on another branch | [4d6ce13] |
+| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | S01 | Accepted by S01 in chat on 2026-12-14 with the five recommended choices; Go in RC-191. Numbered 043, as 042 is taken on another branch | [4d6ce13] |
 
 ---
 

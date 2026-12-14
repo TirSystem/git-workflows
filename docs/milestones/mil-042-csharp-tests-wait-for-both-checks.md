@@ -4,12 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | MIL-042 |
-| CrossReference | [BC-001], [US-001], [PP-001], [MIL-021], [MIL-028], [MIL-029], [MIL-033], [ADR-0021], [ADR-0023], [RC-187], [RC-188] |
+| CrossReference | [BC-001], [US-001], [PP-001], [MIL-021], [MIL-028], [MIL-029], [MIL-033], [ADR-0021], [ADR-0023], [RC-187], [RC-188], [RC-189] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: the C# jobs of the scoped `CI` form one pipeline after `secret-scan`, asked by S01 in chat on 2026-12-14; accepted by S01 in chat on 2026-12-14 with the plan; Go in RC-187 | [2e20d1e] |
+| 2026-12-14 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: the C# jobs of the scoped `CI` form one pipeline after `secret-scan`, asked by S01 in chat on 2026-12-14; accepted by S01 in chat on 2026-12-14 with the plan; Go in RC-187 | [2e20d1e] |
+| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 3: two runs of `repo-foundry` show the new order; Go in RC-189 | [c725a87] |
 
 ---
 
@@ -42,6 +43,21 @@ the jobs of the other languages.
 
 The scoped workflow is read live from `main`, so the change reaches every C# repository when it is
 merged. It needs no new script and no release.
+
+## Evidence of task 3
+
+Read on 2026-12-14, after the merge of the change (2026-12-14 05:30 UTC). All runs are of
+`repo-foundry`, on two heavy runners; times are UTC.
+
+| Run | Event | `csharp-format` | `csharp-supply-chain` | `csharp-tests` started | First check started to tests ended |
+| --- | --- | --- | --- | --- | --- |
+| 13190 (after) | pull request | 05:59:54 to 06:01:12 | 05:59:58 to 06:02:23 | 06:02:24 | 383 s |
+| 13197 (after) | push | 06:07:35 to 06:10:14 | 06:07:36 to 06:08:39 | 06:10:15 | 264 s |
+
+In both runs the two checks ran side by side and the tests started after both had ended. Before the
+change, six runs of the same morning (13163, 13165, 13166, 13168, 13169 and 13174) took 275 to 505
+seconds; in run 13165 the tests started before `csharp-supply-chain` had ended, as the old order
+allowed. Two runs after the change are too few to say what it costs in time.
 
 ## Dependencies
 
@@ -91,3 +107,5 @@ merged. It needs no new script and no release.
 [RC-187]: ../sqa/reviews/rc-187-mil-042-pp-001.md
 [RC-188]: ../sqa/reviews/rc-188-adr-0023-tests-wait.md
 [2e20d1e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/2e20d1e6d6631d5f90653270e254c7e3bef1a8b3
+[RC-189]: ../sqa/reviews/rc-189-mil-042-read-back.md
+[c725a87]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c725a87d022368f5e594ab36875584fd4ffef2bc
