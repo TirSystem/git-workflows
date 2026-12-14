@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-14 | Deprecated | Jens Tirsvad Nielsen | S01 | Accepted by S01 in chat on 2026-12-14 with the five recommended choices; Go in RC-191. Numbered 043, as 042 is taken on another branch | [4d6ce13] |
-| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 5: release 4.20.0 and the read-back of `cpp-tests` in the scratch repository; Go in RC-192, accepted by S01 in chat | pending |
+| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 5: release 4.20.0 and the read-back of `cpp-tests` in the scratch repository; Go in RC-192, accepted by S01 in chat | [6f1fe50] |
 
 ---
 
@@ -147,3 +147,4 @@ Released as 4.20.0 on 2026-12-14; `v4` points to `86bc687`. Read the same day in
 [ADR-0029]: ../adr/adr-0029-valgrind-in-cpp-tests.md
 [4d6ce13]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4d6ce13e96dca9c4e2752ad4f480dee159213547
 [RC-192]: ../sqa/reviews/rc-192-mil-043-read-back.md
+[6f1fe50]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6f1fe50964c79a9c3824a0786f73093d1fb8ee16

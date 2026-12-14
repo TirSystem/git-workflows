@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-14 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-043, ADR-0029, RC-191 and RC-190 added; accepted by S01 in chat | [4d6ce13] |
-| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | S01 | RC-192 added (the read-back of MIL-043); Go, accepted by S01 in chat | pending |
+| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | S01 | RC-192 added (the read-back of MIL-043); Go, accepted by S01 in chat | [6f1fe50] |
 
 ---
 
@@ -576,3 +576,4 @@ updated whenever an artifact instance is created or reviewed.
 [RC-191]: ./reviews/rc-191-mil-043-pp-001.md
 [RC-192]: ./reviews/rc-192-mil-043-read-back.md
 [4d6ce13]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4d6ce13e96dca9c4e2752ad4f480dee159213547
+[6f1fe50]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6f1fe50964c79a9c3824a0786f73093d1fb8ee16

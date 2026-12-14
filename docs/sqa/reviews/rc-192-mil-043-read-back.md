@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version | pending |
+| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version | [6f1fe50] |
 
 ---
 
@@ -63,3 +63,4 @@ stay open.
 [RC-191]: ./rc-191-mil-043-pp-001.md
 [ADR-0029]: ../../adr/adr-0029-valgrind-in-cpp-tests.md
 [QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md
+[6f1fe50]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6f1fe50964c79a9c3824a0786f73093d1fb8ee16
