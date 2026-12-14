@@ -33,6 +33,21 @@ Each release lists its changes in these groups, in this order:
 
 - A manual start of `CD` is a dry run of the release, wiki and metadata jobs too, unless `dry_run` is turned off (MIL-040, the amendment of ADR-0017); a push applies as before. The release type of this entry and the job above follows `guides/release-process.md` once the scan has been tried on the Python repositories.
 
+## [4.19.0] - 2026-12-14
+
+### Added
+
+- Commands and settings that no workflow uses yet: the dependency check of a Python repository
+  (`python_tests_job.py detect-supply-chain` and `supply-chain`), a dry-run setting of
+  `publish_wiki.py` and `sync_github_metadata.py`, and `framework_checks_job.py`, which runs the
+  framework's checks.
+
+### Fixed
+
+- Credentials and tools: the check jobs create their Python environment fresh and apart from the
+  files of the checked-out repository, and `sync_milestones.py` sends the git token to the git
+  host only and fetches only the `framework` submodule.
+
 ## [4.18.0] - 2026-12-10
 
 ### Added

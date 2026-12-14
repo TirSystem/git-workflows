@@ -110,22 +110,6 @@ def submodule_name(runner: Runner, directory: Path) -> str | None:
     return None
 
 
-def git_environment(token: str) -> dict[str, str]:
-    """Let git reach the instance over HTTPS with the token, and send the token nowhere else."""
-    prefix = sync.https_prefix()
-    environment = dict(os.environ)
-    environment.update(
-        {
-            "GIT_CONFIG_COUNT": "2",
-            "GIT_CONFIG_KEY_0": f"url.{prefix}.insteadOf",
-            "GIT_CONFIG_VALUE_0": sync.SSH_PREFIX,
-            "GIT_CONFIG_KEY_1": f"http.{prefix}.extraheader",
-            "GIT_CONFIG_VALUE_1": f"Authorization: token {token}",
-        }
-    )
-    return environment
-
-
 def fetch(runner: Runner, directory: Path) -> int:
     if is_framework():
         name, path, address = CHECKLISTS_DIR, CHECKLISTS_DIR, CHECKLISTS_PATH
@@ -143,7 +127,7 @@ def fetch(runner: Runner, directory: Path) -> int:
             f"the secret {TOKEN} is not set, so the framework cannot be fetched. A pull request "
             "from a fork gets no secret."
         )
-    environment = git_environment(token)
+    environment = sync.git_environment(token)
     shared.require(
         runner(
             ["git", "config", f"submodule.{name}.url", sync.https_prefix() + address],
@@ -181,7 +165,7 @@ def install_tools(runner: Runner, work: Path) -> dict[str, str]:
     )
     venv = work / "venv"
     for command in (
-        [sys.executable, "-m", "venv", str(venv)],
+        [sys.executable, "-I", "-m", "venv", str(venv)],
         [
             str(venv / "bin" / "pip"),
             "install",
