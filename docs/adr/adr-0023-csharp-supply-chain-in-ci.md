@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | ADR-0023 |
-| CrossReference | [MIL-033], [MIL-038], [ADR-0021], [ADR-0020], [ADR-0019], [BC-001] |
+| CrossReference | [MIL-033], [MIL-038], [MIL-042], [ADR-0021], [ADR-0020], [ADR-0019], [BC-001] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 | Deprecated | Jens Tirsvad Nielsen | S01 | The upload of the SBOM uses `actions/upload-artifact@v7.0.2`, the version of `csharp-tests` after the amendment of ADR-0020 (MIL-036 task 1); accepted by S01 in chat on 2026-12-09 with the plan; Go in RC-176 | [8b4f6e1] |
-| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: `.csharp-supply-chain-project` names the target of this job alone, and a target with a Windows project is checked with `EnableWindowsTargeting=true` (MIL-038 task 2, the trial of task 1 as evidence); accepted by S01 in chat on 2026-12-09 with the plan; Go in RC-179 | [16f40de] |
+| 2026-12-09 | Deprecated | Jens Tirsvad Nielsen | S01 | Amendment: `.csharp-supply-chain-project` names the target of this job alone, and a target with a Windows project is checked with `EnableWindowsTargeting=true` (MIL-038 task 2, the trial of task 1 as evidence); accepted by S01 in chat on 2026-12-09 with the plan; Go in RC-179 | [16f40de] |
+| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Amendment: `csharp-tests` waits for this job as well as for `csharp-format`, and runs also when it is red (MIL-042 task 1); S01 accepted the plan in chat on 2026-12-14; Go in RC-188 | [2e20d1e] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -148,6 +148,20 @@ accepted the last with the plan of [MIL-038]:
 **Release.** The commands are released first, as a minor version, because the job fetches the script
 at `v4`; the job follows in the next minor version.
 
+## Amendment of 2026-12-14: the tests wait for this job
+
+S01 asked on 2026-12-14 for the C# jobs to run as one pipeline after `secret-scan`: `csharp-format` and
+`csharp-supply-chain` side by side, then `csharp-tests`, then `csharp-coverage` ([MIL-042]).
+
+- `csharp-tests` needs `secret-scan`, `csharp-format` and `csharp-supply-chain`. The two checks do not
+  wait for each other.
+- A red `csharp-supply-chain` does not stop the tests: a newly published advisory must not take the test
+  result away, which was the reason for a job of its own (decision 1). The run stays red.
+- A cancelled `csharp-supply-chain` stops the tests, as a cancelled `csharp-format` does. A red
+  `csharp-format` still stops them ([ADR-0021]).
+- Not chosen: the tests are skipped when the job is red.
+- The price is time: with two heavy runners, one job each, the tests start when both checks have ended.
+
 ## Consequences
 
 **Positive:**
@@ -160,8 +174,8 @@ at `v4`; the job follows in the next minor version.
 
 **Negative:**
 
-- A C# repository's run installs the SDK once more, about 30 s, and CycloneDX, in parallel with the
-  other C# jobs.
+- A C# repository's run installs the SDK once more, about 30 s, and CycloneDX, beside
+  `csharp-format`; since the amendment of 2026-12-14 the tests wait for it.
 - A new advisory can turn a repository red with no change of its own; the log names the package and
   the advisory, and `.csharp-supply-chain-off` is the way out while it is fixed.
 - The scan needs NuGet's vulnerability data, and the SDK and the tool come from Microsoft and nuget.org
@@ -182,6 +196,7 @@ in the shop the job meets its control B05.
 - [MIL-033] — the milestone this decision belongs to; its tasks 3 to 7 build what is decided here.
 - [MIL-038] — the amendment of 2026-12-09; its tasks 3 to 5 build it.
 - [ADR-0021] — the pattern of a second detection step and opt-out file; unchanged.
+- [MIL-042] — the amendment of 2026-12-14; its task 2 builds it.
 - [ADR-0020] — the script gets two commands, `detect-supply-chain` and `supply-chain`; its commands and
   jobs are unchanged, so it is not amended.
 - [ADR-0019] — `ci.yml` gets one job; the jobs that `CD` waits for are unchanged.
@@ -191,9 +206,10 @@ in the shop the job meets its control B05.
 
 [MIL-033]: ../milestones/mil-033-csharp-supply-chain-in-ci.md
 [MIL-038]: ../milestones/mil-038-supply-chain-target.md
+[MIL-042]: ../milestones/mil-042-csharp-tests-wait-for-both-checks.md
 [ADR-0021]: ./adr-0021-csharp-format-in-ci.md
 [ADR-0020]: ./adr-0020-csharp-tests-in-ci.md
 [ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
 [BC-001]: ../business-case.md
-[8b4f6e1]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8b4f6e16fc01acc50801236f12ea6500574a55b5
 [16f40de]: https://git.tirsystem.com/TirSystem/git-workflows/commit/16f40de60348574a35318e6bf348d8afd226b8ab
+[2e20d1e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/2e20d1e6d6631d5f90653270e254c7e3bef1a8b3

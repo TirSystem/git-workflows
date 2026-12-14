@@ -16,8 +16,9 @@ name: CI
 # of secret-scan finds out: csharp-tests builds and tests it with coverage on a read-only token,
 # and on a push to main csharp-coverage, the only job that may write, commits the coverage to the
 # branch "coverage" without running any code of the repository. csharp-format (ADR-0021, MIL-029)
-# checks the formatting of a C# repository with dotnet format, and csharp-tests waits for it, so
-# the chain is secret-scan, csharp-format, csharp-tests, csharp-coverage. python-tests and python-coverage
+# checks the formatting of a C# repository with dotnet format, and csharp-tests waits for it and
+# for csharp-supply-chain (MIL-042), so the chain is secret-scan, csharp-format beside
+# csharp-supply-chain, csharp-tests, csharp-coverage. python-tests and python-coverage
 # (ADR-0022, MIL-030) do the same as csharp-tests and csharp-coverage for a Python repository with
 # tests, which a second step of secret-scan finds out: the coverage goes to the folder python/ of
 # the branch "coverage". python-format (ADR-0024) checks the formatting of that repository with ruff
@@ -227,11 +228,13 @@ jobs:
 
   csharp-tests:
     name: csharp-tests
-    needs: [secret-scan, csharp-format]
-    # Only in a C# repository, after csharp-format. A skipped csharp-format (the opt-out file)
-    # does not hold the tests back; a red one or a red secret-scan does. Everywhere else the job
-    # is skipped and installs nothing.
-    if: ${{ always() && needs.secret-scan.result == 'success' && needs.secret-scan.outputs.csharp == 'true' && needs.csharp-format.result != 'failure' && needs.csharp-format.result != 'cancelled' }}
+    needs: [secret-scan, csharp-format, csharp-supply-chain]
+    # Only in a C# repository, after csharp-format and csharp-supply-chain, which run side by side
+    # (MIL-042). A skipped check (its opt-out file) does not hold the tests back. A red
+    # csharp-format or a red secret-scan does; a red csharp-supply-chain does not, so a new
+    # advisory never takes the test result away. Everywhere else the job is skipped and installs
+    # nothing.
+    if: ${{ always() && needs.secret-scan.result == 'success' && needs.secret-scan.outputs.csharp == 'true' && needs.csharp-format.result != 'failure' && needs.csharp-format.result != 'cancelled' && needs.csharp-supply-chain.result != 'cancelled' }}
     permissions:
       contents: read
     runs-on: ubuntu-heavy

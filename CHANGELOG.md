@@ -20,6 +20,10 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+### Changed
+
+- In a C# repository `csharp-tests` of the scoped `CI` starts after `csharp-supply-chain` as well as after `csharp-format`; the two checks run side by side. A red `csharp-supply-chain` does not stop the tests. No job or status changes its name (MIL-042, the amendment of ADR-0023). The scoped workflow is read live from `main`, so this applies without a release.
+
 ## [4.19.0] - 2026-12-14
 
 ### Added

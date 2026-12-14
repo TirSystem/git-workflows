@@ -805,7 +805,7 @@ def assert_runs_after_format_job(job: dict, format_job: str) -> None:
 def test_own_ci_csharp_tests_runs_only_in_a_csharp_repository_with_a_read_only_token() -> None:
     job = load_workflow(CI_WORKFLOW)["jobs"]["csharp-tests"]
     assert job["runs-on"] == "ubuntu-heavy"
-    assert job["needs"] == ["secret-scan", "csharp-format"]
+    assert job["needs"] == ["secret-scan", "csharp-format", "csharp-supply-chain"]
     assert "needs.secret-scan.outputs.csharp == 'true'" in job["if"]
     assert "needs.secret-scan.result == 'success'" in job["if"]
     assert_runs_after_format_job(job, "csharp-format")
@@ -816,6 +816,17 @@ def test_own_ci_csharp_tests_runs_only_in_a_csharp_repository_with_a_read_only_t
     uploads = [step for step in job["steps"] if str(step.get("uses", "")).startswith("actions/upload-artifact@")]
     assert len(uploads) == 1
     assert PUSH_TO_MAIN in uploads[0]["if"]
+
+
+def test_own_ci_csharp_tests_run_also_when_the_supply_chain_is_red_but_not_when_it_is_cancelled() -> None:
+    jobs = load_workflow(CI_WORKFLOW)["jobs"]
+    condition = jobs["csharp-tests"]["if"]
+    assert condition.startswith("${{ always() &&")
+    assert "needs.csharp-supply-chain.result != 'cancelled'" in condition
+    assert "needs.csharp-supply-chain.result != 'failure'" not in condition
+    assert "needs.csharp-supply-chain.result == " not in condition
+    # The two checks run side by side.
+    assert jobs["csharp-format"]["needs"] == jobs["csharp-supply-chain"]["needs"] == "secret-scan"
 
 
 def test_own_ci_csharp_format_runs_only_where_formatting_is_checked_with_a_read_only_token() -> None:
