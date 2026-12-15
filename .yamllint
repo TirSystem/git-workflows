@@ -1,0 +1,11 @@
+# yamllint 1.38.0, for the workflow files (QC-YML-001 criterion 3):
+#   yamllint .gitea/scoped_workflows
+extends: default
+rules:
+  # a description, a run line or an expression is clearer on one line
+  line-length: disable
+  # the files start with `name:`, as the workflow files of both hosts do
+  document-start: disable
+  # `on:` is the key the host reads, not a boolean
+  truthy:
+    check-keys: false

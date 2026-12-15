@@ -11,18 +11,27 @@ name: CD
 # manual start, and keeps the behaviour, the script, the secrets and the opt-in of
 # the workflow it replaces:
 #   release          ADR-0017: the changelog is the trigger; needs TOKEN_FOR_GITEA_RELEASE
-#   sync-milestones  ADR-0018: the folder docs/milestones/ is the opt-in; a manual start is a dry run
+#   sync-milestones  ADR-0018: the folder docs/milestones/ is the opt-in
 #   publish-wiki     ADR-0013: the folder docs/wiki/ is the opt-in
 #   sync-metadata    the description and topics of the GitHub mirror, on every push
+# A manual start is a dry run of all four jobs unless dry_run is turned off (ADR-0017, MIL-040);
+# a push has no input and applies.
 # The statuses are "CD / <job> (<event>)". The scripts are files of TirSystem/git-workflows
 # (tools/), fetched at the major tag v4.
+# Inputs: dry_run (manual start). Secrets: TOKEN_FOR_GITEA_RELEASE (release), TOKEN_FOR_GITEA_REPO
+# and TOKEN_FOR_GITEA_ISSUES (sync-milestones), TOKEN_FOR_GITEA_WIKI (publish-wiki),
+# TOKEN_FOR_GITEA_REPO and TOKEN_FOR_GITHUB_REPO (sync-metadata).
+# It changes, outside its own run: tags and releases, milestones and issues, the wiki, and the
+# description and topics of the GitHub mirror.
+# Host: Gitea (the server answers version 28.3.0). It uses the gitea context, so it does not run on
+# GitHub Actions.
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Milestone sync: preview only, create nothing"
+        description: "Preview only: release, publish, sync and create nothing"
         type: boolean
         default: true
   # Never starts a run: Gitea does not support schedule in a scoped workflow (MIL-023 task 4).
@@ -53,11 +62,13 @@ jobs:
       - name: Check out the repository with its history
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -77,6 +88,7 @@ jobs:
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -102,10 +114,13 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -115,7 +130,8 @@ jobs:
           GITEA_API_URL: ${{ gitea.api_url }}
           SOURCE_REPOSITORY: ${{ gitea.repository }}
           RELEASE_CREDENTIALS: ${{ secrets.TOKEN_FOR_GITEA_RELEASE }}
-          RELEASE_DRY_RUN: "false"
+          # "false" on a push; on a manual start the input, a dry run unless turned off
+          RELEASE_DRY_RUN: ${{ inputs.dry_run || 'false' }}
           RELEASE_EVENT: ${{ gitea.event_name }}
           RELEASE_SHA: ${{ gitea.sha }}
           # wait-for-ci has already waited; the release checks the same status once, with no wait.
@@ -135,11 +151,12 @@ jobs:
       - name: Check out the project
         uses: actions/checkout@v4.2.2
         with:
-          token: ${{ secrets.TOKEN_FOR_GITEA_REPO }}
+          persist-credentials: false
 
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -176,6 +193,8 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Look for the wiki folder
         id: source
@@ -189,6 +208,7 @@ jobs:
         if: steps.source.outputs.found == 'true'
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -201,6 +221,7 @@ jobs:
           WIKI_CREDENTIALS: ${{ secrets.TOKEN_FOR_GITEA_WIKI }}
           WIKI_DIR: docs/wiki
           WIKI_PRUNE: "false"
+          WIKI_DRY_RUN: ${{ inputs.dry_run || 'false' }}
         run: python3 shared-scripts/tools/publish_wiki.py
 
   sync-metadata:
@@ -215,6 +236,7 @@ jobs:
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
@@ -225,4 +247,5 @@ jobs:
           GITEA_CREDENTIALS: ${{ secrets.TOKEN_FOR_GITEA_REPO }}
           SOURCE_REPOSITORY: ${{ gitea.repository }}
           TOKEN_FOR_GITHUB_REPO: ${{ secrets.TOKEN_FOR_GITHUB_REPO }}
+          METADATA_DRY_RUN: ${{ inputs.dry_run || 'false' }}
         run: python3 shared-scripts/tools/sync_github_metadata.py
