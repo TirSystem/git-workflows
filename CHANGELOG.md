@@ -20,6 +20,8 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.21.0] - 2026-12-15
+
 ### Added
 
 - `CI` checks the dependencies of a Python repository (MIL-040, ADR-0027): the job `python-supply-chain` lists the dependencies of the lock files or of what the project declares, writes a CycloneDX SBOM kept as the run artifact `sbom-python` and fails on a package with a known vulnerability (pip-audit 2.10.1). It runs where the root has `pyproject.toml`, `setup.py`, `uv.lock`, `poetry.lock` or a `requirements*.txt`; `.python-supply-chain-off` turns it off. Credentials: none.
@@ -31,7 +33,7 @@ Each release lists its changes in these groups, in this order:
 
 ### Changed
 
-- A manual start of `CD` is a dry run of the release, wiki and metadata jobs too, unless `dry_run` is turned off (MIL-040, the amendment of ADR-0017); a push applies as before. The release type of this entry and the job above follows `guides/release-process.md` once the scan has been tried on the Python repositories.
+- A manual start of `CD` is a dry run of the release, wiki and metadata jobs too, unless `dry_run` is turned off (MIL-040, the amendment of ADR-0017); a push applies as before. The job `python-supply-chain` can turn a Python repository with a vulnerable package red; this release is a minor one on the owner's decision of 2026-12-15, without a trial of the scan on the Python repositories of the instance (MIL-040 criterion 7), and a repository that turns red fixes the package or adds `.python-supply-chain-off`.
 - `CI` cancels the older run of a pull request when a newer one starts.
 - Credentials: only the coverage jobs, which push, keep the run token in their checkout, and the
   milestone sync checks out with the run token in place of `TOKEN_FOR_GITEA_REPO`. A test that needs
