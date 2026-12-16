@@ -345,6 +345,7 @@ def check_memory(
     if SUPPRESSIONS_FILE in root_files(tracked_files(runner, directory)):
         suppressions = directory / SUPPRESSIONS_FILE
     command = memory_check_command(ctest, work / BUILD_FOLDER, logs, suppressions)
+    print(f"::notice::{TAG} Valgrind: running the tests under Valgrind.")
     checked = runner(command, cwd=directory, env=environment)
     reports = [
         log.read_text(encoding="utf-8", errors="replace")
@@ -366,7 +367,9 @@ def check_memory(
         )
     if not reports:
         raise JobError("Valgrind wrote no report, so the memory was not checked.")
-    print(f"::notice::{TAG} Valgrind: no memory error in {len(reports)} process(es).")
+    print(
+        f"::notice::{TAG} Valgrind passed: no memory error in {len(reports)} process(es)."
+    )
 
 
 def registered_tests(result: shared.CommandResult) -> int:
