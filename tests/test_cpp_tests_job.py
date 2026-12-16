@@ -538,6 +538,16 @@ class TestMemoryCheck:
         assert "::error::[cpp-tests] Valgrind found memory errors in 1 process" in out
         assert "valgrind.supp" in out
 
+    def test_the_log_says_when_valgrind_starts_and_when_it_passes(
+        self, cpp_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        assert job.main(["run"], FakeRunner()) == 0
+        out = capsys.readouterr().out
+        start = "::notice::[cpp-tests] Valgrind: running the tests under Valgrind."
+        end = "::notice::[cpp-tests] Valgrind passed: no memory error in"
+        started, passed = out.index(start), out.index(end)
+        assert started < passed
+
     def test_no_report_is_red(
         self, cpp_repo: Path, capsys: pytest.CaptureFixture[str]
     ) -> None:
