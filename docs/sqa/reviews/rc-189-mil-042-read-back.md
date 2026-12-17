@@ -9,7 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version | [c725a87] |
+| 2026-12-14 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version | [c725a87] |
+| 2026-12-17 | Accepted | Jens Tirsvad Nielsen | S01 | Results table header set to `Criterion`, so that `check-reviews.sh` reads it; no content change; accepted by S01 in chat | [fb8e91e] |
 
 ---
 
@@ -25,7 +26,7 @@
 
 ## Checklist Results
 
-| Criterion of MIL-042 | Status | Evidence/Notes |
+| Criterion | Status | Evidence/Notes |
 | --- | --- | --- |
 | 1. Decision recorded first | Pass | RC-188 is in the commit before the change of `ci.yml`. |
 | 2. The tests start after both checks | Pass | `needs` of `csharp-tests`; the two recorded runs. |
@@ -52,3 +53,4 @@ Go. Every criterion is `Pass`.
 [RC-187]: ./rc-187-mil-042-pp-001.md
 [QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md
 [c725a87]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c725a87d022368f5e594ab36875584fd4ffef2bc
+[fb8e91e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/fb8e91ef920b7445f535bbfffd51c6493506f734
