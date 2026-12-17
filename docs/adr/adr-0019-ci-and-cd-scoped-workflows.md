@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | ADR-0019 |
-| CrossReference | [MIL-021], [ADR-0015], [ADR-0016], [ADR-0017], [ADR-0018], [ADR-0013], [BC-001], [MIL-023], [RC-117], [MIL-026], [ADR-0012], [RC-129], [MIL-034], [RC-169] |
+| CrossReference | [MIL-021], [ADR-0015], [ADR-0016], [ADR-0017], [ADR-0018], [ADR-0013], [BC-001], [MIL-023], [RC-117], [MIL-026], [ADR-0012], [RC-129], [MIL-034], [RC-169], [MIL-044], [RC-194] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-03 | Deprecated | Jens Tirsvad Nielsen | S01 | Amendment: the English comments check becomes the fifth `CI` job, report-only, with an opt-out file and two settings files (MIL-026 task 3); reviewed in RC-129, accepted by S01 in chat on 2026-12-03 with the three file names | [006ce9c] |
-| 2026-12-07 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: a `skipped` status with no run does not replace an earlier one of the same name (MIL-034 task 1); accepted by S01 in chat on 2026-12-07 with the plan | [a1a881f] |
+| 2026-12-07 | Deprecated | Jens Tirsvad Nielsen | S01 | Amendment: a `skipped` status with no run does not replace an earlier one of the same name (MIL-034 task 1); accepted by S01 in chat on 2026-12-07 with the plan | [a1a881f] |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: language detection moves out of `secret-scan` into the job `detect`, and the CD waits for `CI / detect` (MIL-044 task 1); reviewed in RC-194, S01 accepted the five choices in chat on 2026-12-18 | pending |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -181,6 +181,28 @@ The rules that follow from it:
   - **Branch rules.** No rule is changed: the patterns on the host already require the job.
     `guides/repository-settings.md` is brought in line with the patterns ([MIL-026] task 6).
 
+- **The detect job** (amendment of 2026-12-18, decided by S01 in chat on 2026-12-18 with [MIL-044]).
+  The steps that find out which languages a repository uses (C#, Python, C++, Rust) move out of
+  `secret-scan` into a job `detect`, so `secret-scan` only scans for credentials. `detect` has
+  `needs: secret-scan`, `permissions: contents: read`, publishes the outputs `secret-scan` published
+  (`csharp`, `csharp_format`, `csharp_supply_chain`, `python`, `python_format`, `cpp`, `rust`,
+  `rust_format`, and the outputs added since) and reads files only: no history, no Gitleaks. Options:
+  keep the detection in `secret-scan` (the check named for one thing does three), rename
+  `secret-scan` (moves a required check that repositories name by pattern), or the split; the split
+  is decided. The rest follows from it:
+  - **Order.** A red scan skips `detect` and so every job that needs it. `validate`, `opengrep`,
+    `release-check`, `english-comments` and `framework-checks` keep `needs: secret-scan` and run
+    beside `detect`. Every language job has `needs: detect` and reads its outputs from `detect`; the
+    `always()` conditions test `needs.detect.result == 'success'`.
+  - **The CD.** `detect` reports a status on every push, so `wait-for-ci` also waits for
+    `CI / detect` (the push statuses are now five), and a red `detect` stops a release.
+  - **Branch rules.** No rule is changed: the pattern `TirSystem/git-workflows: *` already requires
+    `CI / detect (pull_request)`, and `CI / secret-scan` keeps its name and meaning.
+  - **Security.** No secret is added, the permissions are `contents: read`, and the job runs the same
+    scripts of `shared-scripts` at `v4` as before; the trust boundary is unchanged. The Gitleaks
+    binary is installed only in `secret-scan`.
+  - **Cost.** One more job start on `ubuntu-light` per run; task 5 of [MIL-044] times it.
+
 ## Consequences
 
 **Positive:**
@@ -236,6 +258,8 @@ The rules that follow from it:
 - [MIL-026] — the milestone of the English comments amendment; its tasks 4 to 8 build it.
 - [ADR-0012] — the detection method the job runs, unchanged; it gets a row that points here.
 - [RC-129] — the review of the English comments amendment.
+- [MIL-044] — the milestone of the detect job amendment; its tasks 2 to 5 build it.
+- [RC-194] — the review of the detect job amendment.
 
 ---
 
@@ -250,8 +274,9 @@ The rules that follow from it:
 [RC-117]: ../sqa/reviews/rc-117-adr-0019.md
 [MIL-026]: ../milestones/mil-026-english-comments-in-ci.md
 [MIL-034]: ../milestones/mil-034-ci-result-of-a-released-commit.md
+[MIL-044]: ../milestones/mil-044-detect-job-in-ci.md
+[RC-194]: ../sqa/reviews/rc-194-adr-0019-detect-job.md
 [RC-169]: ../sqa/reviews/rc-169-mil-034-plan.md
 [ADR-0012]: ./adr-0012-english-comment-detection.md
 [RC-129]: ../sqa/reviews/rc-129-adr-0019-adr-0012.md
-[006ce9c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/006ce9c1ee8936bb87112add6a96dadde0d19252
 [a1a881f]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a1a881fccd31cf6d399f6147623bf9725f1d5621
