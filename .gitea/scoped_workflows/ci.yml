@@ -9,20 +9,22 @@ name: CI
 # It changes, outside its own run: the branch "coverage" (the four coverage jobs, on a push to
 # main) and a comment on the pull request (english-comments). It keeps run artifacts.
 #
-# secret-scan runs first; every other job needs it and is skipped when it is red.
+# secret-scan runs first; every other job needs it and is skipped when it is red. It only scans for
+# credentials. detect (MIL-044) runs beside validate and finds which languages the repository uses.
 #   for every repository: validate, opengrep, release-check; english-comments and framework-checks
 #     run on a pull request only, and english-comments reports without blocking (MIL-026)
+#   after detect, for the languages it finds:
 #   C#:      csharp-format beside csharp-supply-chain, then csharp-tests, then csharp-coverage
 #   Python:  python-format, then python-tests, then python-coverage; python-supply-chain
 #   C, C++:  cpp-tests (with a Valgrind memory check, MIL-043), then cpp-coverage
 #   Rust:    rust-format, then rust-tests, then rust-coverage
-# A language job runs only where secret-scan finds that language and no opt-out file. A skipped
+# A language job runs only where detect finds that language and no opt-out file. A skipped
 # format job does not hold the tests back; a red one does. A red csharp-supply-chain does not
 # (MIL-042). The coverage jobs run on a push to main only and run no code of the repository. They
 # alone may write to the repository; the only other job with write access is english-comments,
 # which may write on issues and pull requests.
-# The statuses are "CI / <job> (<event>)". cd.yml waits for secret-scan, validate, opengrep and
-# release-check of a push before it releases or publishes, and for no other.
+# The statuses are "CI / <job> (<event>)". cd.yml waits for secret-scan, detect, validate, opengrep
+# and release-check of a push before it releases or publishes, and for no other.
 # Concurrency: a newer run of the same pull request cancels the older one.
 # Runners: ubuntu-heavy (3 CPUs, 2 GB, one job at a time) for the builds and tests of C#, Python,
 # C, C++ and Rust, the C# format check and both supply chain jobs; ubuntu-light (1 CPU, 1.5 GB, no
@@ -49,6 +51,37 @@ jobs:
       contents: read
     runs-on: ubuntu-light
     timeout-minutes: 10
+    steps:
+      - name: Check out the repository with its history
+        uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Fetch the shared script
+        uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
+          repository: TirSystem/git-workflows
+          ref: v4
+          path: shared-scripts
+
+      - name: Install Gitleaks
+        run: python3 shared-scripts/tools/secret_scan.py install
+
+      - name: Scan the commits of the change for a credential
+        run: python3 shared-scripts/tools/secret_scan.py run
+
+  # Reads the repository for the languages it uses and publishes what each language job needs to know
+  # (ADR-0019, MIL-044). It waits for secret-scan, so a red scan skips it and every job that needs it.
+  # It reads files only: no history, no Gitleaks.
+  detect:
+    name: detect
+    needs: secret-scan
+    permissions:
+      contents: read
+    runs-on: ubuntu-light
+    timeout-minutes: 5
     outputs:
       # "true" in a C# repository; csharp-tests runs only then (ADR-0020)
       csharp: ${{ steps.csharp.outputs.csharp }}
@@ -70,11 +103,10 @@ jobs:
       # "true" in a Rust project without .rust-tests-off and .rust-format-off; rust-format runs only then (ADR-0026)
       rust_format: ${{ steps.rust-format.outputs.rust_format }}
     steps:
-      - name: Check out the repository with its history
+      - name: Check out the repository
         uses: actions/checkout@v4.2.2
         with:
           persist-credentials: false
-          fetch-depth: 0
 
       - name: Fetch the shared script
         uses: actions/checkout@v4.2.2
@@ -83,12 +115,6 @@ jobs:
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
-
-      - name: Install Gitleaks
-        run: python3 shared-scripts/tools/secret_scan.py install
-
-      - name: Scan the commits of the change for a credential
-        run: python3 shared-scripts/tools/secret_scan.py run
 
       - name: Find out whether the repository is a C# project
         id: csharp
@@ -285,13 +311,13 @@ jobs:
 
   csharp-tests:
     name: csharp-tests
-    needs: [secret-scan, csharp-format, csharp-supply-chain]
+    needs: [detect, csharp-format, csharp-supply-chain]
     # Only in a C# repository, after csharp-format and csharp-supply-chain, which run side by side
     # (MIL-042). A skipped check (its opt-out file) does not hold the tests back. A red
-    # csharp-format or a red secret-scan does; a red csharp-supply-chain does not, so a new
+    # csharp-format or a red secret-scan or detect does; a red csharp-supply-chain does not, so a new
     # advisory never takes the test result away. Everywhere else the job is skipped and installs
     # nothing.
-    if: ${{ always() && needs.secret-scan.result == 'success' && needs.secret-scan.outputs.csharp == 'true' && needs.csharp-format.result != 'failure' && needs.csharp-format.result != 'cancelled' && needs.csharp-supply-chain.result != 'cancelled' }}
+    if: ${{ always() && needs.detect.result == 'success' && needs.detect.outputs.csharp == 'true' && needs.csharp-format.result != 'failure' && needs.csharp-format.result != 'cancelled' && needs.csharp-supply-chain.result != 'cancelled' }}
     permissions:
       contents: read
     runs-on: ubuntu-heavy
@@ -353,9 +379,9 @@ jobs:
 
   csharp-format:
     name: csharp-format
-    needs: secret-scan
+    needs: detect
     # Only in a C# repository without .csharp-format-off; everywhere else the job is skipped.
-    if: ${{ needs.secret-scan.outputs.csharp_format == 'true' }}
+    if: ${{ needs.detect.outputs.csharp_format == 'true' }}
     permissions:
       contents: read
     runs-on: ubuntu-heavy
@@ -379,9 +405,9 @@ jobs:
 
   csharp-supply-chain:
     name: csharp-supply-chain
-    needs: secret-scan
+    needs: detect
     # Only in a C# repository without .csharp-supply-chain-off; everywhere else the job is skipped.
-    if: ${{ needs.secret-scan.outputs.csharp_supply_chain == 'true' }}
+    if: ${{ needs.detect.outputs.csharp_supply_chain == 'true' }}
     permissions:
       contents: read
     runs-on: ubuntu-heavy
@@ -415,9 +441,9 @@ jobs:
 
   python-format:
     name: python-format
-    needs: secret-scan
+    needs: detect
     # Only in a Python project with tests and without .python-format-off; everywhere else the job is skipped.
-    if: ${{ needs.secret-scan.outputs.python_format == 'true' }}
+    if: ${{ needs.detect.outputs.python_format == 'true' }}
     permissions:
       contents: read
     runs-on: ubuntu-light
@@ -441,11 +467,11 @@ jobs:
 
   python-tests:
     name: python-tests
-    needs: [secret-scan, python-format]
+    needs: [detect, python-format]
     # Only in a Python project with tests, after python-format. A skipped python-format (the opt-out
-    # file) does not hold the tests back; a red one or a red secret-scan does. Everywhere else the job
+    # file) does not hold the tests back; a red one or a red secret-scan or detect does. Everywhere else the job
     # is skipped and installs nothing.
-    if: ${{ always() && needs.secret-scan.result == 'success' && needs.secret-scan.outputs.python == 'true' && needs.python-format.result != 'failure' && needs.python-format.result != 'cancelled' }}
+    if: ${{ always() && needs.detect.result == 'success' && needs.detect.outputs.python == 'true' && needs.python-format.result != 'failure' && needs.python-format.result != 'cancelled' }}
     permissions:
       contents: read
     runs-on: ubuntu-heavy
@@ -507,9 +533,9 @@ jobs:
 
   python-supply-chain:
     name: python-supply-chain
-    needs: secret-scan
+    needs: detect
     # Only in a Python project without .python-supply-chain-off; everywhere else the job is skipped.
-    if: ${{ needs.secret-scan.outputs.python_supply_chain == 'true' }}
+    if: ${{ needs.detect.outputs.python_supply_chain == 'true' }}
     permissions:
       contents: read
     runs-on: ubuntu-heavy
@@ -543,10 +569,10 @@ jobs:
 
   cpp-tests:
     name: cpp-tests
-    needs: secret-scan
+    needs: detect
     # Only in a CMake project that enables the tests, unless the root has .cpp-tests-off. Everywhere else
     # the job is skipped and installs nothing.
-    if: ${{ needs.secret-scan.outputs.cpp == 'true' }}
+    if: ${{ needs.detect.outputs.cpp == 'true' }}
     permissions:
       contents: read
     runs-on: ubuntu-heavy
@@ -608,9 +634,9 @@ jobs:
 
   rust-format:
     name: rust-format
-    needs: secret-scan
+    needs: detect
     # Only in a Rust project without .rust-tests-off and .rust-format-off; everywhere else the job is skipped.
-    if: ${{ needs.secret-scan.outputs.rust_format == 'true' }}
+    if: ${{ needs.detect.outputs.rust_format == 'true' }}
     permissions:
       contents: read
     runs-on: ubuntu-light
@@ -634,10 +660,10 @@ jobs:
 
   rust-tests:
     name: rust-tests
-    needs: [secret-scan, rust-format]
+    needs: [detect, rust-format]
     # Only in a Rust project, after rust-format. A skipped rust-format (the opt-out file) does not hold the
-    # tests back; a red one or a red secret-scan does. Everywhere else the job is skipped and installs nothing.
-    if: ${{ always() && needs.secret-scan.result == 'success' && needs.secret-scan.outputs.rust == 'true' && needs.rust-format.result != 'failure' && needs.rust-format.result != 'cancelled' }}
+    # tests back; a red one or a red secret-scan or detect does. Everywhere else the job is skipped and installs nothing.
+    if: ${{ always() && needs.detect.result == 'success' && needs.detect.outputs.rust == 'true' && needs.rust-format.result != 'failure' && needs.rust-format.result != 'cancelled' }}
     permissions:
       contents: read
     runs-on: ubuntu-heavy

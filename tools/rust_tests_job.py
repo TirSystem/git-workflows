@@ -3,8 +3,8 @@
 The jobs check out the repository, fetch this file into shared-scripts/ and run one command
 per step:
 
-  rust_tests_job.py detect          in secret-scan: write the job output rust=true|false
-  rust_tests_job.py detect-format   in secret-scan: write the job output rust_format=true|false
+  rust_tests_job.py detect          in detect: write the job output rust=true|false
+  rust_tests_job.py detect-format   in detect: write the job output rust_format=true|false
   rust_tests_job.py format          in rust-format: install the toolchain and run
                                     cargo fmt --all --check
   rust_tests_job.py run             in rust-tests: install the toolchain and cargo-llvm-cov, run the

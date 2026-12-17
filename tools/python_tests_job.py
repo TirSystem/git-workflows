@@ -3,18 +3,18 @@
 The jobs check out the repository, fetch this file into shared-scripts/ and run one command
 per step:
 
-  python_tests_job.py detect    in secret-scan: write the job output python=true|false
+  python_tests_job.py detect    in detect: write the job output python=true|false
   python_tests_job.py run       in python-tests: install uv, the Python version and the project,
                                 run the tests with coverage and write coverage.xml, coverage.md
                                 and coverage.svg
   python_tests_job.py publish   in python-coverage: commit the three files to the folder python/
                                 of the coverage branch, and nothing when none of them changed
   python_tests_job.py detect-format
-                                in secret-scan: write the job output python_format=true|false
+                                in detect: write the job output python_format=true|false
   python_tests_job.py format    in python-format: install uv and the pinned ruff and run
                                 ruff format --check on the repository (ADR-0024)
   python_tests_job.py detect-supply-chain
-                                in secret-scan: write the job output python_supply_chain=true|false
+                                in detect: write the job output python_supply_chain=true|false
   python_tests_job.py supply-chain
                                 in python-supply-chain: list every dependency of the lock files or,
                                 without one, resolve what the project files declare (nothing is

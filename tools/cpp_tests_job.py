@@ -3,7 +3,7 @@
 The jobs check out the repository, fetch this file into shared-scripts/ and run one command
 per step:
 
-  cpp_tests_job.py detect    in secret-scan: write the job output cpp=true|false
+  cpp_tests_job.py detect    in detect: write the job output cpp=true|false
   cpp_tests_job.py run       in cpp-tests: install CMake and gcovr into a virtual environment,
                              configure, build and test the project with coverage, write
                              coverage.xml, coverage.md and coverage.svg, and run the tests again

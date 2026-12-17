@@ -1,5 +1,6 @@
 """Offline tests for tools/validate_repo.py: tmp_path repositories, fake shell tools, no network."""
 
+import re
 import runpy
 import subprocess
 import sys
@@ -707,6 +708,7 @@ def test_own_ci_workflow_has_the_documented_shape() -> None:
     assert triggers["push"]["branches"] == ["main"]
     assert list(document["jobs"]) == [
         "secret-scan",
+        "detect",
         "validate",
         "opengrep",
         "release-check",
@@ -762,8 +764,19 @@ def test_own_ci_workflow_job_names_have_no_space() -> None:
         assert " " not in job["name"], key
 
 
-def test_own_ci_secret_scan_detects_csharp_with_a_read_only_token() -> None:
+def test_own_ci_secret_scan_only_installs_and_runs_gitleaks() -> None:
     job = load_workflow(CI_WORKFLOW)["jobs"]["secret-scan"]
+    assert "outputs" not in job
+    assert job["permissions"] == {"contents": "read"}
+    assert commands_of(job) == [
+        "python3 shared-scripts/tools/secret_scan.py install",
+        "python3 shared-scripts/tools/secret_scan.py run",
+    ]
+
+
+def test_own_ci_detect_reads_the_repository_after_the_secret_scan_with_a_read_only_token() -> None:
+    job = load_workflow(CI_WORKFLOW)["jobs"]["detect"]
+    assert job["needs"] == "secret-scan"
     assert job["permissions"] == {"contents": "read"}
     assert job["outputs"] == {
         "csharp": "${{ steps.csharp.outputs.csharp }}",
@@ -776,22 +789,26 @@ def test_own_ci_secret_scan_detects_csharp_with_a_read_only_token() -> None:
         "rust": "${{ steps.rust.outputs.rust }}",
         "rust_format": "${{ steps.rust-format.outputs.rust_format }}",
     }
-    detect = [step for step in job["steps"] if step.get("id") == "csharp"]
-    assert [step["run"] for step in detect] == [f"{CSHARP_SCRIPT} detect"]
-    detect_format = [step for step in job["steps"] if step.get("id") == "csharp-format"]
-    assert [step["run"] for step in detect_format] == [f"{CSHARP_SCRIPT} detect-format"]
-    detect_supply_chain = [step for step in job["steps"] if step.get("id") == "csharp-supply-chain"]
-    assert [step["run"] for step in detect_supply_chain] == [f"{CSHARP_SCRIPT} detect-supply-chain"]
-    detect_python = [step for step in job["steps"] if step.get("id") == "python"]
-    assert [step["run"] for step in detect_python] == [f"{PYTHON_SCRIPT} detect"]
-    detect_python_format = [step for step in job["steps"] if step.get("id") == "python-format"]
-    assert [step["run"] for step in detect_python_format] == [f"{PYTHON_SCRIPT} detect-format"]
-    detect_cpp = [step for step in job["steps"] if step.get("id") == "cpp"]
-    assert [step["run"] for step in detect_cpp] == [f"{CPP_SCRIPT} detect"]
-    detect_rust = [step for step in job["steps"] if step.get("id") == "rust"]
-    assert [step["run"] for step in detect_rust] == [f"{RUST_SCRIPT} detect"]
-    detect_rust_format = [step for step in job["steps"] if step.get("id") == "rust-format"]
-    assert [step["run"] for step in detect_rust_format] == [f"{RUST_SCRIPT} detect-format"]
+    expected = {
+        "csharp": f"{CSHARP_SCRIPT} detect",
+        "csharp-format": f"{CSHARP_SCRIPT} detect-format",
+        "csharp-supply-chain": f"{CSHARP_SCRIPT} detect-supply-chain",
+        "python": f"{PYTHON_SCRIPT} detect",
+        "python-format": f"{PYTHON_SCRIPT} detect-format",
+        "python-supply-chain": f"{PYTHON_SCRIPT} detect-supply-chain",
+        "cpp": f"{CPP_SCRIPT} detect",
+        "rust": f"{RUST_SCRIPT} detect",
+        "rust-format": f"{RUST_SCRIPT} detect-format",
+    }
+    found = {step["id"]: step["run"] for step in job["steps"] if "id" in step}
+    assert found == expected
+    assert shared_script_refs_of(job) == [("TirSystem/git-workflows", "v4")]
+
+
+def test_own_ci_jobs_read_outputs_only_from_detect() -> None:
+    for key, job in load_workflow(CI_WORKFLOW)["jobs"].items():
+        referenced = set(re.findall(r"needs\.([\w-]+)\.outputs\.", str(job.get("if", ""))))
+        assert referenced <= {"detect"}, key
 
 
 def assert_runs_after_format_job(job: dict, format_job: str) -> None:
@@ -808,9 +825,9 @@ def assert_runs_after_format_job(job: dict, format_job: str) -> None:
 def test_own_ci_csharp_tests_runs_only_in_a_csharp_repository_with_a_read_only_token() -> None:
     job = load_workflow(CI_WORKFLOW)["jobs"]["csharp-tests"]
     assert job["runs-on"] == "ubuntu-heavy"
-    assert job["needs"] == ["secret-scan", "csharp-format", "csharp-supply-chain"]
-    assert "needs.secret-scan.outputs.csharp == 'true'" in job["if"]
-    assert "needs.secret-scan.result == 'success'" in job["if"]
+    assert job["needs"] == ["detect", "csharp-format", "csharp-supply-chain"]
+    assert "needs.detect.outputs.csharp == 'true'" in job["if"]
+    assert "needs.detect.result == 'success'" in job["if"]
     assert_runs_after_format_job(job, "csharp-format")
     assert job["permissions"] == {"contents": "read"}
     assert "secrets." not in str(job)
@@ -829,14 +846,14 @@ def test_own_ci_csharp_tests_run_also_when_the_supply_chain_is_red_but_not_when_
     assert "needs.csharp-supply-chain.result != 'failure'" not in condition
     assert "needs.csharp-supply-chain.result == " not in condition
     # The two checks run side by side.
-    assert jobs["csharp-format"]["needs"] == jobs["csharp-supply-chain"]["needs"] == "secret-scan"
+    assert jobs["csharp-format"]["needs"] == jobs["csharp-supply-chain"]["needs"] == "detect"
 
 
 def test_own_ci_csharp_format_runs_only_where_formatting_is_checked_with_a_read_only_token() -> None:
     job = load_workflow(CI_WORKFLOW)["jobs"]["csharp-format"]
     assert job["runs-on"] == "ubuntu-heavy"
-    assert job["needs"] == "secret-scan"
-    assert "needs.secret-scan.outputs.csharp_format == 'true'" in job["if"]
+    assert job["needs"] == "detect"
+    assert "needs.detect.outputs.csharp_format == 'true'" in job["if"]
     assert job["permissions"] == {"contents": "read"}
     assert "secrets." not in str(job)
     assert shared_script_refs_of(job) == [("TirSystem/git-workflows", "v4")]
@@ -847,8 +864,8 @@ def test_own_ci_csharp_format_runs_only_where_formatting_is_checked_with_a_read_
 def test_own_ci_csharp_supply_chain_runs_only_where_packages_are_checked_with_a_read_only_token() -> None:
     job = load_workflow(CI_WORKFLOW)["jobs"]["csharp-supply-chain"]
     assert job["runs-on"] == "ubuntu-heavy"
-    assert job["needs"] == "secret-scan"
-    assert "needs.secret-scan.outputs.csharp_supply_chain == 'true'" in job["if"]
+    assert job["needs"] == "detect"
+    assert "needs.detect.outputs.csharp_supply_chain == 'true'" in job["if"]
     assert job["permissions"] == {"contents": "read"}
     assert job["timeout-minutes"] == 20
     assert "secrets." not in str(job)
@@ -911,8 +928,8 @@ def test_own_ci_csharp_coverage_only_publishes_on_a_push_to_main() -> None:
 def test_own_ci_python_format_runs_only_where_formatting_is_checked_with_a_read_only_token() -> None:
     job = load_workflow(CI_WORKFLOW)["jobs"]["python-format"]
     assert job["runs-on"] == "ubuntu-light"
-    assert job["needs"] == "secret-scan"
-    assert "needs.secret-scan.outputs.python_format == 'true'" in job["if"]
+    assert job["needs"] == "detect"
+    assert "needs.detect.outputs.python_format == 'true'" in job["if"]
     assert job["permissions"] == {"contents": "read"}
     assert job["timeout-minutes"] == 10
     assert "secrets." not in str(job)
@@ -923,9 +940,9 @@ def test_own_ci_python_format_runs_only_where_formatting_is_checked_with_a_read_
 
 def test_own_ci_python_tests_runs_only_in_a_python_repository_with_a_read_only_token() -> None:
     job = load_workflow(CI_WORKFLOW)["jobs"]["python-tests"]
-    assert job["needs"] == ["secret-scan", "python-format"]
-    assert "needs.secret-scan.outputs.python == 'true'" in job["if"]
-    assert "needs.secret-scan.result == 'success'" in job["if"]
+    assert job["needs"] == ["detect", "python-format"]
+    assert "needs.detect.outputs.python == 'true'" in job["if"]
+    assert "needs.detect.result == 'success'" in job["if"]
     assert_runs_after_format_job(job, "python-format")
     assert job["permissions"] == {"contents": "read"}
     assert job["timeout-minutes"] == 30
@@ -957,8 +974,8 @@ def test_own_ci_python_coverage_only_publishes_on_a_push_to_main() -> None:
 def test_own_ci_cpp_tests_runs_only_in_a_cmake_project_with_tests_with_a_read_only_token() -> None:
     job = load_workflow(CI_WORKFLOW)["jobs"]["cpp-tests"]
     assert job["runs-on"] == "ubuntu-heavy"
-    assert job["needs"] == "secret-scan"
-    assert "needs.secret-scan.outputs.cpp == 'true'" in job["if"]
+    assert job["needs"] == "detect"
+    assert "needs.detect.outputs.cpp == 'true'" in job["if"]
     assert job["permissions"] == {"contents": "read"}
     assert job["timeout-minutes"] == 30
     assert "secrets." not in str(job)
@@ -988,8 +1005,8 @@ def test_own_ci_cpp_coverage_only_publishes_on_a_push_to_main() -> None:
 def test_own_ci_rust_format_runs_only_where_formatting_is_checked_with_a_read_only_token() -> None:
     job = load_workflow(CI_WORKFLOW)["jobs"]["rust-format"]
     assert job["runs-on"] == "ubuntu-light"
-    assert job["needs"] == "secret-scan"
-    assert "needs.secret-scan.outputs.rust_format == 'true'" in job["if"]
+    assert job["needs"] == "detect"
+    assert "needs.detect.outputs.rust_format == 'true'" in job["if"]
     assert job["permissions"] == {"contents": "read"}
     assert job["timeout-minutes"] == 10
     assert "secrets." not in str(job)
@@ -1001,9 +1018,9 @@ def test_own_ci_rust_format_runs_only_where_formatting_is_checked_with_a_read_on
 def test_own_ci_rust_tests_runs_only_in_a_rust_project_with_a_read_only_token() -> None:
     job = load_workflow(CI_WORKFLOW)["jobs"]["rust-tests"]
     assert job["runs-on"] == "ubuntu-heavy"
-    assert job["needs"] == ["secret-scan", "rust-format"]
-    assert "needs.secret-scan.outputs.rust == 'true'" in job["if"]
-    assert "needs.secret-scan.result == 'success'" in job["if"]
+    assert job["needs"] == ["detect", "rust-format"]
+    assert "needs.detect.outputs.rust == 'true'" in job["if"]
+    assert "needs.detect.result == 'success'" in job["if"]
     assert_runs_after_format_job(job, "rust-format")
     assert job["permissions"] == {"contents": "read"}
     assert job["timeout-minutes"] == 30

@@ -4,8 +4,8 @@ name: CD
 # no caller. It is the publishing half of the pipeline; ci.yml is the checking half. A push to the
 # default branch and a manual start run it; the daily schedule below is declared but never starts a
 # run, because Gitea does not support it in a scoped workflow. `changes` reads the paths of the
-# push; `wait-for-ci` waits until the four statuses CI / secret-scan, CI / validate, CI / opengrep
-# and CI / release-check of the same commit are green (the instance gives no event that starts a
+# push; `wait-for-ci` waits until the five statuses CI / secret-scan, CI / detect, CI / validate,
+# CI / opengrep and CI / release-check of the same commit are green (the instance gives no event that starts a
 # scoped workflow after another, so it polls; a repository may set the wait in seconds with the
 # variable CD_CI_WAIT_SECONDS, default 600). Then each job runs only for its own paths, or on a
 # manual start, and keeps the behaviour, the script, the secrets and the opt-in of
