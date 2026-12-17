@@ -20,6 +20,8 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.21.1] - 2026-12-17
+
 ### Changed
 
 - The job `cpp-tests` of the scoped `CI` prints a notice when the tests start under Valgrind, and its last notice reads `Valgrind passed: no memory error in N process(es)`; search the log for `Valgrind` (#637). A run with no Valgrind report is red as before.
