@@ -9,7 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version | [c725a87] |
+| 2026-12-14 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version | [c725a87] |
+| 2026-12-17 | Accepted | Jens Tirsvad Nielsen | S01 | Results table header set to `Criterion`, so that `check-reviews.sh` reads it; no content change; accepted by S01 in chat | pending |
 
 ---
 
@@ -25,7 +26,7 @@
 
 ## Checklist Results
 
-| Criterion of MIL-042 | Status | Evidence/Notes |
+| Criterion | Status | Evidence/Notes |
 | --- | --- | --- |
 | 1. Decision recorded first | Pass | RC-188 is in the commit before the change of `ci.yml`. |
 | 2. The tests start after both checks | Pass | `needs` of `csharp-tests`; the two recorded runs. |
