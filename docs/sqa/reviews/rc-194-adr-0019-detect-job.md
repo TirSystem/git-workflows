@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version | pending |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version | [1f04458] |
 
 ---
 
@@ -62,3 +62,4 @@ The statement that a red scan skips `detect` and every job after it is designed 
 [RC-117]: ./rc-117-adr-0019.md
 [RC-129]: ./rc-129-adr-0019-adr-0012.md
 [QC-ADR-001]: ../../../framework/qc/artifacts/qc-adr.md
+[1f04458]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1f04458620a0bf58710442be04bf9e78b6245c63

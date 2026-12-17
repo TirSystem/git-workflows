@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; S01 asked for the split and accepted the plan with the five recommended choices in chat on 2026-12-18; Go in RC-193 | pending |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; S01 asked for the split and accepted the plan with the five recommended choices in chat on 2026-12-18; Go in RC-193 | [1f04458] |
 
 ---
 
@@ -108,3 +108,4 @@ new languages, and a change to which repositories each language job runs in.
 [MIL-037]: ./mil-037-ci-runner-labels.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [RC-193]: ../sqa/reviews/rc-193-mil-044-pp-001.md
+[1f04458]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1f04458620a0bf58710442be04bf9e78b6245c63

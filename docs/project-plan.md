@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-14 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-043 added: the job `cpp-tests` checks C and C++ for memory leaks with Valgrind; accepted by S01 in chat on 2026-12-14, Go in RC-191 | [4d6ce13] |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-044 added: the job `detect` splits language detection out of `secret-scan`; accepted by S01 in chat on 2026-12-18, Go in RC-193 | pending |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-044 added: the job `detect` splits language detection out of `secret-scan`; accepted by S01 in chat on 2026-12-18, Go in RC-193 | [1f04458] |
 
 ---
 
@@ -551,3 +551,4 @@ no tests, no release process.
 [Milestone MIL-008]: https://git.tirsystem.com/TirSystem/github-action/milestone/152
 [2e20d1e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/2e20d1e6d6631d5f90653270e254c7e3bef1a8b3
 [4d6ce13]: https://git.tirsystem.com/TirSystem/git-workflows/commit/4d6ce13e96dca9c4e2752ad4f480dee159213547
+[1f04458]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1f04458620a0bf58710442be04bf9e78b6245c63

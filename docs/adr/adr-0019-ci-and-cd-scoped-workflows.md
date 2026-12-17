@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-07 | Deprecated | Jens Tirsvad Nielsen | S01 | Amendment: a `skipped` status with no run does not replace an earlier one of the same name (MIL-034 task 1); accepted by S01 in chat on 2026-12-07 with the plan | [a1a881f] |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: language detection moves out of `secret-scan` into the job `detect`, and the CD waits for `CI / detect` (MIL-044 task 1); reviewed in RC-194, S01 accepted the five choices in chat on 2026-12-18 | pending |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: language detection moves out of `secret-scan` into the job `detect`, and the CD waits for `CI / detect` (MIL-044 task 1); reviewed in RC-194, S01 accepted the five choices in chat on 2026-12-18 | [1f04458] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -280,3 +280,4 @@ The rules that follow from it:
 [ADR-0012]: ./adr-0012-english-comment-detection.md
 [RC-129]: ../sqa/reviews/rc-129-adr-0019-adr-0012.md
 [a1a881f]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a1a881fccd31cf6d399f6147623bf9725f1d5621
+[1f04458]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1f04458620a0bf58710442be04bf9e78b6245c63
