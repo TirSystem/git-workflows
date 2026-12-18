@@ -4,12 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | MIL-040 |
-| CrossReference | [BC-001], [US-001], [PP-001], [MIL-021], [MIL-030], [MIL-033], [ADR-0017], [ADR-0019], [ADR-0027] |
+| CrossReference | [BC-001], [US-001], [PP-001], [MIL-021], [MIL-030], [MIL-033], [ADR-0017], [ADR-0019], [ADR-0027], [RC-196] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-12 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: tasks 4 and 5 of MIL-015 of `sqa-and-qc`; accepted as stand-in, autonomous mode, on S01's go-ahead in chat; Go in RC-185 | [1e5cfe8] |
+| 2026-12-12 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: tasks 4 and 5 of MIL-015 of `sqa-and-qc`; accepted as stand-in, autonomous mode, on S01's go-ahead in chat; Go in RC-185 | [1e5cfe8] |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 5; criteria 1, 6 and 7 accepted as deviations; Go in RC-196 | [7e9b2fd] |
 
 ---
 
@@ -50,6 +51,26 @@ C++ dependencies; signing or provenance.
 | 5 | A manual start of `CD` changes nothing by default | `cd.yml` passes the input `dry_run` to the release, wiki, metadata and milestone jobs; a push applies as today; tests show both | A job writes on a manual start with the default input |
 | 6 | No repository turns red from the order of the merges | The workflows merge only after `v4` holds the commands they call | A workflow names a command `v4` does not have |
 | 7 | Released safely | Before the release, the scan is run on the Python repositories of the instance, and each that would turn red is fixed or opted out; the release type follows `guides/release-process.md` | A repository turns red on the day of the release without being known |
+
+## Evidence of task 5
+
+Read on 2026-12-18. The job and the dry run were released in 4.21.0 (2026-12-15).
+
+- **A recorded run of the scan** (criterion 2): the script of `v4` in a Linux container
+  (`runner-images:ubuntu-24.04`). A `requirements.txt` with `requests==2.19.1` ended red with 37
+  known vulnerabilities in 3 packages (pip-audit 2.10.1) and wrote a CycloneDX SBOM of 38156 bytes.
+- **In CI:** run 13298 of `ci-readback-scratch`, job `python-supply-chain` green, the SBOM kept as
+  `sbom-python`.
+- **Python repositories** (criterion 7, after the release): `sports-club-management` is green with no
+  dependency to scan; `iac-node-forge-py` is archived. No other repository has a Python project file at
+  its root except the scratch repository.
+
+### Deviations accepted by S01 on 2026-12-18
+
+- Criterion 1: the decision and the first scripts are in one commit.
+- Criterion 6: PR 608 was merged on 2026-12-12 before a release held its commands, and `CI` failed in
+  every repository until the revert (PR 615). The wiring that was released kept the order.
+- Criterion 7: the scan was not tried before release 4.21.0, on the owner's decision of 2026-12-15.
 
 ## Dependencies
 
@@ -101,3 +122,5 @@ C++ dependencies; signing or provenance.
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0027]: ../adr/adr-0027-python-supply-chain-in-ci.md
 [1e5cfe8]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1e5cfe87681e14c85e235a77cd7638f1fa603f4e
+[RC-196]: ../sqa/reviews/rc-196-mil-040-read-back.md
+[7e9b2fd]: https://git.tirsystem.com/TirSystem/git-workflows/commit/7e9b2fd44901229d09187bca7fc389bd69227d2c
