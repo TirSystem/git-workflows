@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-12 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: tasks 4 and 5 of MIL-015 of `sqa-and-qc`; accepted as stand-in, autonomous mode, on S01's go-ahead in chat; Go in RC-185 | [1e5cfe8] |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 5; criteria 1, 6 and 7 accepted as deviations; Go in RC-196 | pending |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 5; criteria 1, 6 and 7 accepted as deviations; Go in RC-196 | [7e9b2fd] |
 
 ---
 
@@ -123,3 +123,4 @@ Read on 2026-12-18. The job and the dry run were released in 4.21.0 (2026-12-15)
 [ADR-0027]: ../adr/adr-0027-python-supply-chain-in-ci.md
 [1e5cfe8]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1e5cfe87681e14c85e235a77cd7638f1fa603f4e
 [RC-196]: ../sqa/reviews/rc-196-mil-040-read-back.md
+[7e9b2fd]: https://git.tirsystem.com/TirSystem/git-workflows/commit/7e9b2fd44901229d09187bca7fc389bd69227d2c

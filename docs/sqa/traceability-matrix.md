@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-044 and RC-193 to RC-195 added | [0a8ceeb] |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | RC-196 and RC-197 added (the read-backs of MIL-040 and MIL-041) | pending |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | RC-196 and RC-197 added (the read-backs of MIL-040 and MIL-041) | [7e9b2fd] |
 
 ---
 
@@ -588,3 +588,4 @@ updated whenever an artifact instance is created or reviewed.
 [RC-197]: ./reviews/rc-197-mil-041-read-back.md
 [RC-195]: ./reviews/rc-195-mil-044-read-back.md
 [0a8ceeb]: https://git.tirsystem.com/TirSystem/git-workflows/commit/0a8ceeb012b1d4ce287ce5518d1507308b5dbb2c
+[7e9b2fd]: https://git.tirsystem.com/TirSystem/git-workflows/commit/7e9b2fd44901229d09187bca7fc389bd69227d2c

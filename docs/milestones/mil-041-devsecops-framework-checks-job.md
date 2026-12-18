@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-13 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: task 6 of MIL-015 of `sqa-and-qc`; accepted as stand-in, autonomous mode, on S01's go-ahead in chat; Go in RC-186 | [a9ff980] |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 4 as far as it can be read; Go-with-conditions in RC-197 | pending |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 4 as far as it can be read; Go-with-conditions in RC-197 | [7e9b2fd] |
 
 ---
 
@@ -106,3 +106,4 @@ Read on 2026-12-18. The job was released in 4.21.0 (2026-12-15).
 [ADR-0028]: ../adr/adr-0028-framework-checks-in-ci.md
 [a9ff980]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a9ff980bbec123f451c3726667c3fe41308c431d
 [RC-197]: ../sqa/reviews/rc-197-mil-041-read-back.md
+[7e9b2fd]: https://git.tirsystem.com/TirSystem/git-workflows/commit/7e9b2fd44901229d09187bca7fc389bd69227d2c
