@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-13 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: task 6 of MIL-015 of `sqa-and-qc`; accepted as stand-in, autonomous mode, on S01's go-ahead in chat; Go in RC-186 | [a9ff980] |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 4 as far as it can be read; Go-with-conditions in RC-197 | [7e9b2fd] |
+| 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 4 as far as it can be read; Go-with-conditions in RC-197 | [7e9b2fd] |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Criterion 6 accepted as a deviation | pending |
 
 ---
 
@@ -59,6 +59,11 @@ Read on 2026-12-18. The job was released in 4.21.0 (2026-12-15).
 - **In CI, this repository:** run 13293, job green, all three checks skipped (pin v0.33.1).
 - **In CI, the framework:** not read; it has not run `CI` since the job was added.
 
+### Deviation accepted by S01 on 2026-12-18
+
+Criterion 6: no trial of the checks on the repositories is recorded between RC-186 (local checkouts,
+2026-12-13) and release 4.21.0. The run after the release found nothing that turns red.
+
 ## Dependencies
 
 | Depends on | Reason |
@@ -104,6 +109,5 @@ Read on 2026-12-18. The job was released in 4.21.0 (2026-12-15).
 [MIL-040]: ./mil-040-devsecops-supply-chain-and-dry-run.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0028]: ../adr/adr-0028-framework-checks-in-ci.md
-[a9ff980]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a9ff980bbec123f451c3726667c3fe41308c431d
 [RC-197]: ../sqa/reviews/rc-197-mil-041-read-back.md
 [7e9b2fd]: https://git.tirsystem.com/TirSystem/git-workflows/commit/7e9b2fd44901229d09187bca7fc389bd69227d2c
