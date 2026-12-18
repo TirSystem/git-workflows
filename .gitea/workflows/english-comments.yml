@@ -74,12 +74,12 @@ jobs:
       FINDINGS_FILE: /tmp/english-comments-findings.json
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
 
       - name: Fetch the shared scripts
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           repository: TirSystem/git-workflows
           ref: ${{ inputs.tools-ref }}

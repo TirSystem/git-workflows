@@ -60,13 +60,13 @@ jobs:
       sync_metadata: ${{ steps.plan.outputs.sync_metadata }}
     steps:
       - name: Check out the repository with its history
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
 
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           repository: TirSystem/git-workflows
@@ -86,7 +86,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           repository: TirSystem/git-workflows
@@ -113,12 +113,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           repository: TirSystem/git-workflows
@@ -149,12 +149,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Check out the project
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           repository: TirSystem/git-workflows
@@ -192,7 +192,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
@@ -206,7 +206,7 @@ jobs:
 
       - name: Fetch the shared script
         if: steps.source.outputs.found == 'true'
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           repository: TirSystem/git-workflows
@@ -234,7 +234,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           repository: TirSystem/git-workflows

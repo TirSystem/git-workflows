@@ -20,6 +20,12 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.23.0] - 2026-12-18
+
+### Changed
+
+- The workflows use the current releases of three actions (MIL-036, ADR-0020): `actions/checkout@v7.0.1`, `actions/upload-artifact@v7.0.2` and `actions/download-artifact@v8.0.2`, in place of `checkout@v4.2.2`, `upload-artifact@v3.2.1`, `download-artifact@v3.1.0` and, in `code-metrics`, `download-artifact@v4.1.8`. The job names, inputs and outputs do not change. A runner must run actions on Node 24, which the runner images in use do. A caller on an older tag keeps that version's pins. A repository that calls `code-metrics` with `coverage-artifact` downloads with the new release what it uploads itself. Credentials: none.
+
 ## [4.22.0] - 2026-12-18
 
 ### Added

@@ -53,13 +53,13 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Check out the repository with its history
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
 
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           repository: TirSystem/git-workflows
@@ -104,12 +104,12 @@ jobs:
       rust_format: ${{ steps.rust-format.outputs.rust_format }}
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           repository: TirSystem/git-workflows
@@ -161,12 +161,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           repository: TirSystem/git-workflows
@@ -188,12 +188,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           repository: TirSystem/git-workflows
@@ -215,12 +215,12 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           repository: TirSystem/git-workflows
@@ -249,13 +249,13 @@ jobs:
       BASE_REF: ${{ gitea.base_ref }}
     steps:
       - name: Check out the repository with its history
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
 
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           repository: TirSystem/git-workflows
@@ -288,13 +288,13 @@ jobs:
       SOURCE_REPOSITORY: ${{ gitea.repository }}
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           # the check scripts come from the pull request and must find no credential
           persist-credentials: false
 
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           repository: TirSystem/git-workflows
@@ -324,12 +324,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           repository: TirSystem/git-workflows
@@ -342,7 +342,7 @@ jobs:
       - name: Keep the coverage files for csharp-coverage
         if: ${{ gitea.event_name == 'push' && gitea.ref == 'refs/heads/main' }}
         # Version 4 of the artifact actions is not supported by this git host.
-        uses: actions/upload-artifact@v3.2.1
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: csharp-coverage
           path: ${{ runner.temp }}/csharp-coverage
@@ -359,17 +359,17 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
 
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
 
       - name: Get the coverage files of csharp-tests
-        uses: actions/download-artifact@v3.1.0
+        uses: actions/download-artifact@v8.0.2
         with:
           name: csharp-coverage
           path: ${{ runner.temp }}/csharp-coverage
@@ -388,12 +388,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           repository: TirSystem/git-workflows
@@ -414,12 +414,12 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           repository: TirSystem/git-workflows
@@ -433,7 +433,7 @@ jobs:
         # Also when the scan is red, so the SBOM of every run can be read.
         if: ${{ always() }}
         # Version 4 of the artifact actions is not supported by this git host.
-        uses: actions/upload-artifact@v3.2.1
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: sbom
           path: ${{ runner.temp }}/csharp-supply-chain/bom.json
@@ -450,12 +450,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           repository: TirSystem/git-workflows
@@ -478,12 +478,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           repository: TirSystem/git-workflows
@@ -496,7 +496,7 @@ jobs:
       - name: Keep the coverage files for python-coverage
         if: ${{ gitea.event_name == 'push' && gitea.ref == 'refs/heads/main' }}
         # Version 4 of the artifact actions is not supported by this git host.
-        uses: actions/upload-artifact@v3.2.1
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: python-coverage
           path: ${{ runner.temp }}/python-coverage
@@ -513,17 +513,17 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
 
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
 
       - name: Get the coverage files of python-tests
-        uses: actions/download-artifact@v3.1.0
+        uses: actions/download-artifact@v8.0.2
         with:
           name: python-coverage
           path: ${{ runner.temp }}/python-coverage
@@ -542,12 +542,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           repository: TirSystem/git-workflows
@@ -561,7 +561,7 @@ jobs:
         # Also when the scan is red, so the SBOM of every run can be read.
         if: ${{ always() }}
         # Version 4 of the artifact actions is not supported by this git host.
-        uses: actions/upload-artifact@v3.2.1
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: sbom-python
           path: ${{ runner.temp }}/python-supply-chain/bom.json
@@ -579,12 +579,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           repository: TirSystem/git-workflows
@@ -597,7 +597,7 @@ jobs:
       - name: Keep the coverage files for cpp-coverage
         if: ${{ gitea.event_name == 'push' && gitea.ref == 'refs/heads/main' }}
         # Version 4 of the artifact actions is not supported by this git host.
-        uses: actions/upload-artifact@v3.2.1
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: cpp-coverage
           path: ${{ runner.temp }}/cpp-coverage
@@ -614,17 +614,17 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
 
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
 
       - name: Get the coverage files of cpp-tests
-        uses: actions/download-artifact@v3.1.0
+        uses: actions/download-artifact@v8.0.2
         with:
           name: cpp-coverage
           path: ${{ runner.temp }}/cpp-coverage
@@ -643,12 +643,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           repository: TirSystem/git-workflows
@@ -670,12 +670,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           repository: TirSystem/git-workflows
@@ -688,7 +688,7 @@ jobs:
       - name: Keep the coverage files for rust-coverage
         if: ${{ gitea.event_name == 'push' && gitea.ref == 'refs/heads/main' }}
         # Version 4 of the artifact actions is not supported by this git host.
-        uses: actions/upload-artifact@v3.2.1
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: rust-coverage
           path: ${{ runner.temp }}/rust-coverage
@@ -705,17 +705,17 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
 
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           repository: TirSystem/git-workflows
           ref: v4
           path: shared-scripts
 
       - name: Get the coverage files of rust-tests
-        uses: actions/download-artifact@v3.1.0
+        uses: actions/download-artifact@v8.0.2
         with:
           name: rust-coverage
           path: ${{ runner.temp }}/rust-coverage
