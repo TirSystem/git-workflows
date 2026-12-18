@@ -1,0 +1,56 @@
+# Review of the read-back of MIL-041
+
+## Metadata
+| Key | Value |
+| --- | --- |
+| ID | RC-197 |
+| CrossReference | [MIL-041] |
+
+## Version History
+| Date | Status | Author | Reviewer | Change | Commit |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version | pending |
+
+---
+
+## Artifact Under Review
+
+- Instance reviewed: [MIL-041] (the evidence of its last task and the gate).
+- Checklists used: [QC-MIL-001].
+- Scope: delta re-review; the six criteria against what was built, released and read.
+- Language and domain: n/a (technical type).
+- Language reviewer: none.
+- Mode: autonomous, not independent. The AI reviewed work it took part in.
+- Review date: 2026-12-18.
+
+## Checklist Results
+
+| Criterion of MIL-041 | Status | Evidence/Notes |
+| --- | --- | --- |
+| 1. Decision recorded first | Pass | `a9ff980` comes before the script in `60f0fc2`. |
+| 2. Three checks run, a finding fails the job | Pass | Offline tests; the recorded run of the evidence. |
+| 3. A skip is told why | Pass | Offline tests; the notices in the runs read. |
+| 4. The token reaches only the fetch | Pass | The job in `ci.yml`: `contents: read`, `persist-credentials: false`, the token on the fetch step only. |
+| 5. No red repository from the merge order | Pass | `v4` was 4.20.0, which holds the script, when the job was merged (#635). |
+| 6. Released safely | Not met | No record of a trial after RC-186 and before release 4.21.0. The run after the release found nothing that turns red. |
+| Task 4: read back here and in the framework | Not met | Read here; the framework has not run `CI` since the job was added. |
+
+The delta of MIL-041 against [QC-MIL-001] changes no criterion, dependency, owner or date.
+
+## Findings
+
+| # | Finding | Severity | Status |
+| --- | --- | --- | --- |
+| F1 | The job has not run in the framework repository. | Medium | Open; read its next `CI` run |
+| F2 | In this repository all three checks are skipped, because its framework pin (v0.33.1) is older than the scripts (v0.34.0). | Medium | Open; move the pin |
+| F3 | Criterion 6 is not shown to be met before the release. | Medium | Open; S01's decision |
+
+## Overall Verdict
+
+Go-with-conditions. Conditions, both S05, before 2026-12-24: the job is read in a `CI` run of the framework
+(F1), and S01 decides criterion 6 (F3).
+
+---
+
+[MIL-041]: ../../milestones/mil-041-devsecops-framework-checks-job.md
+[QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md

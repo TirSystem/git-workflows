@@ -4,12 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | MIL-041 |
-| CrossReference | [BC-001], [US-001], [PP-001], [MIL-021], [MIL-040], [ADR-0019], [ADR-0028] |
+| CrossReference | [BC-001], [US-001], [PP-001], [MIL-021], [MIL-040], [ADR-0019], [ADR-0028], [RC-197] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-13 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: task 6 of MIL-015 of `sqa-and-qc`; accepted as stand-in, autonomous mode, on S01's go-ahead in chat; Go in RC-186 | [a9ff980] |
+| 2026-12-13 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: task 6 of MIL-015 of `sqa-and-qc`; accepted as stand-in, autonomous mode, on S01's go-ahead in chat; Go in RC-186 | [a9ff980] |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 4 as far as it can be read; Go-with-conditions in RC-197 | pending |
 
 ---
 
@@ -45,6 +46,18 @@ Not in this milestone: the checks themselves (framework), the release date (MIL-
 | 4 | The token reaches only the fetch of the framework | The job has `contents: read`, keeps no credential from the checkout, gives the repository token to the fetch step only, and fetches the framework from the fixed address of this organisation | The token is in the environment of a check, or goes to an address the repository chooses |
 | 5 | No repository turns red from the order of the merges | The workflow merges only after `v4` holds the script | The workflow names a script `v4` does not have |
 | 6 | Released safely | The three checks are run on the repositories of the instance before the release, each that would turn red is fixed first, and the release type follows `guides/release-process.md` | A repository turns red on the day of the release without being known |
+
+## Evidence of task 4
+
+Read on 2026-12-18. The job was released in 4.21.0 (2026-12-15).
+
+- **A recorded run** (criterion 2): the script of `v4` in a Linux container. A copy of `sqa-and-qc` with
+  a workflow without `permissions` ended red in `check-workflows.sh`; the other two checks still ran.
+- **The repositories with the checks:** `sqa-and-qc` (framework v0.35.0) and the framework pass all
+  three. Every other repository pins a framework older than v0.34.0, which has no check scripts, so
+  its checks are skipped with a notice and cannot turn it red.
+- **In CI, this repository:** run 13293, job green, all three checks skipped (pin v0.33.1).
+- **In CI, the framework:** not read; it has not run `CI` since the job was added.
 
 ## Dependencies
 
@@ -92,3 +105,4 @@ Not in this milestone: the checks themselves (framework), the release date (MIL-
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0028]: ../adr/adr-0028-framework-checks-in-ci.md
 [a9ff980]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a9ff980bbec123f451c3726667c3fe41308c431d
+[RC-197]: ../sqa/reviews/rc-197-mil-041-read-back.md
