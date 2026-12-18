@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version | pending |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version | [0a8ceeb] |
 
 ---
 
@@ -62,3 +62,4 @@ stay open.
 [RC-193]: ./rc-193-mil-044-pp-001.md
 [ADR-0019]: ../../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md
+[0a8ceeb]: https://git.tirsystem.com/TirSystem/git-workflows/commit/0a8ceeb012b1d4ce287ce5518d1507308b5dbb2c

@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-14 | Deprecated | Jens Tirsvad Nielsen | S01 | RC-192 added (the read-back of MIL-043); Go, accepted by S01 in chat | [6f1fe50] |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-044 and RC-193 to RC-195 added | pending |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-044 and RC-193 to RC-195 added | [0a8ceeb] |
 
 ---
 
@@ -584,3 +584,4 @@ updated whenever an artifact instance is created or reviewed.
 [RC-194]: ./reviews/rc-194-adr-0019-detect-job.md
 [RC-195]: ./reviews/rc-195-mil-044-read-back.md
 [6f1fe50]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6f1fe50964c79a9c3824a0786f73093d1fb8ee16
+[0a8ceeb]: https://git.tirsystem.com/TirSystem/git-workflows/commit/0a8ceeb012b1d4ce287ce5518d1507308b5dbb2c

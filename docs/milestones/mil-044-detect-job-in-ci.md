@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; S01 asked for the split and accepted the plan with the five recommended choices in chat on 2026-12-18; Go in RC-193 | [1f04458] |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 5: release 4.22.0 and the read-back in the scratch repository; Go in RC-195, accepted by S01 in chat | pending |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 5: release 4.22.0 and the read-back in the scratch repository; Go in RC-195, accepted by S01 in chat | [0a8ceeb] |
 
 ---
 
@@ -129,3 +129,4 @@ project.
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [RC-193]: ../sqa/reviews/rc-193-mil-044-pp-001.md
 [1f04458]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1f04458620a0bf58710442be04bf9e78b6245c63
+[0a8ceeb]: https://git.tirsystem.com/TirSystem/git-workflows/commit/0a8ceeb012b1d4ce287ce5518d1507308b5dbb2c
