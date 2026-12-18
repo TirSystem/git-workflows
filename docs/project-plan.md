@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-044 added: the job `detect` splits language detection out of `secret-scan`; accepted by S01 in chat on 2026-12-18, Go in RC-193 | [1f04458] |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-045 added: a trial of a composite action for the job `secret-scan`; Go in RC-198, accepted by S01 in chat | pending |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-045 added: a trial of a composite action for the job `secret-scan`; Go in RC-198, accepted by S01 in chat | [aee16e0] |
 
 ---
 
@@ -559,3 +559,4 @@ no tests, no release process.
 [Milestone MIL-008]: https://git.tirsystem.com/TirSystem/github-action/milestone/152
 [2e20d1e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/2e20d1e6d6631d5f90653270e254c7e3bef1a8b3
 [1f04458]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1f04458620a0bf58710442be04bf9e78b6245c63
+[aee16e0]: https://git.tirsystem.com/TirSystem/git-workflows/commit/aee16e0cd9258ad0db06eb51cbfaa5a9c477d58e
