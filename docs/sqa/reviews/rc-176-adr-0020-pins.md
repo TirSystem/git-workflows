@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-09 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version | [8b4f6e1] |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | F1 closed: the PC light runner ran the hand-over | pending |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | F1 closed: the PC light runner ran the hand-over | [9154871] |
 
 ---
 
@@ -71,3 +71,4 @@ Go. All criteria of the delta pass and no finding blocks the amendment. The revi
 [ADR-0023]: ../../adr/adr-0023-csharp-supply-chain-in-ci.md
 [QC-ADR-001]: ../../../framework/qc/artifacts/qc-adr.md
 [8b4f6e1]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8b4f6e16fc01acc50801236f12ea6500574a55b5
+[9154871]: https://git.tirsystem.com/TirSystem/git-workflows/commit/9154871560ecfbca842eecdc351925238a10ace6

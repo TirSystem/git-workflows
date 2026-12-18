@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-09 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; S01 accepted the plan in chat on 2026-12-09; Go in RC-175 | [a8a3a41] |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 2: the job pair is green on all four runners | pending |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 2: the job pair is green on all four runners | [9154871] |
 
 ---
 
@@ -117,3 +117,4 @@ inside the plan window, whose last decision is 2026-12-26 ([PP-001]).
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
 [ADR-0023]: ../adr/adr-0023-csharp-supply-chain-in-ci.md
 [a8a3a41]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a8a3a41ff1c7aee01e8b674404732745d1fdb0e2
+[9154871]: https://git.tirsystem.com/TirSystem/git-workflows/commit/9154871560ecfbca842eecdc351925238a10ace6
