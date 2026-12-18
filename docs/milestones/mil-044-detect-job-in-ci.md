@@ -9,7 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; S01 asked for the split and accepted the plan with the five recommended choices in chat on 2026-12-18; Go in RC-193 | [1f04458] |
+| 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; S01 asked for the split and accepted the plan with the five recommended choices in chat on 2026-12-18; Go in RC-193 | [1f04458] |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 5: release 4.22.0 and the read-back in the scratch repository; Go in RC-195, accepted by S01 in chat | [0a8ceeb] |
 
 ---
 
@@ -99,6 +100,25 @@ new languages, and a change to which repositories each language job runs in.
 | 4 | Describe it | README, adoption rules, repository settings guide, wiki pages in three languages and the changelog entry. | No | |
 | 5 | Release and read it back | Release, then read the jobs back in a red-scan commit and in a C#, Python, C++ and Rust scratch repository (criteria 4 and 6). | No | |
 
+## Evidence of task 5
+
+Released as 4.22.0 on 2026-12-18; `v4.22.0` and `v4` point to `6ecb603`, and `CD` run 13295 released
+it after `wait-for-ci` was green. Read the same day in the private scratch repository
+`TirSystem/ci-readback-scratch`; times are UTC. The baseline is run 13244, a push before the split.
+
+| Fact | What the read showed |
+| --- | --- |
+| Red scan (criterion 4) | Run 13299, a pull request with a made-up GitHub token: `secret-scan` red with one finding, named by file and line; `detect` and every other job `skipped` |
+| Python, C++ and Rust, pull request | Run 13297: `detect` green; `python-tests`, `cpp-tests` and `rust-tests` green; coverage skipped, as it runs on a push only; the C# and format jobs skipped |
+| C#, pull request | Run 13298: `csharp-format` and `csharp-supply-chain` green; `csharp-tests` ran and was red, as the added project had no product code to measure |
+| Push to `main` | Run 13301, commit `5ebfab9`, with the C# project completed: `detect` green; the test and coverage jobs of C#, Python, C++ and Rust green, and `csharp-format` and `csharp-supply-chain` green |
+| Same jobs as before | The six Python, C++ and Rust jobs of run 13244 ran again; `python-format` and `rust-format` skipped both times |
+| First attempt of run 13301 | `csharp-coverage` and `rust-coverage` were red on `tirsystem-runner-pc-light`, which could not clone `actions/download-artifact` from GitHub; the failed jobs passed when run again |
+| Extra runner start | `detect` started 0 to 3 s after `secret-scan` ended and took 60 s (run 13297), 44 s (13298) and 39 s (13301) |
+
+Pull requests 14 to 16 of the scratch repository are closed without a merge. Its `main` keeps the C#
+project.
+
 ---
 
 [BC-001]: ../business-case.md
@@ -109,3 +129,4 @@ new languages, and a change to which repositories each language job runs in.
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [RC-193]: ../sqa/reviews/rc-193-mil-044-pp-001.md
 [1f04458]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1f04458620a0bf58710442be04bf9e78b6245c63
+[0a8ceeb]: https://git.tirsystem.com/TirSystem/git-workflows/commit/0a8ceeb012b1d4ce287ce5518d1507308b5dbb2c
