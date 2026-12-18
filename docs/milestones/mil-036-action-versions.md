@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-09 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; S01 accepted the plan in chat on 2026-12-09; Go in RC-175 | [a8a3a41] |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 2: the job pair is green on all four runners | [9154871] |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 2: the job pair is green on all four runners | [9154871] |
 
 ---
 
