@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 5; criteria 1, 6 and 7 accepted as deviations; Go in RC-196 | [7e9b2fd] |
-| 2026-12-18 | Proposed | Jens Tirsvad Nielsen | S01 | Scan of all 112 Python repositories added to the criterion 7 evidence<br>Replaces the line that named no other Python repository | pending |
+| 2026-12-18 | Proposed | Jens Tirsvad Nielsen | S01 | Scan of all 112 Python repositories added to the criterion 7 evidence<br>Replaces the line that named no other Python repository | [c95c2ff] |
 
 ---
 
@@ -151,3 +151,4 @@ skipped in `Tirsvad/tts`.
 [ADR-0027]: ../adr/adr-0027-python-supply-chain-in-ci.md
 [RC-196]: ../sqa/reviews/rc-196-mil-040-read-back.md
 [7e9b2fd]: https://git.tirsystem.com/TirSystem/git-workflows/commit/7e9b2fd44901229d09187bca7fc389bd69227d2c
+[c95c2ff]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c95c2ff5de12fe5a9e02fb8fbd200ca2ae2453ff
