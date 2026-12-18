@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 4 as far as it can be read; Go-with-conditions in RC-197 | [7e9b2fd] |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Criterion 6 accepted as a deviation | [71496ff] |
+| 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | S01 | Criterion 6 accepted as a deviation | [71496ff] |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | The framework run of task 4 read; Go in RC-197 | [7d3d4fc] |
 
 ---
 
@@ -57,7 +57,9 @@ Read on 2026-12-18. The job was released in 4.21.0 (2026-12-15).
   three. Every other repository pins a framework older than v0.34.0, which has no check scripts, so
   its checks are skipped with a notice and cannot turn it red.
 - **In CI, this repository:** run 13293, job green, all three checks skipped (pin v0.33.1).
-- **In CI, the framework:** not read; it has not run `CI` since the job was added.
+- **In CI, the framework:** run 13337 (job 35105, green, read on 2026-12-18): the job knows the
+  framework and runs all three checks; each finds nothing to check there (no workflow, no Security
+  Baseline, no review records). The run was started by an empty pull request (framework #191).
 
 ### Deviation accepted by S01 on 2026-12-18
 
@@ -110,5 +112,5 @@ Criterion 6: no trial of the checks on the repositories is recorded between RC-1
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0028]: ../adr/adr-0028-framework-checks-in-ci.md
 [RC-197]: ../sqa/reviews/rc-197-mil-041-read-back.md
-[7e9b2fd]: https://git.tirsystem.com/TirSystem/git-workflows/commit/7e9b2fd44901229d09187bca7fc389bd69227d2c
 [71496ff]: https://git.tirsystem.com/TirSystem/git-workflows/commit/71496ff69b167095ae9550c517c3336ebc4a4013
+[7d3d4fc]: https://git.tirsystem.com/TirSystem/git-workflows/commit/7d3d4fc88768ca37c3d976460cab3b44f45c7899

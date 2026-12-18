@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | The results in the form `check-reviews.sh` reads; the read-back of task 4 stays in F1 | [caa4575] |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Criterion 6 accepted as a deviation by S01; one condition left | [71496ff] |
+| 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Criterion 6 accepted as a deviation by S01; one condition left | [71496ff] |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Condition met: the framework run is read; Go | [7d3d4fc] |
 
 ---
 
@@ -43,18 +43,18 @@ The delta of MIL-041 against [QC-MIL-001] changes no criterion, dependency, owne
 
 | # | Finding | Severity | Status |
 | --- | --- | --- | --- |
-| F1 | The job has not run in the framework repository. | Medium | Open; read its next `CI` run |
+| F1 | The job has not run in the framework repository. | Medium | Closed: run 13337 of the framework, read on 2026-12-18 |
 | F2 | In this repository all three checks are skipped, because its framework pin (v0.33.1) is older than the scripts (v0.34.0). | Medium | Open; move the pin |
 | F3 | Criterion 6 is not shown to be met before the release. | Medium | Accepted as a deviation by S01 in chat on 2026-12-18 |
 
 ## Overall Verdict
 
-Go-with-conditions. Condition, S05, before 2026-12-24: the job is read in a `CI` run of the framework
-(F1). Criterion 6 is a deviation S01 accepted on 2026-12-18 (F3).
+Go. The job is read in a `CI` run of the framework (F1). Criterion 6 is a deviation S01 accepted on
+2026-12-18 (F3).
 
 ---
 
 [MIL-041]: ../../milestones/mil-041-devsecops-framework-checks-job.md
 [QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md
-[caa4575]: https://git.tirsystem.com/TirSystem/git-workflows/commit/caa457565e8120b5fa12ea6f54ee554e224057c9
 [71496ff]: https://git.tirsystem.com/TirSystem/git-workflows/commit/71496ff69b167095ae9550c517c3336ebc4a4013
+[7d3d4fc]: https://git.tirsystem.com/TirSystem/git-workflows/commit/7d3d4fc88768ca37c3d976460cab3b44f45c7899
