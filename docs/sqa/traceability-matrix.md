@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | RC-196 and RC-197 added (the read-backs of MIL-040 and MIL-041) | [7e9b2fd] |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-045 and RC-198 added | [aee16e0] |
+| 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-045 and RC-198 added | [aee16e0] |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | RC-199 added (the trial of MIL-045) | [53b4f4a] |
 
 ---
 
@@ -95,7 +95,7 @@ updated whenever an artifact instance is created or reviewed.
 | [MIL-042] | MIL | [BC-001], [US-001], [PP-001], [MIL-021], [MIL-028], [MIL-029], [MIL-033], [ADR-0021], [ADR-0023] | - | [RC-187], [RC-188], [RC-189] |
 | [MIL-043] | MIL | [BC-001], [US-001], [PP-001], [MIL-021], [MIL-031], [ADR-0019], [ADR-0025] | [ADR-0029] | [RC-191], [RC-192] |
 | [MIL-044] | MIL | [BC-001], [US-001], [PP-001], [MIL-021], [MIL-037], [ADR-0019] | - | [RC-193], [RC-195] |
-| [MIL-045] | MIL | [BC-001], [US-001], [PP-001], [MIL-021], [MIL-044], [ADR-0019] | - | [RC-198] |
+| [MIL-045] | MIL | [BC-001], [US-001], [PP-001], [MIL-021], [MIL-044], [ADR-0019] | - | [RC-198], [RC-199] |
 | [MIL-037] | MIL | [BC-001], [US-001], [MIL-021], [MIL-036] | [MIL-039] | [RC-177], [RC-181], [RC-184] |
 | [RC-007] | RC | [MIL-004] | - | - |
 | [RC-008] | RC | [BC-001] | - | - |
@@ -299,6 +299,7 @@ updated whenever an artifact instance is created or reviewed.
 | [RC-196] | RC | [MIL-040] | - | - |
 | [RC-197] | RC | [MIL-041] | - | - |
 | [RC-198] | RC | [MIL-045], [PP-001] | - | - |
+| [RC-199] | RC | [MIL-045], [RC-198] | - | - |
 | [RC-195] | RC | [MIL-044], [RC-193] | - | - |
 | [RC-177] | RC | [MIL-037], [PP-001], [MIL-021], [MIL-036] | - | - |
 
@@ -590,6 +591,7 @@ updated whenever an artifact instance is created or reviewed.
 [RC-196]: ./reviews/rc-196-mil-040-read-back.md
 [RC-197]: ./reviews/rc-197-mil-041-read-back.md
 [RC-198]: ./reviews/rc-198-mil-045-pp-001.md
+[RC-199]: ./reviews/rc-199-mil-045-trial.md
 [RC-195]: ./reviews/rc-195-mil-044-read-back.md
-[7e9b2fd]: https://git.tirsystem.com/TirSystem/git-workflows/commit/7e9b2fd44901229d09187bca7fc389bd69227d2c
 [aee16e0]: https://git.tirsystem.com/TirSystem/git-workflows/commit/aee16e0cd9258ad0db06eb51cbfaa5a9c477d58e
+[53b4f4a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/53b4f4a94883ced2bb68b21767d9ea085525cc9d
