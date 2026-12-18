@@ -9,7 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; S01 accepted the plan in chat on 2026-12-09; Go in RC-175 | [a8a3a41] |
+| 2026-12-09 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; S01 accepted the plan in chat on 2026-12-09; Go in RC-175 | [a8a3a41] |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 2: the job pair is green on all four runners | [9154871] |
 
 ---
 
@@ -43,6 +44,20 @@ Not in this milestone: the templates of the framework (`framework/templates/ci/`
 `actions/checkout@v4.2.2`; they belong to `TirSystem/sqa-qc-framework` and change there, as `AGENTS.md`
 says), the workflows inside other repositories, a caller that pins an older major tag of these workflows
 (it keeps the pins of that version), the runner images, and the runner configuration.
+
+## Evidence of task 2
+
+Run 13361 on `ci-readback-scratch`, branch `probe-job-pair`, on 2026-12-18: 12 pairs of an upload job
+and a download job with `checkout@v7.0.1`, `upload-artifact@v7.0.2` and `download-artifact@v8.0.2`.
+All 24 jobs are green, so criterion 3 is met.
+
+| Runner | Green jobs |
+| --- | --- |
+| `rootless-runner` | 6 |
+| `tirsystem-runner-light` | 3 |
+| `tirsystem-runner-heavy` | 5 |
+| `tirsystem-runner-pc-light` | 7 |
+| `tirsystem-runner-pc-heavy` | 3 |
 
 ## Go / No-Go Criteria
 
@@ -102,3 +117,4 @@ inside the plan window, whose last decision is 2026-12-26 ([PP-001]).
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
 [ADR-0023]: ../adr/adr-0023-csharp-supply-chain-in-ci.md
 [a8a3a41]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a8a3a41ff1c7aee01e8b674404732745d1fdb0e2
+[9154871]: https://git.tirsystem.com/TirSystem/git-workflows/commit/9154871560ecfbca842eecdc351925238a10ace6
