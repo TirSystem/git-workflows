@@ -9,7 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version; S01 asked in chat on 2026-12-18 to split `ci.yml` and `cd.yml` into underlying YAML files and to plan the trial; Go in RC-198, accepted by S01 in chat | [aee16e0] |
+| 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; S01 asked in chat on 2026-12-18 to split `ci.yml` and `cd.yml` into underlying YAML files and to plan the trial; Go in RC-198, accepted by S01 in chat | [aee16e0] |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence and verdict of the trial: No-Go on criterion 3, a moved tag is not picked up (RC-199), accepted by S01 in chat | pending |
 
 ---
 
@@ -91,6 +92,37 @@ of any other job.
 | 2 | Run it in the scratch repository | A clean and a made-up-credential run; record the log and the status name (criteria 1, 2, 4 and 5). | No | |
 | 3 | Try a moved tag | A small action in the scratch repository, called by a tag; move the tag and run again on a PC runner (criterion 3). | No | |
 | 4 | Record the verdict | Evidence and Go or No-Go in this document, with its review (criterion 6). | No | |
+
+---
+
+## Evidence and verdict
+
+Read on 2026-12-18. The action is on the branch `trial-secret-scan-action` of this repository, commit
+`572b9e4`, not merged; its callers are on the branch `trial-mil045` of
+`TirSystem/ci-readback-scratch`.
+
+| Criterion | What the trial showed | Result |
+| --- | --- | --- |
+| 1 Scans as the job does | Run 13348, a clean commit: green, no finding. Run 13349, a made-up GitHub token: red, one finding named by file and line | Go |
+| 2 Reaches the scripts | The log runs `tools/secret_scan.py` through `github.action_path`; no checkout step for the scripts | Go |
+| 3 A moved tag is picked up | A small action behind a tag, 24 jobs per run. Before the move, run 13352: the 6 jobs on `tirsystem-runner-pc-light` ran version ONE (`64583bc`). After the tag moved to `6e64341`, runs 13353 and 13354: all 15 jobs on `pc-light` still ran ONE, all 33 jobs on `rootless-runner` and `tirsystem-runner-light` ran TWO | **No-Go** |
+| 4 A red step can be found | The failing command heads its log group and the finding is printed. The web view and the API show one step for the whole action, so the status and time of each inner step are lost | Go |
+| 5 Status name unchanged | `Trial / secret-scan (push)` | Go |
+
+**Verdict: No-Go for calling a composite action by a moving tag.** A runner with `offline_mode` keeps
+the first commit it downloaded for a tag, without a word in the job's result. A fix, also a security
+fix, would not reach that runner. As S01 chose, no job is split until another way is tried.
+
+What a further trial could try, none of them tried here:
+
+| Way | Cost |
+| --- | --- |
+| Call by an exact release tag or a full commit hash | `ci.yml` is edited at every release that changes an action, after the release exists |
+| Turn `offline_mode` off on the runners | Each job fetches its actions again, and every runner that serves the organisations must be set so |
+| Keep the steps in `ci.yml` and move only long logic into scripts under `tools/` | No new files per job; the scripts are fetched by `actions/checkout` as today |
+
+A caller must also name the action by its full URL, as the runners resolve a short name against
+github.com; this is read from the runner's log and was not tried.
 
 ---
 
