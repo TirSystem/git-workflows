@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-12 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version: tasks 4 and 5 of MIL-015 of `sqa-and-qc`; accepted as stand-in, autonomous mode, on S01's go-ahead in chat; Go in RC-185 | [1e5cfe8] |
 | 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of task 5; criteria 1, 6 and 7 accepted as deviations; Go in RC-196 | [7e9b2fd] |
+| 2026-12-18 | Proposed | Jens Tirsvad Nielsen | S01 | Scan of all 112 Python repositories added to the criterion 7 evidence<br>Replaces the line that named no other Python repository | [c95c2ff] |
 
 ---
 
@@ -61,9 +61,37 @@ Read on 2026-12-18. The job and the dry run were released in 4.21.0 (2026-12-15)
   known vulnerabilities in 3 packages (pip-audit 2.10.1) and wrote a CycloneDX SBOM of 38156 bytes.
 - **In CI:** run 13298 of `ci-readback-scratch`, job `python-supply-chain` green, the SBOM kept as
   `sbom-python`.
-- **Python repositories** (criterion 7, after the release): `sports-club-management` is green with no
-  dependency to scan; `iac-node-forge-py` is archived. No other repository has a Python project file at
-  its root except the scratch repository.
+- **Python repositories** (criterion 7, after the release): the scan below. It replaces an earlier
+  reading that named only `sports-club-management`, the archived `iac-node-forge-py` and the scratch
+  repository; the scoped job also runs outside the organisation `TirSystem`.
+
+### Scan of the Python repositories of the instance
+
+Run on 2026-12-18, after release 4.21.1.
+
+- **Scope:** the repositories of the instance that the repository token can see, not archived, with a
+  Python project file at the root: 112 (`TirSystem` 2, `Tirsvad` 2, `Tirsvad-Udemy-100-days-of-code`
+  108).
+- **Method:** `detect-supply-chain` and `supply-chain` of `tools/python_tests_job.py` as released in
+  4.21.1, on a clone of each default branch, in a Linux container (`runner-images:ubuntu-24.04`),
+  with pip-audit 2.10.1 and uv 0.13.13. It ran outside CI.
+- **First run** (110 repositories, six at a time, limit 15 minutes each): 104 passed, 5 failed and 1,
+  `091-assignment-convert-pdf-to-audiobook`, reached the limit without a result.
+- **Second run** (the remaining 3, one at a time): `046-scraping-the-billboard` and
+  `048-the-coockie-factory`, which the first run had missed, and `091` all passed; `091` took 37
+  seconds with 165 packages. Why it reached the limit in the first run is not known.
+- **Result:** 107 passed and 5 failed; every repository has a result.
+
+| Repository | Vulnerable package | Outcome, merged on 2026-12-18 |
+| --- | --- | --- |
+| `006-a-robot-in-reeborg-s-world` | pytest 8.4.2 | Fixed (PR 30) |
+| `018-hirst-painting` | pillow 12.3.0 | Fixed (PR 39) |
+| `071-blog-for-deployment` | werkzeug 3.1.6 | Fixed (PR 39) |
+| `092-assignment-image-colour-palette-generator` | pillow 12.3.0 | Fixed (PR 39) |
+| `Tirsvad/tts` | accelerate 1.12.0, orjson 3.13.0, pillow 12.3.0, transformers 4.57.3 | Opted out with `.python-supply-chain-off` (PR 12) |
+
+After the merges, the job `python-supply-chain` is green on `main` in the four fixed repositories and
+skipped in `Tirsvad/tts`.
 
 ### Deviations accepted by S01 on 2026-12-18
 
@@ -121,6 +149,6 @@ Read on 2026-12-18. The job and the dry run were released in 4.21.0 (2026-12-15)
 [ADR-0017]: ../adr/adr-0017-scoped-release-workflow.md
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [ADR-0027]: ../adr/adr-0027-python-supply-chain-in-ci.md
-[1e5cfe8]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1e5cfe87681e14c85e235a77cd7638f1fa603f4e
 [RC-196]: ../sqa/reviews/rc-196-mil-040-read-back.md
 [7e9b2fd]: https://git.tirsystem.com/TirSystem/git-workflows/commit/7e9b2fd44901229d09187bca7fc389bd69227d2c
+[c95c2ff]: https://git.tirsystem.com/TirSystem/git-workflows/commit/c95c2ff5de12fe5a9e02fb8fbd200ca2ae2453ff
