@@ -25,6 +25,7 @@ each document lives in *this* project and the next version to use.
 | PO language | en (English, IT) |
 | High-level register | IT Executive English |
 | Technical register | IT Professional English |
+| Review check start | RC-196 |
 
 The PO language is English, so no PO-language translations are kept.
 
