@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Criterion 6 accepted as a deviation by S01; one condition left | [71496ff] |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Condition met: the framework run is read; Go | pending |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Condition met: the framework run is read; Go | [7d3d4fc] |
 
 ---
 
@@ -57,3 +57,4 @@ Go. The job is read in a `CI` run of the framework (F1). Criterion 6 is a deviat
 [MIL-041]: ../../milestones/mil-041-devsecops-framework-checks-job.md
 [QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md
 [71496ff]: https://git.tirsystem.com/TirSystem/git-workflows/commit/71496ff69b167095ae9550c517c3336ebc4a4013
+[7d3d4fc]: https://git.tirsystem.com/TirSystem/git-workflows/commit/7d3d4fc88768ca37c3d976460cab3b44f45c7899

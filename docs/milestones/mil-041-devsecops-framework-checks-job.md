@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | S01 | Criterion 6 accepted as a deviation | [71496ff] |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | The framework run of task 4 read; Go in RC-197 | pending |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | The framework run of task 4 read; Go in RC-197 | [7d3d4fc] |
 
 ---
 
@@ -113,3 +113,4 @@ Criterion 6: no trial of the checks on the repositories is recorded between RC-1
 [ADR-0028]: ../adr/adr-0028-framework-checks-in-ci.md
 [RC-197]: ../sqa/reviews/rc-197-mil-041-read-back.md
 [71496ff]: https://git.tirsystem.com/TirSystem/git-workflows/commit/71496ff69b167095ae9550c517c3336ebc4a4013
+[7d3d4fc]: https://git.tirsystem.com/TirSystem/git-workflows/commit/7d3d4fc88768ca37c3d976460cab3b44f45c7899
