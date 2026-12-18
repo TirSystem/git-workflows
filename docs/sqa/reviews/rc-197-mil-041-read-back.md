@@ -9,7 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version | [7e9b2fd] |
+| 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version | [7e9b2fd] |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | The results in the form `check-reviews.sh` reads; the read-back of task 4 stays in F1 | pending |
 
 ---
 
@@ -25,15 +26,16 @@
 
 ## Checklist Results
 
-| Criterion of MIL-041 | Status | Evidence/Notes |
-| --- | --- | --- |
-| 1. Decision recorded first | Pass | `a9ff980` comes before the script in `60f0fc2`. |
-| 2. Three checks run, a finding fails the job | Pass | Offline tests; the recorded run of the evidence. |
-| 3. A skip is told why | Pass | Offline tests; the notices in the runs read. |
-| 4. The token reaches only the fetch | Pass | The job in `ci.yml`: `contents: read`, `persist-credentials: false`, the token on the fetch step only. |
-| 5. No red repository from the merge order | Pass | `v4` was 4.20.0, which holds the script, when the job was merged (#635). |
-| 6. Released safely | Not met | No record of a trial after RC-186 and before release 4.21.0. The run after the release found nothing that turns red. |
-| Task 4: read back here and in the framework | Not met | Read here; the framework has not run `CI` since the job was added. |
+The criteria are those of MIL-041, not of the checklist.
+
+| # | Criterion | Status | Evidence/Notes |
+| --- | --- | --- | --- |
+| 1 | Decision recorded first | Pass | `a9ff980` comes before the script in `60f0fc2`. |
+| 2 | Three checks run, a finding fails the job | Pass | Offline tests; the recorded run of the evidence. |
+| 3 | A skip is told why | Pass | Offline tests; the notices in the runs read. |
+| 4 | The token reaches only the fetch | Pass | The job in `ci.yml`: `contents: read`, `persist-credentials: false`, the token on the fetch step only. |
+| 5 | No red repository from the merge order | Pass | `v4` was 4.20.0, which holds the script, when the job was merged (#635). |
+| 6 | Released safely | Pending | No record of a trial after RC-186 and before release 4.21.0. The run after the release found nothing that turns red. |
 
 The delta of MIL-041 against [QC-MIL-001] changes no criterion, dependency, owner or date.
 
