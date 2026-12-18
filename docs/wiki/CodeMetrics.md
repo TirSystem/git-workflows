@@ -29,9 +29,9 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4.2.2
+      - uses: actions/checkout@v7.0.1
       - run: python3 -m pip install pytest pytest-cov && python3 -m pytest --cov --cov-report=xml
-      - uses: actions/upload-artifact@v4.6.2
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: coverage
           path: coverage.xml

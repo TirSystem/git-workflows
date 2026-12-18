@@ -42,10 +42,10 @@ jobs:
       DOTNET_ROOT: /tmp/dotnet
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
 
       - name: Fetch the shared script
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           repository: TirSystem/git-workflows
           ref: ${{ inputs.tools-ref }}

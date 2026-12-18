@@ -218,13 +218,13 @@ SHA = "a" * 40
     [
         ("actions/checkout", True),
         (f"actions/checkout@{SHA}", False),
-        ("actions/checkout@v4.2.2", False),
+        ("actions/checkout@v7.0.1", False),
         ("actions/checkout@4.2.2", False),
-        ("actions/checkout@v4.2.2-rc.1", False),
+        ("actions/checkout@v7.0.1-rc.1", False),
         ("TirSystem/git-workflows/.gitea/workflows/x.yml@v2", False),
-        ("actions/checkout@v4", True),
+        ("actions/checkout@v7", True),
         ("actions/checkout@main", True),
-        ("actions/checkout@v4.2", True),
+        ("actions/checkout@v7.0", True),
         ("./local-action", False),
         ("docker://alpine:3", False),
     ],
@@ -238,7 +238,7 @@ def test_check_uses_decides_wf8(validate: Any, value: str, flagged: bool) -> Non
 def test_check_uses_messages_name_the_problem(validate: Any) -> None:
     found: list[Any] = []
     validate.check_uses("x.yml", "actions/checkout", 1, found)
-    validate.check_uses("x.yml", "actions/checkout@v4", 2, found)
+    validate.check_uses("x.yml", "actions/checkout@v7", 2, found)
     validate.check_uses("x.yml", "actions/checkout@main", 3, found)
     assert "no version" in found[0].message
     assert "another organisation" in found[1].message
@@ -879,7 +879,7 @@ def test_own_ci_csharp_supply_chain_keeps_the_sbom_of_every_run() -> None:
     assert len(uploads) == 1
     upload = uploads[0]
     assert steps.index(upload) == len(steps) - 1
-    assert upload["uses"] == "actions/upload-artifact@v3.2.1"
+    assert upload["uses"] == "actions/upload-artifact@v7.0.2"
     assert "always()" in upload["if"]
     assert upload["with"] == {
         "name": "sbom",

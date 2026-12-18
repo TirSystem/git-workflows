@@ -1,4 +1,4 @@
-<!-- translation of CodeMetrics.md, source sha256 0ed7d57992ee -->
+<!-- translation of CodeMetrics.md, source sha256 585eb7ff5236 -->
 
 > Ini ialah terjemahan [`CodeMetrics`](CodeMetrics). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -23,9 +23,9 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4.2.2
+      - uses: actions/checkout@v7.0.1
       - run: python3 -m pip install pytest pytest-cov && python3 -m pytest --cov --cov-report=xml
-      - uses: actions/upload-artifact@v4.6.2
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: coverage
           path: coverage.xml
