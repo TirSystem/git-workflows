@@ -1,4 +1,4 @@
-<!-- translation of Validate.md, source sha256 e2706789dbf7 -->
+<!-- translation of Validate.md, source sha256 93d075b1a049 -->
 
 > Dette er en oversættelse af [`Validate`](Validate). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -95,7 +95,7 @@ Et fund, der er ægte, rettes og gøres ikke tavst.
 
 At sætte kontrollen som påkrævet i grenbeskyttelsen er det, der blokerer
 sammenfletningen ved en fejl. Et repository, der kræver kontroller, kræver de
-fire `CI`-jobs på `pull_request`, heriblandt `CI / validate (pull_request)`; `CD`
+fem `CI`-jobs på `pull_request`, heriblandt `CI / validate (pull_request)`; `CD`
 er ikke påkrævet. Det er en indstilling i grenbeskyttelsen, så repositoryets ejer
 gør det. En advarsel blokerer aldrig.
 

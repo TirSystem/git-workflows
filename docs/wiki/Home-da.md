@@ -1,4 +1,4 @@
-<!-- translation of Home.md, source sha256 45a755b2789f -->
+<!-- translation of Home.md, source sha256 0c298cc49460 -->
 
 > Dette er en oversættelse af [`Home`](Home). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -23,7 +23,7 @@ Der er otte workflows i dette repository. Et **scoped** workflow leveres af inst
 | Workflow | Fil | Type | Starter ved | Formål |
 | --- | --- | --- | --- | --- |
 | CI | [`ci.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/ci.yml) | Scoped | pull request, push til `main`, manual | Den kontrollerende halvdel af pipelinen: først `secret-scan` (Gitleaks; et fund får kørslen til at fejle og springer resten over), derefter `detect` (hvilke sprog repositoryet bruger) ved siden af `validate`, `opengrep`, `release-check` og, på en pull request, `english-comments` (kun rapporterende) side om side; i et C#-repository bygger og tester `csharp-tests` med dækning, og ved et push til `main` committer `csharp-coverage` resultatet til grenen `coverage` (ADR-0020), `csharp-format` kontrollerer formateringen med `dotnet format` (ADR-0021), og `csharp-supply-chain` kontrollerer pakkerne og gemmer styklisten over software (ADR-0023); i et Python-repository gør `python-supply-chain` det samme med pip-audit (ADR-0027); i et Python-repository med tests kontrollerer `python-format` formateringen med ruff (ADR-0024), derefter installerer `python-tests` det og kører testene med dækning, og ved et push til `main` committer `python-coverage` resultatet til mappen `python/` i grenen `coverage` (ADR-0022); i et CMake-repository, der aktiverer testene, bygger og tester `cpp-tests` med dækning, og ved et push til `main` committer `cpp-coverage` resultatet til mappen `cpp/` i grenen `coverage` (ADR-0025); i et Rust-repository med en `Cargo.toml` i roden kontrollerer `rust-format` formateringen med `cargo fmt`, og `rust-tests` bygger og tester med dækning, og ved et push til `main` committer `rust-coverage` resultatet til mappen `rust/` i grenen `coverage` (ADR-0026); statussene er `CI / <job> (<event>)`. De erstatter de seks scoped workflows i versionerne før 4.0.0 (ADR-0019) På en pull request kører desuden `framework-checks`, frameworkets kontrol af workflows, sikkerhedsbaseline og reviewrapporter (ADR-0028). |
-| CD | [`cd.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/cd.yml) | Scoped | push til `main`, manual (som standard en prøvekørsel) | Pipelinens udgivende halvdel: `changes` læser pushets stier, `wait-for-ci` venter på de fire `CI`-statusser for committen, derefter kører `release`, `sync-milestones`, `publish-wiki` og `sync-metadata` for deres egne stier. Statussene er `CD / <job> (<event>)`. De erstatter de seks scoped workflows i versionerne før 4.0.0 (ADR-0019) |
+| CD | [`cd.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/scoped_workflows/cd.yml) | Scoped | push til `main`, manual (som standard en prøvekørsel) | Pipelinens udgivende halvdel: `changes` læser pushets stier, `wait-for-ci` venter på de fem `CI`-statusser for committen, derefter kører `release`, `sync-milestones`, `publish-wiki` og `sync-metadata` for deres egne stier. Statussene er `CD / <job> (<event>)`. De erstatter de seks scoped workflows i versionerne før 4.0.0 (ADR-0019) |
 | Quality checks | [`quality-checks.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks.yml) | Genbrugeligt (`workflow_call`) | et kald fra et andet repository | Kører ruff, mypy, shellcheck og shfmt på de sporede filer og ændrer intet |
 | Quality checks C++ | [`quality-checks-cpp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-cpp.yml) | Genbrugeligt (`workflow_call`) | et kald fra et andet repository | Kører clang-format og clang-tidy i præcise versioner på de sporede C- og C++-filer og ændrer intet |
 | Quality checks C# | [`quality-checks-csharp.yml`](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/.gitea/workflows/quality-checks-csharp.yml) | Genbrugeligt (`workflow_call`) | et kald fra et andet repository | Kører `dotnet format` og `dotnet build` på et præcist .NET SDK 10 eller nyere og ændrer intet |
@@ -413,7 +413,7 @@ Gate -> Status: Poll CI / secret-scan, detect, validate, opengrep, release-check
 
 alt a CI status is red, or still pending or missing at the limit
   Gate --> Event: run failed, nothing is released or published
-else all four are green
+else all five are green
   Gate -> Jobs: Start the jobs whose paths changed
   activate Jobs
   Jobs --> Event: one status each

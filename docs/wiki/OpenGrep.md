@@ -77,7 +77,7 @@ fixed or silenced.
 Setting the check as required in the branch protection is what blocks the merge
 on an `ERROR` finding. The status is `CI / opengrep (pull_request)` (with the
 repository prefix the instance adds); a repository that requires checks requires
-the four `CI` jobs on `pull_request`. The old name `OpenGrep / opengrep` no longer
+the five `CI` jobs on `pull_request`. The old name `OpenGrep / opengrep` no longer
 exists; see [upgrading.md](Upgrading#required-checks-from-the-six-scoped-workflows-to-ci-and-cd).
 It is a branch protection setting, so the repository owner does it. Warnings
 never block.

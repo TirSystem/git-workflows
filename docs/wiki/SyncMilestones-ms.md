@@ -1,4 +1,4 @@
-<!-- translation of SyncMilestones.md, source sha256 81d71d852148 -->
+<!-- translation of SyncMilestones.md, source sha256 fd4f1c7b42b5 -->
 
 > Ini ialah terjemahan [`SyncMilestones`](SyncMilestones). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -73,7 +73,7 @@ Tiada apa-apa diterbitkan mengikut jadual: `cd.yml` mengisytiharkan jadual haria
 
 Permulaan manual `CD` menjalankan setiap job di dalamnya; dan `dry_run`
 mengenai kesemuanya: selagi ia dihidupkan, tiada apa-apa dikeluarkan, diterbitkan atau disegerakkan. Job bermula selepas `wait-for-ci`, yang menunggu sehingga
-empat status `CI` bagi commit itu hijau (lihat [proses keluaran](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/release-process.md)).
+lima status `CI` bagi commit itu hijau (lihat [proses keluaran](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/release-process.md)).
 `--accepted-only` sentiasa disertakan. `CD` mempunyai satu kumpulan konkurensi
 bagi setiap commit (`cd-<sha>`), jadi larian bagi commit yang berbeza boleh
 bertindih, satu larian tidak pernah membatalkan yang lain, dan job ini idempoten.

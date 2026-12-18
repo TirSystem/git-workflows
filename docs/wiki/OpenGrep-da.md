@@ -1,4 +1,4 @@
-<!-- translation of OpenGrep.md, source sha256 35eda288025e -->
+<!-- translation of OpenGrep.md, source sha256 9984f68666ff -->
 
 > Dette er en oversættelse af [`OpenGrep`](OpenGrep). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -77,7 +77,7 @@ rettet eller gjort tavse.
 At markere kontrollen som påkrævet i grenbeskyttelsen er det, der blokerer
 sammenfletningen ved et `ERROR`-fund. Statussen er `CI / opengrep (pull_request)`
 (med det repository-præfiks, instansen tilføjer); et repository, der kræver
-kontroller, kræver de fire `CI`-jobs på `pull_request`. Det gamle navn
+kontroller, kræver de fem `CI`-jobs på `pull_request`. Det gamle navn
 `OpenGrep / opengrep` findes ikke mere; se [upgrading.md](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/upgrading.md#required-checks-from-the-six-scoped-workflows-to-ci-and-cd).
 Det er en indstilling i grenbeskyttelsen, så repositoryets ejer gør det.
 Advarsler blokerer aldrig.
