@@ -4,7 +4,7 @@ ADR-0023, MIL-033 and MIL-038).
 The jobs check out the repository, fetch this file into shared-scripts/ and run one command
 per step:
 
-  csharp_tests_job.py detect    in secret-scan: write the job output csharp=true|false
+  csharp_tests_job.py detect    in detect: write the job output csharp=true|false
   csharp_tests_job.py run       in csharp-tests: install the .NET SDK, the .NET and ASP.NET Core
                                 runtimes of the target frameworks whose major differs from the
                                 SDK's, and dotnet-coverage, run the tests with coverage and write
@@ -12,11 +12,11 @@ per step:
   csharp_tests_job.py publish   in csharp-coverage: commit the three files to the root of the
                                 coverage branch, and nothing when none of them changed
   csharp_tests_job.py detect-format
-                                in secret-scan: write the job output csharp_format=true|false
+                                in detect: write the job output csharp_format=true|false
   csharp_tests_job.py format    in csharp-format: install the .NET SDK and run
                                 dotnet format --verify-no-changes on the target
   csharp_tests_job.py detect-supply-chain
-                                in secret-scan: write the job output csharp_supply_chain=true|false
+                                in detect: write the job output csharp_supply_chain=true|false
   csharp_tests_job.py supply-chain
                                 in csharp-supply-chain: install the .NET SDK, restore the target
                                 (in locked mode when a packages.lock.json is tracked), write the

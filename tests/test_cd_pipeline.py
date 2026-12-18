@@ -21,7 +21,7 @@ AFTER = "b" * 40
 ZERO = "0" * 40
 API = "https://gitea.example/api/v1"
 TOKEN = "s3cret-token-value"  # a planted fake; no message may contain it
-CI_JOB_NAMES = ("secret-scan", "validate", "opengrep", "release-check")
+CI_JOB_NAMES = ("secret-scan", "detect", "validate", "opengrep", "release-check")
 
 
 @pytest.fixture()
@@ -420,14 +420,19 @@ def test_wait_for_ci_red_stops_at_once_even_while_others_pend(cd: Any, state: st
 
 
 def test_wait_for_ci_pending_then_green_sleeps_once(cd: Any) -> None:
-    pending = answer(*all_green()[:3], status("release-check", "pending"))
+    pending = answer(*all_green()[:4], status("release-check", "pending"))
     timeline = Timeline([pending, answer(*all_green())])
     assert run_wait(cd, timeline) == []
     assert timeline.sleeps == [cd.POLL_SECONDS]
 
 
 def test_wait_for_ci_pending_past_the_deadline_names_the_jobs(cd: Any) -> None:
-    pending = answer(status("secret-scan", "success"), status("validate", "pending"), status("opengrep", "pending"))
+    pending = answer(
+        status("secret-scan", "success"),
+        status("detect", "success"),
+        status("validate", "pending"),
+        status("opengrep", "pending"),
+    )
     timeline = Timeline([pending])
     with pytest.raises(cd.WorkflowError) as caught:
         run_wait(cd, timeline, limit=20)
@@ -440,7 +445,7 @@ def test_wait_for_ci_pending_past_the_deadline_names_the_jobs(cd: Any) -> None:
 
 
 def test_wait_for_ci_missing_on_a_push_past_the_deadline_is_an_error(cd: Any) -> None:
-    timeline = Timeline([answer(*all_green()[:3])])
+    timeline = Timeline([answer(*all_green()[:4])])
     with pytest.raises(cd.WorkflowError) as caught:
         run_wait(cd, timeline, limit=0)
     assert "not reported: release-check" in str(caught.value)
@@ -462,7 +467,9 @@ def test_wait_for_ci_manual_start_on_a_commit_without_statuses_reports_every_job
 
 @pytest.mark.parametrize("event", ["schedule", "workflow_dispatch", ""])
 def test_wait_for_ci_missing_on_other_events_returns_without_waiting(cd: Any, event: str) -> None:
-    timeline = Timeline([answer(status("secret-scan", "success"), status("validate", "success"))])
+    timeline = Timeline(
+        [answer(status("secret-scan", "success"), status("detect", "success"), status("validate", "success"))]
+    )
     assert run_wait(cd, timeline, event=event) == ["opengrep", "release-check"]
     assert timeline.sleeps == []
     assert len(timeline.calls) == 1
@@ -470,7 +477,7 @@ def test_wait_for_ci_missing_on_other_events_returns_without_waiting(cd: Any, ev
 
 def test_wait_for_ci_other_event_with_a_pending_job_waits_for_it(cd: Any) -> None:
     first = answer(status("validate", "pending"))
-    second = answer(status("secret-scan", "success"), status("validate", "success"))
+    second = answer(status("secret-scan", "success"), status("detect", "success"), status("validate", "success"))
     timeline = Timeline([first, second])
     assert run_wait(cd, timeline, event="schedule") == ["opengrep", "release-check"]
     assert timeline.sleeps == [15]
@@ -600,7 +607,7 @@ def test_wait_passes_the_settings_and_says_the_ci_is_green(
     assert (sha, event, limit) == (AFTER, "push", 600)
     assert headers == {"Accept": "application/json"}
     out = capsys.readouterr().out
-    assert "Waiting up to 600 seconds for CI / secret-scan, CI / validate" in out
+    assert "Waiting up to 600 seconds for CI / secret-scan, CI / detect, CI / validate" in out
     assert f"The CI of {AFTER[:7]} is green." in out
 
 
@@ -708,5 +715,5 @@ def test_wait_for_ci_only_pending_past_the_deadline_does_not_list_missing_jobs(c
     timeline = Timeline([answer(*[status(job, "pending") for job in CI_JOB_NAMES])])
     with pytest.raises(cd.WorkflowError) as caught:
         run_wait(cd, timeline, limit=0)
-    assert "still pending: secret-scan, validate, opengrep, release-check" in str(caught.value)
+    assert "still pending: secret-scan, detect, validate, opengrep, release-check" in str(caught.value)
     assert "not reported" not in str(caught.value)

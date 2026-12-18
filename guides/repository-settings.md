@@ -73,7 +73,7 @@ only when the project really maintains old versions, with the same values as `ma
 | `enable_force_push` | `false` | History is never rewritten. |
 | `enable_force_push_allowlist` | `false` | |
 | `enable_status_check` | `true` | A pull request merges only on green checks. Missing in `006`. |
-| `status_check_contexts` | `TirSystem/git-workflows: *` | One pattern requires every status the scoped workflows report on a pull request: every status that matches it must be green, so one failing check blocks the merge (shown on 2026-11-21 by a failing `CI / secret-scan`). It covers the five jobs of `CI` ([ADR-0019](../docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)): `secret-scan`, `validate`, `opengrep`, `release-check` and `english-comments`, each as `TirSystem/git-workflows: CI / <job> (pull_request)`. See below the table. |
+| `status_check_contexts` | `TirSystem/git-workflows: *` | One pattern requires every status the scoped workflows report on a pull request: every status that matches it must be green, so one failing check blocks the merge (shown on 2026-11-21 by a failing `CI / secret-scan`). It covers the six jobs of `CI` ([ADR-0019](../docs/adr/adr-0019-ci-and-cd-scoped-workflows.md)): `secret-scan`, `detect`, `validate`, `opengrep`, `release-check` and `english-comments`, each as `TirSystem/git-workflows: CI / <job> (pull_request)`. See below the table. |
 | `required_approvals` | `0` for one-person repositories, `1` when a second person exists | Gitea does not let an author approve their own pull request; with one person a required approval blocks every merge. |
 | `block_on_rejected_reviews` | `true` | |
 | `block_on_official_review_requests` | `true` | |

@@ -14,7 +14,7 @@ sync runs on every push. A schedule, a manual start, or a push whose changed fil
 (a force push) runs every job; the jobs are idempotent, so that is safe. cd.yml declares a
 schedule, but Gitea does not run it for a scoped workflow.
 
-wait: the contexts "CI / secret-scan", "CI / validate", "CI / opengrep" and "CI / release-check"
+wait: the contexts "CI / secret-scan", "CI / detect", "CI / validate", "CI / opengrep" and "CI / release-check"
 (event push) of the commit are read from its statuses until each is green or the time is up.
 A skipped status with no run, which a push of tags adds, hides no result (commit_status.py).
 A red status stops the CD at once. A status that is still pending after the wait stops it, and so
@@ -45,7 +45,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any, NoReturn  # Any: the Gitea and event JSON have no fixed shape
 
-CI_JOBS = ("secret-scan", "validate", "opengrep", "release-check")
+CI_JOBS = ("secret-scan", "detect", "validate", "opengrep", "release-check")
 CI_EVENT = "push"
 DEFAULT_WAIT_SECONDS = 600
 POLL_SECONDS = 15

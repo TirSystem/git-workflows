@@ -172,7 +172,7 @@ def test_the_python_supply_chain_job_reads_only_and_keeps_its_sbom() -> None:
     job = jobs["python-supply-chain"]
     assert job["permissions"] == {"contents": "read"}
     assert "python_supply_chain == 'true'" in job["if"]
-    assert "python_supply_chain" in jobs["secret-scan"]["outputs"]
+    assert "python_supply_chain" in jobs["detect"]["outputs"]
     upload = job["steps"][-1]
     assert upload["with"]["name"] == "sbom-python"
 
