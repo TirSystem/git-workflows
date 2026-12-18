@@ -20,6 +20,8 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.22.0] - 2026-12-18
+
 ### Added
 
 - `ci.yml` has a new job `detect`, with the status `CI / detect (<event>)` (MIL-044, ADR-0019). The steps that find out which languages a repository uses move out of `secret-scan` into it, so `secret-scan` only scans for credentials. `detect` needs `secret-scan`, publishes the same outputs, and every language job (`csharp-*`, `python-*`, `cpp-*`, `rust-*`) now needs `detect`; a red scan still skips everything after it. `CI / secret-scan` keeps its name and meaning, and the pattern `TirSystem/git-workflows: *` already requires the new status, so no rule changes. `cd.yml` waits for `CI / detect` with the four statuses it waited for. The jobs that run in a repository do not change. Credentials: none.

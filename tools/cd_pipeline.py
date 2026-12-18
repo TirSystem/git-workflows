@@ -5,7 +5,7 @@ The workflow fetches this file into shared-scripts/ and runs one command per job
   cd_pipeline.py changes   decide, from the files the push changed, which CD jobs run, and write
                            release, sync_milestones, publish_wiki and sync_metadata
                            (true or false) to the step output
-  cd_pipeline.py wait      wait until the four CI statuses of the commit are green, so nothing is
+  cd_pipeline.py wait      wait until the five CI statuses of the commit are green, so nothing is
                            released or published from an unchecked commit
 
 changes: a push runs a job only when a path of that job changed (CHANGELOG.md for the release,

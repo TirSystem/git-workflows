@@ -1,4 +1,4 @@
-<!-- translation of SyncMilestones.md, source sha256 81d71d852148 -->
+<!-- translation of SyncMilestones.md, source sha256 fd4f1c7b42b5 -->
 
 > Dette er en oversættelse af [`SyncMilestones`](SyncMilestones). Den engelske side er autoritativ, og ændringer her bliver overskrevet, næste gang wikien publiceres.
 
@@ -69,7 +69,7 @@ Loglinjen nævner kilden og det tag eller den commit, der blev brugt.
 Intet publiceres efter en tidsplan: `cd.yml` angiver en daglig, men Gitea understøtter ikke `schedule` i et scoped workflow. Når et push ikke publicerede en accepteret milepæl, så start `CD` manuelt med `dry_run` slået fra.
 
 En manuel start af `CD` kører alle dets jobs; og `dry_run` gælder dem alle: mens det er slået til, bliver intet udgivet, publiceret eller synkroniseret.
-Jobbet starter efter `wait-for-ci`, som venter, til de fire `CI`-statusser for
+Jobbet starter efter `wait-for-ci`, som venter, til de fem `CI`-statusser for
 committen er grønne (se [udgivelsesprocessen](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/release-process.md)).
 `--accepted-only` er altid med. `CD` har én samtidighedsgruppe pr. commit
 (`cd-<sha>`), så kørsler for forskellige commits kan overlappe, en kørsel afbryder

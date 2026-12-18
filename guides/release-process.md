@@ -58,7 +58,7 @@ status names changed with it, see
    and the run ends green, so an edit of the changelog that adds no entry is safe.
    On a push the validation run of step 2 starts at the same time, so the job
    `wait-for-ci` of **CD** waits for it: it polls the statuses of the commit until the
-   four `CI / ... (push)` statuses are green, 600 seconds by default (a
+   five `CI / ... (push)` statuses are green, 600 seconds by default (a
    repository may set the variable `CD_CI_WAIT_SECONDS`), and a red status stops
    the **CD** at once. The push of the release tags adds, to the released commit,
    `skipped` statuses with no run behind them; such a status does not replace an

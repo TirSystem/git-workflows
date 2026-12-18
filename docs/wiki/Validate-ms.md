@@ -1,4 +1,4 @@
-<!-- translation of Validate.md, source sha256 e2706789dbf7 -->
+<!-- translation of Validate.md, source sha256 93d075b1a049 -->
 
 > Ini ialah terjemahan [`Validate`](Validate). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -97,7 +97,7 @@ Dapatan yang benar dibetulkan, bukan didiamkan.
 
 Menetapkan semakan sebagai wajib dalam perlindungan cabang ialah apa yang
 menghalang penggabungan apabila ada ralat. Repositori yang mewajibkan semakan
-mewajibkan empat job `CI` pada `pull_request`, termasuk
+mewajibkan lima job `CI` pada `pull_request`, termasuk
 `CI / validate (pull_request)`; `CD` tidak wajib. Ia tetapan perlindungan
 cabang, jadi pemilik repositori yang melakukannya. Amaran tidak pernah
 menghalang.

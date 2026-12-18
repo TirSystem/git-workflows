@@ -72,7 +72,7 @@ support `schedule` in a scoped workflow. When a push did not publish an accepted
 milestone, start `CD` by hand with `dry_run` switched off.
 
 A manual start of `CD` runs every job of it, and `dry_run` concerns them all: while it is on, nothing is released, published or synced.
-The job starts after `wait-for-ci`, which waits until the four `CI` statuses of the
+The job starts after `wait-for-ci`, which waits until the five `CI` statuses of the
 commit are green (see the [release process](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/release-process.md)).
 `--accepted-only` is always passed. `CD` has one concurrency group per commit
 (`cd-<sha>`), so runs of different commits can overlap, a run never cancels

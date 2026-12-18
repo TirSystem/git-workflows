@@ -89,7 +89,7 @@ A finding that is real is fixed, not silenced.
 ## Mark the check as required
 
 Setting the check as required in the branch protection is what blocks the merge
-on an error. A repository that requires checks requires the four `CI` jobs on
+on an error. A repository that requires checks requires the five `CI` jobs on
 `pull_request`, `CI / validate (pull_request)` among them; `CD` is not required.
 It is a branch protection setting, so the repository owner does it. A warning
 never blocks.

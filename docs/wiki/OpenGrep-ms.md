@@ -1,4 +1,4 @@
-<!-- translation of OpenGrep.md, source sha256 35eda288025e -->
+<!-- translation of OpenGrep.md, source sha256 9984f68666ff -->
 
 > Ini ialah terjemahan [`OpenGrep`](OpenGrep). Halaman bahasa Inggeris ialah teks yang sah, dan perubahan di sini akan ditimpa pada penerbitan wiki yang seterusnya.
 
@@ -78,7 +78,7 @@ sehingga tiga dapatan tersebut dibetulkan atau didiamkan.
 Menetapkan semakan sebagai wajib dalam perlindungan cabang ialah apa yang
 menghalang penggabungan apabila ada dapatan `ERROR`. Statusnya ialah
 `CI / opengrep (pull_request)` (bersama awalan repositori yang ditambah oleh
-instans); repositori yang mewajibkan semakan mewajibkan empat job `CI` pada
+instans); repositori yang mewajibkan semakan mewajibkan lima job `CI` pada
 `pull_request`. Nama lama `OpenGrep / opengrep` tidak wujud lagi; lihat
 [upgrading.md](https://git.tirsystem.com/TirSystem/git-workflows/src/branch/main/guides/upgrading.md#required-checks-from-the-six-scoped-workflows-to-ci-and-cd). Ia tetapan perlindungan cabang, jadi pemilik repositori
 yang melakukannya. Amaran tidak pernah menghalang.
