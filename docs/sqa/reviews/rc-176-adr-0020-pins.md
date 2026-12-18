@@ -9,7 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version | [8b4f6e1] |
+| 2026-12-09 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version | [8b4f6e1] |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | F1 closed: the PC light runner ran the hand-over | pending |
 
 ---
 
@@ -50,7 +51,7 @@ Read on 2026-12-09 on `TirSystem/ci-readback-scratch`:
 
 | # | Finding | Severity | Status |
 | --- | --- | --- | --- |
-| F1 | The PC light runner has not yet run the hand-over of the new pair; its connection to the instance was failing during the trial. | Info | Open: task 2 repeats the trial when it can take jobs, before the release |
+| F1 | The PC light runner has not yet run the hand-over of the new pair; its connection to the instance was failing during the trial. | Info | Closed: run 13361 of 2026-12-18, 7 green jobs on the PC light runner |
 | F2 | The framework templates (`framework/templates/ci/`) keep `checkout@v4.2.2`. | Info | Out of scope of [MIL-036], to be proposed in the framework repository |
 
 ## Overall Verdict
