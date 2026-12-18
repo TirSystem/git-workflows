@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Initial version | [7e9b2fd] |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | The results and the verdict in the form `check-reviews.sh` reads | pending |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | The results and the verdict in the form `check-reviews.sh` reads | [caa4575] |
 
 ---
 
@@ -56,3 +56,4 @@ Go. The three deviations are history; S01 accepted them in chat on 2026-12-18.
 [MIL-040]: ../../milestones/mil-040-devsecops-supply-chain-and-dry-run.md
 [QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md
 [7e9b2fd]: https://git.tirsystem.com/TirSystem/git-workflows/commit/7e9b2fd44901229d09187bca7fc389bd69227d2c
+[caa4575]: https://git.tirsystem.com/TirSystem/git-workflows/commit/caa457565e8120b5fa12ea6f54ee554e224057c9
