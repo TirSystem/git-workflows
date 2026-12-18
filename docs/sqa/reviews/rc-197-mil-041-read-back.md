@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | The results in the form `check-reviews.sh` reads; the read-back of task 4 stays in F1 | [caa4575] |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Criterion 6 accepted as a deviation by S01; one condition left | pending |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Criterion 6 accepted as a deviation by S01; one condition left | [71496ff] |
 
 ---
 
@@ -57,3 +57,4 @@ Go-with-conditions. Condition, S05, before 2026-12-24: the job is read in a `CI`
 [MIL-041]: ../../milestones/mil-041-devsecops-framework-checks-job.md
 [QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md
 [caa4575]: https://git.tirsystem.com/TirSystem/git-workflows/commit/caa457565e8120b5fa12ea6f54ee554e224057c9
+[71496ff]: https://git.tirsystem.com/TirSystem/git-workflows/commit/71496ff69b167095ae9550c517c3336ebc4a4013
