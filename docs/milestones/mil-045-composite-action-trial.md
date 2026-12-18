@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; S01 asked in chat on 2026-12-18 to split `ci.yml` and `cd.yml` into underlying YAML files and to plan the trial; Go in RC-198, accepted by S01 in chat | [aee16e0] |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence and verdict of the trial: No-Go on criterion 3, a moved tag is not picked up (RC-199), accepted by S01 in chat | pending |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence and verdict of the trial: No-Go on criterion 3, a moved tag is not picked up (RC-199), accepted by S01 in chat | [53b4f4a] |
 
 ---
 
@@ -134,3 +134,4 @@ github.com; this is read from the runner's log and was not tried.
 [ADR-0019]: ../adr/adr-0019-ci-and-cd-scoped-workflows.md
 [RC-198]: ../sqa/reviews/rc-198-mil-045-pp-001.md
 [aee16e0]: https://git.tirsystem.com/TirSystem/git-workflows/commit/aee16e0cd9258ad0db06eb51cbfaa5a9c477d58e
+[53b4f4a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/53b4f4a94883ced2bb68b21767d9ea085525cc9d

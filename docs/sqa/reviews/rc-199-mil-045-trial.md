@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version | pending |
+| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version | [53b4f4a] |
 
 ---
 
@@ -62,3 +62,4 @@ by a moving tag. Accepted by S01 in chat on 2026-12-18; no other way is planned.
 [MIL-045]: ../../milestones/mil-045-composite-action-trial.md
 [RC-198]: ./rc-198-mil-045-pp-001.md
 [QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md
+[53b4f4a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/53b4f4a94883ced2bb68b21767d9ea085525cc9d
