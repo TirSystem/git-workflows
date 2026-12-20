@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 2: the job pair is green on all four runners | [9154871] |
-| 2026-12-20 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of task 5: the CI of three repositories is green after release 4.23.0 | pending |
+| 2026-12-20 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of task 5: the CI of three repositories is green after release 4.23.0 | [9011a07] |
 
 ---
 
@@ -131,3 +131,4 @@ inside the plan window, whose last decision is 2026-12-26 ([PP-001]).
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
 [ADR-0023]: ../adr/adr-0023-csharp-supply-chain-in-ci.md
 [9154871]: https://git.tirsystem.com/TirSystem/git-workflows/commit/9154871560ecfbca842eecdc351925238a10ace6
+[9011a07]: https://git.tirsystem.com/TirSystem/git-workflows/commit/9011a07e9ca6f0c13252c8970bbc98293e7e0fa5

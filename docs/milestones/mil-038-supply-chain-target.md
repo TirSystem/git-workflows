@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-09 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: an optional `.csharp-supply-chain-project` names the target of `csharp-supply-chain` alone, and a target with Windows projects is checked with Windows targeting enabled; the trial of task 1 (2026-12-09) as evidence; accepted by S01 in chat on 2026-12-09; Go in RC-178 | [16f40de] |
-| 2026-12-20 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of task 5: release read back, `chimney-wise` and `repo-foundry` green | pending |
+| 2026-12-20 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of task 5: release read back, `chimney-wise` and `repo-foundry` green | [9011a07] |
 
 ---
 
@@ -155,3 +155,4 @@ deadline, and the date is inside the plan window, whose last decision is 2026-12
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
 [ADR-0023]: ../adr/adr-0023-csharp-supply-chain-in-ci.md
 [16f40de]: https://git.tirsystem.com/TirSystem/git-workflows/commit/16f40de60348574a35318e6bf348d8afd226b8ab
+[9011a07]: https://git.tirsystem.com/TirSystem/git-workflows/commit/9011a07e9ca6f0c13252c8970bbc98293e7e0fa5
