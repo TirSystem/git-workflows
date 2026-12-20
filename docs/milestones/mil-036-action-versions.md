@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version; S01 accepted the plan in chat on 2026-12-09; Go in RC-175 | [a8a3a41] |
 | 2026-12-18 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Evidence of task 2: the job pair is green on all four runners | [9154871] |
+| 2026-12-20 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of task 5: the CI of three repositories is green after release 4.23.0 | pending |
 
 ---
 
@@ -58,6 +58,20 @@ All 24 jobs are green, so criterion 3 is met.
 | `tirsystem-runner-heavy` | 5 |
 | `tirsystem-runner-pc-light` | 7 |
 | `tirsystem-runner-pc-heavy` | 3 |
+
+## Evidence of task 5
+
+Read on 2026-12-20, after release 4.23.0 (2026-12-18).
+
+- **Release** (criterion 6): the release page of `v4.23.0` is published, and `v4` and `v4.23.0` are the
+  release commit `f50f0cc`.
+- **CI after the release** (criterion 5): every job read is green.
+
+| Repository | Reading | Result |
+| --- | --- | --- |
+| `chimney-wise` (C#) | Run 13405, `main` at `5130c9a` | Green, with `csharp-tests` to `csharp-coverage`; the logs show `checkout@v7.0.1`, `upload-artifact@v7.0.2` and `download-artifact@v8.0.2` |
+| `repo-foundry` (another repository) | Run 13409, `main` at `e090b67` | Green, with the same three pins in the C# jobs |
+| `git-workflows` | `main` at `86f981b`, merged after the release | Green |
 
 ## Go / No-Go Criteria
 
@@ -116,5 +130,4 @@ inside the plan window, whose last decision is 2026-12-26 ([PP-001]).
 [MIL-021]: ./mil-021-ci-and-cd-scoped-workflows.md
 [ADR-0020]: ../adr/adr-0020-csharp-tests-in-ci.md
 [ADR-0023]: ../adr/adr-0023-csharp-supply-chain-in-ci.md
-[a8a3a41]: https://git.tirsystem.com/TirSystem/git-workflows/commit/a8a3a41ff1c7aee01e8b674404732745d1fdb0e2
 [9154871]: https://git.tirsystem.com/TirSystem/git-workflows/commit/9154871560ecfbca842eecdc351925238a10ace6

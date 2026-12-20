@@ -10,6 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-09 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: an optional `.csharp-supply-chain-project` names the target of `csharp-supply-chain` alone, and a target with Windows projects is checked with Windows targeting enabled; the trial of task 1 (2026-12-09) as evidence; accepted by S01 in chat on 2026-12-09; Go in RC-178 | [16f40de] |
+| 2026-12-20 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of task 5: release read back, `chimney-wise` and `repo-foundry` green | pending |
 
 ---
 
@@ -73,6 +74,25 @@ Not in this milestone: `csharp-tests` and `csharp-format` (they still cannot bui
 on the Linux runner), a repository in which every project targets only Windows (detection still skips
 it with its warning, [ADR-0020]), a Windows runner, the changes in `chimney-wise` itself (the file, the
 runtime identifier, its own pull request), and the pins of the actions ([MIL-036]).
+
+## Evidence of task 5
+
+Read on 2026-12-20.
+
+- **Release** (criterion 7): the release page of `v4.18.0` is published and the tag exists. `v4` is now
+  the later release 4.23.0, which contains it.
+- **`chimney-wise`:** its pull request 59 added the file. In run 13405 on `main` (`5130c9a`)
+  `csharp-supply-chain` is green, the log names `ChimneyWise.Presentation` and
+  `EnableWindowsTargeting=true`, and the `sbom` artifact lists 63 components,
+  `Microsoft.WindowsAppSDK` 2.7.2 among them.
+- **Another C# repository:** `csharp-supply-chain` of `repo-foundry` is green in run 13409 on `main`
+  (`e090b67`). Its SBOM has no component; on `dffbf13`, the last commit searched, only its test
+  projects declare a NuGet package.
+
+Observed, outside the criteria: the SBOM of `chimney-wise` also lists `xunit.v3` and `BenchmarkDotNet`,
+although the README says the SBOM leaves out test projects. `--exclude-test-projects` did not leave
+these projects out; neither was seen to declare `Microsoft.NET.Test.Sdk`, which is the likely reason
+and is not tried.
 
 ## Go / No-Go Criteria
 
