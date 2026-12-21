@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | S01 | RC-199 added (the trial of MIL-045) | [53b4f4a] |
-| 2026-12-21 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-046 and RC-200 added | pending |
+| 2026-12-21 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-046 and RC-200 added | [8c8683a] |
 
 ---
 
@@ -598,3 +598,4 @@ updated whenever an artifact instance is created or reviewed.
 [RC-200]: ./reviews/rc-200-mil-046-pp-001.md
 [RC-195]: ./reviews/rc-195-mil-044-read-back.md
 [53b4f4a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/53b4f4a94883ced2bb68b21767d9ea085525cc9d
+[8c8683a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8c8683a2278f1a7d67e487286e00c27062a0c0ed

@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-045 added: a trial of a composite action for the job `secret-scan`; Go in RC-198, accepted by S01 in chat | [aee16e0] |
-| 2026-12-21 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-046 added: the SBOM of a C# repository holds only what it ships; accepted by S01 in chat on 2026-12-21, Go in RC-200 | pending |
+| 2026-12-21 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-046 added: the SBOM of a C# repository holds only what it ships; accepted by S01 in chat on 2026-12-21, Go in RC-200 | [8c8683a] |
 
 ---
 
@@ -567,3 +567,4 @@ no tests, no release process.
 [Milestone MIL-008]: https://git.tirsystem.com/TirSystem/github-action/milestone/152
 [2e20d1e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/2e20d1e6d6631d5f90653270e254c7e3bef1a8b3
 [aee16e0]: https://git.tirsystem.com/TirSystem/git-workflows/commit/aee16e0cd9258ad0db06eb51cbfaa5a9c477d58e
+[8c8683a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8c8683a2278f1a7d67e487286e00c27062a0c0ed

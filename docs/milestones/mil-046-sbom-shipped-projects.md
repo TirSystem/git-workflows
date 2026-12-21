@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-20 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: the SBOM of `csharp-supply-chain` leaves out test and benchmark projects; S01 accepted the plan in chat on 2026-12-21; Go in RC-200 | pending |
+| 2026-12-20 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: the SBOM of `csharp-supply-chain` leaves out test and benchmark projects; S01 accepted the plan in chat on 2026-12-21; Go in RC-200 | [8c8683a] |
 
 ---
 
@@ -104,3 +104,4 @@ change in `chimney-wise` or another repository.
 [MIL-033]: ./mil-033-csharp-supply-chain-in-ci.md
 [MIL-038]: ./mil-038-supply-chain-target.md
 [ADR-0023]: ../adr/adr-0023-csharp-supply-chain-in-ci.md
+[8c8683a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8c8683a2278f1a7d67e487286e00c27062a0c0ed
