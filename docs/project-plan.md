@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | PP-001 |
-| CrossReference | [BC-001], [SA-001], [ADR-0002], [US-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-016], [MIL-017], [MIL-018], [MIL-019], [MIL-020], [MIL-021], [MIL-022], [MIL-023], [MIL-024], [MIL-025], [MIL-026], [MIL-027], [MIL-028], [MIL-029], [MIL-030], [MIL-031], [MIL-032], [MIL-033], [MIL-034], [MIL-035], [MIL-036], [MIL-038], [RC-105], [RC-112], [RC-108], [RC-096], [RC-090], [RC-118], [RC-125], [RC-128], [MIL-037], [MIL-039], [MIL-040], [MIL-041], [MIL-042], [MIL-043], [MIL-044], [MIL-045] |
+| CrossReference | [BC-001], [SA-001], [ADR-0002], [US-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-016], [MIL-017], [MIL-018], [MIL-019], [MIL-020], [MIL-021], [MIL-022], [MIL-023], [MIL-024], [MIL-025], [MIL-026], [MIL-027], [MIL-028], [MIL-029], [MIL-030], [MIL-031], [MIL-032], [MIL-033], [MIL-034], [MIL-035], [MIL-036], [MIL-038], [RC-105], [RC-112], [RC-108], [RC-096], [RC-090], [RC-118], [RC-125], [RC-128], [MIL-037], [MIL-039], [MIL-040], [MIL-041], [MIL-042], [MIL-043], [MIL-044], [MIL-045], [MIL-046] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-044 added: the job `detect` splits language detection out of `secret-scan`; accepted by S01 in chat on 2026-12-18, Go in RC-193 | [1f04458] |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-045 added: a trial of a composite action for the job `secret-scan`; Go in RC-198, accepted by S01 in chat | [aee16e0] |
+| 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-045 added: a trial of a composite action for the job `secret-scan`; Go in RC-198, accepted by S01 in chat | [aee16e0] |
+| 2026-12-21 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-046 added: the SBOM of a C# repository holds only what it ships; accepted by S01 in chat on 2026-12-21, Go in RC-200 | pending |
 
 ---
 
@@ -56,6 +56,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 - MIL-043 (C and C++ tests are checked for memory leaks with Valgrind) runs from 2026-12-14 to its Target Date, 2026-12-24, proposed by the author; S01 asked for it in chat on 2026-12-14. It extends the job `cpp-tests` of MIL-031 and needs releases 4.13.0 and 4.14.0 (delivered). The date is inside the window.
 - MIL-044 (the scan job only scans: language detection is its own job) runs from 2026-12-18 to its Target Date, 2026-12-24, proposed by the author; S01 asked for it in chat on 2026-12-18. It splits the `detect` steps out of the job `secret-scan` of MIL-021 and needs MIL-037 (delivered). The date is inside the window.
 - MIL-045 (a trial: the steps of `secret-scan` in a composite action) runs from 2026-12-18 to its Target Date, 2026-12-24, proposed by the author; S01 asked for it in chat on 2026-12-18. It needs MIL-044 (delivered) and changes nothing on `main`. The date is inside the window.
+- MIL-046 (the SBOM of a C# repository holds only what it ships) runs from 2026-12-20 to its Target Date, 2026-12-24, proposed by the author; the read-back of MIL-038 found test and benchmark packages in the SBOM of `chimney-wise`, and S01 asked in chat on 2026-12-20 to plan the fix and accepted the plan on 2026-12-21. It changes the SBOM only, not the scan. The date is inside the window.
 - Work on a milestone starts only after its `MIL-*` document is `Accepted`.
 - Dates were confirmed on 2026-10-10 by S01, standing in for S05 (ADR-0002).
 
@@ -108,6 +109,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 | C and C++ tests are checked for memory leaks | [MIL-043] | 2026-12-14 to 2026-12-24 | 2026-12-24 | S05 | None (technical tasks) | Valgrind in the job `cpp-tests`; an ADR; one release | Not created yet (the sync runs after acceptance) |
 | The scan job only scans: language detection is its own job | [MIL-044] | 2026-12-18 to 2026-12-24 | 2026-12-24 | S05 | None (technical tasks) | The job `detect`; `CD` waits for it; an ADR amendment; one release | Not created yet (the sync runs after acceptance) |
 | A trial of a composite action for one job of `CI` | [MIL-045] | 2026-12-18 to 2026-12-24 | 2026-12-24 | S05 | None (technical tasks) | A trial action on a branch, its read-back and a verdict; no release | Not created yet (the sync runs after acceptance) |
+| The SBOM of a C# repository holds only what it ships | [MIL-046] | 2026-12-20 to 2026-12-24 | 2026-12-24 | S05 | None (technical tasks) | The amendment of ADR-0023, the changed SBOM step, a patch release and the SBOM of `chimney-wise` read again | Not created yet (the sync runs after acceptance) |
 
 ```plantuml
 @startgantt
@@ -197,9 +199,11 @@ Project starts 2026-10-05
 [MIL-043 Valgrind in cpp-tests] starts 2026-12-14 and ends 2026-12-24
 [MIL-044 Detect job in CI] starts 2026-12-18 and ends 2026-12-24
 [MIL-045 Composite action trial] starts 2026-12-18 and ends 2026-12-24
+[MIL-046 SBOM of shipped projects] starts 2026-12-20 and ends 2026-12-24
 [MIL-043 Go/No-Go] happens 2026-12-24
 [MIL-044 Go/No-Go] happens 2026-12-24
 [MIL-045 Go/No-Go] happens 2026-12-24
+[MIL-046 Go/No-Go] happens 2026-12-24
 @endgantt
 ```
 
@@ -251,6 +255,7 @@ Project starts 2026-10-05
 | A C or C++ repository whose tests leak memory is found by the scoped CI | [MIL-043] |
 | The credential scan is separate from the detection of the languages of a repository | [MIL-044] |
 | Whether a job's steps can live in a file of their own is known before the scoped workflows are split | [MIL-045] |
+| The SBOM of a C# repository lists no package that only its tests or benchmarks use | [MIL-046] |
 
 ## Dependencies
 
@@ -290,6 +295,7 @@ MIL-001 → MIL-002 → MIL-003 → MIL-004
                       releases 4.13.0 and 4.14.0 → MIL-043
                       MIL-037 → MIL-044
                       MIL-044 → MIL-045
+                       MIL-033 + MIL-038 → MIL-046
 ```
 
 A No-Go moves every later window by the rework time of the failed milestone.
@@ -333,6 +339,7 @@ A No-Go moves every later window by the rework time of the failed milestone.
 | The Valgrind check turns red a C or C++ repository that leaks, or reports findings from a build tool, or the install fails (MIL-043) | Pull requests in those repositories are blocked | MIL-043 criteria 2, 3 and 5: a recorded run proves what is judged, the repositories are tried before the release, and `.cpp-valgrind-off` opts one out |
 | A language job runs where it did not, or not where it did, after the split, or `CD` releases from a commit whose `detect` is red (MIL-044) | A repository gets the wrong checks, or a release goes out unchecked | MIL-044 criteria 3, 5 and 6: offline tests of the workflow shape and the wait, and a read-back in four scratch repositories |
 | A caller's runner keeps an old copy of a composite action after its tag has moved (MIL-045) | A fix or a security change does not reach the repositories | MIL-045 criterion 3 is tried before any job is split |
+| Leaving out every project under `tests/` also leaves out shipped code that a repository keeps there (MIL-046) | Its SBOM misses packages that it ships | The log names each project left out, and the scan still reads all of them |
 
 ## Open Issues
 
@@ -542,6 +549,7 @@ no tests, no release process.
 [MIL-043]: ./milestones/mil-043-valgrind-in-cpp-tests.md
 [MIL-044]: ./milestones/mil-044-detect-job-in-ci.md
 [MIL-045]: ./milestones/mil-045-composite-action-trial.md
+[MIL-046]: ./milestones/mil-046-sbom-shipped-projects.md
 [RC-105]: ./sqa/reviews/rc-105-mil-020-pp-001.md
 [RC-108]: ./sqa/reviews/rc-108-mil-018-window.md
 [RC-112]: ./sqa/reviews/rc-112-mil-021-pp-001.md
@@ -558,5 +566,4 @@ no tests, no release process.
 [Milestone MIL-007]: https://git.tirsystem.com/TirSystem/github-action/milestone/95
 [Milestone MIL-008]: https://git.tirsystem.com/TirSystem/github-action/milestone/152
 [2e20d1e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/2e20d1e6d6631d5f90653270e254c7e3bef1a8b3
-[1f04458]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1f04458620a0bf58710442be04bf9e78b6245c63
 [aee16e0]: https://git.tirsystem.com/TirSystem/git-workflows/commit/aee16e0cd9258ad0db06eb51cbfaa5a9c477d58e

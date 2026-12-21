@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | TM-001 |
-| CrossReference | [BC-001], [SA-001], [PP-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-017], [MIL-018], [MIL-019], [ADR-0011], [ADR-0012], [ADR-0013], [UC-008], [RC-001], [RC-002], [RC-003], [RC-004], [RC-005], [RC-006], [RC-007], [RC-008], [RC-009], [RC-010], [RC-011], [RC-012], [RC-013], [RC-014], [RC-015], [RC-016], [RC-017], [RC-018], [RC-019], [RC-020], [RC-021], [RC-022], [RC-023], [RC-024], [RC-025], [RC-026], [RC-027], [RC-028], [RC-029], [RC-030], [RC-031], [RC-032], [RC-033], [RC-034], [RC-035], [RC-036], [RC-037], [RC-038], [RC-039], [RC-040], [RC-041], [RC-042], [RC-043], [RC-044], [RC-045], [RC-046], [RC-047], [RC-048], [RC-049], [RC-050], [RC-051], [RC-052], [RC-053], [RC-054], [RC-055], [RC-056], [RC-057], [RC-058], [RC-059], [RC-060], [RC-061], [RC-062], [RC-063], [RC-064], [RC-065], [RC-066], [RC-067], [RC-068], [RC-069], [RC-070], [RC-071], [RC-072], [RC-073], [RC-074], [RC-075], [RC-076], [RC-077], [RC-078], [RC-079], [RC-080], [RC-081], [RC-082], [RC-083], [RC-084], [RC-085], [ADR-0007], [ADR-0008], [ADR-0009], [ADR-0010], [UC-007], [UC-006], [ADR-0006], [UC-005], [ADR-0005], [UCD-001], [US-001], [UC-001], [UC-002], [UC-003], [UC-004], [ADR-0001], [ADR-0002], [ADR-0003], [ADR-0004], [RC-096], [RC-103], [RC-104], [MIL-023], [RC-118], [RC-119], [RC-120], [RC-121], [MIL-024], [RC-125], [MIL-025], [MIL-026], [RC-126], [RC-127], [RC-128], [RC-129], [RC-130], [RC-131], [MIL-027], [RC-132], [MIL-028], [RC-133], [ADR-0020], [RC-134], [RC-135], [RC-136], [RC-137], [RC-138], [MIL-029], [RC-139], [ADR-0021], [RC-140], [RC-141], [RC-142], [MIL-030], [MIL-031], [MIL-032], [RC-143], [RC-144], [RC-145], [RC-146], [RC-147], [ADR-0022], [RC-148], [MIL-033], [MIL-034], [ADR-0023], [ADR-0024], [ADR-0025], [ADR-0026], [RC-149], [RC-150], [RC-152], [RC-156], [RC-158], [RC-151], [RC-159], [RC-160], [RC-161], [RC-162], [RC-163], [RC-164], [RC-165], [RC-166], [RC-167], [RC-168], [RC-169], [RC-170], [RC-171], [RC-157], [RC-153], [RC-154], [RC-155], [MIL-035], [MIL-036], [RC-173], [RC-174], [RC-175], [RC-176], [MIL-038], [RC-178], [RC-179], [RC-180], [MIL-037], [RC-177], [MIL-039], [RC-182], [RC-183], [RC-181], [RC-184], [MIL-040], [ADR-0027], [RC-185], [MIL-041], [ADR-0028], [RC-186], [MIL-042], [RC-187], [RC-188], [RC-189], [RC-192], [MIL-044], [RC-196], [RC-197], [MIL-045] |
+| CrossReference | [BC-001], [SA-001], [PP-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-017], [MIL-018], [MIL-019], [ADR-0011], [ADR-0012], [ADR-0013], [UC-008], [RC-001], [RC-002], [RC-003], [RC-004], [RC-005], [RC-006], [RC-007], [RC-008], [RC-009], [RC-010], [RC-011], [RC-012], [RC-013], [RC-014], [RC-015], [RC-016], [RC-017], [RC-018], [RC-019], [RC-020], [RC-021], [RC-022], [RC-023], [RC-024], [RC-025], [RC-026], [RC-027], [RC-028], [RC-029], [RC-030], [RC-031], [RC-032], [RC-033], [RC-034], [RC-035], [RC-036], [RC-037], [RC-038], [RC-039], [RC-040], [RC-041], [RC-042], [RC-043], [RC-044], [RC-045], [RC-046], [RC-047], [RC-048], [RC-049], [RC-050], [RC-051], [RC-052], [RC-053], [RC-054], [RC-055], [RC-056], [RC-057], [RC-058], [RC-059], [RC-060], [RC-061], [RC-062], [RC-063], [RC-064], [RC-065], [RC-066], [RC-067], [RC-068], [RC-069], [RC-070], [RC-071], [RC-072], [RC-073], [RC-074], [RC-075], [RC-076], [RC-077], [RC-078], [RC-079], [RC-080], [RC-081], [RC-082], [RC-083], [RC-084], [RC-085], [ADR-0007], [ADR-0008], [ADR-0009], [ADR-0010], [UC-007], [UC-006], [ADR-0006], [UC-005], [ADR-0005], [UCD-001], [US-001], [UC-001], [UC-002], [UC-003], [UC-004], [ADR-0001], [ADR-0002], [ADR-0003], [ADR-0004], [RC-096], [RC-103], [RC-104], [MIL-023], [RC-118], [RC-119], [RC-120], [RC-121], [MIL-024], [RC-125], [MIL-025], [MIL-026], [RC-126], [RC-127], [RC-128], [RC-129], [RC-130], [RC-131], [MIL-027], [RC-132], [MIL-028], [RC-133], [ADR-0020], [RC-134], [RC-135], [RC-136], [RC-137], [RC-138], [MIL-029], [RC-139], [ADR-0021], [RC-140], [RC-141], [RC-142], [MIL-030], [MIL-031], [MIL-032], [RC-143], [RC-144], [RC-145], [RC-146], [RC-147], [ADR-0022], [RC-148], [MIL-033], [MIL-034], [ADR-0023], [ADR-0024], [ADR-0025], [ADR-0026], [RC-149], [RC-150], [RC-152], [RC-156], [RC-158], [RC-151], [RC-159], [RC-160], [RC-161], [RC-162], [RC-163], [RC-164], [RC-165], [RC-166], [RC-167], [RC-168], [RC-169], [RC-170], [RC-171], [RC-157], [RC-153], [RC-154], [RC-155], [MIL-035], [MIL-036], [RC-173], [RC-174], [RC-175], [RC-176], [MIL-038], [RC-178], [RC-179], [RC-180], [MIL-037], [RC-177], [MIL-039], [RC-182], [RC-183], [RC-181], [RC-184], [MIL-040], [ADR-0027], [RC-185], [MIL-041], [ADR-0028], [RC-186], [MIL-042], [RC-187], [RC-188], [RC-189], [RC-192], [MIL-044], [RC-196], [RC-197], [MIL-045], [MIL-046] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-045 and RC-198 added | [aee16e0] |
-| 2026-12-18 | Accepted | Jens Tirsvad Nielsen | S01 | RC-199 added (the trial of MIL-045) | [53b4f4a] |
+| 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | S01 | RC-199 added (the trial of MIL-045) | [53b4f4a] |
+| 2026-12-21 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-046 and RC-200 added | pending |
 
 ---
 
@@ -26,7 +26,7 @@ updated whenever an artifact instance is created or reviewed.
 | --- | --- | --- | --- | --- |
 | [SA-001] | SA | - | [BC-001], [UCD-001] | [RC-004] |
 | [BC-001] | BC | [SA-001] | [PP-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-016], [MIL-017], [MIL-018], [MIL-021], [MIL-023], [MIL-025], [MIL-026], [MIL-027], [MIL-028], [MIL-029], [MIL-033], [MIL-034], [MIL-035], [MIL-036], [MIL-038], [MIL-037], [MIL-039], [MIL-040], [MIL-041], [MIL-043] | [RC-001], [RC-008], [RC-067], [RC-081], [RC-084], [RC-089], [RC-115] |
-| [PP-001] | PP | [BC-001], [SA-001] | [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-017], [MIL-018], [US-001], [MIL-023], [MIL-025], [MIL-026], [MIL-027], [MIL-028], [MIL-029], [MIL-030], [MIL-031], [MIL-032], [MIL-033], [MIL-034], [MIL-035], [MIL-036], [MIL-038], [MIL-037], [MIL-039], [MIL-040], [MIL-041], [MIL-043] | [RC-002], [RC-009], [RC-015], [RC-017], [RC-025], [RC-032], [RC-053], [RC-062], [RC-064], [RC-068], [RC-080], [RC-083], [RC-086], [RC-087], [RC-088], [RC-090], [RC-112], [RC-113], [RC-118], [RC-126], [RC-128], [RC-132], [RC-133], [RC-136], [RC-139], [RC-141], [RC-143], [RC-157], [RC-154], [RC-162], [RC-173], [RC-178], [RC-182], [RC-184], [RC-186], [RC-189] |
+| [PP-001] | PP | [BC-001], [SA-001] | [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-017], [MIL-018], [US-001], [MIL-023], [MIL-025], [MIL-026], [MIL-027], [MIL-028], [MIL-029], [MIL-030], [MIL-031], [MIL-032], [MIL-033], [MIL-034], [MIL-035], [MIL-036], [MIL-038], [MIL-037], [MIL-039], [MIL-040], [MIL-041], [MIL-043], [MIL-046] | [RC-002], [RC-009], [RC-015], [RC-017], [RC-025], [RC-032], [RC-053], [RC-062], [RC-064], [RC-068], [RC-080], [RC-083], [RC-086], [RC-087], [RC-088], [RC-090], [RC-112], [RC-113], [RC-118], [RC-126], [RC-128], [RC-132], [RC-133], [RC-136], [RC-139], [RC-141], [RC-143], [RC-157], [RC-154], [RC-162], [RC-173], [RC-178], [RC-182], [RC-184], [RC-186], [RC-189], [RC-200] |
 | [MIL-001] | MIL | [BC-001], [PP-001] | [MIL-002] | [RC-003], [RC-026] |
 | [MIL-002] | MIL | [BC-001], [PP-001], [MIL-001] | [MIL-003], [MIL-005] | [RC-005], [RC-027] |
 | [MIL-003] | MIL | [BC-001], [PP-001], [MIL-002] | [MIL-004] | [RC-006], [RC-028], [RC-033], [RC-039] |
@@ -44,7 +44,7 @@ updated whenever an artifact instance is created or reviewed.
 | [ADR-0020] | ADR | [MIL-028], [ADR-0019], [ADR-0010], [BC-001] | [MIL-036], [MIL-038], [MIL-039] | [RC-134], [RC-137], [RC-138], [RC-159], [RC-176], [RC-181], [RC-183] |
 | [ADR-0021] | ADR | [MIL-029], [ADR-0020], [ADR-0019], [BC-001] | - | [RC-140], [RC-159] |
 | [ADR-0022] | ADR | [MIL-030], [ADR-0020], [ADR-0019], [ADR-0010], [BC-001] | - | [RC-148], [RC-156] |
-| [ADR-0023] | ADR | [MIL-033], [ADR-0021], [ADR-0020], [ADR-0019], [BC-001] | [MIL-036], [MIL-038], [MIL-042] | [RC-150], [RC-176], [RC-179], [RC-188] |
+| [ADR-0023] | ADR | [MIL-033], [ADR-0021], [ADR-0020], [ADR-0019], [BC-001] | [MIL-036], [MIL-038], [MIL-042], [MIL-046] | [RC-150], [RC-176], [RC-179], [RC-188] |
 | [ADR-0026] | ADR | [MIL-032], [ADR-0025], [ADR-0024], [ADR-0022], [ADR-0020], [ADR-0019], [ADR-0010], [BC-001] | - | [RC-165] |
 | [ADR-0027] | ADR | [MIL-040], [MIL-030], [ADR-0019], [ADR-0022], [ADR-0023], [BC-001] | - | [RC-185] |
 | [ADR-0028] | ADR | [MIL-041], [ADR-0019], [ADR-0027], [BC-001] | - | [RC-186] |
@@ -84,11 +84,11 @@ updated whenever an artifact instance is created or reviewed.
 | [MIL-030] | MIL | [BC-001], [PP-001], [MIL-021], [MIL-028], [ADR-0010], [ADR-0019], [ADR-0020] | [ADR-0022], [ADR-0024] | [RC-143], [RC-146], [RC-147], [RC-148], [RC-156], [RC-157], [RC-158], [RC-159], [RC-160], [RC-161], [RC-162], [RC-172] |
 | [MIL-031] | MIL | [BC-001], [PP-001], [MIL-021], [MIL-028], [MIL-030], [ADR-0010], [ADR-0019], [ADR-0020], [ADR-0025] | - | [RC-143], [RC-144], [RC-163], [RC-164] |
 | [MIL-032] | MIL | [BC-001], [PP-001], [MIL-021], [MIL-028], [MIL-030], [ADR-0010], [ADR-0019], [ADR-0020], [ADR-0026] | - | [RC-143], [RC-145], [RC-165], [RC-166] |
-| [MIL-033] | MIL | [BC-001], [PP-001], [MIL-021], [MIL-028], [MIL-029], [ADR-0019], [ADR-0020], [ADR-0021] | [ADR-0023], [MIL-038], [MIL-039] | [RC-149], [RC-150], [RC-152], [RC-153], [RC-154], [RC-155] |
+| [MIL-033] | MIL | [BC-001], [PP-001], [MIL-021], [MIL-028], [MIL-029], [ADR-0019], [ADR-0020], [ADR-0021] | [ADR-0023], [MIL-038], [MIL-039], [MIL-046] | [RC-149], [RC-150], [RC-152], [RC-153], [RC-154], [RC-155] |
 | [MIL-034] | MIL | [BC-001], [PP-001], [MIL-021], [ADR-0017], [ADR-0019] | - | [RC-169], [RC-170], [RC-171] |
 | [MIL-035] | MIL | [BC-001], [PP-001], [MIL-023], [MIL-024] | - | [RC-173], [RC-174] |
 | [MIL-036] | MIL | [BC-001], [US-001], [MIL-021], [ADR-0020], [ADR-0023] | [MIL-038], [MIL-037], [MIL-039] | [RC-175], [RC-176] |
-| [MIL-038] | MIL | [BC-001], [US-001], [PP-001], [MIL-033], [MIL-036], [ADR-0020], [ADR-0023] | [MIL-039] | [RC-178], [RC-179], [RC-180] |
+| [MIL-038] | MIL | [BC-001], [US-001], [PP-001], [MIL-033], [MIL-036], [ADR-0020], [ADR-0023] | [MIL-039], [MIL-046] | [RC-178], [RC-179], [RC-180] |
 | [MIL-039] | MIL | [BC-001], [US-001], [PP-001], [MIL-007], [MIL-028], [MIL-029], [MIL-033], [MIL-036], [MIL-037], [MIL-038], [ADR-0008], [ADR-0020] | - | [RC-182], [RC-183] |
 | [MIL-040] | MIL | [BC-001], [US-001], [PP-001], [MIL-021], [MIL-030], [MIL-033], [ADR-0017], [ADR-0019] | [ADR-0027] | [RC-185], [RC-196] |
 | [MIL-041] | MIL | [BC-001], [US-001], [PP-001], [MIL-021], [MIL-040], [ADR-0019] | [ADR-0028] | [RC-186], [RC-197] |
@@ -96,6 +96,7 @@ updated whenever an artifact instance is created or reviewed.
 | [MIL-043] | MIL | [BC-001], [US-001], [PP-001], [MIL-021], [MIL-031], [ADR-0019], [ADR-0025] | [ADR-0029] | [RC-191], [RC-192] |
 | [MIL-044] | MIL | [BC-001], [US-001], [PP-001], [MIL-021], [MIL-037], [ADR-0019] | - | [RC-193], [RC-195] |
 | [MIL-045] | MIL | [BC-001], [US-001], [PP-001], [MIL-021], [MIL-044], [ADR-0019] | - | [RC-198], [RC-199] |
+| [MIL-046] | MIL | [BC-001], [US-001], [PP-001], [MIL-033], [MIL-038], [ADR-0023] | - | [RC-200] |
 | [MIL-037] | MIL | [BC-001], [US-001], [MIL-021], [MIL-036] | [MIL-039] | [RC-177], [RC-181], [RC-184] |
 | [RC-007] | RC | [MIL-004] | - | - |
 | [RC-008] | RC | [BC-001] | - | - |
@@ -300,6 +301,7 @@ updated whenever an artifact instance is created or reviewed.
 | [RC-197] | RC | [MIL-041] | - | - |
 | [RC-198] | RC | [MIL-045], [PP-001] | - | - |
 | [RC-199] | RC | [MIL-045], [RC-198] | - | - |
+| [RC-200] | RC | [MIL-046], [PP-001] | - | - |
 | [RC-195] | RC | [MIL-044], [RC-193] | - | - |
 | [RC-177] | RC | [MIL-037], [PP-001], [MIL-021], [MIL-036] | - | - |
 
@@ -563,6 +565,7 @@ updated whenever an artifact instance is created or reviewed.
 [MIL-043]: ../milestones/mil-043-valgrind-in-cpp-tests.md
 [MIL-044]: ../milestones/mil-044-detect-job-in-ci.md
 [MIL-045]: ../milestones/mil-045-composite-action-trial.md
+[MIL-046]: ../milestones/mil-046-sbom-shipped-projects.md
 [MIL-041]: ../milestones/mil-041-devsecops-framework-checks-job.md
 [MIL-042]: ../milestones/mil-042-csharp-tests-wait-for-both-checks.md
 [MIL-037]: ../milestones/mil-037-ci-runner-labels.md
@@ -592,6 +595,6 @@ updated whenever an artifact instance is created or reviewed.
 [RC-197]: ./reviews/rc-197-mil-041-read-back.md
 [RC-198]: ./reviews/rc-198-mil-045-pp-001.md
 [RC-199]: ./reviews/rc-199-mil-045-trial.md
+[RC-200]: ./reviews/rc-200-mil-046-pp-001.md
 [RC-195]: ./reviews/rc-195-mil-044-read-back.md
-[aee16e0]: https://git.tirsystem.com/TirSystem/git-workflows/commit/aee16e0cd9258ad0db06eb51cbfaa5a9c477d58e
 [53b4f4a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/53b4f4a94883ced2bb68b21767d9ea085525cc9d
