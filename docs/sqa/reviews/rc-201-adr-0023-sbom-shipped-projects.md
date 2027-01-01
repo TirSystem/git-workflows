@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version | pending |
+| 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version | [21d2587] |
 
 ---
 
@@ -65,3 +65,4 @@ two low findings stay open.
 [ADR-0023]: ../../adr/adr-0023-csharp-supply-chain-in-ci.md
 [MIL-046]: ../../milestones/mil-046-sbom-shipped-projects.md
 [QC-ADR-001]: ../../../framework/qc/artifacts/qc-adr.md
+[21d2587]: https://git.tirsystem.com/TirSystem/git-workflows/commit/21d2587b010b9544bf13a954f884c72bd053f7f2

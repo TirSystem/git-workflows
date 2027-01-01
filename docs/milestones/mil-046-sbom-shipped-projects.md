@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-20 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: the SBOM of `csharp-supply-chain` leaves out test and benchmark projects; S01 accepted the plan in chat on 2026-12-21; Go in RC-200 | [8c8683a] |
-| 2027-01-01 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of tasks 1 and 2: the trial and the amendment of ADR-0023 (RC-201) | pending |
+| 2027-01-01 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of tasks 1 and 2: the trial and the amendment of ADR-0023 (RC-201) | [21d2587] |
 
 ---
 
@@ -116,3 +116,4 @@ decision is the amendment of 2027-01-01 of [ADR-0023], with a `Go` in [RC-201], 
 [ADR-0023]: ../adr/adr-0023-csharp-supply-chain-in-ci.md
 [RC-201]: ../sqa/reviews/rc-201-adr-0023-sbom-shipped-projects.md
 [8c8683a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8c8683a2278f1a7d67e487286e00c27062a0c0ed
+[21d2587]: https://git.tirsystem.com/TirSystem/git-workflows/commit/21d2587b010b9544bf13a954f884c72bd053f7f2

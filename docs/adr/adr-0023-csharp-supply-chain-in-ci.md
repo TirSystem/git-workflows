@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-14 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Amendment: `csharp-tests` waits for this job as well as for `csharp-format`, and runs also when it is red (MIL-042 task 1); S01 accepted the plan in chat on 2026-12-14; Go in RC-188 | [2e20d1e] |
-| 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: the SBOM is written from a solution with only the shipped projects (MIL-046 task 2, the trial of task 1 as evidence); accepted by S01 in chat on 2027-01-01; Go in RC-201 | pending |
+| 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: the SBOM is written from a solution with only the shipped projects (MIL-046 task 2, the trial of task 1 as evidence); accepted by S01 in chat on 2027-01-01; Go in RC-201 | [21d2587] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -261,3 +261,4 @@ in the shop the job meets its control B05.
 [ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
 [BC-001]: ../business-case.md
 [2e20d1e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/2e20d1e6d6631d5f90653270e254c7e3bef1a8b3
+[21d2587]: https://git.tirsystem.com/TirSystem/git-workflows/commit/21d2587b010b9544bf13a954f884c72bd053f7f2

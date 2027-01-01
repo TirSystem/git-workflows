@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-21 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-046 and RC-200 added | [8c8683a] |
-| 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | RC-201 added (the amendment of ADR-0023 for MIL-046) | pending |
+| 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | RC-201 added (the amendment of ADR-0023 for MIL-046) | [21d2587] |
 
 ---
 
@@ -600,3 +600,4 @@ updated whenever an artifact instance is created or reviewed.
 [RC-201]: ./reviews/rc-201-adr-0023-sbom-shipped-projects.md
 [RC-195]: ./reviews/rc-195-mil-044-read-back.md
 [8c8683a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8c8683a2278f1a7d67e487286e00c27062a0c0ed
+[21d2587]: https://git.tirsystem.com/TirSystem/git-workflows/commit/21d2587b010b9544bf13a954f884c72bd053f7f2
