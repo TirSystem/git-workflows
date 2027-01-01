@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | ADR-0023 |
-| CrossReference | [MIL-033], [MIL-038], [MIL-042], [ADR-0021], [ADR-0020], [ADR-0019], [BC-001] |
+| CrossReference | [MIL-033], [MIL-038], [MIL-042], [MIL-046], [ADR-0021], [ADR-0020], [ADR-0019], [BC-001] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 | Deprecated | Jens Tirsvad Nielsen | S01 | Amendment: `.csharp-supply-chain-project` names the target of this job alone, and a target with a Windows project is checked with `EnableWindowsTargeting=true` (MIL-038 task 2, the trial of task 1 as evidence); accepted by S01 in chat on 2026-12-09 with the plan; Go in RC-179 | [16f40de] |
-| 2026-12-14 | Accepted | Jens Tirsvad Nielsen | AI as stand-in for S01 | Amendment: `csharp-tests` waits for this job as well as for `csharp-format`, and runs also when it is red (MIL-042 task 1); S01 accepted the plan in chat on 2026-12-14; Go in RC-188 | [2e20d1e] |
+| 2026-12-14 | Deprecated | Jens Tirsvad Nielsen | AI as stand-in for S01 | Amendment: `csharp-tests` waits for this job as well as for `csharp-format`, and runs also when it is red (MIL-042 task 1); S01 accepted the plan in chat on 2026-12-14; Go in RC-188 | [2e20d1e] |
+| 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | Amendment: the SBOM is written from a solution with only the shipped projects (MIL-046 task 2, the trial of task 1 as evidence); accepted by S01 in chat on 2027-01-01; Go in RC-201 | [21d2587] |
 
 Allowed Status values: `Proposed`, `Accepted`, `Rejected`, `Deprecated`, `Superseded by ADR-NNNN`.
 
@@ -162,6 +162,48 @@ S01 asked on 2026-12-14 for the C# jobs to run as one pipeline after `secret-sca
 - Not chosen: the tests are skipped when the job is red.
 - The price is time: with two heavy runners, one job each, the tests start when both checks have ended.
 
+## Amendment of 2027-01-01: the SBOM holds only the shipped projects
+
+The read-back of [MIL-038] on 2026-12-20 found that the SBOM of `chimney-wise` (run 13405) lists `xunit.v3`
+and `BenchmarkDotNet`, although step 3 above says the SBOM is of the target without its test projects.
+S01 asked for a fix and accepted the plan of [MIL-046] on 2026-12-21. Task 1 tried four ways on
+2026-12-22 on the branch `probe-sbom-shipped-only` of `ci-readback-scratch` (commit `deec1a1`, run 13445,
+SDK 10.0.405, CycloneDX 6.3.2, `EnableWindowsTargeting=true`), on a solution with a shipped library, a
+shipped Windows-only project, a classic test project, a test project with `xunit.v3` and no test SDK, and a
+benchmark project:
+
+| Way | Shipped packages | Classic `xunit` | `xunit.v3` | `BenchmarkDotNet` |
+| --- | --- | --- | --- | --- |
+| 1. The command as it is, `--exclude-test-projects` | Both kept | Left out | Listed | Listed |
+| 2. The same command on a solution with only the shipped projects | Both kept | Left out | Left out | Left out |
+| 3. One run per shipped project, the lists merged by the job | Both kept | Left out | Left out | Left out |
+| 4. `--exclude-dev` | Both kept | Left out | Listed | Listed |
+
+The tool leaves out a project only when it references `Microsoft.NET.Test.Sdk` or sets `IsTestProject`;
+a test project without the test SDK and a benchmark project stay in. Its package filter
+(`--exclude-filter`) names packages, so it would need a list for every repository.
+
+Decision, as the author recommended and S01 accepted:
+
+1. The job writes the SBOM from a solution that holds the projects of the target that are not test
+   projects (a reference to `Microsoft.NET.Test.Sdk`, or `IsTestProject` set to `true`) and are not under
+   `tests/`. The solution is written next to the target so that its relative paths still resolve, and is
+   not committed. The command is the one of step 3, with that solution as the target.
+2. The scan and the restore keep the whole target: a vulnerable test or build package runs on the runner
+   and on a developer's PC, so the scan must still read it.
+3. The log names every project left out. A target that cannot be filtered (a single project, or a form
+   the script does not read) keeps today's command and prints a warning that names the reason; the job is
+   never red for this.
+4. A patch release, under Fixed.
+
+Not chosen: one run per shipped project with a merge (more commands and a merge step, and the result has
+no solution-level metadata); `--exclude-dev` (no effect in the trial); `--exclude-filter` (a list per
+repository); asking every repository to mark its tests and benchmarks with `IsTestProject` (a change in
+each repository, and the mark would change what `dotnet test` runs).
+
+Not tried: a solution with folders, and the old `.sln` format; the offline tests of [MIL-046] task 3
+cover both. A repository that keeps shipped code under `tests/` is not supported; the log names it.
+
 ## Consequences
 
 **Positive:**
@@ -170,6 +212,8 @@ S01 asked on 2026-12-14 for the C# jobs to run as one pipeline after `secret-sca
   request, with no workflow of its own; a red check blocks the merge through the existing pattern.
 - The scan does not depend on the repository's warning settings.
 - A reviewer can download the SBOM of any run.
+- The SBOM lists what a repository ships, with no test or benchmark package, and no repository has to
+  mark its projects.
 - A repository can delete its own supply-chain workflow, as the shop will (its MIL-001 task 12).
 
 **Negative:**
@@ -181,6 +225,9 @@ S01 asked on 2026-12-14 for the C# jobs to run as one pipeline after `secret-sca
 - The scan needs NuGet's vulnerability data, and the SDK and the tool come from Microsoft and nuget.org
   on every run; an outage there makes the check red.
 - CycloneDX is one version for every repository; moving it is a release of git-workflows.
+- Since the amendment of 2027-01-01 the job writes a solution file next to the target and reads the
+  project files to choose the projects; a shipped project kept under `tests/` is left out of the SBOM,
+  and the log says so.
 - With Windows targeting the runner downloads the packages that only Windows uses (the Windows App
   SDK, the Native AOT runtime packs of every runtime identifier): the restore of `chimney-wise` took
   about 1.5 minutes in the trial, inside the 20 minutes of the job. A Native AOT project's lock file
@@ -197,6 +244,7 @@ in the shop the job meets its control B05.
 - [MIL-038] — the amendment of 2026-12-09; its tasks 3 to 5 build it.
 - [ADR-0021] — the pattern of a second detection step and opt-out file; unchanged.
 - [MIL-042] — the amendment of 2026-12-14; its task 2 builds it.
+- [MIL-046] — the amendment of 2027-01-01; its task 3 builds it.
 - [ADR-0020] — the script gets two commands, `detect-supply-chain` and `supply-chain`; its commands and
   jobs are unchanged, so it is not amended.
 - [ADR-0019] — `ci.yml` gets one job; the jobs that `CD` waits for are unchanged.
@@ -207,9 +255,10 @@ in the shop the job meets its control B05.
 [MIL-033]: ../milestones/mil-033-csharp-supply-chain-in-ci.md
 [MIL-038]: ../milestones/mil-038-supply-chain-target.md
 [MIL-042]: ../milestones/mil-042-csharp-tests-wait-for-both-checks.md
+[MIL-046]: ../milestones/mil-046-sbom-shipped-projects.md
 [ADR-0021]: ./adr-0021-csharp-format-in-ci.md
 [ADR-0020]: ./adr-0020-csharp-tests-in-ci.md
 [ADR-0019]: ./adr-0019-ci-and-cd-scoped-workflows.md
 [BC-001]: ../business-case.md
-[16f40de]: https://git.tirsystem.com/TirSystem/git-workflows/commit/16f40de60348574a35318e6bf348d8afd226b8ab
 [2e20d1e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/2e20d1e6d6631d5f90653270e254c7e3bef1a8b3
+[21d2587]: https://git.tirsystem.com/TirSystem/git-workflows/commit/21d2587b010b9544bf13a954f884c72bd053f7f2
