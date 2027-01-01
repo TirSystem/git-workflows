@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-20 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: the SBOM of `csharp-supply-chain` leaves out test and benchmark projects; S01 accepted the plan in chat on 2026-12-21; Go in RC-200 | [8c8683a] |
 | 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of tasks 1 and 2: the trial and the amendment of ADR-0023 (RC-201) | [21d2587] |
+| 2027-01-01 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of tasks 3 to 5: release 4.23.1 read back and the SBOM of `chimney-wise` (run 101) | [ce69ebb] |
 
 ---
 
@@ -56,6 +56,26 @@ only the shipped projects, and one run per shipped project with a merge, leave o
 shipped packages, the Windows-only project's among them. `--exclude-dev` changes nothing. The cause is that
 the tool recognises a test project only by `Microsoft.NET.Test.Sdk` or `IsTestProject`. Task 2: the
 decision is the amendment of 2027-01-01 of [ADR-0023], with a `Go` in [RC-201], which meets criterion 1.
+
+## Evidence of tasks 3 to 5
+
+Tasks 3 and 4 were merged on 2027-01-01 (pull requests 671 and 672). The release `v4.23.1`, its release
+page and `v4` were read back the same day: all point at commit `171c2fd`.
+
+Run 101 of `chimney-wise` (id 13599, started by hand on `main` at `e097e3d` after the release) used
+`171c2fd`. Its job `csharp-supply-chain` is green, without a known vulnerability and without a warning that
+the SBOM could not be filtered, and its log names the two projects left out: the benchmark project and the
+architecture test project. The artifact `sbom` (CycloneDX 1.7) holds 23 components, the same names and
+versions as the lock files of the five projects under `src/`, `Microsoft.WindowsAppSDK` among them. None of
+the 40 packages that only the two left-out projects lock is in it, `xunit.v3` and `BenchmarkDotNet` among
+them. This meets criterion 6.
+
+Seen in the same file and not covered by this milestone's criteria:
+
+- The subject (`metadata.component`) is `ShippedOnly`, version `0.0.0`, not the product. The name is that of
+  the generated solution, so this comes from task 3 and is not fixed.
+- 14 of the 23 components have no licence, and one more says `Unknown - See URL`.
+- The compiler and trimmer packages are marked `excluded`.
 
 ## Go / No-Go Criteria
 
@@ -115,5 +135,5 @@ decision is the amendment of 2027-01-01 of [ADR-0023], with a `Go` in [RC-201], 
 [MIL-038]: ./mil-038-supply-chain-target.md
 [ADR-0023]: ../adr/adr-0023-csharp-supply-chain-in-ci.md
 [RC-201]: ../sqa/reviews/rc-201-adr-0023-sbom-shipped-projects.md
-[8c8683a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8c8683a2278f1a7d67e487286e00c27062a0c0ed
 [21d2587]: https://git.tirsystem.com/TirSystem/git-workflows/commit/21d2587b010b9544bf13a954f884c72bd053f7f2
+[ce69ebb]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ce69ebb76599994a3c2581e22493210d5e3e066b

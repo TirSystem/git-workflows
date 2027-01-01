@@ -4,13 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | PP-001 |
-| CrossReference | [BC-001], [SA-001], [ADR-0002], [US-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-016], [MIL-017], [MIL-018], [MIL-019], [MIL-020], [MIL-021], [MIL-022], [MIL-023], [MIL-024], [MIL-025], [MIL-026], [MIL-027], [MIL-028], [MIL-029], [MIL-030], [MIL-031], [MIL-032], [MIL-033], [MIL-034], [MIL-035], [MIL-036], [MIL-038], [RC-105], [RC-112], [RC-108], [RC-096], [RC-090], [RC-118], [RC-125], [RC-128], [MIL-037], [MIL-039], [MIL-040], [MIL-041], [MIL-042], [MIL-043], [MIL-044], [MIL-045], [MIL-046] |
+| CrossReference | [BC-001], [SA-001], [ADR-0002], [US-001], [MIL-001], [MIL-002], [MIL-003], [MIL-004], [MIL-005], [MIL-006], [MIL-007], [MIL-008], [MIL-009], [MIL-010], [MIL-011], [MIL-012], [MIL-013], [MIL-014], [MIL-015], [MIL-016], [MIL-017], [MIL-018], [MIL-019], [MIL-020], [MIL-021], [MIL-022], [MIL-023], [MIL-024], [MIL-025], [MIL-026], [MIL-027], [MIL-028], [MIL-029], [MIL-030], [MIL-031], [MIL-032], [MIL-033], [MIL-034], [MIL-035], [MIL-036], [MIL-038], [RC-105], [RC-112], [RC-108], [RC-096], [RC-090], [RC-118], [RC-125], [RC-128], [MIL-037], [MIL-039], [MIL-040], [MIL-041], [MIL-042], [MIL-043], [MIL-044], [MIL-045], [MIL-046], [MIL-047] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-18 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-045 added: a trial of a composite action for the job `secret-scan`; Go in RC-198, accepted by S01 in chat | [aee16e0] |
-| 2026-12-21 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-046 added: the SBOM of a C# repository holds only what it ships; accepted by S01 in chat on 2026-12-21, Go in RC-200 | [8c8683a] |
+| 2026-12-21 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-046 added: the SBOM of a C# repository holds only what it ships; accepted by S01 in chat on 2026-12-21, Go in RC-200 | [8c8683a] |
+| 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-047 added: the SBOM of a C# repository names the product; accepted by S01 in chat, Go in RC-204 | [ce69ebb] |
 
 ---
 
@@ -22,7 +22,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 
 ## Planning Assumptions
 
-- Week 1 starts 2026-10-05; phases are two weeks long; the last decision is 2026-12-26; MIL-007 follows in January 2027 (2027-01-04 to 2027-01-16, confirmed on 2026-10-11 by S01). MIL-008 amends the shared wiki publishing of MIL-006 and runs in parallel with the October and November windows: its work started on 2026-10-13 and its decision date is its own Target Date, 2026-11-15. MIL-009 follows MIL-008 and runs from 2026-11-16 to its proposed Target Date, 2026-11-30, confirmed by S01 in chat on 2026-10-14. MIL-010 (code metrics and coverage badges) follows MIL-007 in January 2027, from 2027-01-18 to its Target Date, 2027-01-30, accepted by the user in chat on 2026-10-14.
+- Week 1 starts 2026-10-05; phases are two weeks long; the last decision is 2026-12-26; MIL-007 follows in January 2027 (2027-01-04 to 2027-01-16, confirmed on 2026-10-11 by S01), and MIL-047 has its decision on 2027-01-08 (accepted by S01 on 2027-01-01). MIL-008 amends the shared wiki publishing of MIL-006 and runs in parallel with the October and November windows: its work started on 2026-10-13 and its decision date is its own Target Date, 2026-11-15. MIL-009 follows MIL-008 and runs from 2026-11-16 to its proposed Target Date, 2026-11-30, confirmed by S01 in chat on 2026-10-14. MIL-010 (code metrics and coverage badges) follows MIL-007 in January 2027, from 2027-01-18 to its Target Date, 2027-01-30, accepted by the user in chat on 2026-10-14.
 - MIL-012 (VPN actions for deployment) runs from 2026-10-26 to its Target Date, 2026-11-06, proposed by the author and accepted by S01 in chat on 2026-10-19; it overlaps MIL-002 and MIL-003, which do not touch the runners' network.
 - MIL-013 (source code comments are in English) runs from 2026-11-09 to its Target Date, 2026-11-20, proposed by the author and accepted by S01 in chat on 2026-10-19; it overlaps MIL-009, whose work is on wiki callers and does not touch the runners or the reviewer of the check.
 - MIL-014 (publish wiki pages as a scoped workflow) runs from 2026-11-23 to its Target Date, 2026-11-27, proposed by the author; it follows MIL-013 so that release 3.0.0 carries one breaking change, and it reverses part of ADR-0009. S01 confirms the dates when accepting it.
@@ -57,6 +57,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 - MIL-044 (the scan job only scans: language detection is its own job) runs from 2026-12-18 to its Target Date, 2026-12-24, proposed by the author; S01 asked for it in chat on 2026-12-18. It splits the `detect` steps out of the job `secret-scan` of MIL-021 and needs MIL-037 (delivered). The date is inside the window.
 - MIL-045 (a trial: the steps of `secret-scan` in a composite action) runs from 2026-12-18 to its Target Date, 2026-12-24, proposed by the author; S01 asked for it in chat on 2026-12-18. It needs MIL-044 (delivered) and changes nothing on `main`. The date is inside the window.
 - MIL-046 (the SBOM of a C# repository holds only what it ships) runs from 2026-12-20 to its Target Date, 2026-12-24, proposed by the author; the read-back of MIL-038 found test and benchmark packages in the SBOM of `chimney-wise`, and S01 asked in chat on 2026-12-20 to plan the fix and accepted the plan on 2026-12-21. It changes the SBOM only, not the scan. The date is inside the window.
+- MIL-047 (the SBOM of a C# repository names the product) runs from 2027-01-01 to its Target Date, 2027-01-08, proposed by the author; the read-back of MIL-046 found that the SBOM names the generated solution, and S01 asked in chat on 2027-01-01 to do the fix. It needs MIL-046 (released). The date is after 2026-12-26; S01 accepted it with the plan on 2027-01-01.
 - Work on a milestone starts only after its `MIL-*` document is `Accepted`.
 - Dates were confirmed on 2026-10-10 by S01, standing in for S05 (ADR-0002).
 
@@ -110,6 +111,7 @@ workflows. The Business Case sets no deadline, so the dates are the plan's own; 
 | The scan job only scans: language detection is its own job | [MIL-044] | 2026-12-18 to 2026-12-24 | 2026-12-24 | S05 | None (technical tasks) | The job `detect`; `CD` waits for it; an ADR amendment; one release | Not created yet (the sync runs after acceptance) |
 | A trial of a composite action for one job of `CI` | [MIL-045] | 2026-12-18 to 2026-12-24 | 2026-12-24 | S05 | None (technical tasks) | A trial action on a branch, its read-back and a verdict; no release | Not created yet (the sync runs after acceptance) |
 | The SBOM of a C# repository holds only what it ships | [MIL-046] | 2026-12-20 to 2026-12-24 | 2026-12-24 | S05 | None (technical tasks) | The amendment of ADR-0023, the changed SBOM step, a patch release and the SBOM of `chimney-wise` read again | Not created yet (the sync runs after acceptance) |
+| The SBOM of a C# repository names the product | [MIL-047] | 2027-01-01 to 2027-01-08 | 2027-01-08 | S05 | None (technical tasks) | The changed SBOM command, a patch release and the SBOM of `chimney-wise` read again | Not created yet (the sync runs after acceptance) |
 
 ```plantuml
 @startgantt
@@ -200,10 +202,12 @@ Project starts 2026-10-05
 [MIL-044 Detect job in CI] starts 2026-12-18 and ends 2026-12-24
 [MIL-045 Composite action trial] starts 2026-12-18 and ends 2026-12-24
 [MIL-046 SBOM of shipped projects] starts 2026-12-20 and ends 2026-12-24
+[MIL-047 SBOM subject name] starts 2027-01-01 and ends 2027-01-08
 [MIL-043 Go/No-Go] happens 2026-12-24
 [MIL-044 Go/No-Go] happens 2026-12-24
 [MIL-045 Go/No-Go] happens 2026-12-24
 [MIL-046 Go/No-Go] happens 2026-12-24
+[MIL-047 Go/No-Go] happens 2027-01-08
 @endgantt
 ```
 
@@ -256,6 +260,7 @@ Project starts 2026-10-05
 | The credential scan is separate from the detection of the languages of a repository | [MIL-044] |
 | Whether a job's steps can live in a file of their own is known before the scoped workflows are split | [MIL-045] |
 | The SBOM of a C# repository lists no package that only its tests or benchmarks use | [MIL-046] |
+| The SBOM of a C# repository names the product it describes | [MIL-047] |
 
 ## Dependencies
 
@@ -296,6 +301,7 @@ MIL-001 → MIL-002 → MIL-003 → MIL-004
                       MIL-037 → MIL-044
                       MIL-044 → MIL-045
                        MIL-033 + MIL-038 → MIL-046
+                       MIL-046 → MIL-047
 ```
 
 A No-Go moves every later window by the rework time of the failed milestone.
@@ -550,6 +556,7 @@ no tests, no release process.
 [MIL-044]: ./milestones/mil-044-detect-job-in-ci.md
 [MIL-045]: ./milestones/mil-045-composite-action-trial.md
 [MIL-046]: ./milestones/mil-046-sbom-shipped-projects.md
+[MIL-047]: ./milestones/mil-047-sbom-subject-name.md
 [RC-105]: ./sqa/reviews/rc-105-mil-020-pp-001.md
 [RC-108]: ./sqa/reviews/rc-108-mil-018-window.md
 [RC-112]: ./sqa/reviews/rc-112-mil-021-pp-001.md
@@ -566,5 +573,5 @@ no tests, no release process.
 [Milestone MIL-007]: https://git.tirsystem.com/TirSystem/github-action/milestone/95
 [Milestone MIL-008]: https://git.tirsystem.com/TirSystem/github-action/milestone/152
 [2e20d1e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/2e20d1e6d6631d5f90653270e254c7e3bef1a8b3
-[aee16e0]: https://git.tirsystem.com/TirSystem/git-workflows/commit/aee16e0cd9258ad0db06eb51cbfaa5a9c477d58e
 [8c8683a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8c8683a2278f1a7d67e487286e00c27062a0c0ed
+[ce69ebb]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ce69ebb76599994a3c2581e22493210d5e3e066b
