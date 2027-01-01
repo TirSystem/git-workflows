@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-21 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-046 added: the SBOM of a C# repository holds only what it ships; accepted by S01 in chat on 2026-12-21, Go in RC-200 | [8c8683a] |
-| 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-047 added: the SBOM of a C# repository names the product; accepted by S01 in chat, Go in RC-204 | pending |
+| 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | MIL-047 added: the SBOM of a C# repository names the product; accepted by S01 in chat, Go in RC-204 | [ce69ebb] |
 
 ---
 
@@ -574,3 +574,4 @@ no tests, no release process.
 [Milestone MIL-008]: https://git.tirsystem.com/TirSystem/github-action/milestone/152
 [2e20d1e]: https://git.tirsystem.com/TirSystem/git-workflows/commit/2e20d1e6d6631d5f90653270e254c7e3bef1a8b3
 [8c8683a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8c8683a2278f1a7d67e487286e00c27062a0c0ed
+[ce69ebb]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ce69ebb76599994a3c2581e22493210d5e3e066b

@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of tasks 1 and 2: the trial and the amendment of ADR-0023 (RC-201) | [21d2587] |
-| 2027-01-01 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of tasks 3 to 5: release 4.23.1 read back and the SBOM of `chimney-wise` (run 101) | pending |
+| 2027-01-01 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of tasks 3 to 5: release 4.23.1 read back and the SBOM of `chimney-wise` (run 101) | [ce69ebb] |
 
 ---
 
@@ -136,3 +136,4 @@ Seen in the same file and not covered by this milestone's criteria:
 [ADR-0023]: ../adr/adr-0023-csharp-supply-chain-in-ci.md
 [RC-201]: ../sqa/reviews/rc-201-adr-0023-sbom-shipped-projects.md
 [21d2587]: https://git.tirsystem.com/TirSystem/git-workflows/commit/21d2587b010b9544bf13a954f884c72bd053f7f2
+[ce69ebb]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ce69ebb76599994a3c2581e22493210d5e3e066b

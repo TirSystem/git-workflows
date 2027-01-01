@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version | pending |
+| 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version | [ce69ebb] |
 
 ---
 
@@ -79,3 +79,4 @@ finding stays open.
 [PP-001]: ../../project-plan.md
 [QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md
 [QC-PP-001]: ../../../framework/qc/artifacts/qc-project-plan.md
+[ce69ebb]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ce69ebb76599994a3c2581e22493210d5e3e066b

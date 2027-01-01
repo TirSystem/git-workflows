@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: the SBOM of `csharp-supply-chain` names the product, not the generated solution; accepted by S01 in chat, Go in RC-204 | pending |
+| 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: the SBOM of `csharp-supply-chain` names the product, not the generated solution; accepted by S01 in chat, Go in RC-204 | [ce69ebb] |
 
 ---
 
@@ -84,3 +84,4 @@ S01 accepts the date with this plan.
 [PP-001]: ../project-plan.md
 [MIL-046]: ./mil-046-sbom-shipped-projects.md
 [ADR-0023]: ../adr/adr-0023-csharp-supply-chain-in-ci.md
+[ce69ebb]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ce69ebb76599994a3c2581e22493210d5e3e066b
