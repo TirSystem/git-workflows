@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-21 | Deprecated | Jens Tirsvad Nielsen | S01 | MIL-046 and RC-200 added | [8c8683a] |
 | 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | RC-201 added (the amendment of ADR-0023 for MIL-046) | [21d2587] |
+| 2027-01-01 | Proposed | Jens Tirsvad Nielsen | S01 | RC-202 (the code review of MIL-046 task 3) and RC-203 (the evidence of tasks 1 and 2) added | [6836b4c] |
 
 ---
 
@@ -44,7 +44,7 @@ updated whenever an artifact instance is created or reviewed.
 | [ADR-0020] | ADR | [MIL-028], [ADR-0019], [ADR-0010], [BC-001] | [MIL-036], [MIL-038], [MIL-039] | [RC-134], [RC-137], [RC-138], [RC-159], [RC-176], [RC-181], [RC-183] |
 | [ADR-0021] | ADR | [MIL-029], [ADR-0020], [ADR-0019], [BC-001] | - | [RC-140], [RC-159] |
 | [ADR-0022] | ADR | [MIL-030], [ADR-0020], [ADR-0019], [ADR-0010], [BC-001] | - | [RC-148], [RC-156] |
-| [ADR-0023] | ADR | [MIL-033], [ADR-0021], [ADR-0020], [ADR-0019], [BC-001] | [MIL-036], [MIL-038], [MIL-042], [MIL-046] | [RC-150], [RC-176], [RC-179], [RC-188], [RC-201] |
+| [ADR-0023] | ADR | [MIL-033], [ADR-0021], [ADR-0020], [ADR-0019], [BC-001] | [MIL-036], [MIL-038], [MIL-042], [MIL-046] | [RC-150], [RC-176], [RC-179], [RC-188], [RC-201], [RC-202] |
 | [ADR-0026] | ADR | [MIL-032], [ADR-0025], [ADR-0024], [ADR-0022], [ADR-0020], [ADR-0019], [ADR-0010], [BC-001] | - | [RC-165] |
 | [ADR-0027] | ADR | [MIL-040], [MIL-030], [ADR-0019], [ADR-0022], [ADR-0023], [BC-001] | - | [RC-185] |
 | [ADR-0028] | ADR | [MIL-041], [ADR-0019], [ADR-0027], [BC-001] | - | [RC-186] |
@@ -96,7 +96,7 @@ updated whenever an artifact instance is created or reviewed.
 | [MIL-043] | MIL | [BC-001], [US-001], [PP-001], [MIL-021], [MIL-031], [ADR-0019], [ADR-0025] | [ADR-0029] | [RC-191], [RC-192] |
 | [MIL-044] | MIL | [BC-001], [US-001], [PP-001], [MIL-021], [MIL-037], [ADR-0019] | - | [RC-193], [RC-195] |
 | [MIL-045] | MIL | [BC-001], [US-001], [PP-001], [MIL-021], [MIL-044], [ADR-0019] | - | [RC-198], [RC-199] |
-| [MIL-046] | MIL | [BC-001], [US-001], [PP-001], [MIL-033], [MIL-038], [ADR-0023], [RC-201] | - | [RC-200] |
+| [MIL-046] | MIL | [BC-001], [US-001], [PP-001], [MIL-033], [MIL-038], [ADR-0023], [RC-201] | - | [RC-200], [RC-202], [RC-203] |
 | [MIL-037] | MIL | [BC-001], [US-001], [MIL-021], [MIL-036] | [MIL-039] | [RC-177], [RC-181], [RC-184] |
 | [RC-007] | RC | [MIL-004] | - | - |
 | [RC-008] | RC | [BC-001] | - | - |
@@ -303,6 +303,8 @@ updated whenever an artifact instance is created or reviewed.
 | [RC-199] | RC | [MIL-045], [RC-198] | - | - |
 | [RC-200] | RC | [MIL-046], [PP-001] | - | - |
 | [RC-201] | RC | [ADR-0023], [MIL-046] | - | - |
+| [RC-202] | RC | [MIL-046], [ADR-0023] | - | - |
+| [RC-203] | RC | [MIL-046] | - | - |
 | [RC-195] | RC | [MIL-044], [RC-193] | - | - |
 | [RC-177] | RC | [MIL-037], [PP-001], [MIL-021], [MIL-036] | - | - |
 
@@ -598,6 +600,8 @@ updated whenever an artifact instance is created or reviewed.
 [RC-199]: ./reviews/rc-199-mil-045-trial.md
 [RC-200]: ./reviews/rc-200-mil-046-pp-001.md
 [RC-201]: ./reviews/rc-201-adr-0023-sbom-shipped-projects.md
+[RC-202]: ./reviews/rc-202-mil-046-code.md
+[RC-203]: ./reviews/rc-203-mil-046-evidence.md
 [RC-195]: ./reviews/rc-195-mil-044-read-back.md
-[8c8683a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8c8683a2278f1a7d67e487286e00c27062a0c0ed
 [21d2587]: https://git.tirsystem.com/TirSystem/git-workflows/commit/21d2587b010b9544bf13a954f884c72bd053f7f2
+[6836b4c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6836b4c77f154575324edc8a38d3b355501a67b8
