@@ -20,6 +20,14 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.23.2] - 2027-01-01
+
+### Fixed
+- The SBOM of `csharp-supply-chain` names the product again (MIL-047). Since 4.23.1 a filtered target was
+  named `ShippedOnly`, after the generated solution; CycloneDX is now given `--set-name` with the target's
+  solution or folder name. What the SBOM lists does not change, and no credential, token or permission
+  changes.
+
 ## [4.23.1] - 2027-01-01
 
 ### Fixed

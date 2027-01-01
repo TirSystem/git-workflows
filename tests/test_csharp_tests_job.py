@@ -2051,6 +2051,7 @@ class SbomInputRunner(SupplyChainRunner):
         super().__init__(sbom_code=sbom_code)
         self.sbom_target = ""
         self.sbom_target_text = ""
+        self.sbom_command: list[str] = []
 
     def __call__(
         self,
@@ -2062,6 +2063,7 @@ class SbomInputRunner(SupplyChainRunner):
     ) -> object:
         if command[0] != "git" and Path(command[0]).name == "dotnet-CycloneDX":
             self.sbom_target = command[1]
+            self.sbom_command = list(command)
             found = None if cwd is None else cwd / command[1]
             if found is not None and found.is_file():
                 self.sbom_target_text = found.read_text(encoding="utf-8")
@@ -2117,6 +2119,7 @@ class TestSbomOfShippedProjects:
         runner = SbomInputRunner()
         assert job.main(["supply-chain"], runner) == 0
         assert runner.sbom_target == "ShippedOnly.slnx"
+        assert runner.sbom_command[-2:] == ["--set-name", "App"]
         assert runner.sbom_target_text == (
             "<Solution>\n"
             '  <Project Path="src/App/App.csproj" />\n'
@@ -2133,6 +2136,15 @@ class TestSbomOfShippedProjects:
             "src/Marked/Marked.csproj, tests/Benchmarks/Benchmarks.csproj, "
             "tests/V3Tests/V3Tests.csproj."
         ) in out
+
+    @pytest.mark.parametrize(
+        ("target", "subject"),
+        [("Old.sln", "Old"), ("sub\\My.App.slnx", "My.App"), ("src/my.tools/", "my.tools")],
+    )
+    def test_the_sbom_is_named_after_the_solution_or_the_folder(
+        self, tmp_path: Path, target: str, subject: str
+    ) -> None:
+        assert job.sbom_subject(tmp_path, target) == subject
 
     def test_the_solution_is_removed_when_the_tool_fails(
         self, shipped_repo: Path, capsys: pytest.CaptureFixture[str]
@@ -2163,6 +2175,7 @@ class TestSbomOfShippedProjects:
         runner = SbomInputRunner()
         assert job.main(["supply-chain"], runner) == 0
         assert runner.sbom_target == "sub/ShippedOnly.slnx"
+        assert runner.sbom_command[-2:] == ["--set-name", "App"]
         assert runner.sbom_target_text == (
             "<Solution>\n"
             '  <Project Path="../lib/B/B.csproj" />\n'
@@ -2206,6 +2219,7 @@ class TestSbomOfShippedProjects:
         runner = SbomInputRunner()
         assert job.main(["supply-chain"], runner) == 0
         assert runner.sbom_target == "ShippedOnly.slnx"
+        assert runner.sbom_command[-2:] == ["--set-name", csharp_repo.resolve().name]
         assert runner.sbom_target_text == (
             '<Solution>\n  <Project Path="src/Calc/Calc.csproj" />\n</Solution>\n'
         )
@@ -2223,6 +2237,7 @@ class TestSbomOfShippedProjects:
         runner = SbomInputRunner()
         assert job.main(["supply-chain"], runner) == 0
         assert runner.sbom_target == "Lib.slnx"
+        assert "--set-name" not in runner.sbom_command
         assert (
             runner.sbom_target_text
             == '<Solution><Project Path="src/Calc/Calc.csproj" /></Solution>\n'
@@ -2238,6 +2253,7 @@ class TestSbomOfShippedProjects:
         runner = SbomInputRunner()
         assert job.main(["supply-chain"], runner) == 0
         assert runner.sbom_target == "src/Calc/Calc.csproj"
+        assert "--set-name" not in runner.sbom_command
         assert (
             "::warning::[csharp-supply-chain] the SBOM of 'src/Calc/Calc.csproj' is written for "
             "the whole target: the target is a single project, which is not filtered."

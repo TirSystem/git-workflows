@@ -861,6 +861,13 @@ class SbomInput:
     left_out: tuple[str, ...] = ()
     generated: Path | None = None
     warning: str = ""
+    subject: str = ""
+
+
+def sbom_subject(directory: Path, target: str) -> str:
+    """What the tool would call the SBOM of the target: the solution's or the folder's name."""
+    path = (directory / target.replace("\\", "/")).resolve()
+    return path.stem if target.lower().endswith(SOLUTION_SUFFIXES) else path.name
 
 
 def plan_sbom_input(directory: Path, target: str, files: Sequence[str]) -> SbomInput:
@@ -895,7 +902,12 @@ def plan_sbom_input(directory: Path, target: str, files: Sequence[str]) -> SbomI
             warning=f"'{(Path(folder) / SHIPPED_SOLUTION).as_posix()}' exists already",
         )
     path.write_text(shipped_solution_text(folder, kept), encoding="utf-8", newline="\n")
-    return SbomInput(posixpath.join(folder, SHIPPED_SOLUTION), left_out, path)
+    return SbomInput(
+        posixpath.join(folder, SHIPPED_SOLUTION),
+        left_out,
+        path,
+        subject=sbom_subject(directory, target),
+    )
 
 
 def supply_chain_environment(sdk_dir: Path, targets_windows: bool) -> dict[str, str]:
@@ -928,10 +940,12 @@ def install_sbom_tool(runner: Runner, sdk_dir: Path, work: Path) -> Path:
     return tool_dir / SBOM_TOOL_COMMAND
 
 
-def sbom_command(tool: Path, target: str, output: Path) -> list[str]:
+def sbom_command(tool: Path, target: str, output: Path, subject: str = "") -> list[str]:
+    # the tool names the SBOM after the file it reads, so a generated solution is renamed
+    name = ["--set-name", subject] if subject else []
     return [
         str(tool), target, "--exclude-test-projects", "--output", str(output),
-        "--filename", SBOM_FILE, "--output-format", "Json",
+        "--filename", SBOM_FILE, "--output-format", "Json", *name,
     ]  # fmt: skip
 
 
@@ -1065,7 +1079,7 @@ def _write_sbom(
     try:
         _announce_sbom_input(target, source)
         result = runner(
-            sbom_command(tool, source.target, output),
+            sbom_command(tool, source.target, output, source.subject),
             cwd=directory,
             env=environment,
         )
