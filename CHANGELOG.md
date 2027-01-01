@@ -20,6 +20,12 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.23.1] - 2027-01-01
+
+### Fixed
+
+- The SBOM of `csharp-supply-chain` lists only what a C# repository ships (MIL-046, ADR-0023). `--exclude-test-projects` knows a test project only by `Microsoft.NET.Test.Sdk` or `IsTestProject`, so a test project with `xunit.v3` and a benchmark project stayed in. CycloneDX now reads a generated `ShippedOnly.slnx` without the test projects and the projects under the root folder `tests/`, and the log names them. A target that cannot be filtered keeps the former command and prints a warning. The restore and the scan cover every project as before, and no credential, token or permission changes.
+
 ## [4.23.0] - 2026-12-18
 
 ### Changed
