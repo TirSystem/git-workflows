@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 | Proposed | Jens Tirsvad Nielsen | S01 | Initial version | pending |
+| 2027-01-01 | Proposed | Jens Tirsvad Nielsen | S01 | Initial version | [1754f78] |
 
 ---
 
@@ -74,3 +74,4 @@ Go. No Mandatory criterion fails; F1 concerns behaviour outside this change. The
 [MIL-047]: ../../milestones/mil-047-sbom-subject-name.md
 [ADR-0023]: ../../adr/adr-0023-csharp-supply-chain-in-ci.md
 [QC-PY-001]: ../../../framework/qc/code/qc-programming-python.md
+[1754f78]: https://git.tirsystem.com/TirSystem/git-workflows/commit/1754f78ae256341ca35197ef54d6b770f32c3572
