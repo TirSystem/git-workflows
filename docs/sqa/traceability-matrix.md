@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | RC-201 added (the amendment of ADR-0023 for MIL-046) | [21d2587] |
-| 2027-01-01 | Proposed | Jens Tirsvad Nielsen | S01 | RC-202 (the code review of MIL-046 task 3) and RC-203 (the evidence of tasks 1 and 2) added | pending |
+| 2027-01-01 | Proposed | Jens Tirsvad Nielsen | S01 | RC-202 (the code review of MIL-046 task 3) and RC-203 (the evidence of tasks 1 and 2) added | [6836b4c] |
 
 ---
 
@@ -604,3 +604,4 @@ updated whenever an artifact instance is created or reviewed.
 [RC-203]: ./reviews/rc-203-mil-046-evidence.md
 [RC-195]: ./reviews/rc-195-mil-044-read-back.md
 [21d2587]: https://git.tirsystem.com/TirSystem/git-workflows/commit/21d2587b010b9544bf13a954f884c72bd053f7f2
+[6836b4c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6836b4c77f154575324edc8a38d3b355501a67b8

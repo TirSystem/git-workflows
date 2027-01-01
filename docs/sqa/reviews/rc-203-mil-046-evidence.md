@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version | pending |
+| 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version | [6836b4c] |
 
 ---
 
@@ -56,3 +56,4 @@ Go. Every criterion is `Pass`. S01 accepted the row in chat on 2027-01-01; F1 st
 
 [MIL-046]: ../../milestones/mil-046-sbom-shipped-projects.md
 [QC-MIL-001]: ../../../framework/qc/artifacts/qc-milestones-gateways.md
+[6836b4c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6836b4c77f154575324edc8a38d3b355501a67b8

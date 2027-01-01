@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 | Proposed | Jens Tirsvad Nielsen | S01 | Initial version | pending |
+| 2027-01-01 | Proposed | Jens Tirsvad Nielsen | S01 | Initial version | [6836b4c] |
 
 ---
 
@@ -79,3 +79,4 @@ The review is not independent.
 [MIL-046]: ../../milestones/mil-046-sbom-shipped-projects.md
 [ADR-0023]: ../../adr/adr-0023-csharp-supply-chain-in-ci.md
 [QC-PY-001]: ../../../framework/qc/code/qc-programming-python.md
+[6836b4c]: https://git.tirsystem.com/TirSystem/git-workflows/commit/6836b4c77f154575324edc8a38d3b355501a67b8
