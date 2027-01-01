@@ -10,6 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: the SBOM of `csharp-supply-chain` names the product, not the generated solution; accepted by S01 in chat, Go in RC-204 | [ce69ebb] |
+| 2027-01-01 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of tasks 1 and 2: release 4.23.2 read back and the SBOM of `chimney-wise` (run 102) | pending |
 
 ---
 
@@ -34,6 +35,17 @@ Not in this milestone: the version of the subject (`0.0.0` for a solution, as be
 components lack, the `excluded` scope of the compiler and trimmer packages, and a change in another
 repository. [ADR-0023] stands: what is left out and how does not change. The README, the adoption rule and
 the wiki do not mention the subject's name.
+
+## Evidence of tasks 1 and 2
+
+The change was merged on 2027-01-01 (pull request 676, code review RC-205, `CI` green), which meets
+criteria 1 to 3. The release `v4.23.2`, its release page and `v4` were read back the same day: all point at
+commit `06453f6`.
+
+Run 102 of `chimney-wise` (id 13625, started by hand on `main` at `e097e3d`, the commit of run 101) used
+`06453f6` and is green. The subject of its SBOM (artifact `sbom`, CycloneDX 1.7) is `ChimneyWise`, version
+`0.0.0`, and it holds the same 23 components as run 101, with the same versions and scopes. This meets
+criterion 4.
 
 ## Go / No-Go Criteria
 
