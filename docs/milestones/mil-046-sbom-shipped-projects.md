@@ -4,12 +4,13 @@
 | Key | Value |
 | --- | --- |
 | ID | MIL-046 |
-| CrossReference | [BC-001], [US-001], [PP-001], [MIL-033], [MIL-038], [ADR-0023] |
+| CrossReference | [BC-001], [US-001], [PP-001], [MIL-033], [MIL-038], [ADR-0023], [RC-201] |
 
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-20 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: the SBOM of `csharp-supply-chain` leaves out test and benchmark projects; S01 accepted the plan in chat on 2026-12-21; Go in RC-200 | [8c8683a] |
+| 2027-01-01 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of tasks 1 and 2: the trial and the amendment of ADR-0023 (RC-201) | pending |
 
 ---
 
@@ -46,6 +47,15 @@ Questions that are S01's to decide. The author's recommendations:
 
 Not in this milestone: the vulnerability scan, the choice of target ([MIL-038]), the Python SBOM, and a
 change in `chimney-wise` or another repository.
+
+## Evidence of tasks 1 and 2
+
+Task 1 ran on 2026-12-22 on the branch `probe-sbom-shipped-only` of `ci-readback-scratch` (commit
+`deec1a1`, run 13445, green): the current command lists `xunit.v3` and `BenchmarkDotNet`; a solution with
+only the shipped projects, and one run per shipped project with a merge, leave out both and keep the
+shipped packages, the Windows-only project's among them. `--exclude-dev` changes nothing. The cause is that
+the tool recognises a test project only by `Microsoft.NET.Test.Sdk` or `IsTestProject`. Task 2: the
+decision is the amendment of 2027-01-01 of [ADR-0023], with a `Go` in [RC-201], which meets criterion 1.
 
 ## Go / No-Go Criteria
 
@@ -104,4 +114,5 @@ change in `chimney-wise` or another repository.
 [MIL-033]: ./mil-033-csharp-supply-chain-in-ci.md
 [MIL-038]: ./mil-038-supply-chain-target.md
 [ADR-0023]: ../adr/adr-0023-csharp-supply-chain-in-ci.md
+[RC-201]: ../sqa/reviews/rc-201-adr-0023-sbom-shipped-projects.md
 [8c8683a]: https://git.tirsystem.com/TirSystem/git-workflows/commit/8c8683a2278f1a7d67e487286e00c27062a0c0ed
