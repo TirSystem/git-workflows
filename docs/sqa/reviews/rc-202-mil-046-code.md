@@ -9,7 +9,7 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 | Proposed | Jens Tirsvad Nielsen | S01 | Initial version | [6836b4c] |
+| 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version | [6836b4c] |
 
 ---
 
@@ -20,7 +20,7 @@
 - Scope: delta review of the two files, reason: the command `supply-chain` changes as the amendment of [ADR-0023] of 2027-01-01 decides
 - Language and domain: n/a (source code)
 - Language reviewer: none
-- Mode: supervised, not independent (the AI wrote the code and the tests and reviewed them itself; no second agent or person reviewed them); S01 reviews the change before the merge, so the row stays `Proposed` until S01's verdict
+- Mode: supervised, not independent (the AI wrote the code and the tests and reviewed them itself; no second agent or person reviewed them); S01 gave `Go` in chat on 2027-01-01, after the merge
 - Review date: 2027-01-01
 
 ## Checklist Results
@@ -66,7 +66,7 @@ Criteria of [MIL-046]: every test that existed passes unchanged. `python -m pyte
 ## Overall Verdict
 
 Go. No Mandatory criterion fails; F1 to F3 are fixed, F4 is a question about the decision, not the code.
-The review is not independent.
+The review is not independent. S01 recorded `Go` in chat on 2027-01-01; the open finding stays open.
 
 ## Action Items
 
