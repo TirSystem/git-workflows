@@ -2044,6 +2044,284 @@ class TestSupplyChainOfWindowsProjects:
             assert env["EnableWindowsTargeting"] == "true"
 
 
+class SbomInputRunner(SupplyChainRunner):
+    """Keeps what the target of CycloneDX held while the tool ran, since the job removes it."""
+
+    def __init__(self, sbom_code: int = 0) -> None:
+        super().__init__(sbom_code=sbom_code)
+        self.sbom_target = ""
+        self.sbom_target_text = ""
+
+    def __call__(
+        self,
+        command: Sequence[str],
+        *,
+        cwd: Path | None = None,
+        env: Mapping[str, str] | None = None,
+        capture: bool = False,
+    ) -> object:
+        if command[0] != "git" and Path(command[0]).name == "dotnet-CycloneDX":
+            self.sbom_target = command[1]
+            found = None if cwd is None else cwd / command[1]
+            if found is not None and found.is_file():
+                self.sbom_target_text = found.read_text(encoding="utf-8")
+        return super().__call__(command, cwd=cwd, env=env, capture=capture)
+
+
+XUNIT_V3_PROJECT = (
+    '<Project Sdk="Microsoft.NET.Sdk">\n'
+    "  <PropertyGroup><TargetFramework>net10.0</TargetFramework>"
+    "<OutputType>Exe</OutputType></PropertyGroup>\n"
+    '  <ItemGroup><PackageReference Include="xunit.v3" Version="4.0.4" /></ItemGroup>\n'
+    "</Project>\n"
+)
+MARKED_TEST_PROJECT = (
+    '<Project Sdk="Microsoft.NET.Sdk">\n'
+    "  <PropertyGroup><TargetFramework>net10.0</TargetFramework>"
+    "<IsTestProject>true</IsTestProject></PropertyGroup>\n"
+    "</Project>\n"
+)
+
+
+class TestSbomOfShippedProjects:
+    """The SBOM holds the shipped projects only (MIL-046); the restore and the scan read all."""
+
+    @pytest.fixture()
+    def shipped_repo(self, csharp_repo: Path) -> Path:
+        track(
+            csharp_repo,
+            {
+                "App.slnx": (
+                    "<Solution>"
+                    '<Project Path="src/Calc/Calc.csproj" />'
+                    '<Folder Name="/shell/"><Project Path="src/App/App.csproj" /></Folder>'
+                    '<Project Path="src/Calc.Tests/Calc.Tests.csproj" />'
+                    '<Project Path="src/Marked/Marked.csproj" />'
+                    '<Project Path="tests/V3Tests/V3Tests.csproj" />'
+                    '<Project Path="tests/Benchmarks/Benchmarks.csproj" />'
+                    "</Solution>\n"
+                ),
+                "src/App/App.csproj": WINDOWS_PROJECT,
+                "src/Calc.Tests/Calc.Tests.csproj": TEST_PROJECT,
+                "src/Marked/Marked.csproj": MARKED_TEST_PROJECT,
+                "tests/V3Tests/V3Tests.csproj": XUNIT_V3_PROJECT,
+                "tests/Benchmarks/Benchmarks.csproj": XUNIT_V3_PROJECT,
+                ".csharp-supply-chain-project": "App.slnx\n",
+            },
+        )
+        return csharp_repo
+
+    def test_the_sbom_is_written_from_a_solution_of_the_shipped_projects(
+        self, shipped_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        runner = SbomInputRunner()
+        assert job.main(["supply-chain"], runner) == 0
+        assert runner.sbom_target == "ShippedOnly.slnx"
+        assert runner.sbom_target_text == (
+            "<Solution>\n"
+            '  <Project Path="src/App/App.csproj" />\n'
+            '  <Project Path="src/Calc/Calc.csproj" />\n'
+            "</Solution>\n"
+        )
+        assert runner.named("dotnet", "restore")[2:] == ["App.slnx"]
+        assert runner.named("dotnet", "list")[2] == "App.slnx"
+        assert not (shipped_repo / "ShippedOnly.slnx").exists()
+        out = capsys.readouterr().out
+        assert (
+            "::notice::[csharp-supply-chain] the SBOM of 'App.slnx' leaves out 4 project(s), "
+            "a test project or under tests/: src/Calc.Tests/Calc.Tests.csproj, "
+            "src/Marked/Marked.csproj, tests/Benchmarks/Benchmarks.csproj, "
+            "tests/V3Tests/V3Tests.csproj."
+        ) in out
+
+    def test_the_solution_is_removed_when_the_tool_fails(
+        self, shipped_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        runner = SbomInputRunner(sbom_code=1)
+        assert job.main(["supply-chain"], runner) == 1
+        assert runner.sbom_target == "ShippedOnly.slnx"
+        assert not (shipped_repo / "ShippedOnly.slnx").exists()
+        assert "could not write the SBOM of 'App.slnx'" in capsys.readouterr().out
+
+    def test_the_solution_is_written_next_to_the_target_with_paths_that_resolve(
+        self, csharp_repo: Path
+    ) -> None:
+        track(
+            csharp_repo,
+            {
+                "sub/App.slnx": (
+                    '<Solution><Project Path="src/A/A.csproj" />'
+                    '<Project Path="../lib/B/B.csproj" />'
+                    '<Project Path="src/A.Tests/A.Tests.csproj" /></Solution>\n'
+                ),
+                "sub/src/A/A.csproj": PORTABLE_PROJECT,
+                "sub/src/A.Tests/A.Tests.csproj": TEST_PROJECT,
+                "lib/B/B.csproj": PORTABLE_PROJECT,
+                ".csharp-supply-chain-project": "sub/App.slnx\n",
+            },
+        )
+        runner = SbomInputRunner()
+        assert job.main(["supply-chain"], runner) == 0
+        assert runner.sbom_target == "sub/ShippedOnly.slnx"
+        assert runner.sbom_target_text == (
+            "<Solution>\n"
+            '  <Project Path="../lib/B/B.csproj" />\n'
+            '  <Project Path="src/A/A.csproj" />\n'
+            "</Solution>\n"
+        )
+        assert not (csharp_repo / "sub" / "ShippedOnly.slnx").exists()
+
+    def test_an_old_sln_file_is_read_too(self, csharp_repo: Path) -> None:
+        sln = (
+            'Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Calc", '
+            '"src\\Calc\\Calc.csproj", "{11111111-1111-1111-1111-111111111111}"\nEndProject\n'
+            'Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "V3", '
+            '"tests\\V3Tests\\V3Tests.csproj", "{22222222-2222-2222-2222-222222222222}"\nEndProject\n'
+            'Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", '
+            '"{33333333-3333-3333-3333-333333333333}"\nEndProject\n'
+        )
+        track(
+            csharp_repo,
+            {
+                "Old.sln": sln,
+                "tests/V3Tests/V3Tests.csproj": XUNIT_V3_PROJECT,
+                ".csharp-supply-chain-project": "Old.sln\n",
+            },
+        )
+        runner = SbomInputRunner()
+        assert job.main(["supply-chain"], runner) == 0
+        assert runner.sbom_target == "ShippedOnly.slnx"
+        assert runner.sbom_target_text == (
+            '<Solution>\n  <Project Path="src/Calc/Calc.csproj" />\n</Solution>\n'
+        )
+
+    def test_a_folder_target_is_filtered_too(self, csharp_repo: Path) -> None:
+        track(
+            csharp_repo,
+            {
+                "tests/V3Tests/V3Tests.csproj": XUNIT_V3_PROJECT,
+                ".csharp-supply-chain-project": ".\n",
+            },
+        )
+        runner = SbomInputRunner()
+        assert job.main(["supply-chain"], runner) == 0
+        assert runner.sbom_target == "ShippedOnly.slnx"
+        assert runner.sbom_target_text == (
+            '<Solution>\n  <Project Path="src/Calc/Calc.csproj" />\n</Solution>\n'
+        )
+
+    def test_a_target_with_nothing_to_leave_out_keeps_its_command(
+        self, csharp_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(
+            csharp_repo,
+            {
+                "Lib.slnx": '<Solution><Project Path="src/Calc/Calc.csproj" /></Solution>\n',
+                ".csharp-supply-chain-project": "Lib.slnx\n",
+            },
+        )
+        runner = SbomInputRunner()
+        assert job.main(["supply-chain"], runner) == 0
+        assert runner.sbom_target == "Lib.slnx"
+        assert (
+            runner.sbom_target_text
+            == '<Solution><Project Path="src/Calc/Calc.csproj" /></Solution>\n'
+        )
+        out = capsys.readouterr().out
+        assert "leaves out" not in out
+        assert "::warning::" not in out
+
+    def test_a_single_project_is_not_filtered_and_the_log_says_why(
+        self, csharp_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(csharp_repo, {".csharp-supply-chain-project": "src/Calc/Calc.csproj\n"})
+        runner = SbomInputRunner()
+        assert job.main(["supply-chain"], runner) == 0
+        assert runner.sbom_target == "src/Calc/Calc.csproj"
+        assert (
+            "::warning::[csharp-supply-chain] the SBOM of 'src/Calc/Calc.csproj' is written for "
+            "the whole target: the target is a single project, which is not filtered."
+        ) in capsys.readouterr().out
+
+    def test_a_target_of_only_test_projects_is_not_filtered_and_the_log_says_why(
+        self, csharp_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(
+            csharp_repo,
+            {
+                "Tests.slnx": (
+                    '<Solution><Project Path="tests/Calc.Tests/Calc.Tests.csproj" /></Solution>\n'
+                ),
+                ".csharp-supply-chain-project": "Tests.slnx\n",
+            },
+        )
+        runner = SbomInputRunner()
+        assert job.main(["supply-chain"], runner) == 0
+        assert runner.sbom_target == "Tests.slnx"
+        assert (
+            "the whole target: every project of the target is a test project or under tests/."
+        ) in capsys.readouterr().out
+
+    def test_a_file_of_the_repository_is_never_overwritten(
+        self, shipped_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(shipped_repo, {"ShippedOnly.slnx": "<Solution />\n"})
+        runner = SbomInputRunner()
+        assert job.main(["supply-chain"], runner) == 0
+        assert runner.sbom_target == "App.slnx"
+        assert (shipped_repo / "ShippedOnly.slnx").read_text(
+            encoding="utf-8"
+        ) == "<Solution />\n"
+        assert "'ShippedOnly.slnx' exists already" in capsys.readouterr().out
+
+    @pytest.mark.parametrize(
+        "unread", ["src/Script/Script.fsproj", "../../Outside/Outside.csproj"]
+    )
+    def test_a_project_the_script_cannot_keep_stops_the_filtering(
+        self, shipped_repo: Path, capsys: pytest.CaptureFixture[str], unread: str
+    ) -> None:
+        solution = (
+            '<Solution><Project Path="src/Calc/Calc.csproj" />'
+            '<Project Path="tests/V3Tests/V3Tests.csproj" />'
+            f'<Project Path="{unread}" /></Solution>\n'
+        )
+        track(shipped_repo, {"App.slnx": solution})
+        runner = SbomInputRunner()
+        assert job.main(["supply-chain"], runner) == 0
+        assert runner.sbom_target == "App.slnx"
+        assert f"the whole target: the script does not read {unread}." in (
+            capsys.readouterr().out
+        )
+
+    def test_a_solution_that_cannot_be_read_is_not_filtered_and_the_log_says_why(
+        self, csharp_repo: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        track(
+            csharp_repo,
+            {"Bad.slnx": "<Solution", ".csharp-supply-chain-project": "Bad.slnx\n"},
+        )
+        runner = SbomInputRunner()
+        assert job.main(["supply-chain"], runner) == 0
+        assert runner.sbom_target == "Bad.slnx"
+        assert "the whole target: no project of the target could be read." in (
+            capsys.readouterr().out
+        )
+
+    def test_a_path_is_escaped_in_the_solution(self) -> None:
+        assert job.shipped_solution_text("", ['src/R&D "x"/A.csproj']) == (
+            '<Solution>\n  <Project Path="src/R&amp;D &quot;x&quot;/A.csproj" />\n'
+            "</Solution>\n"
+        )
+
+    def test_a_windows_project_kept_in_the_sbom_keeps_windows_targeting(
+        self, shipped_repo: Path
+    ) -> None:
+        runner = SbomInputRunner()
+        assert job.main(["supply-chain"], runner) == 0
+        for env in supply_chain_environments(runner):
+            assert env["EnableWindowsTargeting"] == "true"
+
+
 # --- entry point ----------------------------------------------------------------------------
 
 

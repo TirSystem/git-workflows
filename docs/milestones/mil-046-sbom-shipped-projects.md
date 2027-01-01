@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-20 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: the SBOM of `csharp-supply-chain` leaves out test and benchmark projects; S01 accepted the plan in chat on 2026-12-21; Go in RC-200 | [8c8683a] |
-| 2027-01-01 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of tasks 1 and 2: the trial and the amendment of ADR-0023 (RC-201) | [21d2587] |
+| 2026-12-20 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: the SBOM of `csharp-supply-chain` leaves out test and benchmark projects; S01 accepted the plan in chat on 2026-12-21; Go in RC-200 | [8c8683a] |
+| 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of tasks 1 and 2: the trial and the amendment of ADR-0023 (RC-201) | [21d2587] |
 
 ---
 

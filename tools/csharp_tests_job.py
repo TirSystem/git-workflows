@@ -54,6 +54,7 @@ Every message is printed as ::notice::, ::warning:: or ::error:: with the tag [c
 supply-chain); no token is printed.
 """
 
+import html
 import importlib.util
 import json
 import os
@@ -87,6 +88,8 @@ SUPPLY_CHAIN_PROJECT_FILE = ".csharp-supply-chain-project"
 IGNORED_PREFIXES = ("framework/", "shared-scripts/")
 SOLUTION_SUFFIXES = (".slnx", ".sln")
 PROJECT_SUFFIX = ".csproj"
+# projects that can restore NuGet packages and that the script does not read
+UNREAD_PROJECT_SUFFIXES = (".fsproj", ".vbproj", ".vcxproj", ".wapproj")
 # net10.0-windows and net10.0-windows10.0.19041.0 both target Windows only
 WINDOWS_TARGET = re.compile(r"-windows(\d+(\.\d+)*)?$", re.IGNORECASE)
 TARGET_FRAMEWORK_ELEMENTS = ("TargetFramework", "TargetFrameworks")
@@ -117,6 +120,11 @@ SBOM_TOOL_COMMAND = "dotnet-CycloneDX"
 SBOM_TOOL_VERSION = "6.3.2"
 SBOM_FOLDER = "csharp-supply-chain"
 SBOM_FILE = "bom.json"
+# the SBOM is written from a solution of the shipped projects only (ADR-0023, MIL-046): the tool
+# knows a test project only by the test SDK or IsTestProject, so xunit.v3 and benchmark projects
+# would stay in
+SHIPPED_SOLUTION = "ShippedOnly.slnx"
+TESTS_FOLDER = "tests"
 # MSBuild reads an environment variable as a property, so one setting reaches the restore,
 # CycloneDX's own restore and the scan of a target with a project for Windows (MIL-038)
 WINDOWS_TARGETING = "EnableWindowsTargeting"
@@ -797,6 +805,99 @@ def windows_projects(directory: Path, target: str, files: Sequence[str]) -> list
     ]
 
 
+def is_left_out_of_sbom(directory: Path, project: str) -> bool:
+    """True for a test project (test SDK or IsTestProject) and for every project under tests/."""
+    return project.split("/", 1)[0] == TESTS_FOLDER or is_test_project(
+        directory / project
+    )
+
+
+def _solution_folder(target: str) -> str | None:
+    """The folder of the solution or of the tree a target names, None for a single project."""
+    normalized = posixpath.normpath(target.replace("\\", "/"))
+    if normalized.lower().endswith(PROJECT_SUFFIX):
+        return None
+    if normalized.lower().endswith(SOLUTION_SUFFIXES):
+        return posixpath.dirname(normalized)
+    return "" if normalized == "." else normalized
+
+
+def unread_projects(directory: Path, target: str, files: Sequence[str]) -> list[str]:
+    """The projects of a solution or folder that a solution of .csproj files would lose."""
+    normalized = posixpath.normpath(target.replace("\\", "/"))
+    if normalized.lower().endswith(SOLUTION_SUFFIXES):
+        base = posixpath.dirname(normalized)
+        return sorted(
+            entry.replace("\\", "/")
+            for entry in _solution_entries(directory, normalized)
+            if entry.lower().endswith(UNREAD_PROJECT_SUFFIXES)
+            or (
+                entry.lower().endswith(PROJECT_SUFFIX)
+                and _inside_path(base, entry) is None
+            )
+        )
+    prefix = "" if normalized == "." else normalized + "/"
+    return sorted(
+        name
+        for name in files
+        if name.startswith(prefix) and name.lower().endswith(UNREAD_PROJECT_SUFFIXES)
+    )
+
+
+def shipped_solution_text(folder: str, projects: Sequence[str]) -> str:
+    """A .slnx that lists the projects, relative to the folder it is written in."""
+    lines = [
+        f'  <Project Path="{html.escape(posixpath.relpath(name, folder or "."))}" />'
+        for name in projects
+    ]
+    return "<Solution>\n" + "\n".join(lines) + "\n</Solution>\n"
+
+
+@dataclass(frozen=True, slots=True)
+class SbomInput:
+    """What the SBOM is written from: the target, or a solution of its shipped projects."""
+
+    target: str
+    left_out: tuple[str, ...] = ()
+    generated: Path | None = None
+    warning: str = ""
+
+
+def plan_sbom_input(directory: Path, target: str, files: Sequence[str]) -> SbomInput:
+    """Choose what CycloneDX reads; a target that cannot be filtered keeps the command as it was."""
+    folder = _solution_folder(target)
+    if folder is None:
+        return SbomInput(
+            target, warning="the target is a single project, which is not filtered"
+        )
+    projects = target_projects(directory, target, files)
+    if not projects:
+        return SbomInput(target, warning="no project of the target could be read")
+    left_out = tuple(name for name in projects if is_left_out_of_sbom(directory, name))
+    if not left_out:
+        return SbomInput(target)
+    unread = unread_projects(directory, target, files)
+    if unread:
+        return SbomInput(
+            target,
+            warning=f"the script does not read {', '.join(unread)}",
+        )
+    kept = [name for name in projects if name not in left_out]
+    if not kept:
+        return SbomInput(
+            target,
+            warning="every project of the target is a test project or under tests/",
+        )
+    path = directory / folder / SHIPPED_SOLUTION
+    if path.exists():
+        return SbomInput(
+            target,
+            warning=f"'{(Path(folder) / SHIPPED_SOLUTION).as_posix()}' exists already",
+        )
+    path.write_text(shipped_solution_text(folder, kept), encoding="utf-8", newline="\n")
+    return SbomInput(posixpath.join(folder, SHIPPED_SOLUTION), left_out, path)
+
+
 def supply_chain_environment(sdk_dir: Path, targets_windows: bool) -> dict[str, str]:
     """The environment of the restore, CycloneDX and the scan."""
     environment = dotnet_environment(sdk_dir)
@@ -953,17 +1054,24 @@ def _write_sbom(
     work: Path,
     target: str,
     environment: dict[str, str],
+    files: Sequence[str],
 ) -> Path:
     tool = install_sbom_tool(runner, sdk_dir, work)
     output = sbom_dir()
     output.mkdir(parents=True, exist_ok=True)
     sbom = output / SBOM_FILE
     sbom.unlink(missing_ok=True)
-    result = runner(
-        sbom_command(tool, target, output),
-        cwd=directory,
-        env=environment,
-    )
+    source = plan_sbom_input(directory, target, files)
+    try:
+        _announce_sbom_input(target, source)
+        result = runner(
+            sbom_command(tool, source.target, output),
+            cwd=directory,
+            env=environment,
+        )
+    finally:
+        if source.generated is not None:
+            source.generated.unlink(missing_ok=True)
     if result.returncode != 0:
         raise JobError(
             f"{SBOM_TOOL} {SBOM_TOOL_VERSION} could not write the SBOM of '{target}' "
@@ -974,6 +1082,21 @@ def _write_sbom(
             f"{SBOM_TOOL} wrote no SBOM of '{target}' to '{sbom.as_posix()}'."
         )
     return sbom
+
+
+def _announce_sbom_input(target: str, source: SbomInput) -> None:
+    """Say what the SBOM leaves out, or why it is written for the whole target."""
+    if source.warning:
+        print(
+            f"::warning::{SUPPLY_CHAIN_TAG} the SBOM of '{target}' is written for the whole "
+            f"target: {source.warning}."
+        )
+    elif source.left_out:
+        print(
+            f"::notice::{SUPPLY_CHAIN_TAG} the SBOM of '{target}' leaves out "
+            f"{len(source.left_out)} project(s), a test project or under {TESTS_FOLDER}/: "
+            f"{', '.join(source.left_out)}."
+        )
 
 
 def _scan(
@@ -1027,7 +1150,7 @@ def check_supply_chain(runner: Runner, directory: Path) -> int:
             f"{WINDOWS_TARGETING}=true."
         )
     _restore(runner, directory, sdk_dir, target, uses_lock_files(files), environment)
-    sbom = _write_sbom(runner, directory, sdk_dir, work, target, environment)
+    sbom = _write_sbom(runner, directory, sdk_dir, work, target, environment, files)
     print(
         f"Wrote the SBOM of {target} with {SBOM_TOOL} {SBOM_TOOL_VERSION} to {sbom.as_posix()}."
     )
