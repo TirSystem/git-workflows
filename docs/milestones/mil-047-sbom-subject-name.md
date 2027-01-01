@@ -10,7 +10,7 @@
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
 | 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: the SBOM of `csharp-supply-chain` names the product, not the generated solution; accepted by S01 in chat, Go in RC-204 | [ce69ebb] |
-| 2027-01-01 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of tasks 1 and 2: release 4.23.2 read back and the SBOM of `chimney-wise` (run 102) | pending |
+| 2027-01-01 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of tasks 1 and 2: release 4.23.2 read back and the SBOM of `chimney-wise` (run 102) | [392d740] |
 
 ---
 
@@ -97,3 +97,4 @@ S01 accepts the date with this plan.
 [MIL-046]: ./mil-046-sbom-shipped-projects.md
 [ADR-0023]: ../adr/adr-0023-csharp-supply-chain-in-ci.md
 [ce69ebb]: https://git.tirsystem.com/TirSystem/git-workflows/commit/ce69ebb76599994a3c2581e22493210d5e3e066b
+[392d740]: https://git.tirsystem.com/TirSystem/git-workflows/commit/392d74024f7ef56611bcf08f902f47026b2c57b1
