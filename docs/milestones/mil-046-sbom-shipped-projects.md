@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of tasks 1 and 2: the trial and the amendment of ADR-0023 (RC-201) | [21d2587] |
-| 2027-01-01 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of tasks 3 to 5: release 4.23.1 read back and the SBOM of `chimney-wise` (run 101) | [ce69ebb] |
+| 2027-01-01 | Deprecated | Jens Tirsvad Nielsen | S01 | Evidence of tasks 1 and 2: the trial and the amendment of ADR-0023 (RC-201) | [21d2587] |
+| 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of tasks 3 to 5: release 4.23.1 read back and the SBOM of `chimney-wise` (run 101) | [ce69ebb] |
 
 ---
 

@@ -9,8 +9,8 @@
 ## Version History
 | Date | Status | Author | Reviewer | Change | Commit |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | Initial version: the SBOM of `csharp-supply-chain` names the product, not the generated solution; accepted by S01 in chat, Go in RC-204 | [ce69ebb] |
-| 2027-01-01 | Proposed | Jens Tirsvad Nielsen | S01 | Evidence of tasks 1 and 2: release 4.23.2 read back and the SBOM of `chimney-wise` (run 102) | [392d740] |
+| 2027-01-01 | Deprecated | Jens Tirsvad Nielsen | S01 | Initial version: the SBOM of `csharp-supply-chain` names the product, not the generated solution; accepted by S01 in chat, Go in RC-204 | [ce69ebb] |
+| 2027-01-01 | Accepted | Jens Tirsvad Nielsen | S01 | Evidence of tasks 1 and 2: release 4.23.2 read back and the SBOM of `chimney-wise` (run 102) | [392d740] |
 
 ---
 
