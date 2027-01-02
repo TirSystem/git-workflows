@@ -612,9 +612,19 @@ def test_install_creates_the_environment_and_installs_pinned_tools(
     assert calls[1][1:] == [
         "install",
         "--quiet",
-        "PyYAML==6.0.3",
-        "shellcheck-py==0.10.0.1",
-        "shfmt-py==3.11.0.2",
+        "--require-hashes",
+        "--only-binary",
+        ":all:",
+        "-r",
+        str(validate.LOCKS / "build.txt"),
+    ]
+    assert calls[2][1:] == [
+        "install",
+        "--quiet",
+        "--require-hashes",
+        "--no-build-isolation",
+        "-r",
+        str(validate.LOCKS / "validate.txt"),
     ]
 
 

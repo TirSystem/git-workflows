@@ -36,6 +36,7 @@ UV_ARCHIVE_BYTES = b"the uv archive"
 UV_SHA256 = hashlib.sha256(UV_ARCHIVE_BYTES).hexdigest()
 PYTEST_PIN = "pytest==9.2.0"
 COVERAGE_PIN = "coverage==7.18.0"
+LOCKED = tuple(job.locked_requirements("test-tools"))
 
 PYPROJECT = (
     "[project]\n"
@@ -594,13 +595,15 @@ class TestRun:
             ["uv", "pip", "install", "--python", python, "--editable", ".[dev]"],
             ["uv", "pip", "show", "--quiet", "--python", python, "pytest"],
             ["uv", "pip", "show", "--quiet", "--python", python, "coverage"],
-            ["uv", "pip", "install", "--python", python, PYTEST_PIN, COVERAGE_PIN],
+            *[["uv", "pip", "show", "--quiet", "--python", python, name] for name in LOCKED],
+            ["uv", "pip", "install", "--python", python, "--require-hashes", "--no-deps",
+             "--only-binary", ":all:", "-r", str(work / "test-tools.txt")],
             ["uv", "pip", "show", "--quiet", "--python", python, "pytest-cov"],
             ["python", "-m", "coverage", "run", "--source=.", omit, "-m", "pytest"],
             ["python", "-m", "coverage", "xml", "-o", str(work / "coverage.raw.xml"), "--fail-under=0"],
         ]  # fmt: skip
         assert runner.calls[3][0][0] == str(work / "uv-x86_64-unknown-linux-gnu" / "uv")
-        assert runner.calls[9][0][0] == python
+        assert runner.calls[-2][0][0] == python
 
     def test_with_pytest_cov_installed_its_measuring_is_switched_off(
         self, python_repo: Path
@@ -661,9 +664,11 @@ class TestRun:
     def test_only_the_missing_tool_is_installed(self, python_repo: Path) -> None:
         runner = FakeRunner(installed=("pytest",))
         assert job.main(["run"], runner) == 0
-        installs = [command for command in runner.commands() if COVERAGE_PIN in command]
+        installs = [command for command in runner.commands() if "--require-hashes" in command]
         assert len(installs) == 1
-        assert PYTEST_PIN not in installs[0]
+        wanted = Path(installs[0][-1]).read_text(encoding="utf-8")
+        assert COVERAGE_PIN in wanted and PYTEST_PIN not in wanted
+        assert "--hash=sha256:" in wanted and "--no-deps" in installs[0]
 
     def test_the_repository_coverage_configuration_wins(
         self, python_repo: Path
@@ -713,7 +718,7 @@ class TestRun:
             ((".[dev]",), "the install of the project (.[dev]) failed"),
             (("-r",), "the install of requirements.txt failed"),
             (("--group",), "the install of the dependency group test failed"),
-            ((PYTEST_PIN,), f"the install of {PYTEST_PIN} and {COVERAGE_PIN} failed"),
+            (("--require-hashes",), f"the install of {PYTEST_PIN} and {COVERAGE_PIN} failed"),
         ],
     )  # fmt: skip
     def test_a_failed_install_is_red_and_names_the_step(
@@ -1107,11 +1112,13 @@ class TestFormat:
         assert job.main(["format"], runner) == 0
         commands = runner.commands()
         assert commands[-1] == [
-            "uv", "tool", "run", "--from", "ruff==0.17.0", "ruff", "format", "--check",
+            "ruff", "format", "--check",
             "--no-cache", "--extend-exclude", "framework", "--extend-exclude",
             "shared-scripts", ".",
         ]  # fmt: skip
         assert [command[0] for command in commands[:3]] == ["curl", "curl", "tar"]
+        install = commands[-2]
+        assert "--require-hashes" in install and install[-1].endswith("ruff.txt")
         assert "Checking the formatting with ruff 0.17.0" in capsys.readouterr().out
 
     def test_it_runs_in_the_repository_with_the_job_environment(
@@ -1122,7 +1129,7 @@ class TestFormat:
         command, environment = runner.calls[-1]
         assert environment is not None
         assert environment["UV_CACHE_DIR"] == str(work_of(tmp_path) / "uv-cache")
-        assert "tool" in command
+        assert Path(command[0]).parent.parent.name == "ruff-venv"
 
     def test_it_installs_neither_the_project_nor_the_test_tools(
         self, python_repo: Path
@@ -1130,12 +1137,13 @@ class TestFormat:
         runner = FakeRunner()
         job.main(["format"], runner)
         assert not runner.ran_tests()
-        assert not any(command[1:2] == ["pip"] for command in runner.commands())
+        installs = [c for c in runner.commands() if c[1:3] == ["pip", "install"]]
+        assert [Path(c[-1]).name for c in installs] == ["ruff.txt"]
 
     def test_a_file_ruff_would_change_is_red_and_says_how_to_fix_it(
         self, python_repo: Path, capsys: pytest.CaptureFixture[str]
     ) -> None:
-        assert job.main(["format"], FakeRunner(failing=["ruff"])) == 1
+        assert job.main(["format"], FakeRunner(failing=["format", "--check"])) == 1
         out = capsys.readouterr().out
         assert "::error::[python-tests] ruff format --check is red (exit code 1)" in out
         assert "Run 'ruff format' (ruff 0.17.0) and commit the result" in out
@@ -1275,7 +1283,7 @@ class AuditRunner:
         if "compile" in command:
             output = Path(command[command.index("--output-file") + 1])
             output.write_text("requests==2.19.0\n", encoding="utf-8")
-        if "pip-audit" in command:
+        if Path(command[0]).name == "pip-audit":
             if self.sbom is not None:
                 output = Path(command[command.index("--output") + 1])
                 output.write_text(json.dumps(self.sbom), encoding="utf-8")
@@ -1313,8 +1321,9 @@ class TestSupplyChain:
         runner = AuditRunner({"components": [{"name": "requests"}]}, 0)
         assert job.main(["supply-chain"], runner) == 0
         assert sbom_of(tmp_path).is_file()
-        audit = next(c for c in runner.commands if "pip-audit" in c)
-        assert "pip-audit==2.10.1" in audit
+        install = next(c for c in runner.commands if c[-1].endswith("pip-audit.txt"))
+        assert "--require-hashes" in install
+        audit = next(c for c in runner.commands if Path(c[0]).name == "pip-audit")
         assert "--disable-pip" in audit
 
     def test_no_sbom_is_red(

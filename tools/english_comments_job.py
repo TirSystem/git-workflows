@@ -50,6 +50,8 @@ NUMPY_SPLIT_VERSION = (3, 11)
 NUMPY_BELOW_SPLIT = "numpy==2.1.3"
 NUMPY_FROM_SPLIT = "numpy==2.4.6"
 INSTALL_TIMEOUT_SECONDS = 600
+# hash-locked install lists, compiled from the .in file beside each (QC-WF-001 criterion 17)
+LOCKS = Path(__file__).resolve().parent / "locks"
 # exit codes of tools/english_comments.py
 CHECK_PASSED = 0
 CHECK_FOUND = 1
@@ -153,11 +155,14 @@ def install(directory: Path) -> int:
     requirements = [LANGID_REQUIREMENT, numpy_requirement(sys.version_info[:2])]
     try:
         subprocess.run([sys.executable, "-I", "-m", "venv", "--clear", str(venv)], check=True, timeout=INSTALL_TIMEOUT_SECONDS)  # nosemgrep
-        subprocess.run(  # nosemgrep
-            [str(venv_python(venv)), "-I", "-m", "pip", "install", "--quiet", *requirements],
-            check=True,
-            timeout=INSTALL_TIMEOUT_SECONDS,
-        )
+        pip = [str(venv_python(venv)), "-I", "-m", "pip", "install", "--quiet", "--require-hashes"]
+        # langid is a source package: build it with the locked setuptools, not with whatever
+        # pip would fetch into an isolated build environment
+        for options in (
+            ["--only-binary", ":all:", "-r", str(LOCKS / "build.txt")],
+            ["--no-build-isolation", "-r", str(LOCKS / "english-comments.txt")],
+        ):
+            subprocess.run([*pip, *options], check=True, timeout=INSTALL_TIMEOUT_SECONDS)  # nosemgrep
     except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
         return finish(job_mode, f"The language detector could not be installed ({type(error).__name__}).")
     print(f"Installed {' '.join(requirements)} in {venv}.")

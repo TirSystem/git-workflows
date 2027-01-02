@@ -20,6 +20,14 @@ Each release lists its changes in these groups, in this order:
 
 ## [Unreleased]
 
+## [4.23.3] - 2027-01-02
+
+### Fixed
+- Every package that `ci.yml` installs from PyPI is now locked with its hash, dependencies included
+  (`tools/locks/`, `QC-WF-001` criterion 17). The versions of the named tools do not change. The test job
+  installs only what the project's environment lacks, without changing a version the project installed. No
+  credential, token or permission changes.
+
 ## [4.23.2] - 2027-01-01
 
 ### Fixed

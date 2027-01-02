@@ -327,8 +327,8 @@ class TestRun:
         runner = FakeRunner()
         assert job.main(["run"], runner) == 0
         command, _ = runner.call("pip")
-        assert f"cmake=={job.CMAKE_VERSION}" in command
-        assert f"gcovr=={job.GCOVR_VERSION}" in command
+        assert "--require-hashes" in command
+        assert command[-1] == str(job.LOCKS / "cpp-coverage.txt")
         assert job.CMAKE_VERSION == "4.5.1" and job.GCOVR_VERSION == "8.9"
 
     def test_the_build_is_a_debug_build_outside_the_repository(
