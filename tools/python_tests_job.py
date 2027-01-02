@@ -534,9 +534,13 @@ def locked_requirements(name: str) -> list[tuple[str, str]]:
 
 
 def is_wanted(
-    runner: Runner, uv: Path, directory: Path, environment: Mapping[str, str], package: str,
+    runner: Runner,
+    uv: Path,
+    directory: Path,
+    environment: Mapping[str, str],
+    package: str,
     minimums: Mapping[str, tuple[int, ...]],
-) -> bool:  # fmt: skip
+) -> bool:
     """True when the environment lacks the package, or holds one below its minimum."""
     shown = runner(
         [str(uv), "pip", "show", "--python", str(venv_python(directory)), package],
@@ -560,9 +564,17 @@ def locked_tool(
     for command in (
         [str(uv), "venv", "--clear", str(venv)],
         [
-            str(uv), "pip", "install", "--python", str(venv / "bin" / "python"),
-            "--require-hashes", "--only-binary", ":all:", "-r", str(LOCKS / f"{name}.txt"),
-        ],  # fmt: skip
+            str(uv),
+            "pip",
+            "install",
+            "--python",
+            str(venv / "bin" / "python"),
+            "--require-hashes",
+            "--only-binary",
+            ":all:",
+            "-r",
+            str(LOCKS / f"{name}.txt"),
+        ],
     ):
         _require(runner(command, cwd=work, env=environment), f"the install of {name}")
     return venv / "bin" / name

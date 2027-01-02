@@ -46,7 +46,9 @@ def test_every_entry_is_pinned_and_hashed(name: str) -> None:
         ("python_tests_job.py", {"test-tools": ["pytest=PYTEST_VERSION", "coverage=COVERAGE_VERSION"], "ruff": ["ruff=RUFF_VERSION"], "pip-audit": ["pip-audit=PIP_AUDIT_VERSION"]}),
     ],
 )  # fmt: skip
-def test_the_constants_equal_the_locks(script: str, constants: dict[str, list[str]]) -> None:
+def test_the_constants_equal_the_locks(
+    script: str, constants: dict[str, list[str]]
+) -> None:
     source = (TOOLS / script).read_text(encoding="utf-8")
 
     def value(constant: str) -> str:
