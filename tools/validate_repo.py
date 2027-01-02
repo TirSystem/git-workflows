@@ -30,6 +30,8 @@ from typing import NamedTuple
 PYYAML_VERSION = "6.0.3"
 SHELLCHECK_VERSION = "0.10.0.1"
 SHFMT_VERSION = "3.11.0.2"
+# hash-locked install lists, compiled from the .in file beside each (QC-WF-001 criterion 17)
+LOCKS = Path(__file__).resolve().parent / "locks"
 WORKFLOW_DIRECTORIES = (".gitea/workflows", ".gitea/scoped_workflows", ".github/workflows")
 RUN_BLOCK_LIMIT = 5
 TRUSTED_ORGANISATION = "TirSystem"
@@ -77,9 +79,22 @@ def install() -> None:
             os.path.join(venv, "bin", "pip"),
             "install",
             "--quiet",
-            f"PyYAML=={PYYAML_VERSION}",
-            f"shellcheck-py=={SHELLCHECK_VERSION}",
-            f"shfmt-py=={SHFMT_VERSION}",
+            "--require-hashes",
+            "--only-binary",
+            ":all:",
+            "-r",
+            str(LOCKS / "build.txt"),
+        ],
+        # shfmt-py is a source package: build it with the locked setuptools, not with whatever
+        # pip would fetch into an isolated build environment
+        [
+            os.path.join(venv, "bin", "pip"),
+            "install",
+            "--quiet",
+            "--require-hashes",
+            "--no-build-isolation",
+            "-r",
+            str(LOCKS / "validate.txt"),
         ],
     ):
         # The command is a list of constants and values of this script; no shell runs it.

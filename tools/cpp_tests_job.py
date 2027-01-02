@@ -52,6 +52,8 @@ UNSUPPORTED_BUILD_FILES = ("Makefile", "makefile", "GNUmakefile", "meson.build")
 # the build tools of the job; they move in a release, never silently
 CMAKE_VERSION = "4.5.1"
 GCOVR_VERSION = "8.9"
+# hash-locked install lists, compiled from the .in file beside each (QC-WF-001 criterion 17)
+LOCKS = Path(__file__).resolve().parent / "locks"
 COMPILERS = ("cc", "c++")
 # CMake enables the tests of a project with one of these calls (the name is case-insensitive)
 TEST_SETUP = re.compile(
@@ -232,8 +234,11 @@ def install_commands(work: Path) -> list[tuple[str, list[str]]]:
                 "install",
                 "--quiet",
                 "--disable-pip-version-check",
-                f"cmake=={CMAKE_VERSION}",
-                f"gcovr=={GCOVR_VERSION}",
+                "--require-hashes",
+                "--only-binary",
+                ":all:",
+                "-r",
+                str(LOCKS / "cpp-coverage.txt"),
             ],
         ),
     ]

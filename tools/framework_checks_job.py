@@ -75,6 +75,8 @@ ACTIONLINT_URL = (
 )
 ACTIONLINT_SHA256 = "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
 PYYAML_VERSION = "6.0.3"
+# hash-locked install lists, compiled from the .in file beside each (QC-WF-001 criterion 17)
+LOCKS = Path(__file__).resolve().parent / "locks"
 WORK_FOLDER = "framework-checks"
 
 
@@ -171,7 +173,11 @@ def install_tools(runner: Runner, work: Path) -> dict[str, str]:
             "install",
             "--quiet",
             "--disable-pip-version-check",
-            f"PyYAML=={PYYAML_VERSION}",
+            "--require-hashes",
+            "--only-binary",
+            ":all:",
+            "-r",
+            str(LOCKS / "framework-checks.txt"),
         ],
     ):
         shared.require(runner(command), f"the installation of PyYAML {PYYAML_VERSION}")

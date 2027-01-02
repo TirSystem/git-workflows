@@ -118,6 +118,15 @@ SHA256_SUFFIX = ".sha256"
 PYTEST_VERSION = "9.2.0"
 COVERAGE_VERSION = "7.18.0"
 TEST_TOOLS = (("pytest", PYTEST_VERSION), ("coverage", COVERAGE_VERSION))
+# hash-locked install lists, compiled from the .in file beside each (QC-WF-001 criterion 17)
+LOCKS = Path(__file__).resolve().parent / "locks"
+LOCKED_PIN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==")
+# what pytest of PYTEST_VERSION requires (its package metadata): an older version that the
+# environment already holds is replaced, as a resolving install would have done
+PYTEST_MINIMUMS = {
+    "exceptiongroup": (1,), "iniconfig": (2,), "packaging": (24,), "pluggy": (1, 6),
+    "pygments": (2, 15), "tomli": (2,),
+}  # fmt: skip
 PYTEST_COV = "pytest-cov"
 NO_PYTEST_COV = "--no-cov"
 
@@ -511,14 +520,77 @@ def missing_test_tools(
     ]
 
 
+def locked_requirements(name: str) -> list[tuple[str, str]]:
+    """The entries of a lock file: each package with its marker and its hashes. A package
+    has more than one entry when its version depends on the Python version."""
+    entries: list[tuple[str, str]] = []
+    for line in (LOCKS / f"{name}.txt").read_text(encoding="utf-8").splitlines():
+        found = LOCKED_PIN.match(line)
+        if found:
+            entries.append((found.group(1), line))
+        elif entries and line.strip().startswith("--hash="):
+            entries[-1] = (entries[-1][0], entries[-1][1] + "\n" + line)
+    return entries
+
+
+def is_wanted(
+    runner: Runner, uv: Path, directory: Path, environment: Mapping[str, str], package: str,
+    minimums: Mapping[str, tuple[int, ...]],
+) -> bool:  # fmt: skip
+    """True when the environment lacks the package, or holds one below its minimum."""
+    shown = runner(
+        [str(uv), "pip", "show", "--python", str(venv_python(directory)), package],
+        cwd=directory,
+        env=environment,
+        capture=True,
+    )
+    if shown.returncode != 0:
+        return True
+    found = re.search(r"^Version: (\d+(?:\.\d+)*)", shown.stdout, re.MULTILINE)
+    if found is None or package not in minimums:
+        return False
+    return tuple(int(part) for part in found[1].split(".")) < minimums[package]
+
+
+def locked_tool(
+    runner: Runner, uv: Path, work: Path, name: str, environment: Mapping[str, str]
+) -> Path:
+    """Install the hash-locked tool into an environment of its own; return its command."""
+    venv = work / f"{name}-venv"
+    for command in (
+        [str(uv), "venv", "--clear", str(venv)],
+        [
+            str(uv), "pip", "install", "--python", str(venv / "bin" / "python"),
+            "--require-hashes", "--only-binary", ":all:", "-r", str(LOCKS / f"{name}.txt"),
+        ],  # fmt: skip
+    ):
+        _require(runner(command, cwd=work, env=environment), f"the install of {name}")
+    return venv / "bin" / name
+
+
 def install_test_tools(
     runner: Runner, uv: Path, directory: Path, environment: Mapping[str, str]
 ) -> None:
     missing = missing_test_tools(runner, uv, directory, environment)
     if not missing:
         return
+    # only what the environment lacks or holds too old, so a usable version the project chose is
+    # never replaced; uv leaves out a line whose marker does not fit this machine
+    python = str(venv_python(directory))
+    # the minimums hold for the pytest installed here; beside a pytest of the project its own
+    # dependencies stay as they are
+    minimums = PYTEST_MINIMUMS if f"pytest=={PYTEST_VERSION}" in missing else {}
+    wanted = [
+        entry
+        for package, entry in locked_requirements("test-tools")
+        if is_wanted(runner, uv, directory, environment, package, minimums)
+    ]
+    requirements = work_dir() / "test-tools.txt"
+    requirements.parent.mkdir(parents=True, exist_ok=True)
+    requirements.write_text("\n".join(wanted) + "\n", encoding="utf-8")
     command = [
-        str(uv), "pip", "install", "--python", str(venv_python(directory)), *missing,
+        str(uv), "pip", "install", "--python", python,
+        "--require-hashes", "--no-deps", "--only-binary", ":all:", "-r", str(requirements),
     ]  # fmt: skip
     _require(
         runner(command, cwd=directory, env=environment),
@@ -647,18 +719,13 @@ def run(runner: Runner, directory: Path) -> int:
 # --- format ---------------------------------------------------------------------------------
 
 
-def format_command(uv: Path) -> list[str]:
+def format_command(ruff: Path) -> list[str]:
     """ruff format --check on the repository, by the repository's own ruff configuration."""
     excludes = [
         argument for name in RUFF_EXCLUDES for argument in ("--extend-exclude", name)
     ]
     return [
-        str(uv),
-        "tool",
-        "run",
-        "--from",
-        f"ruff=={RUFF_VERSION}",
-        "ruff",
+        str(ruff),
         "format",
         "--check",
         "--no-cache",
@@ -672,7 +739,8 @@ def format_check(runner: Runner, directory: Path) -> int:
     work.mkdir(parents=True, exist_ok=True)
     uv = install_uv(runner, work)
     print(f"Checking the formatting with ruff {RUFF_VERSION} and uv {UV_VERSION}.")
-    checked = runner(format_command(uv), cwd=directory, env=job_environment(work))
+    ruff = locked_tool(runner, uv, work, "ruff", job_environment(work))
+    checked = runner(format_command(ruff), cwd=directory, env=job_environment(work))
     if checked.returncode != 0:
         raise JobError(
             f"ruff format --check is red (exit code {checked.returncode}); the files are in the "
@@ -883,14 +951,9 @@ def audit_layers(pins: Sequence[tuple[str, str]]) -> list[list[tuple[str, str]]]
     ]
 
 
-def audit_command(uv: Path, requirements: Path, sbom: Path) -> list[str]:
+def audit_command(pip_audit: Path, requirements: Path, sbom: Path) -> list[str]:
     return [
-        str(uv),
-        "tool",
-        "run",
-        "--from",
-        f"pip-audit=={PIP_AUDIT_VERSION}",
-        "pip-audit",
+        str(pip_audit),
         "--requirement",
         str(requirements),
         "--no-deps",
@@ -915,6 +978,7 @@ def audit(
     work = work_dir()
     merged: dict = {}
     worst = 0
+    pip_audit = locked_tool(runner, uv, work, "pip-audit", environment)
     for number, layer in enumerate(audit_layers(pins)):
         requirements = work / f"audit-{number}.txt"
         requirements.write_text(
@@ -923,7 +987,7 @@ def audit(
         part = work / f"bom-{number}.json"
         part.unlink(missing_ok=True)
         result = runner(
-            audit_command(uv, requirements, part), cwd=work, env=environment
+            audit_command(pip_audit, requirements, part), cwd=work, env=environment
         )
         worst = max(worst, result.returncode)
         if not part.is_file():

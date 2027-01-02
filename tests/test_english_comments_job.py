@@ -248,11 +248,12 @@ class TestInstall:
     ) -> None:
         fake = fake_subprocess()
         assert job.main(["install"]) == 0
-        [(venv_command, _), (pip_command, _)] = fake.calls
+        [(venv_command, _), (build_command, _), (pip_command, _)] = fake.calls
+        assert "--require-hashes" in build_command and build_command[-1].endswith("build.txt")
         assert venv_command[1:5] == ["-I", "-m", "venv", "--clear"]
         assert pip_command[0] == str(job.venv_python(job.venv_dir()))
-        assert job.LANGID_REQUIREMENT in pip_command
-        assert job.numpy_requirement(sys.version_info[:2]) in pip_command
+        assert "--require-hashes" in pip_command and "--no-build-isolation" in pip_command
+        assert Path(pip_command[-1]) == job.LOCKS / "english-comments.txt"
 
     @pytest.mark.parametrize("error", [
         subprocess.CalledProcessError(1, ["pip"]),
