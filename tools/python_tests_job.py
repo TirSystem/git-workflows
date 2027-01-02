@@ -534,9 +534,10 @@ def locked_requirements(name: str) -> list[tuple[str, str]]:
 
 
 def is_wanted(
-    runner: Runner, uv: Path, directory: Path, environment: Mapping[str, str], package: str
-) -> bool:
-    """True when the environment lacks the package, or holds one too old for pytest."""
+    runner: Runner, uv: Path, directory: Path, environment: Mapping[str, str], package: str,
+    minimums: Mapping[str, tuple[int, ...]],
+) -> bool:  # fmt: skip
+    """True when the environment lacks the package, or holds one below its minimum."""
     shown = runner(
         [str(uv), "pip", "show", "--python", str(venv_python(directory)), package],
         cwd=directory,
@@ -546,9 +547,9 @@ def is_wanted(
     if shown.returncode != 0:
         return True
     found = re.search(r"^Version: (\d+(?:\.\d+)*)", shown.stdout, re.MULTILINE)
-    if found is None or package not in PYTEST_MINIMUMS:
+    if found is None or package not in minimums:
         return False
-    return tuple(int(part) for part in found[1].split(".")) < PYTEST_MINIMUMS[package]
+    return tuple(int(part) for part in found[1].split(".")) < minimums[package]
 
 
 def locked_tool(
@@ -576,10 +577,13 @@ def install_test_tools(
     # only what the environment lacks or holds too old, so a usable version the project chose is
     # never replaced; uv leaves out a line whose marker does not fit this machine
     python = str(venv_python(directory))
+    # the minimums hold for the pytest installed here; beside a pytest of the project its own
+    # dependencies stay as they are
+    minimums = PYTEST_MINIMUMS if f"pytest=={PYTEST_VERSION}" in missing else {}
     wanted = [
         entry
         for package, entry in locked_requirements("test-tools")
-        if is_wanted(runner, uv, directory, environment, package)
+        if is_wanted(runner, uv, directory, environment, package, minimums)
     ]
     requirements = work_dir() / "test-tools.txt"
     requirements.parent.mkdir(parents=True, exist_ok=True)

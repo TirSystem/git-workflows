@@ -686,6 +686,14 @@ class TestRun:
         wanted = Path(install[-1]).read_text(encoding="utf-8")
         assert ("pluggy==" in wanted) == replaced
 
+    def test_beside_a_pytest_of_the_project_no_dependency_is_replaced(
+        self, python_repo: Path
+    ) -> None:
+        runner = FakeRunner(installed=("pytest", "pluggy"), versions={"pluggy": "0.13.1"})
+        assert job.main(["run"], runner) == 0
+        install = next(c for c in runner.commands() if "--require-hashes" in c)
+        assert "pluggy==" not in Path(install[-1]).read_text(encoding="utf-8")
+
     def test_the_test_tool_lock_covers_the_oldest_python_of_pytest(self) -> None:
         names = {name for name, _ in job.locked_requirements("test-tools")}
         assert {"exceptiongroup", "tomli", "typing-extensions"} <= names
