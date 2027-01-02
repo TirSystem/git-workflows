@@ -121,6 +121,12 @@ TEST_TOOLS = (("pytest", PYTEST_VERSION), ("coverage", COVERAGE_VERSION))
 # hash-locked install lists, compiled from the .in file beside each (QC-WF-001 criterion 17)
 LOCKS = Path(__file__).resolve().parent / "locks"
 LOCKED_PIN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==")
+# what pytest of PYTEST_VERSION requires (its package metadata): an older version that the
+# environment already holds is replaced, as a resolving install would have done
+PYTEST_MINIMUMS = {
+    "exceptiongroup": (1,), "iniconfig": (2,), "packaging": (24,), "pluggy": (1, 6),
+    "pygments": (2, 15), "tomli": (2,),
+}  # fmt: skip
 PYTEST_COV = "pytest-cov"
 NO_PYTEST_COV = "--no-cov"
 
@@ -514,18 +520,35 @@ def missing_test_tools(
     ]
 
 
-def locked_requirements(name: str) -> dict[str, str]:
-    """The entries of a lock file: each package with its marker and its hashes."""
-    entries: dict[str, str] = {}
-    package = ""
+def locked_requirements(name: str) -> list[tuple[str, str]]:
+    """The entries of a lock file: each package with its marker and its hashes. A package
+    has more than one entry when its version depends on the Python version."""
+    entries: list[tuple[str, str]] = []
     for line in (LOCKS / f"{name}.txt").read_text(encoding="utf-8").splitlines():
         found = LOCKED_PIN.match(line)
         if found:
-            package = found.group(1)
-            entries[package] = line
-        elif package and line.strip().startswith("--hash="):
-            entries[package] += "\n" + line
+            entries.append((found.group(1), line))
+        elif entries and line.strip().startswith("--hash="):
+            entries[-1] = (entries[-1][0], entries[-1][1] + "\n" + line)
     return entries
+
+
+def is_wanted(
+    runner: Runner, uv: Path, directory: Path, environment: Mapping[str, str], package: str
+) -> bool:
+    """True when the environment lacks the package, or holds one too old for pytest."""
+    shown = runner(
+        [str(uv), "pip", "show", "--python", str(venv_python(directory)), package],
+        cwd=directory,
+        env=environment,
+        capture=True,
+    )
+    if shown.returncode != 0:
+        return True
+    found = re.search(r"^Version: (\d+(?:\.\d+)*)", shown.stdout, re.MULTILINE)
+    if found is None or package not in PYTEST_MINIMUMS:
+        return False
+    return tuple(int(part) for part in found[1].split(".")) < PYTEST_MINIMUMS[package]
 
 
 def locked_tool(
@@ -550,19 +573,13 @@ def install_test_tools(
     missing = missing_test_tools(runner, uv, directory, environment)
     if not missing:
         return
-    # only what the environment lacks, so a version the project chose is never replaced; uv
-    # leaves out a line whose marker does not fit this machine
+    # only what the environment lacks or holds too old, so a usable version the project chose is
+    # never replaced; uv leaves out a line whose marker does not fit this machine
     python = str(venv_python(directory))
     wanted = [
         entry
-        for package, entry in locked_requirements("test-tools").items()
-        if runner(
-            [str(uv), "pip", "show", "--quiet", "--python", python, package],
-            cwd=directory,
-            env=environment,
-            capture=True,
-        ).returncode
-        != 0
+        for package, entry in locked_requirements("test-tools")
+        if is_wanted(runner, uv, directory, environment, package)
     ]
     requirements = work_dir() / "test-tools.txt"
     requirements.parent.mkdir(parents=True, exist_ok=True)

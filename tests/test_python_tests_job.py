@@ -36,7 +36,7 @@ UV_ARCHIVE_BYTES = b"the uv archive"
 UV_SHA256 = hashlib.sha256(UV_ARCHIVE_BYTES).hexdigest()
 PYTEST_PIN = "pytest==9.2.0"
 COVERAGE_PIN = "coverage==7.18.0"
-LOCKED = tuple(job.locked_requirements("test-tools"))
+LOCKED = tuple(name for name, _ in job.locked_requirements("test-tools"))
 
 PYPROJECT = (
     "[project]\n"
@@ -492,6 +492,7 @@ class FakeRunner:
         report: str | None = REPORT,
         failing: Sequence[str] = (),
         installed: Sequence[str] = (),
+        versions: Mapping[str, str] | None = None,
         checksum: str = UV_SHA256,
         timestamp: str = "1796523554561",
     ) -> None:
@@ -499,6 +500,7 @@ class FakeRunner:
         self.report = report
         self.failing = failing
         self.installed = installed
+        self.versions = versions or {}
         self.checksum = checksum
         self.timestamp = timestamp
         self.calls: list[Call] = []
@@ -520,7 +522,9 @@ class FakeRunner:
         if program == "curl":
             return self.download(command)
         if program == "uv" and command[1:3] == ["pip", "show"]:
-            return job.CommandResult(0 if command[-1] in self.installed else 1)
+            name = command[-1]
+            code = 0 if name in self.installed else 1
+            return job.CommandResult(code, f"Version: {self.versions.get(name, '99.0')}\n")
         if program == "python" and command[3:4] == ["run"]:
             return job.CommandResult(self.test_code)
         if program == "python" and command[3:4] == ["xml"] and self.report is not None:
@@ -595,7 +599,7 @@ class TestRun:
             ["uv", "pip", "install", "--python", python, "--editable", ".[dev]"],
             ["uv", "pip", "show", "--quiet", "--python", python, "pytest"],
             ["uv", "pip", "show", "--quiet", "--python", python, "coverage"],
-            *[["uv", "pip", "show", "--quiet", "--python", python, name] for name in LOCKED],
+            *[["uv", "pip", "show", "--python", python, name] for name in LOCKED],
             ["uv", "pip", "install", "--python", python, "--require-hashes", "--no-deps",
              "--only-binary", ":all:", "-r", str(work / "test-tools.txt")],
             ["uv", "pip", "show", "--quiet", "--python", python, "pytest-cov"],
@@ -669,6 +673,23 @@ class TestRun:
         wanted = Path(installs[0][-1]).read_text(encoding="utf-8")
         assert COVERAGE_PIN in wanted and PYTEST_PIN not in wanted
         assert "--hash=sha256:" in wanted and "--no-deps" in installs[0]
+
+    @pytest.mark.parametrize(
+        ("version", "replaced"), [("1.5.9", True), ("1.6.0", False), ("1.7", False)]
+    )
+    def test_a_dependency_too_old_for_pytest_is_replaced(
+        self, python_repo: Path, version: str, replaced: bool
+    ) -> None:
+        runner = FakeRunner(installed=("pluggy",), versions={"pluggy": version})
+        assert job.main(["run"], runner) == 0
+        install = next(c for c in runner.commands() if "--require-hashes" in c)
+        wanted = Path(install[-1]).read_text(encoding="utf-8")
+        assert ("pluggy==" in wanted) == replaced
+
+    def test_the_test_tool_lock_covers_the_oldest_python_of_pytest(self) -> None:
+        names = {name for name, _ in job.locked_requirements("test-tools")}
+        assert {"exceptiongroup", "tomli", "typing-extensions"} <= names
+        assert set(job.PYTEST_MINIMUMS) <= names
 
     def test_the_repository_coverage_configuration_wins(
         self, python_repo: Path
